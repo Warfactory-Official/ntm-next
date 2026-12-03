@@ -37,6 +37,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.machine.BatteryItem;
 import com.hbm.sound.EntitySounds;
+import com.hbm.sound.WorldSounds;
 import com.hbm.util.NumberFormatter;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -96,8 +97,8 @@ public class AnchorRemoteItem extends BatteryItem {
                 target.getZ() + 0.5,
                 ARRIVAL_BLAST,
                 Level.ExplosionInteraction.NONE);
-        EntitySounds.play(
-                player,
+        sl.playSound(
+                null,
                 player.getX(),
                 player.getY(),
                 player.getZ(),
@@ -105,6 +106,7 @@ public class AnchorRemoteItem extends BatteryItem {
                 SoundSource.PLAYERS,
                 1.0F,
                 1.0F);
+        WorldSounds.entityNoise(player, player.getX(), player.getY(), player.getZ(), 1.0F);
         player.teleportTo(target.getX() + 0.5, target.getY() + 1, target.getZ() + 0.5);
         player.fallDistance = 0.0F;
 

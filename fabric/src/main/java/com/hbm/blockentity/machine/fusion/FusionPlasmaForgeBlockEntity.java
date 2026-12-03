@@ -37,6 +37,8 @@ import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.MachineSoundProvider;
 import com.hbm.blockentity.machine.fusion.FusionItemAccessCache;
@@ -46,6 +48,7 @@ import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.port.CapabilityPortProvider;
 import com.hbm.capability.port.ItemPort;
+import com.hbm.inventory.SlotCapacity;
 import com.hbm.inventory.container.PlasmaForgeMenu;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.material.MaterialTagRegistry;
@@ -56,6 +59,7 @@ import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.items.machine.BlueprintsItem;
 import com.hbm.modules.machine.ModuleMachinePlasma;
 import com.hbm.packet.SyncUnitSchema;
+import com.hbm.util.NumberFormatter;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -90,7 +94,9 @@ public class FusionPlasmaForgeBlockEntity extends MachineBlockEntity
                 MenuProvider,
                 CapabilityPortProvider,
                 RadioValueProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout,
+                SlotCapacity {
 
     public static final String[] ROR =
             new String[] {
@@ -332,15 +338,11 @@ public class FusionPlasmaForgeBlockEntity extends MachineBlockEntity
         plasmaEnergy = 0;
 
         if (booster <= 0 && !inventory.get(SLOT_BOOSTER).isEmpty()) {
-            for (Booster candidate : boosters()) {
-                if (candidate.ingredient().test(inventory.get(SLOT_BOOSTER))
-                        && RecipeInputState.accepts(
-                                candidate.ingredient(), inventory.get(SLOT_BOOSTER))) {
-                    hbm$syncSet$FusionPlasmaForgeBlockEntity$booster(candidate.duration());
-                    hbm$syncSet$FusionPlasmaForgeBlockEntity$maxBooster(booster);
-                    removeItem(SLOT_BOOSTER, 1);
-                    break;
-                }
+            int duration = boosterDuration(inventory.get(SLOT_BOOSTER));
+            if (duration > 0) {
+                hbm$syncSet$FusionPlasmaForgeBlockEntity$booster(duration);
+                hbm$syncSet$FusionPlasmaForgeBlockEntity$maxBooster(booster);
+                removeItem(SLOT_BOOSTER, 1);
             }
         }
 
@@ -357,13 +359,12 @@ public class FusionPlasmaForgeBlockEntity extends MachineBlockEntity
                                 + (ItemEnergyTransfer.extract(
                                         this, SLOT_BATTERY, maxPower - power, false))));
 
-        double speed = booster > 0 ? 4D : 1D;
         boolean ignition =
                 !(selected instanceof PlasmaForgeRecipe forge)
                         || forge.ignitionTemp <= plasmaEnergySync;
 
         double prevProgress = module.progress;
-        module.update(speed, 1D, ignition, inventory.get(SLOT_BLUEPRINT));
+        module.update(speed(), 1D, ignition, inventory.get(SLOT_BLUEPRINT));
         hbm$syncSet$FusionPlasmaForgeBlockEntity$didProcess(module.didProcess);
         if (module.markDirty) setChanged();
         if (didProcess || module.progress != prevProgress) markChanged();
@@ -420,18 +421,37 @@ public class FusionPlasmaForgeBlockEntity extends MachineBlockEntity
         }
     }
 
+    private double speed() {
+        return booster > 0 ? 4D : 1D;
+    }
+
+    private static int boosterDuration(ItemStack stack) {
+        for (Booster candidate : boosters()) {
+            if (candidate.ingredient().test(stack)
+                    && RecipeInputState.accepts(candidate.ingredient(), stack)) {
+                return candidate.duration();
+            }
+        }
+        return 0;
+    }
+
+    private long boostedUpdates() {
+        ItemStack spare = inventory.get(SLOT_BOOSTER);
+        return booster + (long) boosterDuration(spare) * spare.getCount();
+    }
+
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == SLOT_BATTERY) return true;
         if (slot == SLOT_BLUEPRINT) return stack.getItem() instanceof BlueprintsItem;
-        if (module.isItemValid(slot, stack)) return true;
-        if (slot == SLOT_BOOSTER) {
-            for (Booster candidate : boosters()) {
-                if (candidate.ingredient().test(stack)
-                        && RecipeInputState.accepts(candidate.ingredient(), stack)) return true;
-            }
-        }
-        return false;
+        if (module.canInsert(slot, stack, 4D, boostedUpdates(), 1D, level.getGameTime()))
+            return true;
+        return slot == SLOT_BOOSTER && boosterDuration(stack) > 0;
+    }
+
+    @Override
+    public int slotCapacity(int slot, ItemStack stack) {
+        return module.insertLimit(slot, stack);
     }
 
     @Override
@@ -492,6 +512,18 @@ public class FusionPlasmaForgeBlockEntity extends MachineBlockEntity
         if ((VAL + "booster").equals(name)) return "" + booster;
         if ((VAL + "plasma").equals(name)) return "" + plasmaEnergy;
         return null;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        long ignition =
+                module.getRecipe() instanceof PlasmaForgeRecipe forge ? forge.ignitionTemp : 0;
+        lines.accept(
+                Readout.input(
+                        Component.translatable(
+                                "overlay.hbm.plasma_rate",
+                                NumberFormatter.formatCompact(plasmaEnergySync),
+                                NumberFormatter.formatCompact(ignition))));
     }
 
     @Override

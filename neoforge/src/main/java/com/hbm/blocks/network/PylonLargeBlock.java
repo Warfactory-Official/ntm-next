@@ -29,7 +29,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,13 +38,13 @@ import org.jspecify.annotations.Nullable;
 public class PylonLargeBlock extends MultiblockCoreBlock implements EntityBlock {
     public static final MapCodec<PylonLargeBlock> CODEC = simpleCodec(PylonLargeBlock::new);
 
-    public PylonLargeBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends PylonLargeBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public PylonLargeBlock(Properties props) {
+        super(props);
     }
 
     @Override

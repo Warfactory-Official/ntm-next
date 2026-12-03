@@ -41,17 +41,18 @@ import org.jspecify.annotations.Nullable;
 
 public class LogicBlock extends Block implements TickingEntityBlock {
     public static final MapCodec<LogicBlock> CODEC = simpleCodec(LogicBlock::new);
+
+    @Override
+    protected MapCodec<? extends LogicBlock> codec() {
+        return CODEC;
+    }
+
     public static final EnumProperty<Disguise> DISGUISE =
             EnumProperty.create("disguise", Disguise.class);
 
     public LogicBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(DISGUISE, Disguise.NONE));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

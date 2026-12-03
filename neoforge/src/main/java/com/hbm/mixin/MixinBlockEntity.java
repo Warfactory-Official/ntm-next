@@ -19,10 +19,12 @@
 
 package com.hbm.mixin;
 
+import com.hbm.blockentity.GraphResident;
 import com.hbm.capability.ForeignBridges;
 import com.hbm.handler.UnstableFuses;
 import com.hbm.interfaces.injected.BulkParticipant;
 import com.hbm.interfaces.injected.ForeignBridgeHost;
+import com.hbm.interfaces.injected.TransitionHost;
 import com.hbm.inventory.BlockItemContents;
 import com.hbm.inventory.InventoryChanges;
 import com.hbm.items.ModDataComponents;
@@ -67,6 +69,18 @@ public abstract class MixinBlockEntity implements ForeignBridgeHost, BulkPartici
         return bridges;
     }
 
+    @Override
+    public void hbm$sever() {
+        ForeignBridges bridges = hbm$bridges;
+        if (bridges != null) bridges.sever();
+    }
+
+    @Override
+    public void hbm$rearm() {
+        ForeignBridges bridges = hbm$bridges;
+        if (bridges != null) bridges.rearm((BlockEntity) (Object) this);
+    }
+
     @Inject(method = "collectImplicitComponents", at = @At("TAIL"))
     private void hbm$collectPackedInventory(DataComponentMap.Builder components, CallbackInfo ci) {
         BlockItemContents contents = BlockItemContents.capture((BlockEntity) (Object) this);
@@ -85,10 +99,21 @@ public abstract class MixinBlockEntity implements ForeignBridgeHost, BulkPartici
 
     @Inject(method = "setRemoved", at = @At("TAIL"))
     private void hbm$retire(CallbackInfo ci) {
+        hbm$sever();
         BlockEntity self = (BlockEntity) (Object) this;
-        if (!(self.getLevel() instanceof ServerLevel level)) return;
+        if (!(self.getLevel() instanceof ServerLevel level)) {
+            if (self.getLevel() instanceof TransitionHost client)
+                client.hbm$transitions().gone(self, true);
+            return;
+        }
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$transitions()
+                .gone(self, true);
         self.getBlockState().getBlock().hbm$blockEntityRemoved(level, self);
-        if (UnstableFuses.isStorageOwner(self)) UnstableFuses.removed(level, self);
+        if (self instanceof GraphResident)
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$endpoints()
+                    .withdrawSelf(self.getBlockPos());
     }
 
     @Inject(

@@ -51,11 +51,11 @@ public class SnowglobeScreen extends Screen {
     private static final int BODY = 0xFF009900;
     private static final int WRAP_WIDTH = 280;
 
-    private final SnowglobeBlockEntity snowglobe;
+    private final SnowglobeType type;
 
     public SnowglobeScreen(SnowglobeBlockEntity snowglobe) {
         super(Component.translatable("desc.gui.snowglobe.nuclearTechCommemorative"));
-        this.snowglobe = snowglobe;
+        this.type = snowglobe.type;
     }
 
     @Override
@@ -83,7 +83,6 @@ public class SnowglobeScreen extends Screen {
         line(graphics, "Nuclear Tech Commemorative Snowglobe", centre, nextLevel, HEADING);
         nextLevel += 10;
 
-        SnowglobeType type = this.snowglobe.type;
         line(graphics, type.label, centre, nextLevel, BODY);
         nextLevel += 20;
 

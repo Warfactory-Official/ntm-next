@@ -40,6 +40,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ConveyorLiftBlock extends BaseConveyorBlock {
     public static final MapCodec<ConveyorLiftBlock> CODEC = simpleCodec(ConveyorLiftBlock::new);
+
+    @Override
+    protected MapCodec<? extends ConveyorLiftBlock> codec() {
+        return CODEC;
+    }
+
     public static final EnumProperty<ConveyorLiftPart> PART =
             EnumProperty.create("part", ConveyorLiftPart.class);
 
@@ -48,11 +54,6 @@ public class ConveyorLiftBlock extends BaseConveyorBlock {
     public ConveyorLiftBlock(Properties props) {
         super(props);
         registerDefaultState(defaultBlockState().setValue(PART, ConveyorLiftPart.BOTTOM));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

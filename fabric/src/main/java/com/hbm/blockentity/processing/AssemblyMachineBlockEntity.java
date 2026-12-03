@@ -47,6 +47,7 @@ import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.UpgradeInfoProvider;
 import com.hbm.blockentity.machine.JointedArm;
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.inventory.SlotCapacity;
 import com.hbm.inventory.container.AssemblyMachineMenu;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.recipes.AssemblyMachineRecipes;
@@ -90,7 +91,8 @@ public class AssemblyMachineBlockEntity extends MachineBlockEntity
                 AudioLoop,
                 SyncUnitSchema,
                 RadioValueProvider,
-                RadioControlHandler {
+                RadioControlHandler,
+                SlotCapacity {
 
     public static final int SLOT_COUNT = 17;
     public static final int SLOT_BATTERY = 0;
@@ -190,11 +192,8 @@ public class AssemblyMachineBlockEntity extends MachineBlockEntity
     @Override
     public void tickClient() {
         if (TickPhase.every(this, 20)) frame = !level.getBlockState(worldPosition.above(3)).isAir();
-        if (clientRunning != isProgressing) {
-            if (isProgressing) CLIENT_SOUND_START.accept(this);
-            else CLIENT_SOUND_STOP.accept(this);
-            clientRunning = isProgressing;
-        }
+        if (clientRunning && !isProgressing) CLIENT_SOUND_STOP.accept(this);
+        clientRunning = isProgressing;
         for (var arm : arms) {
             if (arm.tick(isProgressing, motionRandom)) CLIENT_SOUND_STRIKE.accept(this);
         }
@@ -206,6 +205,7 @@ public class AssemblyMachineBlockEntity extends MachineBlockEntity
                 if (ring == ringTarget) {
                     ringTarget = ring + motionRandom.nextDouble() * 270D - 135D;
                     ringSpeed = 10D + motionRandom.nextDouble() * 5D;
+                    CLIENT_SOUND_START.accept(this);
                 }
                 ring += Math.clamp(ringTarget - ring, -ringSpeed, ringSpeed);
                 if (ring == ringTarget) ringDelay = 20 + motionRandom.nextInt(21);
@@ -287,10 +287,19 @@ public class AssemblyMachineBlockEntity extends MachineBlockEntity
     }
 
     @Override
+    public int slotCapacity(int slot, ItemStack stack) {
+        return recipeModule.insertLimit(slot, stack);
+    }
+
+    @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return slot >= SLOT_INPUT_START
                 && slot < SLOT_OUTPUT
-                && recipeModule.isItemValid(slot, stack);
+                && recipeModule.canInsert(
+                        slot,
+                        stack,
+                        SelectedProcessorSupport.speed(upgradeManager),
+                        level.getGameTime());
     }
 
     @Override

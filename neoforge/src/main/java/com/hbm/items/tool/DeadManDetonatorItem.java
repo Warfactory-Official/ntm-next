@@ -40,8 +40,8 @@ import com.hbm.data.ItemData;
 import com.hbm.interfaces.DroppedItemUpdateHandler;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.ModItems;
+import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
-import com.hbm.sound.WorldSounds;
 import com.hbm.util.KeyHints;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -145,8 +145,15 @@ public class DeadManDetonatorItem extends Item implements DroppedItemUpdateHandl
         context.getItemInHand().set(ModDataComponents.DETONATOR_POS.get(), pos.asLong());
         if (!level.isClientSide()) {
             player.sendSystemMessage(Component.translatable("chat.deadman.positionSet"));
-            WorldSounds.play(
-                    level, null, pos, ModSounds.TECH_BOOP.get(), SoundSource.PLAYERS, 2.0F, 1.0F);
+            EntitySounds.play(
+                    player,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    ModSounds.TECH_BOOP.get(),
+                    SoundSource.PLAYERS,
+                    2.0F,
+                    1.0F);
         }
         return InteractionResult.SUCCESS;
     }

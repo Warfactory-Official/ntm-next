@@ -123,7 +123,11 @@ public abstract class RBMKBlock extends MultiblockCoreBlock
     public static boolean dropLids = true;
 
     protected RBMKBlock(Properties properties) {
-        super(properties);
+        this(properties, true);
+    }
+
+    protected RBMKBlock(Properties properties, boolean normalCube) {
+        super(properties, normalCube);
         registerDefaultState(defaultBlockState().setValue(LID, Lid.NONE).setValue(PART, Part.CORE));
     }
 
@@ -249,7 +253,7 @@ public abstract class RBMKBlock extends MultiblockCoreBlock
     @Override
     public void reindexLoadedCells(ServerLevel level, BlockPos core) {
         super.reindexLoadedCells(level, core);
-        RBMKLoaderBlock.refreshBelow(level, (RBMKBaseBlockEntity) level.getBlockEntity(core));
+        RBMKLoaderBlock.refreshBelow(level, core, (RBMKBaseBlockEntity) level.getBlockEntity(core));
     }
 
     @Override

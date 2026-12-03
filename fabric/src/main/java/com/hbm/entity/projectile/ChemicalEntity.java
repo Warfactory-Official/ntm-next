@@ -64,6 +64,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -543,7 +544,8 @@ public class ChemicalEntity extends ProjectileEntity {
     private void seedBlock(BlockPos target) {
         BlockState state = level().getBlockState(target);
 
-        if (state.is(Blocks.DIRT)
+        if (state.is(BlockTags.DIRT)
+                || state.is(Blocks.PODZOL)
                 || state.is(ModBlocks.WASTE_EARTH.get())
                 || state.is(ModBlocks.DIRT_DEAD.get())
                 || state.is(ModBlocks.DIRT_OILY.get())) {
@@ -558,6 +560,18 @@ public class ChemicalEntity extends ProjectileEntity {
             level().setBlockAndUpdate(target, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
         if (state.is(Blocks.STONE_BRICKS))
             level().setBlockAndUpdate(target, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+        if (state.is(Blocks.COBBLESTONE_STAIRS))
+            level().setBlockAndUpdate(
+                            target, Blocks.MOSSY_COBBLESTONE_STAIRS.withPropertiesOf(state));
+        if (state.is(Blocks.COBBLESTONE_SLAB))
+            level().setBlockAndUpdate(
+                            target, Blocks.MOSSY_COBBLESTONE_SLAB.withPropertiesOf(state));
+        if (state.is(Blocks.STONE_BRICK_STAIRS))
+            level().setBlockAndUpdate(
+                            target, Blocks.MOSSY_STONE_BRICK_STAIRS.withPropertiesOf(state));
+        if (state.is(Blocks.STONE_BRICK_SLAB))
+            level().setBlockAndUpdate(
+                            target, Blocks.MOSSY_STONE_BRICK_SLAB.withPropertiesOf(state));
         if (state.is(ModBlocks.WASTE_EARTH.get()))
             level().setBlockAndUpdate(target, Blocks.GRASS_BLOCK.defaultBlockState());
         if (state.is(brickConcrete()))

@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.albion;
 import com.hbm.blockentity.machine.albion.PASourceBlockEntity.PAState;
 import com.hbm.blockentity.machine.albion.PASourceBlockEntity;
 import com.hbm.compat.computercraft.LuaEnums;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class AcceleratorSourcePeripheral extends CooledPeripheral<PASourceBlockEntity> {
@@ -44,17 +45,17 @@ public final class AcceleratorSourcePeripheral extends CooledPeripheral<PASource
     }
 
     @LuaFunction
-    public Object[] getMomentum() {
-        return new Object[] {intAt(MOMENTUM)};
+    public Object[] getMomentum() throws LuaException {
+        return new Object[] {published().intAt(MOMENTUM)};
     }
 
     @LuaFunction
-    public Object[] getState() {
-        return new Object[] {refAt(STATE)};
+    public Object[] getState() throws LuaException {
+        return new Object[] {published().refAt(STATE)};
     }
 
     @LuaFunction
-    public Object[] getCrafting() {
+    public Object[] getCrafting() throws LuaException {
         return read(
                 s -> {
                     var out = new Object[8];
@@ -64,13 +65,13 @@ public final class AcceleratorSourcePeripheral extends CooledPeripheral<PASource
     }
 
     @LuaFunction(mainThread = true)
-    public void cancelOperation() {
+    public void cancelOperation() throws LuaException {
         var machine = machine();
         if (machine.particle != null || machine.state != PAState.IDLE) machine.cancelParticle();
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s -> {
                     var out = new Object[16];

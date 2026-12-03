@@ -37,10 +37,6 @@ public class MixinAbstractBlockRenderContext {
                             target =
                                     "Lnet/caffeinemc/mods/sodium/client/render/model/AmbientOcclusionMode;toTriState()Lnet/minecraft/util/TriState;"))
     private TriState hbm$preserveQuadAo(TriState partAo, @Local BakedQuad quad) {
-        return ((net.caffeinemc.mods.sodium.client.model.quad.BakedQuadView)
-                                (java.lang.Object) (quad))
-                        .hasAO()
-                ? partAo
-                : TriState.FALSE;
+        return quad.materialInfo().ambientOcclusion() ? partAo : TriState.FALSE;
     }
 }

@@ -19,10 +19,11 @@
 
 package com.hbm.items.machine;
 
-import com.hbm.api.fluidmk2.FluidPipeGraph;
-import com.hbm.api.fluidmk2.PipeData;
+import com.hbm.api.fluidmk2.FluidPipeTintData;
 import com.hbm.blocks.network.FluidDuctBlock;
 import com.hbm.blocks.network.FluidPipeBlock;
+import com.hbm.extprop.PlayerState;
+import com.hbm.handler.ToolKey;
 import com.hbm.inventory.container.HeldItemMenu;
 import com.hbm.inventory.container.ModMenus;
 import com.hbm.inventory.fluid.NTMFluidProperties;
@@ -73,40 +74,40 @@ public class FluidIdentifierItem extends StackRemainderItem {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof FluidDuctBlock duct) || !duct.retypable())
             return InteractionResult.PASS;
-        if (level.isClientSide()) return InteractionResult.SUCCESS;
 
         ItemStack stack = context.getItemInHand();
         FluidIdentifierData data =
                 stack.getOrDefault(
                         ModDataComponents.FLUID_IDENTIFIER.get(), FluidIdentifierData.EMPTY);
         Fluid handFluid = data.primary();
+        Player player = context.getPlayer();
+        PlayerState keys = player == null ? null : PlayerState.getOrCreate(player);
+        boolean run = player != null && (player.isShiftKeyDown() || keys.held(ToolKey.CTRL));
 
-        ServerLevel serverLevel = (ServerLevel) level;
-        long key = pos.asLong();
-        PipeData pipeData = FluidPipeGraph.dataAt(serverLevel, key);
-        Fluid pipeFluid = pipeData == null ? Fluids.EMPTY : pipeData.fluid();
+        Fluid pipeFluid =
+                level.isClientSide()
+                        ? FluidPipeTintData.fluidAtIfKnown(level, pos)
+                        : FluidPipeBlock.pipeFluidAt(level, pos);
+        if (pipeFluid == handFluid && !run) return InteractionResult.PASS;
+        if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
 
-        if (handFluid == Fluids.EMPTY) {
-            if (pipeFluid == Fluids.EMPTY) return InteractionResult.SUCCESS;
+        if (pipeFluid == handFluid) return InteractionResult.CONSUME;
+        if (keys != null && keys.held(ToolKey.ALT)) {
             stack.set(ModDataComponents.FLUID_IDENTIFIER.get(), data.withPrimary(pipeFluid));
-            level.playSound(
-                    null,
-                    pos,
+            EntitySounds.play(
+                    player,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
                     SoundEvents.EXPERIENCE_ORB_PICKUP,
                     SoundSource.PLAYERS,
                     0.25F,
                     0.75F);
-            return InteractionResult.CONSUME;
-        }
-
-        if (handFluid == pipeFluid) return InteractionResult.SUCCESS;
-
-        Player player = context.getPlayer();
-        if (player != null && player.isShiftKeyDown()) {
-            FluidPipeBlock.retypeRun(serverLevel, key, handFluid);
+        } else if (run) {
+            FluidPipeBlock.retypeRun(server, pos.asLong(), handFluid);
         } else {
-            FluidPipeBlock.retypeNode(serverLevel, key, handFluid);
-            FluidPipeBlock.refreshAround(serverLevel, pos);
+            FluidPipeBlock.retypeNode(server, pos.asLong(), handFluid);
+            FluidPipeBlock.refreshAround(server, pos);
         }
         return InteractionResult.CONSUME;
     }

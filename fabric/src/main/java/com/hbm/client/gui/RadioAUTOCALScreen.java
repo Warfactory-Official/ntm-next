@@ -35,6 +35,8 @@ package com.hbm.client.gui;
 
 import com.hbm.NuclearTech;
 import com.hbm.blockentity.network.RadioAutocalBlockEntity;
+import com.hbm.capability.Binding;
+import com.hbm.capability.ForeignBridges;
 import com.hbm.inventory.container.ScreenMenu;
 import com.hbm.packet.PacketWire;
 import com.hbm.packet.layout.RadioAutocalIgnoreLayout;
@@ -62,9 +64,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
-public class RadioAUTOCALScreen extends MenuScreen<ScreenMenu<RadioAutocalBlockEntity>> {
+public class RadioAUTOCALScreen extends MenuScreen<ScreenMenu<RadioAutocalBlockEntity>>
+        implements Binding {
 
     public static final String UPLOAD_FOLDER = "hbmComputerUpload";
     public static final String SCRIPT = "script.txt";
@@ -78,6 +82,7 @@ public class RadioAUTOCALScreen extends MenuScreen<ScreenMenu<RadioAutocalBlockE
     private final RadioAutocalBlockEntity autocal;
     private int guiLeft;
     private int guiTop;
+    private boolean severed;
 
     public RadioAUTOCALScreen(
             ScreenMenu<RadioAutocalBlockEntity> menu, Inventory inventory, Component title) {
@@ -128,8 +133,27 @@ public class RadioAUTOCALScreen extends MenuScreen<ScreenMenu<RadioAutocalBlockE
 
     @Override
     public void tick() {
-        if (autocal.isRemoved()) onClose();
+        if (severed) onClose();
     }
+
+    @Override
+    public void added() {
+        ForeignBridges.of(autocal).bind(this);
+    }
+
+    @Override
+    public void removed() {
+        ForeignBridges.of(autocal).unbind(this);
+        super.removed();
+    }
+
+    @Override
+    public void sever() {
+        severed = true;
+    }
+
+    @Override
+    public void rearm(BlockEntity be) {}
 
     @Override
     public void extractBackground(

@@ -24,23 +24,29 @@ import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.blocks.multiblock.MultiblockCellBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.integration.ProbeReadouts;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
+import com.hbm.util.RegistryUtil;
+import java.util.List;
 import mcp.mobius.waila.api.IBlockAccessor;
 import mcp.mobius.waila.api.IBlockComponentProvider;
 import mcp.mobius.waila.api.IClientRegistrar;
 import mcp.mobius.waila.api.ICommonRegistrar;
+import mcp.mobius.waila.api.IData;
 import mcp.mobius.waila.api.IDataProvider;
 import mcp.mobius.waila.api.IDataWriter;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.ITargetRedirector;
+import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.IWailaClientPlugin;
 import mcp.mobius.waila.api.IWailaCommonPlugin;
 import mcp.mobius.waila.api.data.EnergyData;
 import mcp.mobius.waila.api.data.FluidData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
@@ -49,6 +55,9 @@ public final class NTMWthitPlugin implements IWailaCommonPlugin, IWailaClientPlu
 
     @Override
     public void register(ICommonRegistrar registrar) {
+        registrar.dataType(
+                ReadoutData.TYPE,
+                ProbeReadouts.STREAM_CODEC.map(ReadoutData::new, ReadoutData::lines));
         registrar.blockData(Storage.INSTANCE, BlockEntity.class);
     }
 
@@ -56,7 +65,27 @@ public final class NTMWthitPlugin implements IWailaCommonPlugin, IWailaClientPlu
     public void register(IClientRegistrar registrar) {
         registrar.redirect(ToCore.INSTANCE, MultiblockCellBlock.class);
         registrar.redirect(ToCore.INSTANCE, MultiblockCoreBlock.class);
+        registrar.body(ReadoutBody.INSTANCE, BlockEntity.class);
         EnergyData.describe(NuclearTech.MOD_ID).unit("HE");
+    }
+
+    private record ReadoutData(List<Component> lines) implements IData {
+        static final IData.Type<ReadoutData> TYPE = IData.createType(RegistryUtil.id("readout"));
+
+        @Override
+        public IData.Type<ReadoutData> type() {
+            return TYPE;
+        }
+    }
+
+    private enum ReadoutBody implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            ReadoutData data = accessor.getData().get(ReadoutData.TYPE);
+            if (data != null) data.lines().forEach(tooltip::addLine);
+        }
     }
 
     private enum ToCore implements IBlockComponentProvider {
@@ -107,6 +136,8 @@ public final class NTMWthitPlugin implements IWailaCommonPlugin, IWailaClientPlu
                             result.add(fluids);
                         });
             }
+            List<Component> lines = ProbeReadouts.of(target);
+            if (!lines.isEmpty()) data.addImmediate(new ReadoutData(lines));
         }
     }
 }

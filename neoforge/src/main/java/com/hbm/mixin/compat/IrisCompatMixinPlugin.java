@@ -31,9 +31,16 @@ public final class IrisCompatMixinPlugin implements IMixinConfigPlugin {
                             .getClassLoader()
                             .getResource("net/irisshaders/iris/Iris.class")
                     != null;
+    private static final boolean EXPERIMENTAL =
+            IrisCompatMixinPlugin.class
+                            .getClassLoader()
+                            .getResource("net/irisshaders/iris/backend/RenderBackend.class")
+                    != null;
 
     @Override
     public boolean shouldApplyMixin(String target, String mixin) {
+        if (mixin.startsWith("com.hbm.mixin.compat.iris.experimental.")) return EXPERIMENTAL;
+        if (mixin.startsWith("com.hbm.mixin.compat.iris.stable.")) return IRIS && !EXPERIMENTAL;
         return IRIS;
     }
 

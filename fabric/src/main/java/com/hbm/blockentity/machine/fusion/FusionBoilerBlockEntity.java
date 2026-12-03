@@ -135,7 +135,9 @@ public final class FusionBoilerBlockEntity extends BlockEntity
             WorldSounds.machine(
                     level,
                     null,
-                    worldPosition,
+                    worldPosition.getX() + 0.5D,
+                    worldPosition.getY() + 2D,
+                    worldPosition.getZ() + 0.5D,
                     ModSounds.BOILER_GROAN.get(),
                     SoundSource.BLOCKS,
                     2.5F,
@@ -406,6 +408,7 @@ public final class FusionBoilerBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -634,5 +637,11 @@ public final class FusionBoilerBlockEntity extends BlockEntity
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

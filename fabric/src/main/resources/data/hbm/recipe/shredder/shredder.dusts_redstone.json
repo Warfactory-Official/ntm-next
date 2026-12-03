@@ -5,7 +5,7 @@
       "ingredient": "#c:dusts/redstone"
     }
   ],
-  "order": 60160,
+  "order": 61440,
   "output_items": [
     "hbm:dust"
   ]

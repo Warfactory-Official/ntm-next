@@ -20,7 +20,6 @@
 package com.hbm.fabric.client;
 
 import com.hbm.client.render.AssemblyMarkers;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -51,7 +50,5 @@ final class FabricAssemblyMarkers {
                                 context.submitNodeCollector(),
                                 context.levelState().cameraRenderState,
                                 Minecraft.getInstance().font));
-        ClientPlayConnectionEvents.DISCONNECT.register(
-                (listener, client) -> AssemblyMarkers.clear());
     }
 }

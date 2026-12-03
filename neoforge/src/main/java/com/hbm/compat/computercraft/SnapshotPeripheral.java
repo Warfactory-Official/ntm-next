@@ -19,6 +19,7 @@
 
 package com.hbm.compat.computercraft;
 
+import dan200.computercraft.api.lua.LuaException;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -42,6 +43,7 @@ public abstract class SnapshotPeripheral<BE extends BlockEntity> extends BlockEn
     private final long[] longs;
     private final Object[] refs;
     private int seq;
+    int refreshIndex;
 
     protected SnapshotPeripheral(BE machine, String type, int longs, int refs) {
         super(machine, type);
@@ -55,6 +57,23 @@ public abstract class SnapshotPeripheral<BE extends BlockEntity> extends BlockEn
     }
 
     protected abstract void capture(BE machine);
+
+    final void issue() {
+        refresh();
+        SnapshotRefresh.of(target).add(this);
+    }
+
+    @Override
+    public final void sever() {
+        SnapshotRefresh.of(target).remove(this);
+        super.sever();
+    }
+
+    @Override
+    public final void rearm(BlockEntity be) {
+        super.rearm(be);
+        SnapshotRefresh.of(be).add(this);
+    }
 
     final void refresh() {
         int s = seq;
@@ -100,7 +119,13 @@ public abstract class SnapshotPeripheral<BE extends BlockEntity> extends BlockEn
         return REFS.getOpaque(refs, slot);
     }
 
-    protected final Object[] read(Readout readout) {
+    protected final SnapshotPeripheral<BE> published() throws LuaException {
+        target();
+        return this;
+    }
+
+    protected final Object[] read(Readout readout) throws LuaException {
+        target();
         for (int spins = 0; ; spins++) {
             int s = (int) SEQ.getAcquire(this);
             if ((s & 1) == 0) {

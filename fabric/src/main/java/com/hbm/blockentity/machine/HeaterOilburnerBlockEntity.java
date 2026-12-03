@@ -42,6 +42,8 @@ import com.hbm.api.redstoneoverradio.RadioCommandParser;
 import com.hbm.api.redstoneoverradio.RadioControlHandler;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.api.tile.HeatHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.PollutingMachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
@@ -54,8 +56,10 @@ import com.hbm.inventory.fluid.trait.FlammableTrait;
 import com.hbm.inventory.fluid.trait.FluidReleaseType;
 import com.hbm.items.machine.FluidIdentifierItem;
 import com.hbm.packet.SyncUnitSchema;
+import com.hbm.util.NumberFormatter;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -83,7 +87,8 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
                 MenuProvider,
                 RadioValueProvider,
                 RadioControlHandler,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final String[] ROR =
             new String[] {
@@ -182,6 +187,16 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
     public void setHeatStored(int remaining) {
         hbm$syncSet$HeaterOilburnerBlockEntity$heatEnergy(remaining);
         markChanged();
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(
+                Readout.heat(
+                        Readout.heatUnits(
+                                NumberFormatter.formatGrouped(
+                                        Math.min(heatEnergy, MAX_HEAT_ENERGY)),
+                                NumberFormatter.formatGrouped(MAX_HEAT_ENERGY))));
     }
 
     public void toggleFromControl() {

@@ -37,8 +37,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.network.BaseConveyorBlock;
 import com.hbm.blocks.network.ConveyorBend;
 import com.hbm.blocks.network.ConveyorBendableBlock;
-import com.hbm.blocks.network.ConveyorChuteBlock;
-import com.hbm.blocks.network.ConveyorLiftBlock;
+import com.hbm.blocks.network.ConveyorNeighbors;
 import com.hbm.blocks.network.CraneBlock;
 import com.hbm.items.tool.ConveyorPlacer;
 import com.hbm.items.tool.ConveyorWandItem.ConveyorType;
@@ -162,25 +161,14 @@ public final class ConveyorRoute {
 
         if (state.hasProperty(ConveyorBendableBlock.BEND))
             state = state.setValue(ConveyorBendableBlock.BEND, bend);
-        build.place(pos, columnState(build, pos, state));
+        BlockGetter view = build instanceof LevelPlacer live ? live.level() : build;
+        build.place(pos, ConveyorNeighbors.columnState(view, pos, state));
         for (int dy = -1; dy <= 1; dy += 2) {
             BlockPos neighbor = pos.above(dy);
             BlockState before = build.getBlockState(neighbor);
-            BlockState after = columnState(build, neighbor, before);
+            BlockState after = ConveyorNeighbors.columnState(view, neighbor, before);
             if (after != before) build.place(neighbor, after);
         }
-    }
-
-    private static BlockState columnState(ConveyorPlacer build, BlockPos pos, BlockState state) {
-        BlockGetter view = build instanceof LevelPlacer live ? live.level() : build;
-        if (state.hasProperty(ConveyorLiftBlock.PART)) {
-            return state.setValue(ConveyorLiftBlock.PART, ConveyorLiftBlock.partAt(view, pos));
-        }
-        if (state.hasProperty(ConveyorChuteBlock.FEEDS_DOWN)) {
-            return state.setValue(
-                    ConveyorChuteBlock.FEEDS_DOWN, ConveyorChuteBlock.feedsOn(view, pos));
-        }
-        return state;
     }
 
     private static Block conveyorForDirection(ConveyorType type, Direction dir) {

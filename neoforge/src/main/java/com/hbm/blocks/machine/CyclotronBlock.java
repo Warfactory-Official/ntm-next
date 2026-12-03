@@ -60,7 +60,12 @@ public class CyclotronBlock extends MultiblockCoreBlock
                 held.consume(1, player);
                 be.setPlug(i);
                 level.playSound(
-                        null, core, ModSounds.UPGRADE_PLUG.get(), SoundSource.PLAYERS, 1.5F, 1.0F);
+                        null,
+                        hit.getBlockPos(),
+                        ModSounds.UPGRADE_PLUG.get(),
+                        SoundSource.PLAYERS,
+                        1.5F,
+                        1.0F);
                 return InteractionResult.SUCCESS;
             }
         }

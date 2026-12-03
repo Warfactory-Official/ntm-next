@@ -46,15 +46,14 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 public class UberConcreteBlock extends Block {
-
-    public static final IntegerProperty AGE = IntegerProperty.create("age", 0, 15);
-
     public static final MapCodec<UberConcreteBlock> CODEC = simpleCodec(UberConcreteBlock::new);
 
     @Override
-    protected MapCodec<UberConcreteBlock> codec() {
+    protected MapCodec<? extends UberConcreteBlock> codec() {
         return CODEC;
     }
+
+    public static final IntegerProperty AGE = IntegerProperty.create("age", 0, 15);
 
     public UberConcreteBlock(Properties properties) {
         super(properties);

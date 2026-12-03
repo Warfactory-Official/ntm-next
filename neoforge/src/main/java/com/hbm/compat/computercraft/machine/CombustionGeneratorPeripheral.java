@@ -26,6 +26,7 @@ import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.trait.CombustibleTrait;
 import com.hbm.items.PistonsItem;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class CombustionGeneratorPeripheral
@@ -67,32 +68,32 @@ public final class CombustionGeneratorPeripheral
     }
 
     @LuaFunction
-    public Object[] getFluid() {
+    public Object[] getFluid() throws LuaException {
         return read(s -> new Object[] {s.intAt(FUEL), s.intAt(FUEL_MAX)});
     }
 
     @LuaFunction("getType")
-    public Object[] fuelName() {
-        return new Object[] {refAt(FUEL_NAME)};
+    public Object[] fuelName() throws LuaException {
+        return new Object[] {published().refAt(FUEL_NAME)};
     }
 
     @LuaFunction
-    public Object[] getPower() {
-        return new Object[] {longAt(POWER)};
+    public Object[] getPower() throws LuaException {
+        return new Object[] {published().longAt(POWER)};
     }
 
     @LuaFunction
-    public Object[] getThrottle() {
-        return new Object[] {intAt(THROTTLE)};
+    public Object[] getThrottle() throws LuaException {
+        return new Object[] {published().intAt(THROTTLE)};
     }
 
     @LuaFunction
-    public Object[] getState() {
-        return new Object[] {booleanAt(ON)};
+    public Object[] getState() throws LuaException {
+        return new Object[] {published().booleanAt(ON)};
     }
 
     @LuaFunction
-    public Object[] getEfficiency() {
+    public Object[] getEfficiency() throws LuaException {
         return read(
                 s ->
                         s.booleanAt(RATED)
@@ -101,7 +102,7 @@ public final class CombustionGeneratorPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setThrottle(int throttle) {
+    public Object[] setThrottle(int throttle) throws LuaException {
         if (throttle < 0 || throttle > MAX_THROTTLE) {
             return new Object[] {false, "Throttle request outside of range 0-30"};
         }
@@ -114,16 +115,16 @@ public final class CombustionGeneratorPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public void start() {
+    public void start() throws LuaException {
         switchTo(true);
     }
 
     @LuaFunction(mainThread = true)
-    public void stop() {
+    public void stop() throws LuaException {
         switchTo(false);
     }
 
-    private void switchTo(boolean on) {
+    private void switchTo(boolean on) throws LuaException {
         var machine = machine();
         if (machine.isOn == on) return;
         machine.hbm$syncSet$CombustionEngineBlockEntity$isOn(on);
@@ -131,7 +132,7 @@ public final class CombustionGeneratorPeripheral
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         s.booleanAt(RATED)

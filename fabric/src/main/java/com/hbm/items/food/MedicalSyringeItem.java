@@ -205,7 +205,7 @@ public final class MedicalSyringeItem extends CustomLoreItem {
                 target.removeAllEffects();
                 consumeToInventory(player, stack);
                 VersatileConfig.applyPotionSickness(target, 5);
-                play(server, target);
+                play(server, player);
             }
             case STIMPAK -> {
                 target.heal(5F);
@@ -245,7 +245,7 @@ public final class MedicalSyringeItem extends CustomLoreItem {
             }
             case AWESOME -> {
                 consumeToInventory(player, stack);
-                play(server, target);
+                play(server, player);
                 awesome(target);
                 VersatileConfig.applyPotionSickness(target, 5);
             }
@@ -255,7 +255,7 @@ public final class MedicalSyringeItem extends CustomLoreItem {
                         server.damageSources().source(ModDamageTypes.EUTHANIZED, player),
                         POISON_DAMAGE);
                 consumeToInventory(player, stack);
-                play(server, target);
+                play(server, player);
             }
         }
     }

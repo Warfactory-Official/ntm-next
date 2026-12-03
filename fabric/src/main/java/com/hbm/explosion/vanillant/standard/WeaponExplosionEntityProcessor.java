@@ -20,10 +20,10 @@
 package com.hbm.explosion.vanillant.standard;
 
 import com.hbm.explosion.vanillant.ComposableExplosion;
+import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.ConfettiUtil;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.lib.ModifiedDamageSource;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -88,12 +88,8 @@ public class WeaponExplosionEntityProcessor extends MultiPointExplosionEntityPro
 
     protected final DamageSource classSource(ComposableExplosion blast) {
         if (sourcedFor != blast) {
-            var type =
-                    blast.level()
-                            .registryAccess()
-                            .lookupOrThrow(Registries.DAMAGE_TYPE)
-                            .getOrThrow(damageType);
-            classSource = new DamageSource(type, null, attribution(blast));
+            classSource =
+                    BulletConfig.getDamage(blast.level(), null, attribution(blast), damageType);
             piercingSource =
                     ModifiedDamageSource.of(
                             classSource, true, 0, pierceThreshold, pierceResistance);
@@ -103,7 +99,7 @@ public class WeaponExplosionEntityProcessor extends MultiPointExplosionEntityPro
     }
 
     @Override
-    protected @Nullable Entity attribution(ComposableExplosion blast) {
+    protected @Nullable LivingEntity attribution(ComposableExplosion blast) {
         return blast.getDirectSourceEntity() instanceof LivingEntity living ? living : null;
     }
 

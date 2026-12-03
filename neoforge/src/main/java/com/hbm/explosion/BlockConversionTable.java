@@ -89,6 +89,7 @@ public final class BlockConversionTable {
                     row(
                             s ->
                                     s.is(Blocks.GLASS)
+                                            || s.is(Blocks.TINTED_GLASS)
                                             || s.getBlock() instanceof StainedGlassBlock
                                             || s.is(BlockTags.DOORS)
                                             || s.is(BlockTags.LEAVES),

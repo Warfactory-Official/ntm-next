@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.storage;
 
 import com.hbm.blockentity.machine.storage.MassStorageBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.item.ItemStack;
 
@@ -52,27 +53,27 @@ public final class MassStoragePeripheral extends SnapshotPeripheral<MassStorageB
     }
 
     @LuaFunction
-    public Object[] getFill() {
-        return new Object[] {intAt(FILL)};
+    public Object[] getFill() throws LuaException {
+        return new Object[] {published().intAt(FILL)};
     }
 
     @LuaFunction
-    public Object[] getCapacity() {
-        return new Object[] {intAt(CAPACITY)};
+    public Object[] getCapacity() throws LuaException {
+        return new Object[] {published().intAt(CAPACITY)};
     }
 
     @LuaFunction("getType")
-    public Object[] storedType() {
-        return new Object[] {refAt(TYPE_NAME)};
+    public Object[] storedType() throws LuaException {
+        return new Object[] {published().refAt(TYPE_NAME)};
     }
 
     @LuaFunction
-    public Object[] getOutputMode() {
-        return new Object[] {booleanAt(OUTPUT)};
+    public Object[] getOutputMode() throws LuaException {
+        return new Object[] {published().booleanAt(OUTPUT)};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setOutputMode(boolean mode) {
+    public Object[] setOutputMode(boolean mode) throws LuaException {
         MassStorageBlockEntity machine = machine();
         machine.setOutput(mode);
         return new Object[] {};

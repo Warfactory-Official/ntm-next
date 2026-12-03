@@ -19,10 +19,9 @@
 
 package com.hbm.packet;
 
+import com.hbm.blockentity.TransitionWatch;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import java.util.IdentityHashMap;
-import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -33,10 +32,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
 public final class BeSyncTable {
-    private static final Map<ServerLevel, Long2ObjectOpenHashMap<Long2ObjectOpenHashMap<Entry>>>
-            TABLE = new IdentityHashMap<>();
+    private final Long2ObjectOpenHashMap<Long2ObjectOpenHashMap<Entry>> chunks =
+            new Long2ObjectOpenHashMap<>();
 
-    private BeSyncTable() {}
+    public BeSyncTable() {}
 
     public static void refresh(
             SyncUnitState.Snapshot publication,
@@ -74,14 +73,15 @@ public final class BeSyncTable {
         long chunkKey =
                 ChunkPos.pack(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
         var positions =
-                TABLE.computeIfAbsent(level, ignored -> new Long2ObjectOpenHashMap<>())
-                        .computeIfAbsent(chunkKey, ignored -> new Long2ObjectOpenHashMap<>());
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$beSync()
+                        .chunks
+                        .computeIfAbsent(
+                                chunkKey,
+                                _ -> new Long2ObjectOpenHashMap<>());
         long key = BlockPos.asLong(x, y, z);
         Entry entry = positions.get(key);
-        if (entry == null) {
-            entry = new Entry();
-            positions.put(key, entry);
-        }
+        if (entry == null) entry = file(level, positions, key);
         if (entry.publication != publication) {
             publication.retain();
             if (entry.publication != null) entry.publication.release();
@@ -93,8 +93,6 @@ public final class BeSyncTable {
         entry.z = targetZ;
         entry.rangeSq = range * range;
         entry.audience = audience;
-        entry.position = key;
-        entry.level = level;
         entry.blockEntityType = blockEntityType;
         entry.inScope.clear();
         var players =
@@ -110,24 +108,35 @@ public final class BeSyncTable {
         BlockPos pos = owner.getBlockPos();
         long chunkKey = ChunkPos.containing(pos).pack();
         var positions =
-                TABLE.computeIfAbsent(level, ignored -> new Long2ObjectOpenHashMap<>())
-                        .computeIfAbsent(chunkKey, ignored -> new Long2ObjectOpenHashMap<>());
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$beSync()
+                        .chunks
+                        .computeIfAbsent(
+                                chunkKey,
+                                _ -> new Long2ObjectOpenHashMap<>());
         Entry entry = positions.get(pos.asLong());
         if (entry == null) {
-            entry = new Entry();
+            entry = file(level, positions, pos.asLong());
             entry.x = pos.getX() + 0.5;
             entry.y = pos.getY() + 0.5;
             entry.z = pos.getZ() + 0.5;
             entry.rangeSq = (double) range * range;
-            entry.level = level;
-            entry.position = pos.asLong();
-            positions.put(pos.asLong(), entry);
         }
         entry.audience = owner instanceof SyncAudience audience ? audience : null;
         entry.blob = blob;
         entry.blobOwner = owner;
         var players = ChunkTrackerIndex.players(level, pos.getX() >> 4, pos.getZ() >> 4);
         for (int i = 0; i < players.size(); i++) heal(entry, players.get(i));
+    }
+
+    private static Entry file(
+            ServerLevel level, Long2ObjectOpenHashMap<Entry> positions, long key) {
+        Entry entry = new Entry(level, key);
+        positions.put(key, entry);
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$transitions()
+                .watch(key, entry);
+        return entry;
     }
 
     public static void admit(BlockEntity owner, ServerPlayer player) {
@@ -141,8 +150,8 @@ public final class BeSyncTable {
     }
 
     public static void evict(ServerLevel level, BlockPos pos, BlockEntity owner) {
-        var chunks = TABLE.get(level);
-        if (chunks == null) return;
+        var chunks =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$beSync().chunks;
         long chunkKey = ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4);
         var positions = chunks.get(chunkKey);
         if (positions == null) return;
@@ -159,9 +168,13 @@ public final class BeSyncTable {
             entry.blobOwner = null;
             entry.blob = null;
         }
-        if (entry.unitOwner == null && entry.blobOwner == null) positions.remove(pos.asLong());
+        if (entry.unitOwner == null && entry.blobOwner == null) {
+            positions.remove(pos.asLong());
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$transitions()
+                    .unwatch(entry.position, entry);
+        }
         if (positions.isEmpty()) chunks.remove(chunkKey);
-        if (chunks.isEmpty()) TABLE.remove(level);
     }
 
     public static void pump() {
@@ -184,47 +197,26 @@ public final class BeSyncTable {
         var positions = positions(level, chunkKey);
         if (positions == null) return;
         if (empty) {
+            TransitionWatch watch =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$transitions();
             for (Entry entry : positions.values()) {
                 if (entry.publication != null) entry.publication.release();
+                watch.unwatch(entry.position, entry);
             }
-            var chunks = TABLE.get(level);
-            chunks.remove(chunkKey);
-            if (chunks.isEmpty()) TABLE.remove(level);
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$beSync()
+                    .chunks
+                    .remove(chunkKey);
         } else {
             for (Entry entry : positions.values()) entry.inScope.remove(player.getUUID());
         }
     }
 
     private static Long2ObjectOpenHashMap<Entry> positions(ServerLevel level, long chunkKey) {
-        var chunks = TABLE.get(level);
-        return chunks == null ? null : chunks.get(chunkKey);
-    }
-
-    public static void forget(UUID player) {
-        for (var chunks : TABLE.values()) {
-            for (var positions : chunks.values()) {
-                for (Entry entry : positions.values()) entry.inScope.remove(player);
-            }
-        }
-    }
-
-    public static void forgetIn(ServerLevel level, UUID player) {
-        var chunks = TABLE.get(level);
-        if (chunks == null) return;
-        for (var positions : chunks.values()) {
-            for (Entry entry : positions.values()) entry.inScope.remove(player);
-        }
-    }
-
-    public static void clear() {
-        for (var chunks : TABLE.values()) {
-            for (var positions : chunks.values()) {
-                for (Entry entry : positions.values()) {
-                    if (entry.publication != null) entry.publication.release();
-                }
-            }
-        }
-        TABLE.clear();
+        return ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$beSync()
+                .chunks
+                .get(chunkKey);
     }
 
     private static void heal(Entry entry, ServerPlayer player) {
@@ -245,16 +237,28 @@ public final class BeSyncTable {
         if (entry.blob != null) entry.blob.enqueue(entry.level, player);
     }
 
-    private static final class Entry {
+    private static final class Entry implements TransitionWatch.Watcher {
         final ObjectOpenHashSet<UUID> inScope = new ObjectOpenHashSet<>(4);
+        final ServerLevel level;
+        final long position;
         double x, y, z, rangeSq;
         SyncAudience audience;
-        long position;
-        ServerLevel level;
         int blockEntityType;
         SyncUnitState.Snapshot publication;
         SyncBlob blob;
         BlockEntity unitOwner;
         BlockEntity blobOwner;
+
+        Entry(ServerLevel level, long position) {
+            this.level = level;
+            this.position = position;
+        }
+
+        @Override
+        public void gone(BlockEntity be, boolean expired) {
+            if (expired) return;
+            audience = null;
+            blob = null;
+        }
     }
 }

@@ -23,6 +23,7 @@ import com.hbm.blocks.machine.rbmk.RBMKBlock;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -53,14 +54,11 @@ public class RBMKLidItem extends Item {
         if (RBMKBlock.lidOf(coreState).present()) return InteractionResult.PASS;
 
         if (level instanceof ServerLevel server) {
-            SoundType sound = lid == RBMKBlock.Lid.GLASS ? SoundType.GLASS : SoundType.STONE;
-            level.playSound(
-                    null,
-                    core,
-                    sound.getPlaceSound(),
-                    SoundSource.BLOCKS,
-                    (sound.getVolume() + 1.0F) / 2.0F,
-                    sound.getPitch() * 0.8F);
+            SoundEvent sound =
+                    lid == RBMKBlock.Lid.GLASS
+                            ? SoundType.GLASS.getStepSound()
+                            : SoundType.STONE.getPlaceSound();
+            level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 0.8F);
             rbmk.writeLid(server, core, coreState, lid);
             ctx.getItemInHand().consume(1, ctx.getPlayer());
         }

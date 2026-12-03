@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.network;
 
 import com.hbm.blockentity.network.PipeGaugeBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class PipeGaugePeripheral extends SnapshotPeripheral<PipeGaugeBlockEntity> {
@@ -47,17 +48,17 @@ public final class PipeGaugePeripheral extends SnapshotPeripheral<PipeGaugeBlock
     }
 
     @LuaFunction
-    public Object[] getTransfer() {
+    public Object[] getTransfer() throws LuaException {
         return read(s -> new Object[] {s.longAt(DELTA_TICK), s.longAt(DELTA_SECOND)});
     }
 
     @LuaFunction
-    public Object[] getFluid() {
-        return new Object[] {refAt(FLUID)};
+    public Object[] getFluid() throws LuaException {
+        return new Object[] {published().refAt(FLUID)};
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {

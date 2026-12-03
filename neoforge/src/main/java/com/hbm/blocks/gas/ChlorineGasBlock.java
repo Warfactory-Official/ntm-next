@@ -56,13 +56,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ChlorineGasBlock extends GasBlock {
     public static final MapCodec<ChlorineGasBlock> CODEC = simpleCodec(ChlorineGasBlock::new);
 
-    public ChlorineGasBlock(BlockBehaviour.Properties props) {
-        super(props);
-    }
-
     @Override
     protected MapCodec<? extends ChlorineGasBlock> codec() {
         return CODEC;
+    }
+
+    public ChlorineGasBlock(BlockBehaviour.Properties props) {
+        super(props);
     }
 
     @Override

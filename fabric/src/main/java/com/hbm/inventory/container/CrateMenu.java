@@ -30,6 +30,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.ShulkerBoxSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jspecify.annotations.Nullable;
 
 public class CrateMenu extends NtmContainerMenu {
 
@@ -54,7 +56,23 @@ public class CrateMenu extends NtmContainerMenu {
             Inventory playerInv,
             CrateType type,
             Container container) {
-        super(menuType, containerId, container);
+        this(
+                menuType,
+                containerId,
+                playerInv,
+                type,
+                container,
+                container instanceof BlockEntity be ? be : null);
+    }
+
+    protected CrateMenu(
+            MenuType<?> menuType,
+            int containerId,
+            Inventory playerInv,
+            CrateType type,
+            Container container,
+            @Nullable BlockEntity issuer) {
+        super(menuType, containerId, container, issuer);
         checkContainerSize(container, type.slots);
         this.type = type;
 

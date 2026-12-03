@@ -37,6 +37,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.animal.feline.Ocelot;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.phys.AABB;
@@ -81,7 +82,7 @@ public final class TeslaDischarge {
                                 y + radius,
                                 z + radius),
                         EntitySelector.NO_SPECTATORS);
-        var shock = level.damageSources().source(ModDamageTypes.ELECTRIC, null);
+        var shock = level.damageSources().source(ModDamageTypes.ELECTRICITY);
         int population = candidates.size();
         var batch = new LineOfSight.Batch(level, new SectionAccess.LoadingReader(level));
         batch.reset(x, y, z);
@@ -89,7 +90,10 @@ public final class TeslaDischarge {
         for (int i = 0; i < population; i++) {
             var target = candidates.get(i);
             slots[i] =
-                    target == source || target instanceof Ocelot || outside(target, x, y, z, radius)
+                    target == source
+                                    || target instanceof Ocelot
+                                    || target instanceof Cat
+                                    || outside(target, x, y, z, radius)
                             ? -1
                             : batch.add(
                                     target.getX(),
@@ -99,8 +103,10 @@ public final class TeslaDischarge {
         }
         for (int i = 0; i < population; i++) {
             var target = candidates.get(i);
-            if (target == source || target instanceof Ocelot || outside(target, x, y, z, radius))
-                continue;
+            if (target == source
+                    || target instanceof Ocelot
+                    || target instanceof Cat
+                    || outside(target, x, y, z, radius)) continue;
             double tx = target.getX();
             double ty = centreY(target);
             double tz = target.getZ();

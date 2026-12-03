@@ -1,0 +1,263 @@
+#include "hbm:torex/state.glsl"
+#include "hbm:torex/math.glsl"
+
+layout(local_size_x = 128) in;
+
+void torexColour(inout TorexCloudlet cloud);
+void torexPrepareTick();
+void torexUpdateCloud(uint slot);
+void torexFinishTick();
+
+#ifndef TOREX_CUSTOM_COLOUR
+void torexColour(inout TorexCloudlet cloud) {
+    cloud.previousRed = cloud.red;
+    cloud.previousGreen = cloud.green;
+    cloud.previousBlue = cloud.blue;
+    precise double dx = parameters.blastX - cloud.x;
+    precise double dy = parameters.blastY + control.coreHeight - cloud.y;
+    precise double dz = parameters.blastZ - cloud.z;
+    precise double square = dx * dx + dy * dy + dz * dz;
+    square /= cloud.kind == TOREX_SHOCK ? control.heat * 3.0LF : control.heat;
+    precise double intensity = 2.0LF / max(square, 1.0LF);
+    if (parameters.type == 0) {
+        cloud.red = 0.1LF + (2.5LF - 0.1LF) * intensity;
+        cloud.green = 0.075LF + (1.3LF - 0.075LF) * intensity;
+        cloud.blue = 0.05LF + (0.4LF - 0.05LF) * intensity;
+    } else {
+        cloud.red = 0.1LF + (1.0LF - 0.1LF) * intensity;
+        cloud.green = 0.1LF + (2.0LF - 0.1LF) * intensity;
+        cloud.blue = 0.1LF + (0.5LF - 0.1LF) * intensity;
+    }
+}
+#endif
+
+void torexSpawn(double x, double y, double z, float angle, int lifetime, uint kind,
+        float startingScale, float growingScale, double motionMultiplier) {
+    uint slot;
+    if (control.freeCount != 0u) {
+        control.freeCount--;
+        slot = auxiliary[TOREX_FREE_OFFSET + control.freeCount];
+    } else {
+        slot = control.nextUnused++;
+    }
+    TorexCloudlet cloud;
+    cloud.x = x;
+    cloud.y = y;
+    cloud.z = z;
+    cloud.previousX = 0.0LF;
+    cloud.previousY = 0.0LF;
+    cloud.previousZ = 0.0LF;
+    cloud.red = 0.0LF;
+    cloud.green = 0.0LF;
+    cloud.blue = 0.0LF;
+    cloud.previousRed = 0.0LF;
+    cloud.previousGreen = 0.0LF;
+    cloud.previousBlue = 0.0LF;
+    cloud.motionMultiplier = motionMultiplier;
+    cloud.angle = angle;
+    precise float rangeModifier = 0.3 + torexNextFloat() * 0.7;
+    precise float colorModifier = 0.8 + torexNextFloat() * 0.2;
+    cloud.rangeModifier = rangeModifier;
+    cloud.colorModifier = colorModifier;
+    cloud.startingScale = startingScale;
+    cloud.growingScale = growingScale;
+    cloud.lifetime = uint(lifetime);
+    cloud.age = 0u;
+    cloud.kind = kind;
+    cloud.alive = 1u;
+    cloud.reserved = 0u;
+    torexColour(cloud);
+    clouds[slot] = cloud;
+    order[control.count++] = slot;
+}
+
+void torexSpawnCondensation(int height, int spreadAngle) {
+    int age = int(flw_tick);
+    if (abs(double(height) - parameters.blastY) >= double(age)) return;
+    precise float outerFloat = 5.0 * parameters.humidity * 80.0;
+    int outer = int(double(outerFloat) / double(spreadAngle));
+    for (int i = 0; i < outer; i++) {
+        for (int j = 1; j < spreadAngle; j++) {
+            if (control.count >= 18680u) return;
+            float angle = float(TOREX_PI * 2.0LF * torexNextDouble());
+            precise float spread = parameters.humidity * parameters.humidity * 90.0 * float(j);
+            precise double degrees = double(spread) * (0.1LF * torexNextDouble() - 0.05LF);
+            precise double rotation = torexAcos((double(height) - parameters.blastY) / double(age))
+                    + degrees * 0.017453292519943295LF;
+            float rotationFloat = float(rotation);
+            precise double x = double(age) * double(torexSin(double(rotationFloat)));
+            precise double y = double(age) * double(torexCos(double(rotationFloat)));
+            precise double rotatedX = x * double(torexCos(double(angle)));
+            precise double rotatedZ = -x * double(torexSin(double(angle)));
+            int lifetime = int(double(20 + age / 10) * (1.0LF + torexNextDouble() * 0.1LF));
+            float scale = float(1.5LF * parameters.scale);
+            torexSpawn(parameters.blastX + rotatedX, parameters.blastY + y,
+                    parameters.blastZ + rotatedZ, angle, lifetime, TOREX_CONDENSATION,
+                    3.0 * scale, 4.0 * scale, 1.0LF);
+        }
+    }
+}
+
+#ifndef TOREX_CUSTOM_PREPARE
+void torexPrepareTick() {
+    int age = int(flw_tick);
+    double scale = parameters.scale;
+    if (control.lastSpawnY == -1.0LF) control.lastSpawnY = parameters.blastY - 3.0LF;
+    int target = max(torexSurface(int(floor(parameters.blastX)), int(floor(parameters.blastZ))) - 3, 1);
+    double difference = double(target) - control.lastSpawnY;
+    if (abs(difference) < 0.5LF) control.lastSpawnY = double(target);
+    else control.lastSpawnY += 0.5LF * sign(difference);
+
+    precise double range = (control.torusWidth - control.rollerSize) * 0.5LF;
+    double speed = torexSimulationSpeed();
+    int lifetime = min(age * age + 200, parameters.maxAge - age + 200);
+    int available = max(0, 20000 - int(control.count));
+    double desired = ceil(10.0LF * speed * speed * min(1.0LF, 1200.0LF / double(lifetime)));
+    int births = int(0.6LF * min(double(available), desired));
+    for (int i = 0; i < births; i++) {
+        precise double x = parameters.blastX + torexNextGaussian() * range;
+        precise double z = parameters.blastZ + torexNextGaussian() * range;
+        float angle = float(torexNextDouble() * 2.0LF * TOREX_PI);
+        float start = float(sqrt(scale) * 3.0LF + double(age) * 0.0025LF * scale);
+        float grow = float(sqrt(scale) * 3.0LF + double(age) * 0.0025LF * 6.0LF * 1.5LF * scale);
+        torexSpawn(x, control.lastSpawnY, z, angle, lifetime, TOREX_STANDARD, start, grow, 1.0LF);
+    }
+    if (age < 150) {
+        int births = min(age * 2, 100);
+        int shockLife = max(400 - age * 20, 50);
+        for (int i = 0; i < births; i++) {
+            precise double radius = (double(age) + torexNextDouble() * 2.0LF) * 1.5LF;
+            float rotation = float(TOREX_PI * 2.0LF * torexNextDouble());
+            precise double x = radius * double(torexCos(double(rotation)));
+            precise double z = -radius * double(torexSin(double(rotation)));
+            int height = torexSurface(int(x + parameters.blastX) + 1, int(z + parameters.blastZ));
+            torexSpawn(x + parameters.blastX, double(height), z + parameters.blastZ,
+                    rotation, shockLife, TOREX_SHOCK, float(scale) * 5.0,
+                    float(scale) * 2.0, clamp(0.25LF * double(age) - 5.0LF, 0.0LF, 1.0LF));
+        }
+    }
+    if (age < 200) {
+        lifetime = int(double(lifetime) * scale);
+        for (int i = 0; i < 2; i++) {
+            float angle = float(torexNextDouble() * 2.0LF * TOREX_PI);
+            float start = float(sqrt(scale) * 1.5LF + double(age) * 0.0015LF * scale);
+            float grow = float(sqrt(scale) * 1.5LF + double(age) * 0.0015LF * 6.0LF * 1.5LF * scale);
+            torexSpawn(parameters.blastX, parameters.blastY + control.coreHeight, parameters.blastZ,
+                    angle, lifetime, TOREX_RING, start, grow, 1.0LF);
+        }
+    }
+    if (parameters.humidity > 0.0LF && age < 220) {
+        torexSpawnCondensation(130, 4);
+        torexSpawnCondensation(170, 2);
+    }
+
+    uint retained = 0u;
+    for (uint rank = 0u; rank < control.count; rank++) {
+        uint slot = order[rank];
+        if (clouds[slot].alive == 2u) {
+            clouds[slot].alive = 0u;
+            auxiliary[TOREX_FREE_OFFSET + control.freeCount++] = slot;
+        } else {
+            order[retained++] = slot;
+        }
+    }
+    control.count = retained;
+}
+#endif
+
+dvec3 torexNormalized(dvec3 vector, double speed) {
+    precise double square = vector.x * vector.x + vector.y * vector.y + vector.z * vector.z;
+    if (square < 1.0e-8LF) return dvec3(0.0LF);
+    precise double factor = speed / sqrt(square);
+    return dvec3(vector.x * factor, vector.y * factor, vector.z * factor);
+}
+
+dvec3 torexSwirl(TorexCloudlet cloud, double radialX, bool ring) {
+    if (radialX > parameters.blastX + control.torusWidth * 2.0LF) return dvec3(0.0LF);
+    double torusX = parameters.blastX + control.torusWidth;
+    double torusY = parameters.blastY + control.coreHeight * (ring ? 0.5LF : 1.0LF);
+    double dx = torusX - radialX;
+    double dy = torusY - cloud.y;
+    double roller = control.rollerSize * double(cloud.rangeModifier);
+    if (ring) roller *= 0.25LF;
+    precise double distance = sqrt(dx * dx + dy * dy) / roller - 1.0LF;
+    precise double functionValue = 1.0LF - torexExp(-distance);
+    float angle = float(functionValue * TOREX_PI * 0.5LF);
+    double x = -dx / distance;
+    double y = -dy / distance;
+    float sine = torexSin(double(angle));
+    float cosine = torexCos(double(angle));
+    precise double rotatedX = x * double(cosine) + y * double(sine);
+    precise double rotatedY = y * double(cosine) - x * double(sine);
+    dvec3 motion = torexNormalized(dvec3(torusX + rotatedX - radialX,
+            torusY + rotatedY - cloud.y, 0.0LF), ring ? 0.25LF : 0.5LF);
+    float cloudCosine = torexCos(double(cloud.angle));
+    float cloudSine = torexSin(double(cloud.angle));
+    return dvec3(motion.x * double(cloudCosine) + motion.z * double(cloudSine), motion.y,
+            motion.z * double(cloudCosine) - motion.x * double(cloudSine));
+}
+
+#ifndef TOREX_CUSTOM_UPDATE
+void torexUpdateCloud(uint slot) {
+    TorexCloudlet cloud = clouds[slot];
+    if (cloud.alive == 0u) return;
+    cloud.age++;
+    if (cloud.age > cloud.lifetime) cloud.alive = 2u;
+    cloud.previousX = cloud.x;
+    cloud.previousY = cloud.y;
+    cloud.previousZ = cloud.z;
+    precise double dx = parameters.blastX - cloud.x;
+    precise double dz = parameters.blastZ - cloud.z;
+    precise double radialX = parameters.blastX + sqrt(dx * dx + dz * dz);
+    dvec3 motion;
+    if (cloud.kind == TOREX_STANDARD) {
+        dvec3 convection = torexSwirl(cloud, radialX, false);
+        double scale = clamp(1.0LF - (radialX - (parameters.blastX + control.torusWidth)), 0.0LF, 1.0LF) * 0.625LF;
+        dvec3 lift = torexNormalized(dvec3(parameters.blastX - cloud.x,
+                (parameters.blastY + control.convectionHeight) - cloud.y,
+                parameters.blastZ - cloud.z), scale);
+        double factor = clamp((cloud.y - parameters.blastY) / control.coreHeight, 0.0LF, 1.0LF);
+        double inverseFactor = 1.0LF - factor;
+        motion = dvec3(convection.x * factor + lift.x * inverseFactor,
+                convection.y * factor + lift.y * inverseFactor,
+                convection.z * factor + lift.z * inverseFactor);
+    } else if (cloud.kind == TOREX_RING) {
+        motion = torexSwirl(cloud, radialX, true);
+    } else {
+        double scale = parameters.scale * (cloud.kind == TOREX_CONDENSATION ? 0.125LF : 0.25LF);
+        motion = torexNormalized(dvec3(cloud.x - parameters.blastX, 0.0LF,
+                cloud.z - parameters.blastZ), scale);
+    }
+    precise double multiplier = cloud.motionMultiplier * torexSimulationSpeed();
+    precise double x = cloud.x + motion.x * multiplier;
+    precise double y = cloud.y + motion.y * multiplier;
+    precise double z = cloud.z + motion.z * multiplier;
+    cloud.x = x;
+    cloud.y = y;
+    cloud.z = z;
+    torexColour(cloud);
+    clouds[slot] = cloud;
+}
+#endif
+
+#ifndef TOREX_CUSTOM_FINISH
+void torexFinishTick() {
+    control.coreHeight += 0.15LF;
+    control.torusWidth += 0.05LF;
+    control.rollerSize = control.torusWidth * 0.35LF;
+    control.convectionHeight = control.coreHeight + control.rollerSize;
+    int maxHeat = int(50.0LF * parameters.scale * parameters.scale);
+    control.heat = double(maxHeat) - torexPowPositive(
+            double(maxHeat * int(flw_tick)) / double(parameters.maxAge), 0.6LF);
+    control.tick = flw_tick;
+}
+#endif
+
+void main() {
+    uint slot = gl_GlobalInvocationID.x;
+    if (flw_phase == 0u) {
+        if (slot == 0u) torexPrepareTick();
+    } else if (flw_phase == 1u) {
+        if (slot < control.nextUnused) torexUpdateCloud(slot);
+    } else if (slot == 0u) torexFinishTick();
+}

@@ -216,7 +216,7 @@ public class RBMKKeyPadBlockEntity extends BlockEntity
                     pos.getX() + 0.5D,
                     pos.getY() + 0.5D,
                     pos.getZ() + 0.5D,
-                    SoundEvents.UI_BUTTON_CLICK,
+                    SoundEvents.LEVER_CLICK,
                     SoundSource.BLOCKS,
                     1F,
                     isPressed ? 1F : 0.75F);
@@ -621,6 +621,7 @@ public class RBMKKeyPadBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -849,5 +850,11 @@ public class RBMKKeyPadBlockEntity extends BlockEntity
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

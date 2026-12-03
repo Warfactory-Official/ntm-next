@@ -36,6 +36,8 @@ package com.hbm.blockentity.processing;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.SoundEmitter;
@@ -77,7 +79,8 @@ public class CentrifugeBlockEntity extends MachineBlockEntity
                 SoundEmitter,
                 MenuProvider,
                 UpgradeInfoProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
     public static final int SLOT_COUNT = 8;
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_BATTERY = 1;
@@ -159,6 +162,15 @@ public class CentrifugeBlockEntity extends MachineBlockEntity
         }
         if (!isProgressing) progress = 0;
         if (power != previousPower || progress != previousProgress) setChanged();
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(progress > 0));
+        lines.accept(
+                Readout.progress(
+                        Readout.percent(
+                                progress * 100D / MachineData.CENTRIFUGE_PROCESS_TIME.get())));
     }
 
     @Override

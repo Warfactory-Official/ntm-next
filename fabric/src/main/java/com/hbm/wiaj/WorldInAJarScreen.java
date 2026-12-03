@@ -34,12 +34,10 @@
 package com.hbm.wiaj;
 
 import com.hbm.client.Keybinds;
-import com.hbm.client.gui.GUIElements;
 import com.hbm.util.RegistryUtil;
 import com.hbm.wiaj.actors.ActorFancyPanel;
 import com.hbm.wiaj.actors.JarActor;
 import com.hbm.wiaj.cannery.CanneryBase;
-import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -117,14 +115,7 @@ public final class WorldInAJarScreen extends Screen {
         if (Keybinds.DIAGNOSTICS.isDown()) {
             Component cursor =
                     Component.literal((mouseX - width / 2) + " / " + (mouseY - height / 2));
-            GUIElements.drawStackText(
-                    graphics,
-                    font,
-                    List.<Object[]>of(new Object[] {cursor}),
-                    mouseX,
-                    mouseY,
-                    width,
-                    height);
+            graphics.setTooltipForNextFrame(font, cursor, mouseX, mouseY);
         }
 
         int playX = width / 2 - 12;

@@ -20,10 +20,13 @@
 package com.hbm.blockentity.machine;
 
 import com.hbm.api.fluidmk2.PlainFluidReceiver;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.BlockMenus;
 import com.hbm.inventory.container.SILEXMenu;
+import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
@@ -31,6 +34,7 @@ import com.hbm.inventory.recipes.SILEXRecipe;
 import com.hbm.inventory.recipes.SILEXRecipes;
 import com.hbm.items.machine.EnumWavelengths;
 import com.hbm.packet.SyncUnitSchema;
+import com.hbm.util.NumberFormatter;
 import com.hbm.util.WeightedRandomObject;
 import io.netty.buffer.ByteBuf;
 import java.util.function.Consumer;
@@ -50,7 +54,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public final class SilexBlockEntity extends MachineBlockEntity
-        implements PlainFluidReceiver, FluidTankAccess, MenuProvider, SyncUnitSchema {
+        implements PlainFluidReceiver,
+                FluidTankAccess,
+                MenuProvider,
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final int SLOT_COUNT = 11;
     public static final int SLOT_INPUT = 0;
@@ -136,6 +144,22 @@ public final class SilexBlockEntity extends MachineBlockEntity
 
     public int batchScaled(int size) {
         return batchAmount * size / CAPACITY;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(completion > 0));
+        if (batchFluid == null && batchItem.isEmpty()) return;
+        var name =
+                batchFluid != null
+                        ? NTMFluidProperties.getDisplayName(batchFluid)
+                        : batchItem.getHoverName();
+        lines.accept(
+                Component.translatable(
+                        "overlay.hbm.tank_spaced_unit",
+                        name,
+                        NumberFormatter.formatGrouped(batchAmount),
+                        NumberFormatter.formatGrouped(CAPACITY)));
     }
 
     @Override

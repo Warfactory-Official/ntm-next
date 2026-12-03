@@ -37,9 +37,15 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 public final class PlatemetalBlock extends Block {
+    public static final MapCodec<PlatemetalBlock> CODEC = simpleCodec(PlatemetalBlock::new);
+
+    @Override
+    protected MapCodec<? extends PlatemetalBlock> codec() {
+        return CODEC;
+    }
+
     public static final EnumProperty<Variant> VARIANT =
             EnumProperty.create("variant", Variant.class);
-    public static final MapCodec<PlatemetalBlock> CODEC = simpleCodec(PlatemetalBlock::new);
 
     public PlatemetalBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -72,11 +78,6 @@ public final class PlatemetalBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(VARIANT);
-    }
-
-    @Override
-    protected MapCodec<PlatemetalBlock> codec() {
-        return CODEC;
     }
 
     public enum Variant implements StringRepresentable {

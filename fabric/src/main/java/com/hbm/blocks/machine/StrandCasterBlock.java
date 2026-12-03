@@ -97,7 +97,12 @@ public class StrandCasterBlock extends MultiblockCoreBlock
                 caster.inventory.set(ContinuousCaster.SLOT_MOLD, held.copyWithCount(1));
                 held.consume(1, player);
                 level.playSound(
-                        null, core, ModSounds.UPGRADE_PLUG.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                        null,
+                        hit.getBlockPos(),
+                        ModSounds.UPGRADE_PLUG.get(),
+                        SoundSource.PLAYERS,
+                        1.0F,
+                        1.0F);
                 caster.setChanged();
             }
             return InteractionResult.SUCCESS;

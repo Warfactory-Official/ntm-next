@@ -43,6 +43,7 @@ import com.hbm.platform.ServerEvents;
 import com.hbm.registration.OverridePoint;
 import com.hbm.saveddata.TomSaveData;
 import com.hbm.util.ChunkUtil;
+import com.hbm.util.Frame;
 import com.hbm.util.RegistryUtil;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -84,7 +85,7 @@ public final class ImpactWorldHandler {
     private static final float SETTLE = 1F / 14400000F;
     private static final float COOL = 1F / 24000F;
 
-    private static final List<LevelChunk> LOADED = new ArrayList<>();
+    @Frame private static final List<LevelChunk> LOADED = new ArrayList<>();
     private static final Map<UUID, Snapshot> SENT = new HashMap<>();
 
     private ImpactWorldHandler() {}

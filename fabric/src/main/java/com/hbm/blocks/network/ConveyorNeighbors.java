@@ -37,6 +37,17 @@ public final class ConveyorNeighbors {
         return NtmContracts.CONVEYOR_BELT.type().isInstance(blockAt(view, pos));
     }
 
+    public static BlockState columnState(BlockGetter view, BlockPos pos, BlockState state) {
+        if (state.hasProperty(ConveyorLiftBlock.PART)) {
+            return state.setValue(ConveyorLiftBlock.PART, ConveyorLiftBlock.partAt(view, pos));
+        }
+        if (state.hasProperty(ConveyorChuteBlock.FEEDS_DOWN)) {
+            return state.setValue(
+                    ConveyorChuteBlock.FEEDS_DOWN, ConveyorChuteBlock.feedsOn(view, pos));
+        }
+        return state;
+    }
+
     public static boolean receiverAt(BlockGetter view, BlockPos pos) {
         return isReceiver(blockAt(view, pos));
     }

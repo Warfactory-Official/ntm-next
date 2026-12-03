@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.albion;
 
 import com.hbm.blockentity.machine.albion.CooledAcceleratorBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.item.ItemStack;
 
@@ -67,12 +68,12 @@ public abstract class CooledPeripheral<BE extends CooledAcceleratorBlockEntity>
     }
 
     @LuaFunction
-    public final Object[] getEnergyInfo() {
+    public final Object[] getEnergyInfo() throws LuaException {
         return read(s -> new Object[] {s.longAt(POWER), s.longAt(MAX_POWER)});
     }
 
     @LuaFunction
-    public final Object[] getCoolant() {
+    public final Object[] getCoolant() throws LuaException {
         return read(
                 s ->
                         new Object[] {

@@ -50,14 +50,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class HazardBlock extends Block {
-    private @Nullable ExtDisplayEffect displayEffect;
-
     public static final MapCodec<HazardBlock> CODEC = simpleCodec(HazardBlock::new);
 
     @Override
     protected MapCodec<? extends HazardBlock> codec() {
         return CODEC;
     }
+
+    private @Nullable ExtDisplayEffect displayEffect;
 
     public HazardBlock(BlockBehaviour.Properties properties) {
         super(properties);

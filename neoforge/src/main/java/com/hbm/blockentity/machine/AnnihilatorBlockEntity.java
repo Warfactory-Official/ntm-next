@@ -21,6 +21,7 @@ package com.hbm.blockentity.machine;
 
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.blockentity.MachineBlockEntity;
+import com.hbm.blockentity.MachineSoundProvider;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.handler.radiation.RadiationSystemNT;
@@ -62,7 +63,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public class AnnihilatorBlockEntity extends MachineBlockEntity
-        implements MenuProvider, FluidTankHandler, FluidTankAccess, SyncUnitSchema {
+        implements MenuProvider,
+                FluidTankHandler,
+                FluidTankAccess,
+                SyncUnitSchema,
+                MachineSoundProvider {
 
     public static final int SLOT_TRASH = 0;
     public static final int SLOT_FLUID_ID = 1;
@@ -237,7 +242,7 @@ public class AnnihilatorBlockEntity extends MachineBlockEntity
                     z,
                     ModSounds.FLAMETHROWER_SHOOT.get(),
                     SoundSource.BLOCKS,
-                    1F,
+                    getVolume(1F),
                     pitch);
         }
     }

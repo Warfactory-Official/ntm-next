@@ -55,7 +55,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.cow.AbstractCow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -197,7 +197,7 @@ public final class HbmPotion {
                     1.0F);
             BlastSmoke.cloud(level, entity.getX(), entity.getY(), entity.getZ(), 10);
 
-            if (entity instanceof Cow cow && cow.isDeadOrDying()) {
+            if (entity instanceof AbstractCow cow && cow.isDeadOrDying()) {
                 cow.spawnAtLocation(
                         level, new ItemStack(ModItems.CHEESE.get(), cow.isBaby() ? 10 : 3), 1.0F);
             }

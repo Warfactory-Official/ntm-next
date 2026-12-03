@@ -32,20 +32,57 @@ import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
-public final class ConductorEnergyHandler implements EnergyHandler {
+public final class ConductorEnergyHandler implements EnergyHandler, ConductorFaces.Face {
 
-    private final ServerLevel level;
+    private static final EnergyHandler DEAD =
+            new EnergyHandler() {
+                @Override
+                public long getAmountAsLong() {
+                    return 0;
+                }
+
+                @Override
+                public long getCapacityAsLong() {
+                    return 0;
+                }
+
+                @Override
+                public int insert(int amount, TransactionContext transaction) {
+                    return 0;
+                }
+
+                @Override
+                public int extract(int amount, TransactionContext transaction) {
+                    return 0;
+                }
+            };
+
     private final BlockPos pos;
     private final @Nullable Direction side;
 
     private final long peerKey;
+    private EnergyHandler view = DEAD;
 
-    public ConductorEnergyHandler(ServerLevel level, BlockPos pos, @Nullable Direction side) {
-        this.level = level;
-        this.pos = pos.immutable();
+    private ConductorEnergyHandler(BlockPos pos, @Nullable Direction side) {
+        this.pos = pos;
         this.side = side;
-        this.peerKey = side == null ? this.pos.asLong() : this.pos.relative(side).asLong();
-        PowerNetwork.bridgeAt(level, this.pos);
+        this.peerKey = side == null ? pos.asLong() : pos.relative(side).asLong();
+    }
+
+    public static ConductorEnergyHandler of(
+            ServerLevel level, BlockPos pos, @Nullable Direction side) {
+        PowerNetwork.bridgeAt(level, pos);
+        return ConductorFaces.of(level).issue(pos, side, ConductorEnergyHandler::new);
+    }
+
+    @Override
+    public void rearm(ServerLevel level) {
+        view = new Live(level);
+    }
+
+    @Override
+    public void sever() {
+        view = DEAD;
     }
 
     private static Journal journalFor(ForeignEnergyBridge bridge) {
@@ -54,92 +91,122 @@ public final class ConductorEnergyHandler implements EnergyHandler {
         return journal;
     }
 
-    private @Nullable ForeignEnergyBridge bridge() {
-        return PowerNetwork.bridgeAt(level, pos);
-    }
-
     private int slot(@Nullable MixedEnergyPlan plan, boolean toForeign) {
         return plan == null || side == null ? -1 : plan.slot(pos.asLong(), side, toForeign);
     }
 
     @Override
     public long getAmountAsLong() {
-        ForeignEnergyBridge bridge = bridge();
-        if (bridge == null) return 0;
-        MixedEnergyPlan plan = bridge.plan();
-        int slot = slot(plan, true);
-        return slot < 0
-                ? bridge.amountFe()
-                : Math.min(bridge.plannedExtractableFe(), plan.availableFe(slot));
+        return view.getAmountAsLong();
     }
 
     @Override
     public long getCapacityAsLong() {
-        ForeignEnergyBridge bridge = bridge();
-        if (bridge == null) return 0;
-        MixedEnergyPlan plan = bridge.plan();
-        int slot = slot(plan, false);
-        if (slot < 0) return bridge.capacityFe();
-        long total =
-                getAmountAsLong() + Math.min(bridge.plannedInsertableFe(), plan.availableFe(slot));
-        return total < 0 ? Long.MAX_VALUE : total;
+        return view.getCapacityAsLong();
     }
 
     @Override
     public int insert(int amount, TransactionContext transaction) {
         TransferPreconditions.checkNonNegative(amount);
-        ForeignEnergyBridge bridge = bridge();
-        if (bridge == null || amount <= 0) return 0;
-        MixedEnergyPlan plan = bridge.plan();
-        int slot = slot(plan, false);
-        if (slot >= 0) {
-            long[] reserved = {0};
-            long fe =
-                    MixedEnergyQuota.reserve(
-                            plan,
-                            slot,
-                            Math.min(amount, bridge.plannedInsertableFe()),
-                            1,
-                            transaction,
-                            reserved);
-            if (fe <= 0) return 0;
-            journalFor(bridge).updateSnapshots(transaction);
-            bridge.insertPlannedFe(fe);
-            return (int) fe;
-        }
-        long offer = Math.min(amount, bridge.insertableFe());
-        if (offer <= 0) return 0;
-        journalFor(bridge).updateSnapshots(transaction);
-        return (int) bridge.insertFe(offer, peerKey, level.getGameTime());
+        return view.insert(amount, transaction);
     }
 
     @Override
     public int extract(int amount, TransactionContext transaction) {
         TransferPreconditions.checkNonNegative(amount);
-        ForeignEnergyBridge bridge = bridge();
-        if (bridge == null || amount <= 0) return 0;
-        MixedEnergyPlan plan = bridge.plan();
-        int slot = slot(plan, true);
-        if (slot >= 0) {
-            long[] reserved = {0};
-            long fe =
-                    MixedEnergyQuota.reserve(
-                            plan,
-                            slot,
-                            Math.min(amount, bridge.plannedExtractableFe()),
-                            1,
-                            transaction,
-                            reserved);
-            if (fe <= 0) return 0;
-            journalFor(bridge).updateSnapshots(transaction);
-            long given = bridge.extractPlannedFe(fe);
-            MixedEnergyQuota.settle(plan, slot, reserved[0], given);
-            return (int) given;
+        return view.extract(amount, transaction);
+    }
+
+    private final class Live implements EnergyHandler {
+
+        private final ServerLevel level;
+
+        Live(ServerLevel level) {
+            this.level = level;
         }
-        long offer = Math.min(amount, bridge.extractableFe());
-        if (offer <= 0) return 0;
-        journalFor(bridge).updateSnapshots(transaction);
-        return (int) bridge.extractFe(offer);
+
+        private @Nullable ForeignEnergyBridge bridge() {
+            return PowerNetwork.bridgeAt(level, pos);
+        }
+
+        @Override
+        public long getAmountAsLong() {
+            ForeignEnergyBridge bridge = bridge();
+            if (bridge == null) return 0;
+            MixedEnergyPlan plan = bridge.plan();
+            int slot = slot(plan, true);
+            return slot < 0
+                    ? bridge.amountFe()
+                    : Math.min(bridge.plannedExtractableFe(), plan.availableFe(slot));
+        }
+
+        @Override
+        public long getCapacityAsLong() {
+            ForeignEnergyBridge bridge = bridge();
+            if (bridge == null) return 0;
+            MixedEnergyPlan plan = bridge.plan();
+            int slot = slot(plan, false);
+            if (slot < 0) return bridge.capacityFe();
+            long total =
+                    getAmountAsLong()
+                            + Math.min(bridge.plannedInsertableFe(), plan.availableFe(slot));
+            return total < 0 ? Long.MAX_VALUE : total;
+        }
+
+        @Override
+        public int insert(int amount, TransactionContext transaction) {
+            ForeignEnergyBridge bridge = bridge();
+            if (bridge == null || amount <= 0) return 0;
+            MixedEnergyPlan plan = bridge.plan();
+            int slot = slot(plan, false);
+            if (slot >= 0) {
+                long[] reserved = {0};
+                long fe =
+                        MixedEnergyQuota.reserve(
+                                plan,
+                                slot,
+                                Math.min(amount, bridge.plannedInsertableFe()),
+                                1,
+                                transaction,
+                                reserved);
+                if (fe <= 0) return 0;
+                journalFor(bridge).updateSnapshots(transaction);
+                bridge.insertPlannedFe(fe);
+                return (int) fe;
+            }
+            long offer = Math.min(amount, bridge.insertableFe());
+            if (offer <= 0) return 0;
+            journalFor(bridge).updateSnapshots(transaction);
+            return (int) bridge.insertFe(offer, peerKey, level.getGameTime());
+        }
+
+        @Override
+        public int extract(int amount, TransactionContext transaction) {
+            ForeignEnergyBridge bridge = bridge();
+            if (bridge == null || amount <= 0) return 0;
+            MixedEnergyPlan plan = bridge.plan();
+            int slot = slot(plan, true);
+            if (slot >= 0) {
+                long[] reserved = {0};
+                long fe =
+                        MixedEnergyQuota.reserve(
+                                plan,
+                                slot,
+                                Math.min(amount, bridge.plannedExtractableFe()),
+                                1,
+                                transaction,
+                                reserved);
+                if (fe <= 0) return 0;
+                journalFor(bridge).updateSnapshots(transaction);
+                long given = bridge.extractPlannedFe(fe);
+                MixedEnergyQuota.settle(plan, slot, reserved[0], given);
+                return (int) given;
+            }
+            long offer = Math.min(amount, bridge.extractableFe());
+            if (offer <= 0) return 0;
+            journalFor(bridge).updateSnapshots(transaction);
+            return (int) bridge.extractFe(offer);
+        }
     }
 
     private static final class Journal extends SnapshotJournal<ForeignEnergyBridge.State> {

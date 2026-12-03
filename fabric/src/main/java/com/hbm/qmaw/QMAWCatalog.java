@@ -22,9 +22,14 @@ package com.hbm.qmaw;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -34,7 +39,8 @@ public final class QMAWCatalog {
     private static volatile QMAWCatalog remote = EMPTY;
     private final Map<Identifier, QuickManualAndWiki> pages;
     private final Map<String, Identifier> names;
-    private final Entry[] ordered;
+    private final Map<Item, Candidate[]> byItem;
+    private final Candidate[] loose;
 
     public QMAWCatalog(Map<Identifier, QuickManualAndWiki> pages) {
         this.pages = Map.copyOf(pages);
@@ -45,7 +51,7 @@ public final class QMAWCatalog {
                     for (String alias : page.aliases()) alias(names, id, alias);
                 });
         this.names = Map.copyOf(names);
-        ordered =
+        Entry[] ordered =
                 pages.entrySet().stream()
                         .map(e -> new Entry(e.getKey(), e.getValue()))
                         .sorted(
@@ -53,6 +59,35 @@ public final class QMAWCatalog {
                                         .reversed()
                                         .thenComparing(e -> e.id.toString()))
                         .toArray(Entry[]::new);
+        List<Candidate> loose = new ArrayList<>();
+        Map<Item, List<Candidate>> direct = new IdentityHashMap<>();
+        int sequence = 0;
+        for (Entry entry : ordered) {
+            for (ItemPredicate trigger : entry.page.triggers()) {
+                var candidate = new Candidate(entry, trigger, sequence++);
+                if (trigger.items().orElse(null) instanceof HolderSet.Direct<Item> items) {
+                    for (Holder<Item> item : items) {
+                        List<Candidate> list =
+                                direct.computeIfAbsent(
+                                        item.value(),
+                                        _ -> new ArrayList<>());
+                        if (list.isEmpty() || list.getLast() != candidate) list.add(candidate);
+                    }
+                } else {
+                    loose.add(candidate);
+                }
+            }
+        }
+        this.loose = loose.toArray(Candidate[]::new);
+        byItem = new IdentityHashMap<>(direct.size());
+        direct.forEach(
+                (item, list) -> {
+                    var merged = new ArrayList<Candidate>(list.size() + loose.size());
+                    merged.addAll(list);
+                    merged.addAll(loose);
+                    merged.sort(Comparator.comparingInt(Candidate::sequence));
+                    byItem.put(item, merged.toArray(Candidate[]::new));
+                });
     }
 
     private static void alias(Map<String, Identifier> names, Identifier id, String name) {
@@ -144,19 +179,20 @@ public final class QMAWCatalog {
         if (stack.isEmpty()) return null;
         Entry best = null;
         boolean specific = false;
-        for (Entry entry : ordered) {
+        for (Candidate candidate : byItem.getOrDefault(stack.getItem(), loose)) {
+            Entry entry = candidate.entry;
             if (best != null && entry.page.priority() < best.page.priority()) break;
-            for (var trigger : entry.page.triggers()) {
-                if (!trigger.test(stack)) continue;
-                boolean exact = !trigger.components().isEmpty();
-                if (best == null || exact && !specific) {
-                    best = entry;
-                    specific = exact;
-                }
+            if (!candidate.trigger.test(stack)) continue;
+            boolean exact = !candidate.trigger.components().isEmpty();
+            if (best == null || exact && !specific) {
+                best = entry;
+                specific = exact;
             }
         }
         return best == null ? null : best.id;
     }
 
     private record Entry(Identifier id, QuickManualAndWiki page) {}
+
+    private record Candidate(Entry entry, ItemPredicate trigger, int sequence) {}
 }

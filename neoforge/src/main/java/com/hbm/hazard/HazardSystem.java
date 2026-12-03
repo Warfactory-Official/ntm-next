@@ -89,17 +89,12 @@ public final class HazardSystem {
 
     private static final int TRACKED_SLOTS = Inventory.SLOT_OFFHAND + 1;
 
-    private static final int OFFLINE_SWEEP_PERIOD = 100;
-
     private static final HazardEntry[] NO_ENTRIES = new HazardEntry[0];
 
     private static final Applicator[] EMPTY_MEMO = new Applicator[0];
 
     private static final EquipmentSlot[] EQUIPMENT_SLOTS = EquipmentSlot.values();
 
-    private static final ConcurrentHashMap<UUID, PlayerHazardData> playerData =
-            new ConcurrentHashMap<>();
-    private static final SlotDeltaBuffer inventoryDeltas = new SlotDeltaBuffer();
     private static volatile boolean cachesDirty;
     private static Map<Item, HazardData> codeItems = Map.of();
     private static final List<Runnable> ADDON_CONTENT = new ArrayList<>();
@@ -381,45 +376,39 @@ public final class HazardSystem {
 
     private static void enqueue(ServerPlayer player, int slot, @Nullable ItemStack stack) {
         if (slot < 0 || slot >= TRACKED_SLOTS) return;
-        UUID id = player.getUUID();
-        PlayerHazardData phd = playerData.get(id);
-        if (phd == null) phd = playerData.computeIfAbsent(id, u -> new PlayerHazardData(player));
-        phd.player = player;
-        inventoryDeltas.record(phd, slot, stack);
+        PlayerHazardData phd =
+                ((com.hbm.interfaces.injected.HazardCarrier) (player)).hbm$hazardData();
+        if (phd == null)
+            ((com.hbm.interfaces.injected.HazardCarrier) (player))
+                    .hbm$setHazardData(phd = new PlayerHazardData(player));
+        phd.record(slot, stack);
+    }
+
+    public static void replaced(ServerPlayer previous, ServerPlayer next) {
+        PlayerHazardData phd =
+                ((com.hbm.interfaces.injected.HazardCarrier) (previous)).hbm$hazardData();
+        if (phd == null) return;
+        phd.player = next;
+        ((com.hbm.interfaces.injected.HazardCarrier) (next)).hbm$setHazardData(phd);
     }
 
     private static void onServerTick(MinecraftServer server) {
-        List<ServerPlayer> players = server.getPlayerList().getPlayers();
-        if (playerData.size() > players.size()
-                || server.getTickCount() % OFFLINE_SWEEP_PERIOD == 0) {
-            forgetOfflinePlayers(server);
-        }
-
-        for (ServerPlayer player : players) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!TickPhase.every(player, RadiationConfig.hazardRate)
                     || player.isRemoved()
                     || player.isSpectator()) continue;
-            PlayerHazardData phd = playerData.get(player.getUUID());
+            PlayerHazardData phd =
+                    ((com.hbm.interfaces.injected.HazardCarrier) (player)).hbm$hazardData();
             if (phd == null) {
                 if (externalEquipment.length == 0) continue;
-                phd =
-                        playerData.computeIfAbsent(
-                                player.getUUID(), u -> new PlayerHazardData(player));
+                ((com.hbm.interfaces.injected.HazardCarrier) (player))
+                        .hbm$setHazardData(phd = new PlayerHazardData(player));
             }
-            phd.player = player;
             phd.applyActiveHazards();
         }
 
         if (!scanFuture.isDone()) return;
-        if (!cachesDirty && inventoryDeltas.isEmpty()) return;
         dispatchScan(server);
-    }
-
-    private static void forgetOfflinePlayers(MinecraftServer server) {
-        Iterator<UUID> it = playerData.keySet().iterator();
-        while (it.hasNext()) {
-            if (server.getPlayerList().getPlayer(it.next()) == null) it.remove();
-        }
     }
 
     public static void tickDroppedItem(ItemEntity entity) {
@@ -437,29 +426,50 @@ public final class HazardSystem {
     }
 
     private static void dispatchScan(MinecraftServer server) {
+        List<ServerPlayer> players = server.getPlayerList().getPlayers();
         if (cachesDirty) {
             cachesDirty = false;
             chronologyCache.clear();
             generation++;
-            for (ServerPlayer player : server.getPlayerList().getPlayers())
-                requeueWholeInventory(player);
+            for (ServerPlayer player : players) requeueWholeInventory(player);
         }
-        if (inventoryDeltas.isEmpty()) return;
-        SlotDeltaBuffer.Batch deltas = inventoryDeltas.take();
-        for (int i = 0; i < deltas.size(); i++) {
-            if (deltas.stacks()[i] != null) continue;
-            PlayerHazardData owner = (PlayerHazardData) deltas.sources()[i];
-            deltas.stacks()[i] = owner.player.getInventory().getItem(deltas.slots()[i]).copy();
+        int count = 0;
+        for (ServerPlayer player : players) {
+            PlayerHazardData phd =
+                    ((com.hbm.interfaces.injected.HazardCarrier) (player)).hbm$hazardData();
+            if (phd != null) count += Long.bitCount(phd.pending);
         }
+        if (count == 0) return;
+        Object[] owners = new Object[count];
+        int[] slots = new int[count];
+        ItemStack[] stacks = new ItemStack[count];
+        int next = 0;
+        for (ServerPlayer player : players) {
+            PlayerHazardData phd =
+                    ((com.hbm.interfaces.injected.HazardCarrier) (player)).hbm$hazardData();
+            if (phd == null) continue;
+            for (long pending = phd.pending; pending != 0; pending &= pending - 1) {
+                int slot = Long.numberOfTrailingZeros(pending);
+                ItemStack stack = phd.pendingStacks[slot];
+                phd.pendingStacks[slot] = null;
+                owners[next] = phd;
+                slots[next] = slot;
+                stacks[next++] =
+                        stack != null ? stack : phd.player.getInventory().getItem(slot).copy();
+            }
+            phd.pending = 0;
+        }
+        SlotDeltaBuffer.Batch deltas = new SlotDeltaBuffer.Batch(owners, slots, stacks);
         scanFuture = CompletableFuture.runAsync(() -> resolve(deltas), EXECUTOR);
     }
 
     private static void requeueWholeInventory(ServerPlayer player) {
-        PlayerHazardData phd = playerData.get(player.getUUID());
+        PlayerHazardData phd =
+                ((com.hbm.interfaces.injected.HazardCarrier) (player)).hbm$hazardData();
         if (phd == null) return;
         Inventory inv = player.getInventory();
         for (int i = 0; i <= Inventory.SLOT_OFFHAND; i++) {
-            inventoryDeltas.record(phd, i, inv.getItem(i).copy());
+            phd.record(i, inv.getItem(i).copy());
         }
     }
 
@@ -467,7 +477,6 @@ public final class HazardSystem {
         IdentityHashMap<PlayerHazardData, Applicator[]> updates = new IdentityHashMap<>();
         for (int i = 0; i < deltas.size(); i++) {
             PlayerHazardData phd = (PlayerHazardData) deltas.sources()[i];
-            if (playerData.get(phd.uuid) != phd) continue;
             int slot = deltas.slots()[i];
             ItemStack ns = deltas.stacks()[i];
             boolean liveStorage = readsLiveStorage(ns);
@@ -516,16 +525,21 @@ public final class HazardSystem {
     private record Applicator(
             Item item, HazardEntry[] entries, float activation, boolean liveStorage) {}
 
-    private static final class PlayerHazardData {
-        final UUID uuid;
+    public static final class PlayerHazardData {
         Player player;
         private volatile @Nullable Applicator[] applicators = EMPTY_MEMO;
         private volatile float carriedActivation;
         private double owedActivation;
+        private long pending;
+        private final ItemStack[] pendingStacks = new ItemStack[TRACKED_SLOTS];
 
         PlayerHazardData(Player player) {
-            this.uuid = player.getUUID();
             this.player = player;
+        }
+
+        private void record(int slot, @Nullable ItemStack stack) {
+            pending |= 1L << slot;
+            pendingStacks[slot] = stack;
         }
 
         private void publish(Applicator[] next) {
@@ -536,7 +550,6 @@ public final class HazardSystem {
         }
 
         void applyActiveHazards() {
-            if (player.isRemoved()) return;
             Applicator[] memo = applicators;
             Inventory inv = player.getInventory();
             float carried = carriedActivation;

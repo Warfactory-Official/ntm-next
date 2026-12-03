@@ -19,20 +19,13 @@
 
 package com.hbm.blocks.multiblock;
 
-import com.hbm.platform.ServerEvents;
 import com.hbm.uninos.graph.EndpointRegistry;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongCollection;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,15 +34,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 public final class AssembledMembers {
-    private static final Map<ServerLevel, Long2ObjectMap<LongOpenHashSet>> WAITING =
-            new WeakHashMap<>();
 
     private AssembledMembers() {}
-
-    public static void init() {
-        final Consumer<MinecraftServer> callback = server -> WAITING.clear();
-        ServerEvents.STOPPING.add(callback);
-    }
 
     public static void assemble(ServerLevel level, BlockPos owner, Collection<BlockPos> members) {
         MultiblockCoreBlock.claimCells(level, owner, members, MultiblockCoreIndex.MEMBER);
@@ -125,8 +111,10 @@ public final class AssembledMembers {
     }
 
     public static @Nullable LongOpenHashSet declareIn(ServerLevel level, LevelChunk chunk) {
-        Long2ObjectMap<LongOpenHashSet> byChunk = WAITING.get(level);
-        LongOpenHashSet due = byChunk == null ? null : byChunk.remove(chunk.getPos().pack());
+        LongOpenHashSet due =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$waitingMembers()
+                        .remove(chunk.getPos().pack());
         long[] entries = ((com.hbm.interfaces.injected.ChunkExtension) (chunk)).hbm$coreIndex();
         for (int i = 0,
                         n =
@@ -168,8 +156,10 @@ public final class AssembledMembers {
         BlockPos owner = owner(level, pos);
         if (owner == null) return;
         if (level.getChunkSource().getChunkNow(owner.getX() >> 4, owner.getZ() >> 4) == null) {
-            WAITING.computeIfAbsent(level, l -> new Long2ObjectOpenHashMap<>())
-                    .computeIfAbsent(ChunkPos.pack(owner), k -> new LongOpenHashSet())
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$waitingMembers()
+                    .computeIfAbsent(
+                            ChunkPos.pack(owner), _ -> new LongOpenHashSet())
                     .add(pos.asLong());
             return;
         }
@@ -177,8 +167,10 @@ public final class AssembledMembers {
     }
 
     public static int awaiting(ServerLevel level, long chunkKey) {
-        Long2ObjectMap<LongOpenHashSet> byChunk = WAITING.get(level);
-        LongOpenHashSet waiting = byChunk == null ? null : byChunk.get(chunkKey);
+        LongOpenHashSet waiting =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$waitingMembers()
+                        .get(chunkKey);
         return waiting == null ? 0 : waiting.size();
     }
 

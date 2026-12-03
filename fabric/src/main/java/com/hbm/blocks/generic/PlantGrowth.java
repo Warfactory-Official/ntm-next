@@ -21,6 +21,7 @@ package com.hbm.blocks.generic;
 
 import com.hbm.blocks.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,11 +31,7 @@ public final class PlantGrowth {
     private PlantGrowth() {}
 
     public static boolean supports(BlockState soil) {
-        return soil.is(Blocks.GRASS_BLOCK)
-                || soil.is(Blocks.DIRT)
-                || soil.is(Blocks.COARSE_DIRT)
-                || soil.is(Blocks.PODZOL)
-                || soil.is(Blocks.FARMLAND)
+        return soil.is(BlockTags.SUPPORTS_VEGETATION)
                 || soil.is(ModBlocks.DIRT_DEAD.get())
                 || soil.is(ModBlocks.DIRT_OILY.get());
     }

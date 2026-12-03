@@ -109,7 +109,13 @@ public class StirlingBlock extends MultiblockCoreBlock
         machine.hbm$syncSet$StirlingGeneratorBlockEntity$hasCog(true);
         machine.setChanged();
         held.consume(1, player);
-        level.playSound(null, core, ModSounds.UPGRADE_PLUG.get(), SoundSource.BLOCKS, 1.5F, 0.75F);
+        level.playSound(
+                null,
+                hit.getBlockPos(),
+                ModSounds.UPGRADE_PLUG.get(),
+                SoundSource.BLOCKS,
+                1.5F,
+                0.75F);
         return InteractionResult.SUCCESS;
     }
 

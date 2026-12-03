@@ -1,0 +1,61 @@
+#include "hbm:torex/state.glsl"
+
+layout(local_size_x = 128) in;
+
+TorexCloudlet torexImport(uint slot) {
+    uint word = TOREX_FREE_OFFSET + flw_capacity + slot * 36u;
+    TorexCloudlet cloud;
+    cloud.x = torexImportedDouble(word);
+    cloud.y = torexImportedDouble(word + 2u);
+    cloud.z = torexImportedDouble(word + 4u);
+    cloud.previousX = torexImportedDouble(word + 6u);
+    cloud.previousY = torexImportedDouble(word + 8u);
+    cloud.previousZ = torexImportedDouble(word + 10u);
+    cloud.red = torexImportedDouble(word + 12u);
+    cloud.green = torexImportedDouble(word + 14u);
+    cloud.blue = torexImportedDouble(word + 16u);
+    cloud.previousRed = torexImportedDouble(word + 18u);
+    cloud.previousGreen = torexImportedDouble(word + 20u);
+    cloud.previousBlue = torexImportedDouble(word + 22u);
+    cloud.motionMultiplier = torexImportedDouble(word + 24u);
+    cloud.angle = uintBitsToFloat(auxiliary[word + 26u]);
+    cloud.rangeModifier = uintBitsToFloat(auxiliary[word + 27u]);
+    cloud.colorModifier = uintBitsToFloat(auxiliary[word + 28u]);
+    cloud.startingScale = uintBitsToFloat(auxiliary[word + 29u]);
+    cloud.growingScale = uintBitsToFloat(auxiliary[word + 30u]);
+    cloud.lifetime = auxiliary[word + 31u];
+    cloud.age = auxiliary[word + 32u];
+    cloud.kind = auxiliary[word + 33u];
+    cloud.alive = auxiliary[word + 34u];
+    cloud.reserved = 0u;
+    return cloud;
+}
+
+void main() {
+    if (gl_LocalInvocationID.x == 0u) {
+        control.count = parameters.initialCount;
+        control.tick = parameters.initialTick;
+        control.sortNeeded = 0u;
+        control.capacity = flw_capacity;
+        control.seedLow = parameters.initialSeedLow;
+        control.seedHigh = parameters.initialSeedHigh;
+        control.hasGaussian = parameters.initialHasGaussian;
+        control.freeCount = 0u;
+        control.gaussian = parameters.initialGaussian;
+        control.coreHeight = parameters.initialCoreHeight;
+        control.torusWidth = parameters.initialTorusWidth;
+        control.rollerSize = parameters.initialRollerSize;
+        control.convectionHeight = parameters.initialConvectionHeight;
+        control.heat = parameters.initialHeat;
+        control.lastSpawnY = parameters.initialLastSpawnY;
+        control.nextUnused = parameters.initialCount;
+    }
+    for (uint slot = gl_LocalInvocationID.x; slot < flw_capacity; slot += 128u) {
+        if (slot < parameters.initialCount) {
+            clouds[slot] = torexImport(slot);
+            order[slot] = slot;
+        } else {
+            clouds[slot].alive = 0u;
+        }
+    }
+}

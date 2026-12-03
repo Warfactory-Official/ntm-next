@@ -24,6 +24,7 @@ import com.hbm.blocks.machine.rbmk.RBMKRodBlock;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.machine.RBMKFuelData;
 import com.hbm.items.machine.RBMKRodItem;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.item.Item;
 import org.jspecify.annotations.Nullable;
@@ -78,52 +79,52 @@ public final class RBMKFuelColumnPeripheral extends RBMKColumnPeripheral<RBMKRod
     }
 
     @LuaFunction
-    public Object[] getHeat() {
-        return new Object[] {doubleAt(HEAT)};
+    public Object[] getHeat() throws LuaException {
+        return new Object[] {published().doubleAt(HEAT)};
     }
 
     @LuaFunction
-    public Object[] getFluxQuantity() {
-        return new Object[] {doubleAt(FLUX_QUANTITY)};
+    public Object[] getFluxQuantity() throws LuaException {
+        return new Object[] {published().doubleAt(FLUX_QUANTITY)};
     }
 
     @LuaFunction
-    public Object[] getFluxRatio() {
-        return new Object[] {doubleAt(FLUX_RATIO)};
+    public Object[] getFluxRatio() throws LuaException {
+        return new Object[] {published().doubleAt(FLUX_RATIO)};
     }
 
     @LuaFunction
-    public Object[] getDepletion() {
+    public Object[] getDepletion() throws LuaException {
         return read(s -> new Object[] {s.booleanAt(LOADED) ? s.doubleAt(ENRICHMENT) : ABSENT});
     }
 
     @LuaFunction
-    public Object[] getXenonPoison() {
+    public Object[] getXenonPoison() throws LuaException {
         return read(s -> new Object[] {s.booleanAt(LOADED) ? s.doubleAt(XENON) : ABSENT});
     }
 
     @LuaFunction
-    public Object[] getCoreHeat() {
+    public Object[] getCoreHeat() throws LuaException {
         return read(s -> new Object[] {s.booleanAt(LOADED) ? s.doubleAt(CORE_HEAT) : ABSENT});
     }
 
     @LuaFunction
-    public Object[] getSkinHeat() {
+    public Object[] getSkinHeat() throws LuaException {
         return read(s -> new Object[] {s.booleanAt(LOADED) ? s.doubleAt(HULL_HEAT) : ABSENT});
     }
 
     @LuaFunction("getType")
-    public Object[] rodName() {
+    public Object[] rodName() throws LuaException {
         return read(s -> new Object[] {s.booleanAt(LOADED) ? s.refAt(ROD_NAME) : ABSENT});
     }
 
     @LuaFunction
-    public Object[] getModerated() {
-        return new Object[] {booleanAt(MODERATED)};
+    public Object[] getModerated() throws LuaException {
+        return new Object[] {published().booleanAt(MODERATED)};
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s -> {
                     var loaded = s.booleanAt(LOADED);

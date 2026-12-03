@@ -98,14 +98,12 @@ public final class ExplosionThermo {
 
         if (state.is(ModBlocks.VOLCANIC_LAVA_BLOCK.get())) become = Blocks.COBBLESTONE;
         else if (state.is(Blocks.GRASS_BLOCK)) become = ModBlocks.FROZEN_GRASS.get();
-        else if (state.is(Blocks.DIRT)) become = ModBlocks.FROZEN_DIRT.get();
+        else if (isDirt(state)) become = ModBlocks.FROZEN_DIRT.get();
         else if (state.is(BlockTags.LOGS) || state.is(ModBlocks.WASTE_LOG.get())) {
             become = ModBlocks.FROZEN_LOG.get();
         } else if (state.is(BlockTags.PLANKS) || state.is(ModBlocks.WASTE_PLANKS.get())) {
             become = ModBlocks.FROZEN_PLANKS.get();
-        } else if (state.is(Blocks.STONE)
-                || state.is(Blocks.COBBLESTONE)
-                || state.is(Blocks.STONE_BRICKS)) {
+        } else if (isStone(state)) {
             become = Blocks.PACKED_ICE;
         } else if (state.is(BlockTags.LEAVES)) become = Blocks.SNOW_BLOCK;
         else if (state.is(Blocks.LAVA)) become = Blocks.OBSIDIAN;
@@ -122,22 +120,31 @@ public final class ExplosionThermo {
                 || state.is(ModBlocks.FROZEN_GRASS.get())
                 || state.is(ModBlocks.FROZEN_DIRT.get())) {
             become = Blocks.DIRT;
-        } else if (state.is(Blocks.DIRT)) become = Blocks.NETHERRACK;
+        } else if (isDirt(state)) become = Blocks.NETHERRACK;
         else if (state.is(BlockTags.LOGS) || state.is(ModBlocks.FROZEN_LOG.get())) {
             become = ModBlocks.WASTE_LOG.get();
         } else if (state.is(BlockTags.PLANKS) || state.is(ModBlocks.FROZEN_PLANKS.get())) {
             become = ModBlocks.WASTE_PLANKS.get();
-        } else if (state.is(Blocks.NETHERRACK)
-                || state.is(Blocks.STONE)
-                || state.is(Blocks.COBBLESTONE)
-                || state.is(Blocks.STONE_BRICKS)
-                || state.is(Blocks.OBSIDIAN)) {
+        } else if (state.is(Blocks.NETHERRACK) || isStone(state) || state.is(Blocks.OBSIDIAN)) {
             become = Blocks.LAVA;
         } else if (state.is(BlockTags.LEAVES) || state.is(Blocks.WATER) || state.is(Blocks.ICE)) {
             become = Blocks.AIR;
-        } else if (state.is(Blocks.PACKED_ICE)) become = Blocks.WATER;
+        } else if (state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE)) {
+            become = Blocks.WATER;
+        }
 
         if (become != null) level.setBlockAndUpdate(pos, become.defaultBlockState());
+    }
+
+    private static boolean isDirt(BlockState state) {
+        return state.is(BlockTags.DIRT) || state.is(Blocks.PODZOL);
+    }
+
+    private static boolean isStone(BlockState state) {
+        return state.is(BlockTags.BASE_STONE_OVERWORLD)
+                || state.is(Blocks.COBBLESTONE)
+                || state.is(Blocks.COBBLED_DEEPSLATE)
+                || state.is(BlockTags.STONE_BRICKS);
     }
 
     public static void freezer(Level level, BlockPos center, int bombStartStrength) {

@@ -19,6 +19,7 @@
 
 package com.hbm.uninos.graph;
 
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.blocks.CapabilityDependentShape;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.MachineCaps;
@@ -27,11 +28,9 @@ import com.hbm.util.ChunkPositionIndex;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import java.lang.ref.WeakReference;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -83,17 +82,13 @@ public final class EndpointRegistry {
         return MachineCaps.declaredDomains(be);
     }
 
-    private static boolean stillFull(@Nullable WeakReference<LevelChunk> memo) {
-        LevelChunk chunk = memo == null ? null : memo.get();
-        return chunk != null && chunk.getFullStatus().isOrAfter(FullChunkStatus.FULL);
-    }
-
     public void onChunkUnload(long chunkKey) {
         LongOpenHashSet cells = byChunk.take(chunkKey);
         if (cells == null) return;
         for (LongIterator it = cells.iterator(); it.hasNext(); ) {
             long cellKey = it.nextLong();
             Endpoint removed = byCell.remove(cellKey);
+            removed.forget();
             removeRemote(cellKey, removed);
             if (removed.capabilityShape) capabilityShapeCount--;
         }
@@ -114,6 +109,7 @@ public final class EndpointRegistry {
         Endpoint previous =
                 byCell.put(cellKey, new Endpoint(ownerKey, faceMask, domains, capabilityShape));
         if (previous != null) {
+            previous.forget();
             removeRemote(cellKey, previous);
             if (previous.capabilityShape) capabilityShapeCount--;
         }
@@ -128,10 +124,17 @@ public final class EndpointRegistry {
         long cellKey = cell.asLong();
         Endpoint removed = byCell.remove(cellKey);
         if (removed != null) {
+            removed.forget();
             removeRemote(cellKey, removed);
             if (removed.capabilityShape) capabilityShapeCount--;
         }
         byChunk.remove(cellKey);
+    }
+
+    public void withdrawSelf(BlockPos pos) {
+        long key = pos.asLong();
+        Endpoint endpoint = byCell.get(key);
+        if (endpoint != null && endpoint.owner == key) withdraw(pos);
     }
 
     private void removeRemote(long cellKey, Endpoint endpoint) {
@@ -168,24 +171,17 @@ public final class EndpointRegistry {
         if (ep == null) return null;
         if ((ep.domains() & domains) == 0) return null;
         if (face != null && !ep.isOpen(face)) return null;
-        WeakReference<BlockEntity> memo = ep.resolved;
-        BlockEntity cached = memo == null ? null : memo.get();
-        if (cached != null && !cached.isRemoved() && stillFull(ep.resolvedChunk)) return cached;
+        BlockEntity cached = ep.resolved;
+        if (cached != null) return cached;
         BlockPos owner = BlockPos.of(ep.owner());
         LevelChunk chunk = MultiblockCoreBlock.readableChunk(level, owner.getX(), owner.getZ());
-        if (chunk == null) {
-            ep.resolved = null;
-            ep.resolvedChunk = null;
-            return null;
-        }
+        if (chunk == null) return null;
         BlockEntity be = chunk.getBlockEntity(owner);
-        if (be == null || be.isRemoved()) {
-            ep.resolved = null;
-            ep.resolvedChunk = null;
-            return null;
-        }
-        ep.resolved = new WeakReference<>(be);
-        ep.resolvedChunk = new WeakReference<>(chunk);
+        if (be == null) return null;
+        ep.resolved = be;
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$transitions()
+                .watch(ep.owner, ep);
         return be;
     }
 
@@ -216,16 +212,14 @@ public final class EndpointRegistry {
         return byCell.size();
     }
 
-    public static final class Endpoint {
+    public static final class Endpoint implements TransitionWatch.Watcher {
 
         private final long owner;
         private final int faceMask;
         private final int domains;
         private final boolean capabilityShape;
 
-        private @Nullable WeakReference<BlockEntity> resolved;
-
-        private @Nullable WeakReference<LevelChunk> resolvedChunk;
+        private @Nullable BlockEntity resolved;
 
         public Endpoint(long owner, int faceMask, int domains) {
             this(owner, faceMask, domains, false);
@@ -252,6 +246,20 @@ public final class EndpointRegistry {
 
         public boolean isOpen(Direction face) {
             return (faceMask & (1 << face.ordinal())) != 0;
+        }
+
+        @Override
+        public void gone(BlockEntity be, boolean expired) {
+            forget();
+        }
+
+        private void forget() {
+            BlockEntity be = resolved;
+            if (be == null) return;
+            resolved = null;
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) be.getLevel())))
+                    .hbm$transitions()
+                    .unwatch(owner, this);
         }
     }
 }

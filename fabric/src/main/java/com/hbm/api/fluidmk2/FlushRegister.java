@@ -19,6 +19,7 @@
 
 package com.hbm.api.fluidmk2;
 
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.capability.MachineCaps;
@@ -26,7 +27,6 @@ import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.uninos.graph.Distribution.IdentitySet;
 import com.hbm.uninos.graph.EndpointRegistry;
 import com.hbm.uninos.graph.LevelNodeGraph;
-import com.hbm.util.ChunkUtil;
 import com.hbm.util.TickPhase;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.ArrayList;
@@ -39,11 +39,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
-public final class FlushRegister {
+public final class FlushRegister implements TransitionWatch.Watcher {
 
     private static final FlushLane[] NO_LANES = new FlushLane[0];
     private static final BlockPos[] NO_POSITIONS = new BlockPos[0];
@@ -68,9 +67,9 @@ public final class FlushRegister {
     private FluidHandler[] receivers = new FluidHandler[0];
     private Fluid[] receiverTypes = new Fluid[0];
     private BlockEntity[] owners = new BlockEntity[0];
-    private LevelChunk[] ownerChunks = new LevelChunk[0];
     private BlockState[] ownerStates = new BlockState[0];
     private boolean derived;
+    private boolean filed;
     private boolean inUse;
 
     public FlushRegister(FluidFlushSender machine) {
@@ -98,6 +97,7 @@ public final class FlushRegister {
                         probed = true;
                     }
                     serve(level, lane, type, tank.getComponents(), tank.getPressure(), from, to);
+                    if (!filed) return;
                 }
             }
             from = to;
@@ -153,11 +153,12 @@ public final class FlushRegister {
         buckets = grown;
     }
 
-    long machineChunk() {
+    private long machineChunk() {
         return LevelNodeGraph.chunkOf(machine.getBlockPos().asLong());
     }
 
     private void derive(ServerLevel level) {
+        releaseReceivers();
         FlushLanes declaration = new FlushLanes(machine);
         machine.declareFlush(declaration);
         List<FlushLane> declared = declaration.lanes();
@@ -188,14 +189,39 @@ public final class FlushRegister {
         receivers = new FluidHandler[positions.length];
         receiverTypes = new Fluid[positions.length];
         owners = new BlockEntity[positions.length];
-        ownerChunks = new LevelChunk[positions.length];
         ownerStates = new BlockState[positions.length];
         int words = (positions.length + 63) >>> 6;
         probed = new long[words];
         live = new long[words];
         parked = new long[words];
         derived = true;
+        if (!filed) {
+            filed = true;
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$transitions()
+                    .watch(machine.getBlockPos().asLong(), this);
+        }
         FlushIndex.of(level).rebind(this, chunkKeys());
+    }
+
+    @Override
+    public void gone(BlockEntity be, boolean expired) {
+        if (be == machine) {
+            releaseReceivers();
+            ServerLevel level = (ServerLevel) be.getLevel();
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$transitions()
+                    .unwatch(be.getBlockPos().asLong(), this);
+            FlushIndex.of(level).rebind(this, NO_WORDS);
+            filed = false;
+            derived = false;
+            return;
+        }
+        for (int i = 0; i < owners.length; i++) {
+            if (owners[i] != be) continue;
+            clearReceiver(i);
+            probed[i >>> 6] &= ~(1L << i);
+        }
     }
 
     private long[] chunkKeys() {
@@ -241,23 +267,40 @@ public final class FlushRegister {
 
     private void park(ServerLevel level, int i, long chunkKey) {
         parked[i >>> 6] |= 1L << i;
+        live[i >>> 6] &= ~(1L << i);
         FlushIndex.of(level).park(chunkKey, this);
     }
 
     private void clearReceiver(int index) {
+        BlockEntity owner = owners[index];
         receivers[index] = null;
         receiverTypes[index] = null;
         owners[index] = null;
-        ownerChunks[index] = null;
         ownerStates[index] = null;
+        if (owner != null && !held(owner)) {
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) owner.getLevel())))
+                    .hbm$transitions()
+                    .unwatch(owner.getBlockPos().asLong(), this);
+        }
+    }
+
+    private void releaseReceivers() {
+        for (int i = 0; i < owners.length; i++) clearReceiver(i);
+    }
+
+    private boolean held(BlockEntity owner) {
+        if (owner == machine) return true;
+        for (BlockEntity other : owners) {
+            if (other == owner) return true;
+        }
+        return false;
     }
 
     private FluidHandler receiver(ServerLevel level, int index, Fluid type) {
         BlockEntity owner = owners[index];
         if (receiverTypes[index] == type
                 && owner != null
-                && owner.getBlockState() == ownerStates[index]
-                && ChunkUtil.resident(owner, ownerChunks[index])) return receivers[index];
+                && owner.getBlockState() == ownerStates[index]) return receivers[index];
         clearReceiver(index);
         BlockPos position = positions[index];
         FluidHandler receiver =
@@ -276,16 +319,22 @@ public final class FlushRegister {
                     MultiblockSurface.resolveOwner(
                             level, position, level.getBlockState(position), sides[index]);
         if (owner == null) return receiver;
-        LevelChunk chunk =
-                MultiblockCoreBlock.readableChunk(
-                        level, owner.getBlockPos().getX(), owner.getBlockPos().getZ());
-        if (chunk == null) return null;
+        BlockPos at = owner.getBlockPos();
+        long chunkKey = LevelNodeGraph.chunkOf(at.asLong());
+        if (MultiblockCoreBlock.readableChunk(level, at.getX(), at.getZ()) == null) {
+            probed[index >>> 6] &= ~(1L << index);
+            park(level, index, chunkKey);
+            return null;
+        }
+        if (!held(owner))
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$transitions()
+                    .watch(at.asLong(), this);
         receivers[index] = receiver;
         receiverTypes[index] = type;
         owners[index] = owner;
-        ownerChunks[index] = chunk;
         ownerStates[index] = owner.getBlockState();
-        FlushIndex.of(level).park(chunk.getPos().pack(), this);
+        FlushIndex.of(level).park(chunkKey, this);
         return receiver;
     }
 
@@ -300,11 +349,7 @@ public final class FlushRegister {
         List<FluidHandler> out = inUse ? new ArrayList<>(4) : gather;
         boolean pooled = out == gather;
         IdentitySet<FluidHandler> identities = pooled ? seen : new IdentitySet<>();
-        identities.clear();
-        if (pooled) {
-            gather.clear();
-            inUse = true;
-        }
+        if (pooled) inUse = true;
         try {
             FluidHandler provider = lane.provider();
             for (int i = from; i < to; i++) {
@@ -316,7 +361,11 @@ public final class FlushRegister {
             if (out.isEmpty()) return;
             FluidNetwork.provideDirect(provider, type, components, pressure, out);
         } finally {
-            if (pooled) inUse = false;
+            if (pooled) {
+                gather.clear();
+                seen.clear();
+                inUse = false;
+            }
         }
     }
 }

@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.rbmk;
 
 import com.hbm.blockentity.machine.rbmk.RBMKIrradiationColumnBlockEntity;
 import com.hbm.inventory.fluid.NTMFluids;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class RBMKOutgasserColumnPeripheral
@@ -53,32 +54,32 @@ public final class RBMKOutgasserColumnPeripheral
     }
 
     @LuaFunction
-    public Object[] getGas() {
-        return new Object[] {intAt(GAS)};
+    public Object[] getGas() throws LuaException {
+        return new Object[] {published().intAt(GAS)};
     }
 
     @LuaFunction
-    public Object[] getGasMax() {
-        return new Object[] {intAt(GAS_MAX)};
+    public Object[] getGasMax() throws LuaException {
+        return new Object[] {published().intAt(GAS_MAX)};
     }
 
     @LuaFunction
-    public Object[] getGasType() {
-        return new Object[] {refAt(GAS_NAME)};
+    public Object[] getGasType() throws LuaException {
+        return new Object[] {published().refAt(GAS_NAME)};
     }
 
     @LuaFunction
-    public Object[] getProgress() {
-        return new Object[] {doubleAt(PROGRESS)};
+    public Object[] getProgress() throws LuaException {
+        return new Object[] {published().doubleAt(PROGRESS)};
     }
 
     @LuaFunction
-    public Object[] getCrafting() {
+    public Object[] getCrafting() throws LuaException {
         return read(s -> new Object[] {s.refAt(INPUT_NAME), s.intAt(INPUT_COUNT)});
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {

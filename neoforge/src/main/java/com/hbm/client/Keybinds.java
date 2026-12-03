@@ -303,6 +303,7 @@ public final class Keybinds {
     public static final class GameplayKey extends KeyMapping {
         private final Action action;
         private final int index;
+        private boolean heldDown;
         private boolean activeDown;
         private InputConstants.Key downKey = InputConstants.UNKNOWN;
 
@@ -339,12 +340,13 @@ public final class Keybinds {
         private void refresh() {
             if (!downKey.equals(((KeyMapping) this).getKey())) super.setDown(false);
             Minecraft mc = Minecraft.getInstance();
-            boolean current =
+            boolean held = !isUnbound() && super.isDown();
+            boolean pressed = held && !heldDown;
+            heldDown = held;
+            boolean eligible =
                     mc.player != null
                             && mc.gui.screen() == null
                             && mc.isWindowActive()
-                            && !isUnbound()
-                            && super.isDown()
                             && switch (action) {
                                 case GUN -> isGunHeld();
                                 case TOOL ->
@@ -362,6 +364,7 @@ public final class Keybinds {
                                                                         this, RELOAD));
                                 default -> true;
                             };
+            boolean current = held && eligible && (activeDown || pressed);
             if (current == activeDown) return;
             activeDown = current;
             if (mc.player == null) return;

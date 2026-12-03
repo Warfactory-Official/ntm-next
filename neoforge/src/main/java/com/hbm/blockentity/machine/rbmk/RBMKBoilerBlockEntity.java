@@ -39,6 +39,8 @@ import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.fluidmk2.PipeData;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.data.MachineData;
 import com.hbm.entity.projectile.RBMKDebrisEntity;
@@ -54,6 +56,7 @@ import com.hbm.sound.WorldSounds;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.NodeNetwork;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -73,7 +76,11 @@ import org.jspecify.annotations.Nullable;
 import static com.hbm.api.redstoneoverradio.RadioCommandParser.VAL;
 
 public class RBMKBoilerBlockEntity extends RBMKBaseBlockEntity
-        implements FluidTankHandler, MenuProvider, SyncUnitSchema, RadioValueProvider {
+        implements FluidTankHandler,
+                MenuProvider,
+                SyncUnitSchema,
+                RadioValueProvider,
+                MachineReadout {
     public final FluidTankNTM feed = new FluidTankNTM(NTMFluids.WATER, 10000);
     private final FluidTankNTM[] receiving;
     private final FluidTankNTM[] sending;
@@ -288,6 +295,12 @@ public class RBMKBoilerBlockEntity extends RBMKBaseBlockEntity
         super.saveAdditional(output);
         feed.serialize(output.child("feed"));
         steam.serialize(output.child("steam"));
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(consumption)));
+        lines.accept(Readout.output(Readout.millibucketsPerTick(output)));
     }
 
     @Override

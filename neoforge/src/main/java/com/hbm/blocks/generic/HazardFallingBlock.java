@@ -29,13 +29,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class HazardFallingBlock extends FallingBlock {
     public static final MapCodec<HazardFallingBlock> CODEC = simpleCodec(HazardFallingBlock::new);
 
-    public HazardFallingBlock(BlockBehaviour.Properties props) {
-        super(props);
-    }
-
     @Override
     protected MapCodec<? extends HazardFallingBlock> codec() {
         return CODEC;
+    }
+
+    public HazardFallingBlock(BlockBehaviour.Properties props) {
+        super(props);
     }
 
     @Override

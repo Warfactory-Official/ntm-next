@@ -38,6 +38,8 @@ import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.tile.HeatHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.HatchSwing;
 import com.hbm.blockentity.MachineSoundProvider;
 import com.hbm.blockentity.PollutingMachineBlockEntity;
@@ -52,13 +54,16 @@ import com.hbm.items.variant.BriquetteType;
 import com.hbm.modules.ModuleBurnTime;
 import com.hbm.packet.SyncUnitSchema;
 import com.hbm.sound.WorldSounds;
+import com.hbm.util.NumberFormatter;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -83,7 +88,11 @@ import static com.hbm.inventory.material.MaterialTagRegistry.PETCOKE;
 import static com.hbm.inventory.material.MaterialTagRegistry.WOOD;
 
 public abstract class FireboxBaseBlockEntity extends PollutingMachineBlockEntity
-        implements MachineSoundProvider, HeatHandler, FluidTankHandler, SyncUnitSchema {
+        implements MachineSoundProvider,
+                HeatHandler,
+                FluidTankHandler,
+                SyncUnitSchema,
+                MachineReadout {
 
     private static final int[] ACCESSIBLE_SLOTS = {0, 1};
 
@@ -310,6 +319,15 @@ public abstract class FireboxBaseBlockEntity extends PollutingMachineBlockEntity
     public void setHeatStored(int remaining) {
         hbm$syncSet$FireboxBaseBlockEntity$heatEnergy(remaining);
         markChanged();
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(
+                Readout.heat(
+                        Readout.heatUnits(
+                                NumberFormatter.formatGrouped(heatEnergy),
+                                NumberFormatter.formatGrouped(getMaxHeat()))));
     }
 
     @Override

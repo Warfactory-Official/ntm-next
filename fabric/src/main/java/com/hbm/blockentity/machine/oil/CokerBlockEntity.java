@@ -306,6 +306,12 @@ public class CokerBlockEntity extends MachineBlockEntity
         heatBelow.refresh(level, worldPosition.below());
     }
 
+    @java.lang.Override
+    public void setRemoved() {
+        super.setRemoved();
+        heatBelow.release();
+    }
+
     public final void hbm$syncSet$CokerBlockEntity$running(boolean next) {
         if (this.running != next) {
             this.running = next;

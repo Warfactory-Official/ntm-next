@@ -19,13 +19,16 @@
 
 package com.hbm.compat.computercraft;
 
+import com.hbm.capability.Binding;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
-public abstract class BlockEntityPeripheral<BE extends BlockEntity> implements IPeripheral {
+public abstract class BlockEntityPeripheral<BE extends BlockEntity>
+        implements IPeripheral, Binding {
 
-    protected final BE target;
+    @Nullable BE target;
     private final String type;
 
     protected BlockEntityPeripheral(BE target, String type) {
@@ -33,12 +36,30 @@ public abstract class BlockEntityPeripheral<BE extends BlockEntity> implements I
         this.type = type;
     }
 
-    protected final BE machine() {
-        assert target.getLevel() != null
-                        && target.getLevel().getServer() != null
-                        && target.getLevel().getServer().isSameThread()
+    protected final BE target() throws LuaException {
+        var machine = target;
+        if (machine == null) throw new LuaException("No peripheral attached");
+        return machine;
+    }
+
+    protected final BE machine() throws LuaException {
+        var machine = target();
+        assert machine.getLevel() != null
+                        && machine.getLevel().getServer() != null
+                        && machine.getLevel().getServer().isSameThread()
                 : type + " touched its block entity off-thread";
-        return target;
+        return machine;
+    }
+
+    @Override
+    public void sever() {
+        target = null;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void rearm(BlockEntity be) {
+        target = (BE) be;
     }
 
     @Override
@@ -47,14 +68,12 @@ public abstract class BlockEntityPeripheral<BE extends BlockEntity> implements I
     }
 
     @Override
-    public final Object getTarget() {
+    public final @Nullable Object getTarget() {
         return target;
     }
 
     @Override
     public final boolean equals(@Nullable IPeripheral other) {
-        return other instanceof BlockEntityPeripheral<?> peripheral
-                && peripheral.target == target
-                && peripheral.getClass() == getClass();
+        return other == this;
     }
 }

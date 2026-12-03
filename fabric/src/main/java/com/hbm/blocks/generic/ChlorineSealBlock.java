@@ -37,19 +37,18 @@ import net.minecraft.world.level.redstone.Orientation;
 import org.jspecify.annotations.Nullable;
 
 public class ChlorineSealBlock extends Block implements TickingEntityBlock {
+    public static final MapCodec<ChlorineSealBlock> CODEC = simpleCodec(ChlorineSealBlock::new);
+
+    @Override
+    protected MapCodec<? extends ChlorineSealBlock> codec() {
+        return CODEC;
+    }
 
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
-
-    public static final MapCodec<ChlorineSealBlock> CODEC = simpleCodec(ChlorineSealBlock::new);
 
     public ChlorineSealBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(POWERED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

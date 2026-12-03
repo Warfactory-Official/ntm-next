@@ -55,10 +55,9 @@ public class FluidDuctBoxExhaustBlock extends FluidDuctBoxBlock {
 
     @Override
     protected boolean connectsVisually(
-            LevelReader level, BlockPos pos, Direction dir, Fluid selfFluid) {
+            LevelReader level, BlockPos neighbour, Direction dir, Fluid selfFluid) {
         for (Fluid smoke : FluidPipeGraph.smokes()) {
-            if (PhysicalGraph.fluidContact(level, pos.relative(dir), dir.getOpposite(), smoke))
-                return true;
+            if (PhysicalGraph.fluidContact(level, neighbour, dir.getOpposite(), smoke)) return true;
         }
         return false;
     }

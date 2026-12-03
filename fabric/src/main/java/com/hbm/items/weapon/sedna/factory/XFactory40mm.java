@@ -122,7 +122,10 @@ public class XFactory40mm {
                             (ServerLevel) living.level(),
                             ModifiedDamageSource.of(
                                     BulletConfig.getDamage(
-                                            bullet, bullet.getThrower(), ModDamageTypes.EXPLOSIVE),
+                                            bullet.level(),
+                                            bullet,
+                                            bullet.getThrower(),
+                                            ModDamageTypes.EXPLOSIVE),
                                     true,
                                     0.5F,
                                     3F,
@@ -134,7 +137,10 @@ public class XFactory40mm {
                             .hurtServer(
                                     (ServerLevel) bullet.level(),
                                     BulletConfig.getDamage(
-                                            bullet, bullet.getThrower(), ModDamageTypes.EXPLOSIVE),
+                                            bullet.level(),
+                                            bullet,
+                                            bullet.getThrower(),
+                                            ModDamageTypes.EXPLOSIVE),
                                     bullet.damage * 3F);
                 }
             };

@@ -60,12 +60,12 @@ public final class FluidNetwork {
     private static int roundDepth;
     private static final FluidRegionalRound REGION = new FluidRegionalRound();
     private static final RoundLedger LEDGER = new RoundLedger();
+    private static final ArrayList<FluidGather> PREPARED = new ArrayList<>();
 
     private FluidNetwork() {}
 
     public static void init() {
         FluidCaps.register();
-        FlushIndex.init();
     }
 
     static void tick(ServerLevel level, LevelNodeGraph<PipeData> graph) {
@@ -82,6 +82,8 @@ public final class FluidNetwork {
         if (--roundDepth == 0) {
             assert LEDGER.activeHolds == 0;
             LEDGER.reset();
+            for (int i = 0; i < PREPARED.size(); i++) PREPARED.get(i).reset();
+            PREPARED.clear();
         }
     }
 
@@ -266,6 +268,7 @@ public final class FluidNetwork {
         assert !scope.serving;
         scope.reset();
         scope.round = round;
+        PREPARED.add(scope);
         scope.net = net;
         scope.level = level;
         scope.graph = graph;
@@ -291,6 +294,7 @@ public final class FluidNetwork {
         assert !scratch.serving;
         scratch.reset();
         scratch.round = round;
+        PREPARED.add(scratch);
         scratch.net = net;
         scratch.level = level;
         scratch.graph = graph;

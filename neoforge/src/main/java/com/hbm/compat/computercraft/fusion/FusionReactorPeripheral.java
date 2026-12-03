@@ -24,6 +24,7 @@ import com.hbm.compat.computercraft.FluidKeys;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
 import com.hbm.compat.computercraft.albion.CooledPeripheral;
 import com.hbm.compat.computercraft.albion.CooledValues;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class FusionReactorPeripheral extends CooledPeripheral<FusionTorusBlockEntity> {
@@ -66,7 +67,7 @@ public final class FusionReactorPeripheral extends CooledPeripheral<FusionTorusB
     }
 
     @LuaFunction
-    public Object[] getFluid() {
+    public Object[] getFluid() throws LuaException {
         return read(
                 s -> {
                     var out = new Object[3 * TANKS];
@@ -76,27 +77,27 @@ public final class FusionReactorPeripheral extends CooledPeripheral<FusionTorusB
     }
 
     @LuaFunction
-    public Object[] getKlystronEnergy() {
-        return new Object[] {longAt(KLYSTRON)};
+    public Object[] getKlystronEnergy() throws LuaException {
+        return new Object[] {published().longAt(KLYSTRON)};
     }
 
     @LuaFunction
-    public Object[] getPlasmaEnergy() {
-        return new Object[] {longAt(PLASMA)};
+    public Object[] getPlasmaEnergy() throws LuaException {
+        return new Object[] {published().longAt(PLASMA)};
     }
 
     @LuaFunction
-    public Object[] getFuelConsumption() {
-        return new Object[] {doubleAt(CONSUMPTION)};
+    public Object[] getFuelConsumption() throws LuaException {
+        return new Object[] {published().doubleAt(CONSUMPTION)};
     }
 
     @LuaFunction
-    public Object[] getRecipeProgress() {
+    public Object[] getRecipeProgress() throws LuaException {
         return read(s -> new Object[] {s.doubleAt(PROGRESS), s.doubleAt(BONUS)});
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s -> {
                     var out = new Object[23];

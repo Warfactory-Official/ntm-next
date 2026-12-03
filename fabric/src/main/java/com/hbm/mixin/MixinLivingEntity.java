@@ -28,6 +28,7 @@ import com.hbm.handler.ArmorUtil;
 import com.hbm.handler.EntityEffectHandler;
 import com.hbm.hazard.HazardSystem;
 import com.hbm.interfaces.injected.ArmorModWearer;
+import com.hbm.interfaces.injected.GunShooter;
 import com.hbm.inventory.InventoryChanges;
 import com.hbm.items.EquipmentChangeListener;
 import com.hbm.items.ItemSwingListener;
@@ -44,6 +45,7 @@ import com.hbm.items.food.FoodAdditives;
 import com.hbm.items.weapon.sedna.AkimboGhost;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.lib.ModifiedDamageSource;
+import com.hbm.sound.SoundHandle;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -61,6 +63,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -83,7 +86,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
-public class MixinLivingEntity implements ArmorModWearer {
+public class MixinLivingEntity implements ArmorModWearer, GunShooter {
 
     @Unique private ArmorMods hbm$feetMods = ArmorMods.EMPTY;
     @Unique private ArmorMods hbm$legsMods = ArmorMods.EMPTY;
@@ -99,6 +102,34 @@ public class MixinLivingEntity implements ArmorModWearer {
     @Unique private int hbm$servoSources;
     @Unique private int hbm$servoPieces;
     @Unique private long hbm$servoMods;
+    @Unique private SoundHandle hbm$gunLoop = GunShooter.SILENT;
+    @Unique private long hbm$muzzleFlash = -1L;
+
+    @Override
+    public SoundHandle hbm$gunLoop() {
+        return hbm$gunLoop;
+    }
+
+    @Override
+    public void hbm$setGunLoop(SoundHandle loop) {
+        hbm$gunLoop = loop;
+    }
+
+    @Override
+    public long hbm$muzzleFlash() {
+        return hbm$muzzleFlash;
+    }
+
+    @Override
+    public void hbm$setMuzzleFlash(long millis) {
+        hbm$muzzleFlash = millis;
+    }
+
+    @Inject(method = "onRemoval", at = @At("TAIL"))
+    private void hbm$stopGunLoop(Entity.RemovalReason reason, CallbackInfo ci) {
+        hbm$gunLoop.stop();
+        hbm$gunLoop = GunShooter.SILENT;
+    }
 
     @Unique
     private ArmorMods hbm$mods(int piece) {
@@ -371,6 +402,11 @@ public class MixinLivingEntity implements ArmorModWearer {
         LivingEntity self = (LivingEntity) (Object) this;
         EntityEffectHandler.onLivingTick(self);
         LivingHooks.tick(self);
+    }
+
+    @Inject(method = "jumpFromGround", at = @At("TAIL"))
+    private void hbm$jump(CallbackInfo ci) {
+        if ((Object) this instanceof Player player) ArmorSuitEffects.jumped(player);
     }
 
     @ModifyReturnValue(method = "onClimbable", at = @At("RETURN"))

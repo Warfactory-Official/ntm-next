@@ -1,0 +1,35 @@
+#include "hbm:torex/state.glsl"
+#include "hbm:torex/effects.glsl"
+
+layout(local_size_x = 128) in;
+
+void main() {
+    uint slot = gl_GlobalInvocationID.x;
+    if (slot >= flw_capacity || torexEffectKeys(slot)) return;
+    order[slot] = slot;
+    float duration = float(parameters.scale) * 100.0;
+    bool shown = float(parameters.actualAge) < duration + 1.0;
+    precise float ageFloat = float(parameters.actualAge) + parameters.partialTick;
+    double age = double(min(ageFloat, duration));
+    float alpha = shown ? float(min(1.0LF, (double(duration) - age) / double(duration))) : 0.0;
+    float roller = float(control.rollerSize);
+    float size = shown ? 10.0 * roller * 2.0 : 0.0;
+    float spread = 0.5 * roller;
+    precise float x = float(parameters.blastX - parameters.originX)
+            + parameters.flareGaussian[slot * 3u] * spread;
+    precise float y = float(parameters.blastY - parameters.originY) + float(control.coreHeight)
+            + parameters.flareGaussian[slot * 3u + 1u] * spread;
+    precise float z = float(parameters.blastZ - parameters.originZ)
+            + parameters.flareGaussian[slot * 3u + 2u] * spread;
+    uint address = addresses[slot];
+    torexEffectHeader(address, alpha, 0u);
+    keys[slot].w = (outputWords[address] >> 24u) != 0u ? 1u : 0u;
+    outputWords[address + 3u] = floatBitsToUint(x);
+    outputWords[address + 4u] = floatBitsToUint(y);
+    outputWords[address + 5u] = floatBitsToUint(z);
+    outputWords[address + 6u] = floatBitsToUint(size);
+    outputWords[address + 7u] = 0u;
+    outputWords[address + 8u] = 0u;
+    outputWords[address + 9u] = floatBitsToUint(1.0);
+    outputWords[address + 10u] = floatBitsToUint(1.0);
+}

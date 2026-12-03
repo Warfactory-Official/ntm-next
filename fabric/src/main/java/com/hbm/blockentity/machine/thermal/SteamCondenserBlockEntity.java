@@ -21,6 +21,8 @@ package com.hbm.blockentity.machine.thermal;
 
 import com.hbm.api.environment.Environment;
 import com.hbm.api.fluidmk2.FluidFlushOutputs;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
@@ -29,7 +31,9 @@ import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.packet.SyncUnitSchema;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,10 +41,11 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class SteamCondenserBlockEntity extends MachineBlockEntity
-        implements ThermalFluidHandler, FluidSettingsHandler, SyncUnitSchema {
+        implements ThermalFluidHandler, FluidSettingsHandler, SyncUnitSchema, MachineReadout {
     public final FluidTankNTM input;
     public final FluidTankNTM output;
     public int waterTimer;
+    protected int throughput;
 
     private final FluidTankNTM[] tanks;
     private final FluidTankNTM[] sending;
@@ -84,6 +89,7 @@ public class SteamCondenserBlockEntity extends MachineBlockEntity
         if (waterTimer > 0)
             hbm$syncSet$SteamCondenserBlockEntity$waterTimer((int) (waterTimer - 1));
         int amount = Math.min(input.getFill(), output.getMaxFill() - output.getFill());
+        throughput = amount;
         if (extraCondition(amount)) {
             input.setFill(input.getFill() - amount);
             if (amount > 0) hbm$syncSet$SteamCondenserBlockEntity$waterTimer(20);
@@ -94,6 +100,12 @@ public class SteamCondenserBlockEntity extends MachineBlockEntity
             if (amount > 0) markChanged();
         }
         flush.provide((ServerLevel) level, this);
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(throughput)));
+        lines.accept(Readout.output(Readout.millibucketsPerTick(throughput)));
     }
 
     @Override

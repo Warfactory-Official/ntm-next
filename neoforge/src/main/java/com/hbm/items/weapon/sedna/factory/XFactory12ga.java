@@ -196,7 +196,10 @@ public class XFactory12ga {
                                                         .inflate(0.5, 0.5, 0.5));
                         DamageSource source =
                                 BulletConfig.getDamage(
-                                        bullet, bullet.getThrower(), ModDamageTypes.PLASMA);
+                                        bullet.level(),
+                                        bullet,
+                                        bullet.getThrower(),
+                                        ModDamageTypes.PLASMA);
 
                         for (Entity e : blast) {
                             if (!e.isAlive()) continue;
@@ -1118,7 +1121,10 @@ public class XFactory12ga {
                                                         .inflate(0.75, 0.75, 0.75));
                         DamageSource source =
                                 BulletConfig.getDamage(
-                                        beam, beam.getThrower(), ModDamageTypes.LASER);
+                                        beam.level(),
+                                        beam,
+                                        beam.getThrower(),
+                                        ModDamageTypes.LASER);
 
                         for (Entity e : blast) {
                             if (!e.isAlive()) continue;

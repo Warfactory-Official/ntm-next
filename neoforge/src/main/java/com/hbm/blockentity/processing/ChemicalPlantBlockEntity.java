@@ -32,6 +32,7 @@ import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.UpgradeInfoProvider;
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.inventory.SlotCapacity;
 import com.hbm.inventory.container.ChemicalPlantMenu;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.recipes.ChemicalPlantRecipes;
@@ -74,7 +75,8 @@ public class ChemicalPlantBlockEntity extends MachineBlockEntity
                 AudioLoop,
                 SyncUnitSchema,
                 RadioValueProvider,
-                RadioControlHandler {
+                RadioControlHandler,
+                SlotCapacity {
 
     public static final int SLOT_COUNT = 22;
     public static final int SLOT_BATTERY = 0;
@@ -250,10 +252,19 @@ public class ChemicalPlantBlockEntity extends MachineBlockEntity
     }
 
     @Override
+    public int slotCapacity(int slot, ItemStack stack) {
+        return module.insertLimit(slot, stack);
+    }
+
+    @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return slot >= SLOT_ITEM_IN_START
                 && slot < SLOT_ITEM_OUT_START
-                && module.isItemValid(slot, stack);
+                && module.canInsert(
+                        slot,
+                        stack,
+                        SelectedProcessorSupport.speed(upgradeManager),
+                        level.getGameTime());
     }
 
     @Override

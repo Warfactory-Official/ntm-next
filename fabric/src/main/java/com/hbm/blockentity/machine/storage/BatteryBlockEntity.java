@@ -199,9 +199,7 @@ public class BatteryBlockEntity extends EnergyStoreBlockEntity implements Persis
 
     @Override
     protected void activeModeChanged(TransferMode before) {
-        if (level instanceof ServerLevel server
-                && !isRemoved()
-                && conducts(before) != conducts(getActiveMode())) {
+        if (level instanceof ServerLevel server && conducts(before) != conducts(getActiveMode())) {
             placeConductor(server, conducts(getActiveMode()));
         }
     }

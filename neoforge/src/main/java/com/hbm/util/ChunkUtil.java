@@ -35,21 +35,15 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongCollection;
 import it.unimi.dsi.fastutil.longs.LongList;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.world.Container;
@@ -72,10 +66,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
 public final class ChunkUtil {
-    public static boolean resident(BlockEntity be, LevelChunk chunk) {
-        return !be.isRemoved() && chunk.getFullStatus().isOrAfter(FullChunkStatus.FULL);
-    }
-
     public static void markUnsaved(BlockEntity be) {
         if (!(be.getLevel() instanceof ServerLevel server)) return;
         BlockPos pos = be.getBlockPos();
@@ -83,11 +73,6 @@ public final class ChunkUtil {
         if (chunk != null) chunk.markUnsaved();
     }
 
-    private static final Object2IntOpenHashMap<Identifier> activeTask =
-            new Object2IntOpenHashMap<>();
-
-    private static final Map<Identifier, NonBlockingHashMapLong<LevelChunk>> chunkMap =
-            new ConcurrentHashMap<>();
     private static final BlockState AIR_DEFAULT_STATE = Blocks.AIR.defaultBlockState();
     private static final int DENSE_THRESHOLD = 4096 / 3;
     private static final ThreadLocal<Int2ObjectOpenHashMap<BlockState>[]> TL_BUCKET =
@@ -106,9 +91,6 @@ public final class ChunkUtil {
     public static RegistryHandle<TicketType> BLAST_LOAD;
     public static RegistryHandle<TicketType> ENTITY_HOLD;
     public static final int HOLD_RADIUS = ServerPlayer.ENDER_PEARL_TICKET_RADIUS;
-    private static volatile int refCounter = 0;
-    private static final Map<ServerLevel, Long2IntOpenHashMap> BLAST_LOAD_CLAIMS =
-            new WeakHashMap<>();
 
     private ChunkUtil() {}
 
@@ -118,30 +100,35 @@ public final class ChunkUtil {
         final BiConsumer<ServerLevel, LevelChunk> callback2 = ChunkUtil::onChunkUnload;
         ServerEvents.CHUNK_UNLOAD.add(callback2);
         final Consumer<MinecraftServer> callback3 =
-                server -> {
-                    BombForkJoinPool.onServerStopped();
-                    onServerStopped();
-                };
+                _ -> BombForkJoinPool.onServerStopped();
         ServerEvents.STOPPING.add(callback3);
     }
 
+    public static final class Mirror {
+        final NonBlockingHashMapLong<LevelChunk> chunks;
+        int holders;
+
+        private Mirror(NonBlockingHashMapLong<LevelChunk> chunks) {
+            this.chunks = chunks;
+        }
+    }
+
     public static NonBlockingHashMapLong<LevelChunk> acquireMirrorMap(ServerLevel level) {
-        Identifier dim = level.dimension().identifier();
-        NonBlockingHashMapLong<LevelChunk> thisDim;
-        if (activeTask.addTo(dim, 1) == 0) {
-            thisDim = new NonBlockingHashMapLong<>(4096);
+        Mirror mirror =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$chunkMirror();
+        if (mirror == null) {
+            var chunks = new NonBlockingHashMapLong<LevelChunk>(4096);
             ServerChunkCache cache = level.getChunkSource();
             ChunkMap cm = cache.chunkMap;
             for (ChunkHolder holder : cm.visibleChunkMap.values()) {
                 LevelChunk chunk = fullChunkIfLoaded(holder);
-                if (chunk != null) thisDim.put(chunk.getPos().pack(), chunk);
+                if (chunk != null) chunks.put(chunk.getPos().pack(), chunk);
             }
-            chunkMap.put(dim, thisDim);
-        } else {
-            thisDim = chunkMap.get(dim);
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$chunkMirror(mirror = new Mirror(chunks));
         }
-        refCounter++;
-        return Objects.requireNonNull(thisDim);
+        mirror.holders++;
+        return mirror.chunks;
     }
 
     private static @Nullable LevelChunk fullChunkIfLoaded(@Nullable ChunkHolder holder) {
@@ -163,12 +150,10 @@ public final class ChunkUtil {
     }
 
     public static void releaseMirrorMap(ServerLevel level) {
-        Identifier dim = level.dimension().identifier();
-        if (activeTask.addTo(dim, -1) == 1) {
-            chunkMap.remove(dim);
-            activeTask.removeInt(dim);
-        }
-        refCounter--;
+        Mirror mirror =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$chunkMirror();
+        if (--mirror.holders == 0)
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$chunkMirror(null);
     }
 
     public static void register() {
@@ -219,7 +204,7 @@ public final class ChunkUtil {
 
     public static void addBlastTicket(ServerLevel level, long chunkPos) {
         Long2IntOpenHashMap held =
-                BLAST_LOAD_CLAIMS.computeIfAbsent(level, ignored -> new Long2IntOpenHashMap());
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$blastClaims();
         if (held.addTo(chunkPos, 1) > 0) return;
         ChunkPos pos = new ChunkPos(ChunkPos.getX(chunkPos), ChunkPos.getZ(chunkPos));
         level.getChunkSource().addTicketWithRadius(BLAST_LOAD.get(), pos, 0);
@@ -236,12 +221,12 @@ public final class ChunkUtil {
     }
 
     public static void releaseChunkAsync(ServerLevel level, long chunkPos) {
-        Long2IntOpenHashMap held = BLAST_LOAD_CLAIMS.get(level);
+        Long2IntOpenHashMap held =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$blastClaims();
         int count = held.addTo(chunkPos, -1);
         assert count > 0;
         if (count > 1) return;
         held.remove(chunkPos);
-        if (held.isEmpty()) BLAST_LOAD_CLAIMS.remove(level);
         ChunkPos pos = new ChunkPos(ChunkPos.getX(chunkPos), ChunkPos.getZ(chunkPos));
         level.getChunkSource().removeTicketWithRadius(BLAST_LOAD.get(), pos, 0);
     }
@@ -451,7 +436,9 @@ public final class ChunkUtil {
         if (src == null || src.hasOnlyAir()) return null;
 
         int nonEmpty = src.nonEmptyBlockCount;
-        NonBlockingHashMapLong<LevelChunk> loaded = chunkMap.get(level.dimension().identifier());
+        Mirror mirror =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$chunkMirror();
+        NonBlockingHashMapLong<LevelChunk> loaded = mirror == null ? null : mirror.chunks;
 
         int xBase = chunkX << 4;
         int yBase = level.getMinY() + (subY << 4);
@@ -579,24 +566,15 @@ public final class ChunkUtil {
     }
 
     private static void onChunkLoad(ServerLevel server, LevelChunk chunk) {
-        if (refCounter == 0) return;
-        Identifier dim = server.dimension().identifier();
-        if (activeTask.getInt(dim) == 0) return;
-        NonBlockingHashMapLong<LevelChunk> mirror = chunkMap.get(dim);
-        if (mirror != null) mirror.put(chunk.getPos().pack(), chunk);
+        Mirror mirror =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (server)).hbm$chunkMirror();
+        if (mirror != null) mirror.chunks.put(chunk.getPos().pack(), chunk);
     }
 
     private static void onChunkUnload(ServerLevel server, LevelChunk chunk) {
-        if (refCounter == 0) return;
-        NonBlockingHashMapLong<LevelChunk> mirror = chunkMap.get(server.dimension().identifier());
-        if (mirror != null) mirror.remove(chunk.getPos().pack());
-    }
-
-    public static void onServerStopped() {
-        chunkMap.clear();
-        activeTask.clear();
-        BLAST_LOAD_CLAIMS.clear();
-        refCounter = 0;
+        Mirror mirror =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (server)).hbm$chunkMirror();
+        if (mirror != null) mirror.chunks.remove(chunk.getPos().pack());
     }
 
     public static int indexToX(int index, int chunkX) {

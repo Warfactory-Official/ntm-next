@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.machine;
 
 import com.hbm.blockentity.machine.dfc.DfcReceiverBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class CoreReceiverPeripheral extends BlockEntityPeripheral<DfcReceiverBlockEntity> {
@@ -30,19 +31,21 @@ public final class CoreReceiverPeripheral extends BlockEntityPeripheral<DfcRecei
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
-        return new Object[] {(long) target.joules, (long) target.getPower()};
+    public Object[] getEnergyInfo() throws LuaException {
+        var machine = target();
+        return new Object[] {(long) machine.joules, (long) machine.getPower()};
     }
 
     @LuaFunction
-    public Object[] getCryogel() {
-        return new Object[] {(int) target.tank.getFill()};
+    public Object[] getCryogel() throws LuaException {
+        return new Object[] {(int) target().tank.getFill()};
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (long) target.joules, (long) target.getPower(), (int) target.tank.getFill()
+            (long) machine.joules, (long) machine.getPower(), (int) machine.tank.getFill()
         };
     }
 }

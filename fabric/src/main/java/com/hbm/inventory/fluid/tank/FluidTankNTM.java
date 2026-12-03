@@ -22,6 +22,7 @@ package com.hbm.inventory.fluid.tank;
 import com.hbm.blocks.fluid.ClassicFluid;
 import com.hbm.blocks.network.FluidPipeBlock;
 import com.hbm.capability.FluidContainerRows;
+import com.hbm.capability.NtmCapabilities;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.inventory.fluid.FluidStackNTM;
 import com.hbm.inventory.fluid.NTMFluidProperties;
@@ -132,11 +133,13 @@ public class FluidTankNTM implements SyncSource {
     public void bindOwner(BlockEntity owner) {
         assert this.owner == null || this.owner == owner;
         this.owner = owner;
-        scheduleConnections();
+        FluidPipeBlock.scheduleConnections(owner);
     }
 
-    private void scheduleConnections() {
-        if (owner != null) FluidPipeBlock.scheduleConnections(owner);
+    private void typingChanged() {
+        if (owner == null) return;
+        NtmCapabilities.exposureChanged(owner);
+        FluidPipeBlock.scheduleConnections(owner);
     }
 
     protected void declaredFluidChanged(@Nullable Fluid previous) {}
@@ -152,7 +155,7 @@ public class FluidTankNTM implements SyncSource {
         hbm$syncSet$FluidTankNTM$components(DataComponentPatch.EMPTY);
         hbm$syncSet$FluidTankNTM$fill(0);
         declaredFluidChanged(previous);
-        scheduleConnections();
+        typingChanged();
     }
 
     public void setTankTypeByIdentifier(@Nullable Fluid fluid) {
@@ -169,7 +172,7 @@ public class FluidTankNTM implements SyncSource {
         hbm$syncSet$FluidTankNTM$type(kind);
         hbm$syncSet$FluidTankNTM$pin(exact);
         if (previous != getDeclaredFluid()) declaredFluidChanged(previous);
-        if (previousType != type || previousPin != pin) scheduleConnections();
+        if (previousType != type || previousPin != pin) typingChanged();
     }
 
     private static @Nullable Fluid kindOf(@Nullable Fluid fluid) {
@@ -267,7 +270,7 @@ public class FluidTankNTM implements SyncSource {
         hbm$syncSet$FluidTankNTM$pressure(0);
         if (previous != null) {
             declaredFluidChanged(previous);
-            scheduleConnections();
+            typingChanged();
         }
     }
 
@@ -297,7 +300,7 @@ public class FluidTankNTM implements SyncSource {
                 hbm$syncSet$FluidTankNTM$components(patch);
                 hbm$syncSet$FluidTankNTM$fill(toTransfer);
                 declaredFluidChanged(null);
-                scheduleConnections();
+                typingChanged();
             }
             return toTransfer;
         }
@@ -338,7 +341,7 @@ public class FluidTankNTM implements SyncSource {
                 in.read("components", DataComponentPatch.CODEC).orElse(DataComponentPatch.EMPTY));
         if (!heldId.isEmpty() && held == null) hbm$syncSet$FluidTankNTM$fill(0);
         if (fill == 0) emptied();
-        if (previousType != type || previousPin != pin) scheduleConnections();
+        if (previousType != type || previousPin != pin) typingChanged();
     }
 
     public void packetSerialize(ByteBuf buf) {

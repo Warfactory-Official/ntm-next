@@ -305,6 +305,12 @@ public class CombinationFurnaceBlockEntity extends PollutingMachineBlockEntity
         heatBelow.refresh(level, worldPosition.below());
     }
 
+    @java.lang.Override
+    public void setRemoved() {
+        super.setRemoved();
+        heatBelow.release();
+    }
+
     public final void hbm$syncSet$CombinationFurnaceBlockEntity$wasOn(boolean next) {
         if (this.wasOn != next) {
             this.wasOn = next;

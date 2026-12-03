@@ -39,6 +39,7 @@ import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
+import com.hbm.blockentity.CapChangeListener;
 import com.hbm.blockentity.ChunkPublication;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.UpgradeInfoProvider;
@@ -77,7 +78,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
@@ -162,7 +162,7 @@ public final class MiningLaserBlockEntity extends MachineBlockEntity
     private boolean layerArmed;
     private RefiningStep refining = RefiningStep.NONE;
     private int specialEffects;
-    private @Nullable Object capabilityListener;
+    private @Nullable CapChangeListener capabilityListener;
     private boolean unloadRefreshPending;
 
     private enum RefiningStep {
@@ -217,18 +217,24 @@ public final class MiningLaserBlockEntity extends MachineBlockEntity
                             worldPosition.south(2),
                             worldPosition.north(2));
             capabilityListener =
-                    Caps.listenForCapChanges(
-                            server,
-                            contacts,
-                            () -> {
-                                unloadRefreshPending = true;
-                                return !isRemoved();
-                            });
+                    CapChangeListener.listen(server, contacts, () -> unloadRefreshPending = true);
         }
     }
 
     @Override
     public void onGraphDetach(ServerLevel server) {
+        stopListening();
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        stopListening();
+    }
+
+    private void stopListening() {
+        if (capabilityListener == null) return;
+        capabilityListener.expire();
         capabilityListener = null;
     }
 
@@ -375,6 +381,7 @@ public final class MiningLaserBlockEntity extends MachineBlockEntity
     private boolean isCuttable(BlockState state, BlockPos pos) {
         return !state.isAir()
                 && !(state.getBlock() instanceof GasBlock)
+                && !state.is(ModBlocks.BARRICADE.get())
                 && !state.is(Blocks.BEDROCK)
                 && !state.liquid()
                 && state.getDestroySpeed(level, pos) >= 0F;
@@ -590,7 +597,7 @@ public final class MiningLaserBlockEntity extends MachineBlockEntity
 
     @Override
     public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
+        return player.isWithinBlockInteractionRange(worldPosition, 4.0);
     }
 
     @Override

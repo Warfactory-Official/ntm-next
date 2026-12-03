@@ -21,8 +21,6 @@ package com.hbm.world.bulk;
 
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -33,8 +31,6 @@ import org.jspecify.annotations.Nullable;
 
 public final class BulkPasteSessions {
     public static final int MAX_BLOCKS = 256;
-    private static final Map<ServerPlayer, Long2ObjectOpenHashMap<Session>> SESSIONS =
-            new WeakHashMap<>();
 
     private BulkPasteSessions() {}
 
@@ -43,7 +39,10 @@ public final class BulkPasteSessions {
     }
 
     private static Session getOrCreate(ServerPlayer player, long id) {
-        var sessions = SESSIONS.computeIfAbsent(player, ignored -> new Long2ObjectOpenHashMap<>());
+        var sessions = ((com.hbm.interfaces.injected.BulkPasteOwner) (player)).hbm$bulkPastes();
+        if (sessions == null)
+            ((com.hbm.interfaces.injected.BulkPasteOwner) (player))
+                    .hbm$setBulkPastes(sessions = new Long2ObjectOpenHashMap<>());
         return sessions.computeIfAbsent(id, ignored -> new Session());
     }
 
@@ -86,8 +85,9 @@ public final class BulkPasteSessions {
     }
 
     public static void disconnected(ServerPlayer player) {
-        var sessions = SESSIONS.remove(player);
+        var sessions = ((com.hbm.interfaces.injected.BulkPasteOwner) (player)).hbm$bulkPastes();
         if (sessions != null) {
+            ((com.hbm.interfaces.injected.BulkPasteOwner) (player)).hbm$setBulkPastes(null);
             for (Session session : sessions.values()) {
                 session.bulk.clear();
             }
@@ -95,11 +95,12 @@ public final class BulkPasteSessions {
     }
 
     public static void finish(ServerPlayer player, long id) {
-        var sessions = SESSIONS.get(player);
+        var sessions = ((com.hbm.interfaces.injected.BulkPasteOwner) (player)).hbm$bulkPastes();
         if (sessions == null) return;
         Session removed = sessions.remove(id);
         if (removed != null) removed.bulk.clear();
-        if (sessions.isEmpty()) SESSIONS.remove(player);
+        if (sessions.isEmpty())
+            ((com.hbm.interfaces.injected.BulkPasteOwner) (player)).hbm$setBulkPastes(null);
     }
 
     public static void received(ServerPlayer player, long id, int section) {
@@ -114,13 +115,13 @@ public final class BulkPasteSessions {
     }
 
     public static void complete(ServerPlayer player, long id) {
-        var sessions = SESSIONS.get(player);
+        var sessions = ((com.hbm.interfaces.injected.BulkPasteOwner) (player)).hbm$bulkPastes();
         Session session = sessions == null ? null : sessions.get(id);
         if (session != null && session.expected >= 0 && session.received.size() == session.expected)
             finish(player, id);
     }
 
-    private static final class Session {
+    public static final class Session {
         final BulkSession bulk = new BulkSession();
         final IntOpenHashSet received = new IntOpenHashSet();
         int expected = -1;

@@ -22,6 +22,8 @@ package com.hbm.blockentity.machine.dfc;
 import com.hbm.api.block.LaserHandler;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.fluidmk2.FluidTankHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.machine.CoreComponentBlock;
@@ -29,7 +31,9 @@ import com.hbm.inventory.container.CoreReceiverMenu;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.packet.SyncUnitSchema;
+import com.hbm.util.NumberFormatter;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -45,12 +49,19 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class DfcReceiverBlockEntity extends MachineBlockEntity
-        implements EnergyHandler, FluidTankHandler, LaserHandler, MenuProvider, SyncUnitSchema {
+        implements EnergyHandler,
+                FluidTankHandler,
+                LaserHandler,
+                MenuProvider,
+                SyncUnitSchema,
+                MachineReadout {
     public static final long HE_PER_SPK = 5000L;
+    private static final int CRYOGEL_PER_TICK = 20;
     public long power;
     public long joules;
     public final FluidTankNTM tank = new FluidTankNTM(NTMFluids.CRYOGEL, 64_000);
     private final FluidTankNTM[] intake = {tank};
+    private long received;
 
     public DfcReceiverBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.CORE_RECEIVER.get(), pos, state);
@@ -63,17 +74,18 @@ public class DfcReceiverBlockEntity extends MachineBlockEntity
 
     @Override
     public void tickServer() {
+        received = joules;
         long next = joules * HE_PER_SPK;
         if (power != next) {
             power = next;
             setChanged();
         }
         if (joules > 0) {
-            if (tank.getFill() < 20) {
+            if (tank.getFill() < CRYOGEL_PER_TICK) {
                 level.setBlockAndUpdate(worldPosition, Blocks.LAVA.defaultBlockState());
                 return;
             }
-            tank.setFill(tank.getFill() - 20);
+            tank.setFill(tank.getFill() - CRYOGEL_PER_TICK);
             setChanged();
         }
         networkPackNT(50);
@@ -100,6 +112,18 @@ public class DfcReceiverBlockEntity extends MachineBlockEntity
                     2.5F,
                     Level.ExplosionInteraction.BLOCK);
         }
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(
+                Readout.input(
+                        Component.translatable(
+                                "unit.spark_per_tick", NumberFormatter.formatCompact(received))));
+        lines.accept(Readout.output(Readout.energyPerTick(received * HE_PER_SPK)));
+        lines.accept(
+                Readout.consumption(
+                        Readout.millibucketsPerTick(received > 0 ? CRYOGEL_PER_TICK : 0)));
     }
 
     @Override

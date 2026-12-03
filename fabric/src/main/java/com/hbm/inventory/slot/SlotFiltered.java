@@ -19,6 +19,7 @@
 
 package com.hbm.inventory.slot;
 
+import com.hbm.inventory.SlotCapacity;
 import java.util.function.Predicate;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;
@@ -43,5 +44,13 @@ public class SlotFiltered extends Slot {
     @Override
     public boolean mayPlace(ItemStack stack) {
         return filter.test(stack);
+    }
+
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        int max = super.getMaxStackSize(stack);
+        return container instanceof SlotCapacity capacity
+                ? Math.min(max, capacity.slotCapacity(getContainerSlot(), stack))
+                : max;
     }
 }

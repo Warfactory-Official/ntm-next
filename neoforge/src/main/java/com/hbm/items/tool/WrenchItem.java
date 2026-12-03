@@ -40,13 +40,13 @@ import com.hbm.blocks.network.FluidPipeBlock;
 import com.hbm.inventory.material.MaterialShape;
 import com.hbm.items.ModDataComponents;
 import com.hbm.sound.EntitySounds;
+import com.hbm.sound.ModSounds;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -82,7 +82,7 @@ public class WrenchItem extends Item {
                 target.getX(),
                 target.getY(),
                 target.getZ(),
-                SoundEvents.ANVIL_LAND,
+                ModSounds.RANDOM_ANVIL_LAND.get(),
                 target.getSoundSource(),
                 3.0F,
                 0.75F);

@@ -41,6 +41,7 @@ import com.hbm.api.fluidmk2.PlainFluidReceiver;
 import com.hbm.api.redstoneoverradio.RadioCommandParser;
 import com.hbm.api.redstoneoverradio.RadioControlHandler;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.SoundEmitter;
@@ -65,6 +66,7 @@ import com.hbm.saveddata.satellites.SatelliteRayEvents;
 import com.hbm.sound.AudioSystem;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.SoundHandle;
+import com.hbm.util.NumberFormatter;
 import com.hbm.world.bulk.BulkAction;
 import com.hbm.world.bulk.BulkDataFields;
 import com.hbm.world.bulk.BulkTransform;
@@ -107,7 +109,8 @@ public class PWRControllerBlockEntity extends MachineBlockEntity
                 PlainFluidReceiver,
                 RadioValueProvider,
                 RadioControlHandler,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
     private static final String NBT_PORTS = "ports";
     private static final String NBT_RODS = "rods";
     private static final String NBT_MEMBERS = "members";
@@ -602,6 +605,20 @@ public class PWRControllerBlockEntity extends MachineBlockEntity
         if ((VAL + "flux").equals(name)) return "" + (int) flux;
         if ((VAL + "depletion").equals(name)) return "" + (int) (progress * 100 / processTime);
         return null;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(
+                Component.translatable(
+                        "desc.gui.pwr.core",
+                        NumberFormatter.formatGrouped(coreHeat),
+                        NumberFormatter.formatGrouped(coreHeatCapacity)));
+        lines.accept(
+                Component.translatable(
+                        "desc.gui.pwr.hull",
+                        NumberFormatter.formatGrouped(hullHeat),
+                        NumberFormatter.formatGrouped(hullHeatCapacityBase)));
     }
 
     @Override

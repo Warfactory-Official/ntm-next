@@ -5,7 +5,7 @@
       "ingredient": "hbm:fragment_boron"
     }
   ],
-  "order": 11264,
+  "order": 12288,
   "output_items": [
     "hbm:powder_boron_tiny"
   ]

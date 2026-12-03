@@ -51,14 +51,15 @@ import org.jspecify.annotations.Nullable;
 
 public class CranePartitionerBlock extends Block
         implements TickingEntityBlock, CapabilityBlock, ConveyorInputHandler, ConveyorBelt {
-    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final MapCodec<CranePartitionerBlock> CODEC =
             simpleCodec(CranePartitionerBlock::new);
 
     @Override
-    protected MapCodec<? extends Block> codec() {
+    protected MapCodec<? extends CranePartitionerBlock> codec() {
         return CODEC;
     }
+
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 
     public CranePartitionerBlock(Properties properties) {
         super(properties);

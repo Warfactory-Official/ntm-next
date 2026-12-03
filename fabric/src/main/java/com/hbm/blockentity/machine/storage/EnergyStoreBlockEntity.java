@@ -23,10 +23,14 @@ import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.redstoneoverradio.RadioCommandParser;
 import com.hbm.api.redstoneoverradio.RadioControlHandler;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.interfaces.SettingsHandler;
 import com.hbm.packet.SyncUnitSchema;
 import com.hbm.uninos.ConnectionPriority;
+import com.hbm.util.NumberFormatter;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -46,7 +50,8 @@ public abstract class EnergyStoreBlockEntity extends MachineBlockEntity
                 SyncUnitSchema,
                 MenuProvider,
                 RadioValueProvider,
-                RadioControlHandler {
+                RadioControlHandler,
+                MachineReadout {
 
     public static final int METER_WINDOW = 20;
 
@@ -176,6 +181,22 @@ public abstract class EnergyStoreBlockEntity extends MachineBlockEntity
 
     protected static long mean(long a, long b) {
         return (a >> 1) + (b >> 1) + (a & b & 1L);
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Component.translatable("readout.hbm.change", changeReadout()));
+    }
+
+    protected Component changeReadout() {
+        var colour =
+                delta > 0
+                        ? ChatFormatting.GREEN
+                        : delta < 0 ? ChatFormatting.RED : ChatFormatting.YELLOW;
+        var rate =
+                Component.translatable(
+                        "unit.energy_per_second", NumberFormatter.formatCompact(Math.abs(delta)));
+        return Component.literal(delta < 0 ? "-" : "+").append(rate).withStyle(colour);
     }
 
     @Override

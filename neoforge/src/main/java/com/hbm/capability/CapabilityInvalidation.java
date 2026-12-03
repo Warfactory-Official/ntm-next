@@ -32,20 +32,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jspecify.annotations.Nullable;
 
 public final class CapabilityInvalidation {
-    private static final Direction[] SHAPE_ORDER = {
-        Direction.WEST,
-        Direction.EAST,
-        Direction.NORTH,
-        Direction.SOUTH,
-        Direction.DOWN,
-        Direction.UP
-    };
+    public enum ChunkNotice {
+        BROADCAST,
+        LOAD,
+        UNLOAD
+    }
 
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level)
@@ -96,10 +94,13 @@ public final class CapabilityInvalidation {
             @Nullable Long2IntOpenHashMap graphChunks,
             @Nullable EndpointRegistry endpoints,
             long chunkKey,
+            ChunkNotice notice,
             Long2IntOpenHashMap shapes) {
         int chunkX = ChunkPos.getX(chunkKey);
         int chunkZ = ChunkPos.getZ(chunkKey);
         for (int bucket = 0; bucket < 5; bucket++) {
+            boolean redraw =
+                    notice == ChunkNotice.BROADCAST || notice == ChunkNotice.LOAD && bucket != 0;
             long neighbourChunk =
                     ChunkPos.pack(
                             chunkX + (bucket == 1 ? -1 : bucket == 2 ? 1 : 0),
@@ -115,17 +116,15 @@ public final class CapabilityInvalidation {
                             long target = LevelNodeGraph.offset(cellKey, face);
                             if (LevelNodeGraph.chunkOf(target) != chunkKey
                                     || graph.containsCell(target)) continue;
-                            if (graph.invalidateFace(cellKey, face.ordinal())) {
+                            if (graph.invalidateFace(cellKey, face.ordinal()) && redraw) {
                                 queue(shapes, target, 1 << face.getOpposite().ordinal());
                             }
                         }
                     }
                 }
             }
-            LongOpenHashSet cells =
-                    endpoints == null || !endpoints.hasCapabilityShapes()
-                            ? null
-                            : endpoints.cellsInChunk(neighbourChunk);
+            if (!redraw || endpoints == null || !endpoints.hasCapabilityShapes()) continue;
+            LongOpenHashSet cells = endpoints.cellsInChunk(neighbourChunk);
             if (cells == null) continue;
             for (LongIterator iterator = cells.iterator(); iterator.hasNext(); ) {
                 long cellKey = iterator.nextLong();
@@ -153,7 +152,7 @@ public final class CapabilityInvalidation {
             if (source == null) continue;
             BlockState state = source.getBlockState(at);
             int mask = entry.getIntValue();
-            for (Direction direction : SHAPE_ORDER) {
+            for (Direction direction : BlockBehaviour.UPDATE_SHAPE_ORDER) {
                 if ((mask & (1 << direction.ordinal())) == 0) continue;
                 neighbour.setWithOffset(at, direction);
                 LevelChunk chunk =

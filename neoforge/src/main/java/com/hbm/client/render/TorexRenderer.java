@@ -40,6 +40,7 @@ import com.hbm.render.util.Vertices;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Random;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -53,6 +54,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 public class TorexRenderer extends EntityRenderer<NukeTorexEntity, TorexRenderer.State> {
@@ -234,6 +236,19 @@ public class TorexRenderer extends EntityRenderer<NukeTorexEntity, TorexRenderer
         return false;
     }
 
+    public static void sortBackToFront(NukeTorexEntity entity, float partialTick) {
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        Vec3 cam = camera.position();
+        Vector3fc forward = camera.forwardVector();
+        for (Cloudlet c : entity.cloudlets) {
+            double x = c.prevPosX + (c.posX - c.prevPosX) * partialTick - cam.x;
+            double y = c.prevPosY + (c.posY - c.prevPosY) * partialTick - cam.y;
+            double z = c.prevPosZ + (c.posZ - c.prevPosZ) * partialTick - cam.z;
+            c.renderSortDepth = x * forward.x() + y * forward.y() + z * forward.z();
+        }
+        entity.cloudlets.sort((a, b) -> Double.compare(b.renderSortDepth, a.renderSortDepth));
+    }
+
     @Override
     public State createRenderState() {
         return new State();
@@ -249,17 +264,7 @@ public class TorexRenderer extends EntityRenderer<NukeTorexEntity, TorexRenderer
         state.rollerSize = (float) entity.rollerSize;
         state.entityId = entity.getId();
         double ex = entity.getX(), ey = entity.getY(), ez = entity.getZ();
-
-        if (entity.lastRenderSortTick != entity.tickCount) {
-            Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
-            for (Cloudlet c : entity.cloudlets) {
-                double dx = cam.x - c.posX, dy = cam.y - c.posY, dz = cam.z - c.posZ;
-                c.renderSortDistanceSq = dx * dx + dy * dy + dz * dz;
-            }
-            entity.cloudlets.sort(
-                    (a, b) -> Double.compare(b.renderSortDistanceSq, a.renderSortDistanceSq));
-            entity.lastRenderSortTick = entity.tickCount;
-        }
+        sortBackToFront(entity, partialTicks);
 
         int n = entity.cloudlets.size();
         state.alloc(n);

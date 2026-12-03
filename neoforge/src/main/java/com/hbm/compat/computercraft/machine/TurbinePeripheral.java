@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.machine;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
 import com.hbm.compat.computercraft.SteamTypes;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -38,22 +39,23 @@ public abstract class TurbinePeripheral<BE extends BlockEntity> extends BlockEnt
     protected abstract long power(BE machine);
 
     @LuaFunction
-    public final Object[] getFluid() {
+    public final Object[] getFluid() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (int) input(target).getFill(),
-            (int) input(target).getMaxFill(),
-            (int) output(target).getFill(),
-            (int) output(target).getMaxFill()
+            (int) input(machine).getFill(),
+            (int) input(machine).getMaxFill(),
+            (int) output(machine).getFill(),
+            (int) output(machine).getMaxFill()
         };
     }
 
     @LuaFunction("getType")
-    public final Object[] steamType() {
-        return new Object[] {(int) SteamTypes.toInt(input(target).getTankType())};
+    public final Object[] steamType() throws LuaException {
+        return new Object[] {(int) SteamTypes.toInt(input(target()).getTankType())};
     }
 
     @LuaFunction
-    public final Object[] getPower() {
-        return new Object[] {(long) power(target)};
+    public final Object[] getPower() throws LuaException {
+        return new Object[] {(long) power(target())};
     }
 }

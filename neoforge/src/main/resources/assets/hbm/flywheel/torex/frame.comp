@@ -1,0 +1,84 @@
+#include "hbm:torex/state.glsl"
+#include "hbm:torex/math.glsl"
+
+layout(local_size_x = 128) in;
+
+uvec2 torexDepthKey(double depth) {
+    uvec2 bits = isnan(depth) ? uvec2(0u, 0x7ff80000u) : unpackDouble2x32(depth);
+    uvec2 ascending = (bits.y & 0x80000000u) != 0u ? ~bits : uvec2(bits.x, bits.y ^ 0x80000000u);
+    return ~ascending;
+}
+
+float torexAlpha(TorexCloudlet cloud) {
+    int fade = parameters.maxAge * 3 / 4;
+    precise float globalAlpha = 1.0;
+    if (parameters.actualAge > fade) {
+        globalAlpha = 1.0 - torexFloatDivide(float(parameters.actualAge - fade), float(parameters.maxAge - fade));
+    }
+    precise float lifetimeRatio = torexFloatDivide(float(cloud.age), float(cloud.lifetime));
+    precise float alpha = (1.0 - lifetimeRatio) * globalAlpha;
+    if (cloud.kind == TOREX_CONDENSATION) alpha *= 0.25;
+    return clamp(alpha, 0.0001, 1.0);
+}
+
+uint torexShade(TorexCloudlet cloud) {
+    float brightness = cloud.kind == TOREX_CONDENSATION ? 0.9 : 0.75 * cloud.colorModifier;
+    double greying = cloud.kind == TOREX_RING ? 0.05LF : 0.0LF;
+    precise double red;
+    precise double green;
+    precise double blue;
+    if (cloud.kind == TOREX_CONDENSATION) {
+        red = 1.0LF;
+        green = 1.0LF;
+        blue = 1.0LF;
+    } else {
+        red = cloud.previousRed + (cloud.red - cloud.previousRed) * double(parameters.partialTick) + greying;
+        green = cloud.previousGreen + (cloud.green - cloud.previousGreen) * double(parameters.partialTick) + greying;
+        blue = cloud.previousBlue + (cloud.blue - cloud.previousBlue) * double(parameters.partialTick) + greying;
+    }
+    precise float r = clamp(float(red) * brightness, 0.15, 1.0);
+    precise float g = clamp(float(green) * brightness, 0.15, 1.0);
+    precise float b = clamp(float(blue) * brightness, 0.15, 1.0);
+    uint alpha = uint(floor(torexAlpha(cloud) * 255.0));
+    uint redByte = uint(floor(r * 255.0));
+    uint greenByte = uint(floor(g * 255.0));
+    uint blueByte = uint(floor(b * 255.0));
+    return redByte | (greenByte << 8u) | (blueByte << 16u) | (alpha << 24u);
+}
+
+void main() {
+    uint rank = gl_GlobalInvocationID.x;
+    if (rank >= control.count) return;
+    uint slot = flw_phase == 0u ? order[rank] : keys[rank].z;
+    TorexCloudlet cloud = clouds[slot];
+    precise double x = cloud.previousX + (cloud.x - cloud.previousX) * double(parameters.partialTick);
+    precise double y = cloud.previousY + (cloud.y - cloud.previousY) * double(parameters.partialTick);
+    precise double z = cloud.previousZ + (cloud.z - cloud.previousZ) * double(parameters.partialTick);
+    if (flw_phase == 0u) {
+        precise double dx = x - parameters.cameraX;
+        precise double dy = y - parameters.cameraY;
+        precise double dz = z - parameters.cameraZ;
+        precise double depth = dx * double(parameters.forwardX) + dy * double(parameters.forwardY)
+                + dz * double(parameters.forwardZ);
+        uvec2 key = torexDepthKey(depth);
+        keys[rank] = uvec4(key, slot, 1u);
+        return;
+    }
+    order[rank] = slot;
+    uint destination = addresses[rank];
+    uint color = torexShade(cloud);
+    keys[rank].w = (color >> 24u) != 0u ? 1u : 0u;
+    outputWords[destination] = color;
+    outputWords[destination + 1u] = 0x000a0000u;
+    outputWords[destination + 2u] = 0x00f000f0u;
+    outputWords[destination + 3u] = floatBitsToUint(float(x - parameters.originX));
+    outputWords[destination + 4u] = floatBitsToUint(float(y - parameters.originY));
+    outputWords[destination + 5u] = floatBitsToUint(float(z - parameters.originZ));
+    precise float lifetimeRatio = torexFloatDivide(float(cloud.age), float(cloud.lifetime));
+    precise float scale = cloud.startingScale + lifetimeRatio * cloud.growingScale;
+    outputWords[destination + 6u] = floatBitsToUint(scale * 2.0);
+    outputWords[destination + 7u] = 0u;
+    outputWords[destination + 8u] = 0u;
+    outputWords[destination + 9u] = floatBitsToUint(1.0);
+    outputWords[destination + 10u] = floatBitsToUint(1.0);
+}

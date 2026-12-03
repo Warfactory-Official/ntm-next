@@ -64,9 +64,13 @@ public class UnstableItem extends Item implements DroppedItemUpdateHandler {
     }
 
     public static boolean hasSpentFuse(ItemStack stack, long gameTime) {
-        if (!(stack.getItem() instanceof UnstableItem)) return false;
+        return gameTime >= fuseEnd(stack);
+    }
+
+    public static long fuseEnd(ItemStack stack) {
+        if (!(stack.getItem() instanceof UnstableItem)) return Long.MAX_VALUE;
         Long ends = stack.get(ModDataComponents.UNSTABLE_AT.get());
-        return ends != null && gameTime >= ends;
+        return ends == null ? Long.MAX_VALUE : ends;
     }
 
     public void expire(

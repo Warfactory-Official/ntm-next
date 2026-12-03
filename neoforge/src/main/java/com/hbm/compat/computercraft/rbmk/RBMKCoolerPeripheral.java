@@ -20,6 +20,7 @@
 package com.hbm.compat.computercraft.rbmk;
 
 import com.hbm.blockentity.machine.rbmk.RBMKCoolerBlockEntity;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class RBMKCoolerPeripheral extends RBMKColumnPeripheral<RBMKCoolerBlockEntity> {
@@ -43,12 +44,12 @@ public final class RBMKCoolerPeripheral extends RBMKColumnPeripheral<RBMKCoolerB
     }
 
     @LuaFunction
-    public Object[] getHeat() {
-        return new Object[] {doubleAt(HEAT)};
+    public Object[] getHeat() throws LuaException {
+        return new Object[] {published().doubleAt(HEAT)};
     }
 
     @LuaFunction
-    public Object[] getCoolant() {
+    public Object[] getCoolant() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -57,7 +58,7 @@ public final class RBMKCoolerPeripheral extends RBMKColumnPeripheral<RBMKCoolerB
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {

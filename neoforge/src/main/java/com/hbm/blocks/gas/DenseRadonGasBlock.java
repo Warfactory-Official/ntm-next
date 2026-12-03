@@ -62,13 +62,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class DenseRadonGasBlock extends GasBlock {
     public static final MapCodec<DenseRadonGasBlock> CODEC = simpleCodec(DenseRadonGasBlock::new);
 
-    public DenseRadonGasBlock(BlockBehaviour.Properties props) {
-        super(props);
-    }
-
     @Override
     protected MapCodec<? extends DenseRadonGasBlock> codec() {
         return CODEC;
+    }
+
+    public DenseRadonGasBlock(BlockBehaviour.Properties props) {
+        super(props);
     }
 
     @Override

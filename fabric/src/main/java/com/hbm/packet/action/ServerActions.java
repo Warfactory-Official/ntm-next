@@ -66,9 +66,7 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -97,7 +95,6 @@ public final class ServerActions {
     private static final int ID_HUD = 7;
     private static final int ID_MAGNET = 6;
     private static final int ID_JETPACK = 5;
-    private static final Map<ServerPlayer, SentDiagnostics> SENT_DIAGNOSTICS = new WeakHashMap<>();
 
     private ServerActions() {}
 
@@ -319,7 +316,10 @@ public final class ServerActions {
         CompoundTag diagnostics = new CompoundTag();
         column.writeDiagnostics(diagnostics);
         SentDiagnostics sent = new SentDiagnostics(player.level().dimension(), pos, diagnostics);
-        if (sent.equals(SENT_DIAGNOSTICS.put(player, sent))) return;
+        SentDiagnostics previous =
+                ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$rbmkDiagnostics();
+        ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$setRbmkDiagnostics(sent);
+        if (sent.equals(previous)) return;
         PacketWire.sendTo(RBMKDiagnosticLayout.encode(pos, diagnostics), player);
     }
 
@@ -387,6 +387,6 @@ public final class ServerActions {
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED);
     }
 
-    private record SentDiagnostics(
+    public record SentDiagnostics(
             ResourceKey<Level> dimension, BlockPos pos, CompoundTag diagnostics) {}
 }

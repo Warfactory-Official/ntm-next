@@ -48,16 +48,16 @@ import org.jspecify.annotations.Nullable;
 public class VolcanoBlock extends Block implements TickingEntityBlock {
     public static final MapCodec<VolcanoBlock> CODEC = simpleCodec(VolcanoBlock::new);
 
+    @Override
+    protected MapCodec<? extends VolcanoBlock> codec() {
+        return CODEC;
+    }
+
     public static final EnumProperty<Mode> MODE = EnumProperty.create("mode", Mode.class);
 
     public VolcanoBlock(BlockBehaviour.Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(MODE, Mode.STATIC_ACTIVE));
-    }
-
-    @Override
-    protected MapCodec<VolcanoBlock> codec() {
-        return CODEC;
     }
 
     @Override

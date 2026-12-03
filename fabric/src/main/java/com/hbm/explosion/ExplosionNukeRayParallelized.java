@@ -279,8 +279,17 @@ public class ExplosionNukeRayParallelized
 
     static float getNukeResistance(BlockState state) {
         if (state.liquid()) return 0.1F;
-        if (state.is(Blocks.SANDSTONE)) return Blocks.STONE.getExplosionResistance();
-        if (state.is(Blocks.OBSIDIAN)) return Blocks.STONE.getExplosionResistance() * 3.0F;
+        if (state.is(Blocks.SANDSTONE)
+                || state.is(Blocks.CHISELED_SANDSTONE)
+                || state.is(Blocks.CUT_SANDSTONE)
+                || state.is(Blocks.RED_SANDSTONE)
+                || state.is(Blocks.CHISELED_RED_SANDSTONE)
+                || state.is(Blocks.CUT_RED_SANDSTONE)) {
+            return Blocks.STONE.getExplosionResistance();
+        }
+        if (state.is(Blocks.OBSIDIAN) || state.is(Blocks.CRYING_OBSIDIAN)) {
+            return Blocks.STONE.getExplosionResistance() * 3.0F;
+        }
         return state.getBlock().getExplosionResistance();
     }
 

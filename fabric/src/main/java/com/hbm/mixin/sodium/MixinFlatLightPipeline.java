@@ -61,7 +61,7 @@ public abstract class MixinFlatLightPipeline {
         int word = lightCache.get(pos);
         boolean aligned = cullFace != null;
         if (!aligned) {
-            int flags = quad.getFlags();
+            int flags = view.geometryFlags();
             aligned =
                     (flags & ModelQuadFlags.IS_ALIGNED) != 0
                             || (flags & ModelQuadFlags.IS_PARALLEL) != 0

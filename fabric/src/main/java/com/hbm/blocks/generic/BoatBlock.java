@@ -26,12 +26,12 @@ import net.minecraft.world.level.block.Block;
 public class BoatBlock extends Block implements SectionGeometryProvider {
     public static final MapCodec<BoatBlock> CODEC = simpleCodec(BoatBlock::new);
 
-    public BoatBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends BoatBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<BoatBlock> codec() {
-        return CODEC;
+    public BoatBlock(Properties props) {
+        super(props);
     }
 }

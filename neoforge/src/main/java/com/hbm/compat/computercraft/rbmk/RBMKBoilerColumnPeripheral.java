@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.rbmk;
 
 import com.hbm.blockentity.machine.rbmk.RBMKBoilerBlockEntity;
 import com.hbm.compat.computercraft.SteamTypes;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class RBMKBoilerColumnPeripheral extends RBMKColumnPeripheral<RBMKBoilerBlockEntity> {
@@ -46,37 +47,37 @@ public final class RBMKBoilerColumnPeripheral extends RBMKColumnPeripheral<RBMKB
     }
 
     @LuaFunction
-    public Object[] getHeat() {
-        return new Object[] {doubleAt(HEAT)};
+    public Object[] getHeat() throws LuaException {
+        return new Object[] {published().doubleAt(HEAT)};
     }
 
     @LuaFunction
-    public Object[] getSteam() {
-        return new Object[] {intAt(STEAM)};
+    public Object[] getSteam() throws LuaException {
+        return new Object[] {published().intAt(STEAM)};
     }
 
     @LuaFunction
-    public Object[] getSteamMax() {
-        return new Object[] {intAt(STEAM_MAX)};
+    public Object[] getSteamMax() throws LuaException {
+        return new Object[] {published().intAt(STEAM_MAX)};
     }
 
     @LuaFunction
-    public Object[] getWater() {
-        return new Object[] {intAt(FEED)};
+    public Object[] getWater() throws LuaException {
+        return new Object[] {published().intAt(FEED)};
     }
 
     @LuaFunction
-    public Object[] getWaterMax() {
-        return new Object[] {intAt(FEED_MAX)};
+    public Object[] getWaterMax() throws LuaException {
+        return new Object[] {published().intAt(FEED_MAX)};
     }
 
     @LuaFunction
-    public Object[] getSteamType() {
-        return new Object[] {intAt(GRADE)};
+    public Object[] getSteamType() throws LuaException {
+        return new Object[] {published().intAt(GRADE)};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setSteamType(int grade) {
+    public Object[] setSteamType(int grade) throws LuaException {
         var machine = machine();
         var before = machine.steam.getTankType();
         machine.steam.setTankType(SteamTypes.fromInt(grade));
@@ -85,7 +86,7 @@ public final class RBMKBoilerColumnPeripheral extends RBMKColumnPeripheral<RBMKB
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {

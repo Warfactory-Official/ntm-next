@@ -37,13 +37,13 @@ import org.jspecify.annotations.Nullable;
 public class PartEmitterBlock extends Block implements TickingEntityBlock, ToolInteractionHandler {
     public static final MapCodec<PartEmitterBlock> CODEC = simpleCodec(PartEmitterBlock::new);
 
-    public PartEmitterBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends PartEmitterBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public PartEmitterBlock(Properties props) {
+        super(props);
     }
 
     @Override

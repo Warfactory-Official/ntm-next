@@ -24,6 +24,8 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.DataFixerBuilder;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
+import java.util.ArrayList;
+import java.util.function.UnaryOperator;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 
@@ -89,6 +91,29 @@ public final class HbmDataFixers {
 
     public static CompoundTag upgradeStructure(CompoundTag tag) {
         return upgrade(STRUCTURE, tag);
+    }
+
+    static Dynamic<?> updateStructurePayloads(Dynamic<?> structure, UnaryOperator<Dynamic<?>> fix) {
+        return structure
+                .update("blocks", entries -> updateStructureEntries(entries, fix))
+                .update("entities", entries -> updateStructureEntries(entries, fix));
+    }
+
+    private static Dynamic<?> updateStructureEntries(
+            Dynamic<?> entries, UnaryOperator<Dynamic<?>> fix) {
+        var before = entries.asStream().toList();
+        ArrayList<Dynamic<?>> changed = null;
+        for (int i = 0; i < before.size(); i++) {
+            var entry = before.get(i);
+            var payload = entry.get("nbt").result();
+            if (payload.isEmpty()) continue;
+            var original = payload.get();
+            var replacement = fix.apply(original);
+            if (replacement == original) continue;
+            if (changed == null) changed = new ArrayList<>(before);
+            changed.set(i, entry.set("nbt", replacement));
+        }
+        return changed == null ? entries : entries.createList(changed.stream());
     }
 
     public static CompoundTag upgradeSealedItems(CompoundTag tag) {

@@ -57,7 +57,6 @@ import com.hbm.potion.HbmPotion;
 import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.ArmorRegistry;
-import com.hbm.util.BiomeUtil;
 import com.hbm.util.ContagionUtil;
 import com.hbm.util.ContaminationUtil.ContaminationType;
 import com.hbm.util.ContaminationUtil.HazardType;
@@ -231,8 +230,9 @@ public final class EntityEffectHandler {
     }
 
     private static void handleBiomeRadiation(LivingEntity entity) {
-        var biome = BiomeUtil.biomeAt((ServerLevel) entity.level(), entity.blockPosition());
-        irradiatePerSecond(entity, BiomeRadiation.dose(biome, entity.isInWaterOrRain()));
+        irradiatePerSecond(
+                entity,
+                BiomeRadiation.dose((ServerLevel) entity.level(), entity.blockPosition(), entity));
     }
 
     private static void handleRadiation(LivingEntity entity) {
@@ -253,15 +253,14 @@ public final class EntityEffectHandler {
     }
 
     private static void handleRadiationEffect(LivingEntity entity, LivingHazards props) {
-        if (!RadiationData.ENABLE_CONTAMINATION.get()
+        double dose = props.radiation();
+        if (dose <= 0D
                 || ContaminationUtil.isRadImmune(entity)
                 || entity.isDeadOrDying()
                 || !(entity.level() instanceof ServerLevel world)
                 || isCreative(entity)) {
             return;
         }
-        double dose = props.radiation();
-        if (dose <= 0D) return;
         var source = world.damageSources().source(ModDamageTypes.RADIATION);
         if (entity.isInvulnerableTo(world, source)
                 || IrradiationTransformations.apply(entity, dose)) return;
@@ -284,13 +283,13 @@ public final class EntityEffectHandler {
     }
 
     private static void handleRadiationFX(LivingEntity entity, LivingHazards props) {
-        if (ContaminationUtil.isRadImmune(entity)
+        double dose = props.radiation();
+        if (dose <= 200D
+                || ContaminationUtil.isRadImmune(entity)
                 || !(entity.level() instanceof ServerLevel world)
                 || isCreative(entity)) {
             return;
         }
-        double dose = props.radiation();
-        if (dose <= 200D) return;
 
         long time = world.getGameTime();
         long severe = LcgRandom.afterInt(LcgRandom.seeded(entity.getId()), SEVERE_RETCHING.period);

@@ -757,7 +757,7 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
     }
 
     public boolean ownsPort(BlockPos position) {
-        return assembled && !isRemoved() && portMembership.contains(position.asLong());
+        return assembled && portMembership.contains(position.asLong());
     }
 
     public boolean capturePortCells(ServerLevel world, Consumer<BlockPos> cells) {

@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.albion;
 
 import com.hbm.blockentity.machine.albion.PADipoleBlockEntity;
 import com.hbm.compat.computercraft.LuaEnums;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.util.Mth;
 
@@ -46,27 +47,27 @@ public final class AcceleratorDipolePeripheral extends CooledPeripheral<PADipole
     }
 
     @LuaFunction
-    public Object[] getDirLower() {
-        return new Object[] {LuaEnums.direction(intAt(LOWER))};
+    public Object[] getDirLower() throws LuaException {
+        return new Object[] {LuaEnums.direction(published().intAt(LOWER))};
     }
 
     @LuaFunction
-    public Object[] getDirUpper() {
-        return new Object[] {LuaEnums.direction(intAt(UPPER))};
+    public Object[] getDirUpper() throws LuaException {
+        return new Object[] {LuaEnums.direction(published().intAt(UPPER))};
     }
 
     @LuaFunction
-    public Object[] getDirRedstone() {
-        return new Object[] {LuaEnums.direction(intAt(REDSTONE))};
+    public Object[] getDirRedstone() throws LuaException {
+        return new Object[] {LuaEnums.direction(published().intAt(REDSTONE))};
     }
 
     @LuaFunction
-    public Object[] getThreshold() {
-        return new Object[] {intAt(THRESHOLD)};
+    public Object[] getThreshold() throws LuaException {
+        return new Object[] {published().intAt(THRESHOLD)};
     }
 
     @LuaFunction(mainThread = true)
-    public void setDirLower(String name) {
+    public void setDirLower(String name) throws LuaException {
         var code = LuaEnums.directionCode(name);
         var machine = machine();
         if (code < 0 || machine.dirLower == code) return;
@@ -75,7 +76,7 @@ public final class AcceleratorDipolePeripheral extends CooledPeripheral<PADipole
     }
 
     @LuaFunction(mainThread = true)
-    public void setDirUpper(String name) {
+    public void setDirUpper(String name) throws LuaException {
         var code = LuaEnums.directionCode(name);
         var machine = machine();
         if (code < 0 || machine.dirUpper == code) return;
@@ -84,7 +85,7 @@ public final class AcceleratorDipolePeripheral extends CooledPeripheral<PADipole
     }
 
     @LuaFunction(mainThread = true)
-    public void setDirRedstone(String name) {
+    public void setDirRedstone(String name) throws LuaException {
         var code = LuaEnums.directionCode(name);
         var machine = machine();
         if (code < 0 || machine.dirRedstone == code) return;
@@ -93,14 +94,14 @@ public final class AcceleratorDipolePeripheral extends CooledPeripheral<PADipole
     }
 
     @LuaFunction(mainThread = true)
-    public void setThreshold(int value) {
+    public void setThreshold(int value) throws LuaException {
         var threshold = Mth.clamp(value, 0, MAX_THRESHOLD);
         var machine = machine();
         if (machine.threshold != threshold) machine.setThreshold(threshold);
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s -> {
                     var out = new Object[10];

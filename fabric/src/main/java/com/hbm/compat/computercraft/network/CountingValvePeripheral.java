@@ -43,23 +43,23 @@ public final class CountingValvePeripheral
     }
 
     @LuaFunction
-    public Object[] getFluid() {
-        return new Object[] {refAt(FLUID)};
+    public Object[] getFluid() throws LuaException {
+        return new Object[] {published().refAt(FLUID)};
     }
 
     @LuaFunction
-    public Object[] getCounter() {
-        return new Object[] {longAt(COUNTER)};
+    public Object[] getCounter() throws LuaException {
+        return new Object[] {published().longAt(COUNTER)};
     }
 
     @LuaFunction(mainThread = true)
-    public void resetCounter() {
+    public void resetCounter() throws LuaException {
         machine().resetCounter();
     }
 
     @LuaFunction
-    public Object[] getState() {
-        return new Object[] {booleanAt(OPEN) ? 1 : 0};
+    public Object[] getState() throws LuaException {
+        return new Object[] {published().booleanAt(OPEN) ? 1 : 0};
     }
 
     @LuaFunction(mainThread = true)

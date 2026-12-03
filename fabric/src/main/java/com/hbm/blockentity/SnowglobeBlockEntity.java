@@ -298,6 +298,7 @@ public class SnowglobeBlockEntity extends BlockEntity implements Synced, SyncUni
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -526,5 +527,11 @@ public class SnowglobeBlockEntity extends BlockEntity implements Synced, SyncUni
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

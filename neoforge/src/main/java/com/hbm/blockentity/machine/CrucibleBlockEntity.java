@@ -36,6 +36,8 @@ package com.hbm.blockentity.machine;
 import com.hbm.api.block.MoltenMetalHandler;
 import com.hbm.api.tile.HeatHandler;
 import com.hbm.api.tile.HeatIntake;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.MaterialSettingsHandler;
 import com.hbm.blocks.ModBlockEntities;
@@ -50,6 +52,7 @@ import com.hbm.inventory.material.MaterialRegistry;
 import com.hbm.inventory.material.MaterialResolver;
 import com.hbm.inventory.material.MaterialShape;
 import com.hbm.inventory.material.MaterialStack;
+import com.hbm.inventory.material.MaterialTooltip;
 import com.hbm.inventory.recipes.CrucibleRecipe;
 import com.hbm.inventory.recipes.CrucibleRecipes;
 import com.hbm.items.machine.ScrapsItem;
@@ -58,11 +61,13 @@ import com.hbm.packet.SyncUnitSchema;
 import com.hbm.particle.CoolingTowerParticleOptions;
 import com.hbm.platform.BlockLookupCache;
 import com.hbm.util.CrucibleUtil;
+import com.hbm.util.NumberFormatter;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -84,7 +89,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class CrucibleBlockEntity extends MachineBlockEntity
-        implements MenuProvider, MoltenMetalHandler, MaterialSettingsHandler, SyncUnitSchema {
+        implements MenuProvider,
+                MoltenMetalHandler,
+                MaterialSettingsHandler,
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final int SLOT_COUNT = 10;
     private static final int[] ACCESSIBLE_SLOTS = {1, 2, 3, 4, 5, 6, 7, 8, 9};
@@ -699,6 +708,25 @@ public class CrucibleBlockEntity extends MachineBlockEntity
         for (MaterialStack stack : recipeStack) ids[i++] = stack.material.id();
         for (MaterialStack stack : wasteStack) ids[i++] = stack.material.id();
         return ids;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(
+                Readout.heat(
+                        Readout.heatUnits(
+                                NumberFormatter.formatGrouped(heat),
+                                NumberFormatter.formatGrouped(
+                                        MachineData.CRUCIBLE_MAX_HEAT.get()))));
+        lines.accept(
+                Readout.progress(
+                        Readout.heatUnits(
+                                NumberFormatter.formatGrouped(progress),
+                                NumberFormatter.formatGrouped(
+                                        MachineData.CRUCIBLE_PROCESS_TIME.get()))));
+        var stacks = new ArrayList<>(recipeStack);
+        stacks.addAll(wasteStack);
+        MaterialTooltip.describe(stacks, false).forEach(lines);
     }
 
     public void selectRecipe(String recipe) {

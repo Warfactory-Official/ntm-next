@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.network;
 
 import com.hbm.blockentity.network.RadioAutocalBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import java.util.Arrays;
 
@@ -34,7 +35,7 @@ public final class AutocalControllerPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setBuffer(String text) {
+    public Object[] setBuffer(String text) throws LuaException {
         var machine = machine();
         var before = machine.executionContext().readBuffer();
         var complete = machine.executionContext().writeBuffer(text);
@@ -43,12 +44,12 @@ public final class AutocalControllerPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] getBuffer() {
+    public Object[] getBuffer() throws LuaException {
         return new Object[] {machine().executionContext().readBuffer()};
     }
 
     @LuaFunction(mainThread = true)
-    public void setScript(String text) {
+    public void setScript(String text) throws LuaException {
         var machine = machine();
         if (!machine.running() && Arrays.equals(machine.programLines(), lines(text))) return;
         machine.replaceProgram(text);
@@ -61,7 +62,7 @@ public final class AutocalControllerPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] getScript() {
+    public Object[] getScript() throws LuaException {
         var script = machine().programLines();
         var joined = new StringBuilder();
         for (var line : script) joined.append(line).append('\n');
@@ -69,43 +70,43 @@ public final class AutocalControllerPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public void setState(boolean on) {
+    public void setState(boolean on) throws LuaException {
         var machine = machine();
         if (on && machine.running()) return;
         machine.setRunning(on);
     }
 
     @LuaFunction
-    public Object[] getState() {
-        return new Object[] {target.running()};
+    public Object[] getState() throws LuaException {
+        return new Object[] {target().running()};
     }
 
     @LuaFunction(mainThread = true)
-    public void setIgnoreError(boolean ignore) {
+    public void setIgnoreError(boolean ignore) throws LuaException {
         var machine = machine();
         if (machine.ignoresErrors() == ignore) return;
         machine.setErrorPolicy(ignore);
     }
 
     @LuaFunction
-    public Object[] getIgnoreError() {
-        return new Object[] {target.ignoresErrors()};
+    public Object[] getIgnoreError() throws LuaException {
+        return new Object[] {target().ignoresErrors()};
     }
 
     @LuaFunction(mainThread = true)
-    public void setAutoReboot(boolean reboot) {
+    public void setAutoReboot(boolean reboot) throws LuaException {
         var machine = machine();
         if (machine.rebootsAutomatically() == reboot) return;
         machine.setRebootPolicy(reboot);
     }
 
     @LuaFunction
-    public Object[] getAutoReboot() {
-        return new Object[] {target.rebootsAutomatically()};
+    public Object[] getAutoReboot() throws LuaException {
+        return new Object[] {target().rebootsAutomatically()};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] getHistory(int index) {
+    public Object[] getHistory(int index) throws LuaException {
         var machine = machine();
         return index >= 0 && index < machine.historySize()
                 ? new Object[] {machine.historyLine(index).getString()}

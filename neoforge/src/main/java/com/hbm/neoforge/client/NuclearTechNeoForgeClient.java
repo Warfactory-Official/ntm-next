@@ -36,6 +36,7 @@ import com.hbm.client.ctm.HbmCtmLoader;
 import com.hbm.client.gui.FluidTooltipFrame;
 import com.hbm.client.gui.PwrSliceRenderState;
 import com.hbm.client.gui.PwrSliceRenderer;
+import com.hbm.client.gui.StackTooltip;
 import com.hbm.client.model.HbmModelJson;
 import com.hbm.client.model.SectionGeometry;
 import com.hbm.client.qmaw.QMAWClient;
@@ -61,7 +62,6 @@ import com.hbm.items.ModItems;
 import com.hbm.items.food.ConsumableTreatments;
 import com.hbm.items.weapon.sedna.GunBaseNTItem;
 import com.hbm.neoforge.client.ctm.CtmLibModelDefinition;
-import com.hbm.packet.BulkTransfers;
 import com.hbm.packet.PacketWire;
 import com.hbm.packet.layout.CrateOpenHeldLayout;
 import com.hbm.particle.HbmParticleGroups;
@@ -72,6 +72,7 @@ import com.hbm.util.RegistryUtil;
 import com.hbm.wiaj.CanneryClient;
 import com.hbm.wiaj.JarRenderState;
 import com.hbm.wiaj.JarSceneRenderer;
+import com.hbm.world.bulk.BulkCopyRequests;
 import com.hbm.world.ore.OreGeneration;
 import java.util.Set;
 import net.minecraft.client.KeyMapping;
@@ -217,7 +218,7 @@ public final class NuclearTechNeoForgeClient {
                 });
         NeoForge.EVENT_BUS.addListener(
                 (ClientPlayerNetworkEvent.LoggingOut event) -> {
-                    if (event.getPlayer() != null) BulkTransfers.disconnected(event.getPlayer());
+                    if (event.getPlayer() != null) BulkCopyRequests.disconnected();
                     RadiationResistanceTooltip.disconnected();
                 });
         NeoForge.EVENT_BUS.addListener(
@@ -373,8 +374,10 @@ public final class NuclearTechNeoForgeClient {
                                                         fluid,
                                                         fluid.getFlowing())));
         modBus.addListener(
-                (RegisterClientTooltipComponentFactoriesEvent event) ->
-                        event.register(FluidTooltipFrame.class, FluidTooltipFrame.Renderer::new));
+                (RegisterClientTooltipComponentFactoriesEvent event) -> {
+                    event.register(FluidTooltipFrame.class, FluidTooltipFrame.Renderer::new);
+                    event.register(StackTooltip.class, StackTooltip.Renderer::new);
+                });
         modBus.addListener(
                 (RegisterParticleProvidersEvent event) -> {
                     event.registerSpriteSet(

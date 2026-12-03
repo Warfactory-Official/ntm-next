@@ -48,12 +48,12 @@ public final class TelexPeripheral extends SnapshotPeripheral<RadioTelexBlockEnt
     }
 
     @LuaFunction
-    public Object[] getChannels() {
+    public Object[] getChannels() throws LuaException {
         return read(s -> new Object[] {s.refAt(TX_CHANNEL), s.refAt(RX_CHANNEL)});
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setChannels(String receive, String transmit) {
+    public Object[] setChannels(String receive, String transmit) throws LuaException {
         var machine = machine();
         var previous = new Object[] {machine.txChannel, machine.rxChannel};
         if (!transmit.equals(machine.txChannel) || !receive.equals(machine.rxChannel)) {
@@ -63,12 +63,12 @@ public final class TelexPeripheral extends SnapshotPeripheral<RadioTelexBlockEnt
     }
 
     @LuaFunction
-    public Object[] getSendingTexts() {
+    public Object[] getSendingTexts() throws LuaException {
         return read(s -> lines(s, TX));
     }
 
     @LuaFunction
-    public Object[] getReceivingText() {
+    public Object[] getReceivingText() throws LuaException {
         return read(s -> lines(s, RX));
     }
 
@@ -104,12 +104,12 @@ public final class TelexPeripheral extends SnapshotPeripheral<RadioTelexBlockEnt
     }
 
     @LuaFunction(mainThread = true)
-    public void printMessage() {
+    public void printMessage() throws LuaException {
         machine().print();
     }
 
     @LuaFunction(mainThread = true)
-    public void clearAll() {
+    public void clearAll() throws LuaException {
         var machine = machine();
         var clear = machine.writingLine == 0;
         for (var i = 0; clear && i < LINES; i++) clear = machine.rxBuffer[i].isEmpty();
@@ -117,7 +117,7 @@ public final class TelexPeripheral extends SnapshotPeripheral<RadioTelexBlockEnt
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] sendMessage() {
+    public Object[] sendMessage() throws LuaException {
         var machine = machine();
         if (machine.isSending) return new Object[] {false};
         machine.isSending = true;

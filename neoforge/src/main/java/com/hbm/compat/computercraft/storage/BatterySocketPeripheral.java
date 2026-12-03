@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.storage;
 
 import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.blockentity.machine.storage.SocketBlockEntity;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.item.ItemStack;
 
@@ -56,12 +57,12 @@ public final class BatterySocketPeripheral extends StorageModesPeripheral<Socket
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
+    public Object[] getEnergyInfo() throws LuaException {
         return read(s -> new Object[] {s.longAt(POWER), s.longAt(MAX_POWER), s.longAt(DELTA)});
     }
 
     @LuaFunction
-    public Object[] getPackInfo() {
+    public Object[] getPackInfo() throws LuaException {
         return read(
                 s ->
                         s.booleanAt(HAS_PACK)
@@ -74,7 +75,7 @@ public final class BatterySocketPeripheral extends StorageModesPeripheral<Socket
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s -> {
                     boolean pack = s.booleanAt(HAS_PACK);

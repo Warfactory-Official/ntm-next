@@ -45,6 +45,7 @@ import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.UpgradeInfoProvider;
 import com.hbm.blockentity.processing.SelectedProcessorSupport;
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.inventory.SlotCapacity;
 import com.hbm.inventory.container.PrecAssMenu;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
@@ -89,7 +90,8 @@ public final class PrecisionAssemblerBlockEntity extends MachineBlockEntity
                 MenuProvider,
                 UpgradeInfoProvider,
                 AudioLoop,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                SlotCapacity {
     public static final int SLOT_BATTERY = 0;
     public static final int SLOT_BLUEPRINT = 1;
     public static final int SLOT_UPGRADE_START = 2;
@@ -291,12 +293,18 @@ public final class PrecisionAssemblerBlockEntity extends MachineBlockEntity
     }
 
     @Override
+    public int slotCapacity(int slot, ItemStack stack) {
+        return module.insertLimit(slot, stack);
+    }
+
+    @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == SLOT_BATTERY) return EnergyItem.matches(stack);
         if (slot == SLOT_BLUEPRINT) return stack.getItem() instanceof BlueprintsItem;
         if (slot >= SLOT_UPGRADE_START && slot <= SLOT_UPGRADE_END)
             return MachineUpgradeItem.isUpgrade(stack);
-        return module.isItemValid(slot, stack);
+        return module.canInsert(
+                slot, stack, SelectedProcessorSupport.speed(upgrades), level.getGameTime());
     }
 
     @Override
@@ -308,7 +316,8 @@ public final class PrecisionAssemblerBlockEntity extends MachineBlockEntity
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
         return slot >= SLOT_INPUT_START
                 && slot <= SLOT_INPUT_END
-                && module.isItemValid(slot, stack);
+                && module.canInsert(
+                        slot, stack, SelectedProcessorSupport.speed(upgrades), level.getGameTime());
     }
 
     @Override

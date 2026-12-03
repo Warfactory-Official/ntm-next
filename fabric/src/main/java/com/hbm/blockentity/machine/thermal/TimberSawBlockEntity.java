@@ -419,6 +419,12 @@ public class TimberSawBlockEntity extends MachineBlockEntity
         heatBelow.refresh(level, worldPosition.below());
     }
 
+    @java.lang.Override
+    public void setRemoved() {
+        super.setRemoved();
+        heatBelow.release();
+    }
+
     public final void hbm$syncSet$TimberSawBlockEntity$syncHeat(int next) {
         if (this.syncHeat != next) {
             this.syncHeat = next;

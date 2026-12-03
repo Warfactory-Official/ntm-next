@@ -23,6 +23,8 @@ import com.hbm.api.energymk2.*;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.blocks.network.CableBlock;
 import com.hbm.blocks.network.CableConductorBlock;
+import com.hbm.capability.Binding;
+import com.hbm.capability.ConductorFaces;
 import com.hbm.capability.ForeignBridges;
 import com.hbm.capability.ForeignEnergyStaging;
 import com.hbm.capability.MachineCaps;
@@ -32,13 +34,12 @@ import com.hbm.registration.Registrar;
 import com.hbm.registration.RegistryHandle;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
@@ -90,14 +91,13 @@ public final class FabricTrEnergyOutbound {
                 conductors.add(block);
         }
         if (conductors.isEmpty()) return;
+        ConductorFaces.init();
         Caps.registerForBlocks(
                 EnergyStorage.SIDED,
                 (level, pos, state, be, side) -> {
-                    if (!(level instanceof ServerLevel server)) return null;
-                    ForeignEnergyBridge bridge = PowerNetwork.bridgeAt(server, pos);
-                    if (bridge == null) return null;
-                    long peerKey = side == null ? pos.asLong() : pos.relative(side).asLong();
-                    return new NetFace(server, pos.immutable(), side, peerKey);
+                    if (!(level instanceof ServerLevel server)
+                            || PowerNetwork.bridgeAt(server, pos) == null) return null;
+                    return ConductorFaces.of(server).issue(pos, side, NetFace::new);
                 },
                 conductors.toArray(new Block[0]));
     }
@@ -119,7 +119,8 @@ public final class FabricTrEnergyOutbound {
                                     : null;
                     return in == null && out == null
                             ? null
-                            : MachineStaging.of(be, e).face(be.getBlockPos(), side, in, out);
+                            : MachineStaging.of(be, e)
+                                    .face(be.getBlockPos(), side, in != null, out != null);
                 },
                 type);
     }
@@ -148,7 +149,7 @@ public final class FabricTrEnergyOutbound {
                     EnergyHandler machine = receiver != null ? receiver : provider;
                     if (machine == null) return null;
                     return MachineStaging.of((BlockEntity) machine, machine)
-                            .face(pos, side, receiver, provider);
+                            .face(pos, side, receiver != null, provider != null);
                 },
                 blockSupplier.get());
     }
@@ -317,13 +318,115 @@ public final class FabricTrEnergyOutbound {
                 long tick) {}
     }
 
-    private record NetFace(
-            ServerLevel level, BlockPos position, @Nullable Direction side, long peerKey)
-            implements EnergyStorage, NtmEnergyFace {
+    private interface NetBacking {
 
-        private @Nullable NetStaging staging() {
-            ForeignEnergyBridge bridge = PowerNetwork.bridgeAt(level, position);
+        boolean supports();
+
+        long insert(NetFace face, long maxFe, TransactionContext transaction);
+
+        long extract(NetFace face, long maxFe, TransactionContext transaction);
+
+        long amountFe(NetFace face);
+
+        long capacityFe(NetFace face);
+    }
+
+    private enum SeveredNet implements NetBacking {
+        BACKING;
+
+        @Override
+        public boolean supports() {
+            return false;
+        }
+
+        @Override
+        public long insert(NetFace face, long maxFe, TransactionContext transaction) {
+            return 0;
+        }
+
+        @Override
+        public long extract(NetFace face, long maxFe, TransactionContext transaction) {
+            return 0;
+        }
+
+        @Override
+        public long amountFe(NetFace face) {
+            return 0;
+        }
+
+        @Override
+        public long capacityFe(NetFace face) {
+            return 0;
+        }
+    }
+
+    private record LiveNet(ServerLevel level) implements NetBacking {
+
+        private @Nullable NetStaging staging(NetFace face) {
+            ForeignEnergyBridge bridge = PowerNetwork.bridgeAt(level, face.position);
             return bridge == null ? null : NetStaging.of(bridge, level);
+        }
+
+        @Override
+        public boolean supports() {
+            return true;
+        }
+
+        @Override
+        public long insert(NetFace face, long maxFe, TransactionContext transaction) {
+            NetStaging staging = staging(face);
+            if (staging == null) return 0;
+            MixedEnergyPlan plan = staging.bridge.plan();
+            int slot = face.slot(plan, false);
+            return slot < 0
+                    ? staging.stageInsert(maxFe, face.peerKey, transaction)
+                    : staging.stagePlannedInsert(plan, slot, maxFe, face.peerKey, transaction);
+        }
+
+        @Override
+        public long extract(NetFace face, long maxFe, TransactionContext transaction) {
+            NetStaging staging = staging(face);
+            if (staging == null) return 0;
+            MixedEnergyPlan plan = staging.bridge.plan();
+            int slot = face.slot(plan, true);
+            return slot < 0
+                    ? staging.stageExtract(maxFe, transaction)
+                    : staging.stagePlannedExtract(plan, slot, maxFe, transaction);
+        }
+
+        @Override
+        public long amountFe(NetFace face) {
+            NetStaging staging = staging(face);
+            if (staging == null) return 0;
+            MixedEnergyPlan plan = staging.bridge.plan();
+            int slot = face.slot(plan, true);
+            return slot < 0 ? staging.amountFe() : staging.plannedAmountFe(plan, slot);
+        }
+
+        @Override
+        public long capacityFe(NetFace face) {
+            NetStaging staging = staging(face);
+            if (staging == null) return 0;
+            MixedEnergyPlan plan = staging.bridge.plan();
+            int slot = face.slot(plan, false);
+            if (slot < 0) return staging.capacityFe();
+            long total = amountFe(face) + staging.plannedRoomFe(plan, slot);
+            return total < 0 ? Long.MAX_VALUE : total;
+        }
+    }
+
+    private static final class NetFace
+            implements EnergyStorage, NtmEnergyFace, ConductorFaces.Face {
+
+        private NetBacking backing = SeveredNet.BACKING;
+        private final BlockPos position;
+        private final @Nullable Direction side;
+        private final long peerKey;
+
+        NetFace(BlockPos position, @Nullable Direction side) {
+            this.position = position;
+            this.side = side;
+            this.peerKey = side == null ? position.asLong() : position.relative(side).asLong();
         }
 
         private int slot(@Nullable MixedEnergyPlan plan, boolean toForeign) {
@@ -333,67 +436,101 @@ public final class FabricTrEnergyOutbound {
         }
 
         @Override
+        public void rearm(ServerLevel level) {
+            backing = new LiveNet(level);
+        }
+
+        @Override
+        public void sever() {
+            backing = SeveredNet.BACKING;
+        }
+
+        @Override
         public boolean supportsInsertion() {
-            return true;
+            return backing.supports();
         }
 
         @Override
         public boolean supportsExtraction() {
-            return true;
+            return backing.supports();
         }
 
         @Override
         public long insert(long maxAmount, TransactionContext transaction) {
-            NetStaging staging = maxAmount <= 0 ? null : staging();
-            if (staging == null) return 0;
-            MixedEnergyPlan plan = staging.bridge.plan();
-            int slot = slot(plan, false);
-            return slot < 0
-                    ? staging.stageInsert(maxAmount, peerKey, transaction)
-                    : staging.stagePlannedInsert(plan, slot, maxAmount, peerKey, transaction);
+            return maxAmount <= 0 ? 0 : backing.insert(this, maxAmount, transaction);
         }
 
         @Override
         public long extract(long maxAmount, TransactionContext transaction) {
-            NetStaging staging = maxAmount <= 0 ? null : staging();
-            if (staging == null) return 0;
-            MixedEnergyPlan plan = staging.bridge.plan();
-            int slot = slot(plan, true);
-            return slot < 0
-                    ? staging.stageExtract(maxAmount, transaction)
-                    : staging.stagePlannedExtract(plan, slot, maxAmount, transaction);
+            return maxAmount <= 0 ? 0 : backing.extract(this, maxAmount, transaction);
         }
 
         @Override
         public long getAmount() {
-            NetStaging staging = staging();
-            if (staging == null) return 0;
-            MixedEnergyPlan plan = staging.bridge.plan();
-            int slot = slot(plan, true);
-            return slot < 0 ? staging.amountFe() : staging.plannedAmountFe(plan, slot);
+            return backing.amountFe(this);
         }
 
         @Override
         public long getCapacity() {
-            NetStaging staging = staging();
-            if (staging == null) return 0;
-            MixedEnergyPlan plan = staging.bridge.plan();
-            int slot = slot(plan, false);
-            if (slot < 0) return staging.capacityFe();
-            long total = getAmount() + staging.plannedRoomFe(plan, slot);
-            return total < 0 ? Long.MAX_VALUE : total;
+            return backing.capacityFe(this);
         }
     }
 
-    private static final class MachineStaging extends SnapshotParticipant<long[]> {
+    private interface MachineBacking {
+
+        boolean supports(boolean half);
+
+        long insert(MachineFace face, long maxFe, TransactionContext transaction);
+
+        long extract(MachineFace face, long maxFe, TransactionContext transaction);
+
+        long amountFe();
+
+        long capacityFe();
+    }
+
+    private enum SeveredMachine implements MachineBacking {
+        STAGING;
+
+        @Override
+        public boolean supports(boolean half) {
+            return false;
+        }
+
+        @Override
+        public long insert(MachineFace face, long maxFe, TransactionContext transaction) {
+            return 0;
+        }
+
+        @Override
+        public long extract(MachineFace face, long maxFe, TransactionContext transaction) {
+            return 0;
+        }
+
+        @Override
+        public long amountFe() {
+            return 0;
+        }
+
+        @Override
+        public long capacityFe() {
+            return 0;
+        }
+    }
+
+    private static final class MachineStaging extends SnapshotParticipant<long[]>
+            implements MachineBacking, Binding {
 
         private final ForeignEnergyStaging staging;
         private final BlockEntity be;
-        private final Map<Direction, MachineFace> faces = new EnumMap<>(Direction.class);
+        private final EnergyHandler machine;
+        private final Long2ObjectOpenHashMap<MachineFace[]> faces = new Long2ObjectOpenHashMap<>();
+        private MachineBacking state = this;
 
         private MachineStaging(BlockEntity be, EnergyHandler machine) {
             this.staging = new ForeignEnergyStaging(be, machine);
             this.be = be;
+            this.machine = machine;
         }
 
         static MachineStaging of(BlockEntity be, EnergyHandler machine) {
@@ -404,21 +541,35 @@ public final class FabricTrEnergyOutbound {
             return staging;
         }
 
-        MachineFace face(
-                BlockPos pos,
-                Direction side,
-                @Nullable EnergyHandler receiver,
-                @Nullable EnergyHandler provider) {
-            MachineFace face = faces.get(side);
-            if (face == null
-                    || face.receiver != receiver
-                    || face.provider != provider
-                    || !face.pos.equals(pos)) {
-                faces.put(
-                        side,
-                        face = new MachineFace(this, pos.immutable(), side, receiver, provider));
-            }
+        MachineFace face(BlockPos pos, Direction side, boolean in, boolean out) {
+            MachineFace[] bySide =
+                    faces.computeIfAbsent(
+                            pos.asLong(), _ -> new MachineFace[6]);
+            MachineFace face = bySide[side.ordinal()];
+            if (face == null)
+                bySide[side.ordinal()] = face = new MachineFace(state, pos.immutable(), side);
+            face.in = in;
+            face.out = out;
             return face;
+        }
+
+        @Override
+        public void sever() {
+            point(SeveredMachine.STAGING);
+        }
+
+        @Override
+        public void rearm(BlockEntity be) {
+            point(this);
+        }
+
+        private void point(MachineBacking backing) {
+            state = backing;
+            for (MachineFace[] bySide : faces.values()) {
+                for (MachineFace face : bySide) {
+                    if (face != null) face.staging = backing;
+                }
+            }
         }
 
         private int slot(
@@ -447,15 +598,16 @@ public final class FabricTrEnergyOutbound {
             staging.commit();
         }
 
-        long stageInsert(
-                long maxFe,
-                EnergyHandler receiver,
-                BlockPos pos,
-                Direction side,
-                TransactionContext transaction) {
-            long fits = staging.insertableFe(maxFe, receiver);
-            MixedEnergyPlan plan = fits <= 0 ? null : plan(pos);
-            int slot = slot(plan, pos, side, false);
+        @Override
+        public boolean supports(boolean half) {
+            return half;
+        }
+
+        @Override
+        public long insert(MachineFace face, long maxFe, TransactionContext transaction) {
+            long fits = staging.insertableFe(maxFe, machine);
+            MixedEnergyPlan plan = fits <= 0 ? null : plan(face.pos);
+            int slot = slot(plan, face.pos, face.side, false);
             long[] reserved = {0};
             if (slot >= 0)
                 fits =
@@ -472,15 +624,11 @@ public final class FabricTrEnergyOutbound {
             return fits;
         }
 
-        long stageExtract(
-                long maxFe,
-                EnergyHandler provider,
-                BlockPos pos,
-                Direction side,
-                TransactionContext transaction) {
-            long gives = staging.extractableFe(maxFe, provider);
-            MixedEnergyPlan plan = gives <= 0 ? null : plan(pos);
-            int slot = slot(plan, pos, side, true);
+        @Override
+        public long extract(MachineFace face, long maxFe, TransactionContext transaction) {
+            long gives = staging.extractableFe(maxFe, machine);
+            MixedEnergyPlan plan = gives <= 0 ? null : plan(face.pos);
+            int slot = slot(plan, face.pos, face.side, true);
             long[] reserved = {0};
             if (slot >= 0)
                 gives =
@@ -497,42 +645,51 @@ public final class FabricTrEnergyOutbound {
             return gives;
         }
 
-        long amountFe() {
+        @Override
+        public long amountFe() {
             return staging.amountFe();
         }
 
-        long capacityFe() {
+        @Override
+        public long capacityFe() {
             return staging.capacityFe();
         }
     }
 
-    private record MachineFace(
-            MachineStaging staging,
-            BlockPos pos,
-            Direction side,
-            @Nullable EnergyHandler receiver,
-            @Nullable EnergyHandler provider)
-            implements EnergyStorage, NtmEnergyFace {
+    private static final class MachineFace implements EnergyStorage, NtmEnergyFace {
+
+        private MachineBacking staging;
+        private final BlockPos pos;
+        private final Direction side;
+        private boolean in;
+        private boolean out;
+
+        MachineFace(MachineBacking staging, BlockPos pos, Direction side) {
+            this.staging = staging;
+            this.pos = pos;
+            this.side = side;
+        }
+
         @Override
         public boolean supportsInsertion() {
-            return receiver != null;
+            return staging.supports(in);
         }
 
         @Override
         public boolean supportsExtraction() {
-            return provider != null;
+            return staging.supports(out);
         }
 
         @Override
         public long insert(long maxAmount, TransactionContext transaction) {
-            if (maxAmount <= 0 || receiver == null) return 0;
-            return staging.stageInsert(maxAmount, receiver, pos, side, transaction);
+            if (maxAmount <= 0 || !in) return 0;
+            return staging.insert(this, maxAmount, transaction);
         }
 
         @Override
         public long extract(long maxAmount, TransactionContext transaction) {
-            if (maxAmount <= 0 || provider == null) return 0;
-            return staging.stageExtract(maxAmount, provider, pos, side, transaction);
+            if (maxAmount <= 0 || !out) return 0;
+            return staging.extract(this, maxAmount, transaction);
         }
 
         @Override

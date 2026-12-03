@@ -99,6 +99,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.rbmk.RBMKBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.capability.ForeignBridges;
 import com.hbm.capability.NtmContracts.OwnerLookup;
 import com.hbm.compat.computercraft.albion.AcceleratorDetectorPeripheral;
 import com.hbm.compat.computercraft.albion.AcceleratorDipolePeripheral;
@@ -184,6 +185,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -194,10 +196,6 @@ import org.jspecify.annotations.Nullable;
 final class Peripherals {
 
     private static final BlockCapability<IPeripheral, Direction> TOKEN = PeripheralCapability.get();
-
-    private static final Map<BlockEntity, BlockEntityPeripheral<?>> BY_MACHINE =
-            new IdentityHashMap<>();
-    private static final ArrayList<BlockEntityPeripheral<?>> LIVE = new ArrayList<>();
 
     record Row<BE extends BlockEntity>(
             Class<BE> type,
@@ -670,12 +668,6 @@ final class Peripherals {
     static void init() {
         final Consumer<MinecraftServer> callback = Peripherals::tick;
         ServerEvents.TICK_POST.add(callback);
-        final Consumer<MinecraftServer> callback2 =
-                server -> {
-                    BY_MACHINE.clear();
-                    LIVE.clear();
-                };
-        ServerEvents.STOPPING.add(callback2);
     }
 
     static void declare(List<RegistryHandle<? extends Block>> roster) {
@@ -752,26 +744,23 @@ final class Peripherals {
 
     private static <BE extends BlockEntity> BlockEntityPeripheral<?> of(
             Row<BE> row, BlockEntity be) {
-        BlockEntityPeripheral<?> known = BY_MACHINE.get(be);
-        if (known != null) return known;
+        var bridges = ForeignBridges.of(be);
+        var issued = bridges.bindings();
+        if (issued != null) {
+            for (int i = issued.size() - 1; i >= 0; i--) {
+                if (issued.get(i) instanceof BlockEntityPeripheral<?> known) return known;
+            }
+        }
         BlockEntityPeripheral<?> made = row.factory.apply(row.type.cast(be));
-        if (made instanceof SnapshotPeripheral<?> snapshot) snapshot.refresh();
-        BY_MACHINE.put(be, made);
-        LIVE.add(made);
+        if (made instanceof SnapshotPeripheral<?> snapshot) snapshot.issue();
+        bridges.bind(made);
         return made;
     }
 
     private static void tick(MinecraftServer server) {
-        for (int i = LIVE.size() - 1; i >= 0; i--) {
-            BlockEntityPeripheral<?> peripheral = LIVE.get(i);
-            if (peripheral.target.isRemoved()) {
-                BY_MACHINE.remove(peripheral.target);
-                int last = LIVE.size() - 1;
-                LIVE.set(i, LIVE.get(last));
-                LIVE.remove(last);
-            } else if (peripheral instanceof SnapshotPeripheral<?> snapshot) {
-                snapshot.refresh();
-            }
-        }
+        for (ServerLevel level : server.getAllLevels())
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$snapshotRefresh()
+                    .refresh();
     }
 }

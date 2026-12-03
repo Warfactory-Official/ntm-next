@@ -52,8 +52,8 @@ public final class RadioValueReaderPeripheral extends SnapshotPeripheral<RadioRe
         return index >= 0 && index < SLOTS;
     }
 
-    private Object[] slotRef(int index, int base) {
-        return slot(index) ? new Object[] {refAt(base + index)} : NONE;
+    private Object[] slotRef(int index, int base) throws LuaException {
+        return slot(index) ? new Object[] {published().refAt(base + index)} : NONE;
     }
 
     @LuaFunction(mainThread = true)
@@ -63,7 +63,7 @@ public final class RadioValueReaderPeripheral extends SnapshotPeripheral<RadioRe
     }
 
     @LuaFunction
-    public Object[] getChannel(int index) {
+    public Object[] getChannel(int index) throws LuaException {
         return slotRef(index, CHANNELS);
     }
 
@@ -74,23 +74,23 @@ public final class RadioValueReaderPeripheral extends SnapshotPeripheral<RadioRe
     }
 
     @LuaFunction
-    public Object[] getName(int index) {
+    public Object[] getName(int index) throws LuaException {
         return slotRef(index, NAMES);
     }
 
     @LuaFunction(mainThread = true)
-    public void setPolling(boolean polling) {
+    public void setPolling(boolean polling) throws LuaException {
         var machine = machine();
         if (machine.polling != polling) machine.setPolling(polling);
     }
 
     @LuaFunction
-    public Object[] getPolling() {
-        return new Object[] {booleanAt(POLLING)};
+    public Object[] getPolling() throws LuaException {
+        return new Object[] {published().booleanAt(POLLING)};
     }
 
     @LuaFunction
-    public Object[] read(int index) {
+    public Object[] read(int index) throws LuaException {
         return slotRef(index, SENT);
     }
 }

@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.machine;
 
 import com.hbm.blockentity.machine.ReactorBreedingBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class BreedingReactorPeripheral
@@ -31,17 +32,18 @@ public final class BreedingReactorPeripheral
     }
 
     @LuaFunction
-    public Object[] getFlux() {
-        return new Object[] {(int) target.flux};
+    public Object[] getFlux() throws LuaException {
+        return new Object[] {(int) target().flux};
     }
 
     @LuaFunction
-    public Object[] getProgress() {
-        return new Object[] {(float) (double) (target.progress)};
+    public Object[] getProgress() throws LuaException {
+        return new Object[] {(float) (double) (target().progress)};
     }
 
     @LuaFunction
-    public Object[] getInfo() {
-        return new Object[] {(int) target.flux, (float) (double) (target.progress)};
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
+        return new Object[] {(int) machine.flux, (float) (double) (machine.progress)};
     }
 }

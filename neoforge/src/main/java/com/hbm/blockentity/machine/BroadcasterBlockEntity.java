@@ -385,6 +385,7 @@ public class BroadcasterBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -611,5 +612,11 @@ public class BroadcasterBlockEntity extends BlockEntity
 
     private void com$hbm$blockentity$Synced$setRemoved() {
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

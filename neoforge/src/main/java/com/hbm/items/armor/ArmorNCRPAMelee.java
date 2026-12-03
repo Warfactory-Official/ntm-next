@@ -83,6 +83,11 @@ public class ArmorNCRPAMelee extends ArmorPAMeleeBase {
     }
 
     @Override
+    protected boolean hitsLivingOnly() {
+        return true;
+    }
+
+    @Override
     public BusAnimation animation(ItemStack stack, GunAnimation type) {
         if (type == GunAnimation.EQUIP)
             return new BusAnimation()

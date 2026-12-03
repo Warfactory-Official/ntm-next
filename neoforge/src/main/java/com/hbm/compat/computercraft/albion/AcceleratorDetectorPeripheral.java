@@ -20,6 +20,7 @@
 package com.hbm.compat.computercraft.albion;
 
 import com.hbm.blockentity.machine.albion.PADetectorBlockEntity;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class AcceleratorDetectorPeripheral extends CooledPeripheral<PADetectorBlockEntity> {
@@ -38,7 +39,7 @@ public final class AcceleratorDetectorPeripheral extends CooledPeripheral<PADete
     }
 
     @LuaFunction
-    public Object[] getCrafting() {
+    public Object[] getCrafting() throws LuaException {
         return read(
                 s -> {
                     var out = new Object[8];
@@ -48,7 +49,7 @@ public final class AcceleratorDetectorPeripheral extends CooledPeripheral<PADete
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s -> {
                     var out = new Object[14];

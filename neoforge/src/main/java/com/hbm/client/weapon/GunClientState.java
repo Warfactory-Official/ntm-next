@@ -37,9 +37,6 @@ public final class GunClientState {
     private static final ConcurrentHashMap<Item, Shots> SHOTS = new ConcurrentHashMap<>();
     private static final GunAnimation[] CUES = new GunAnimation[8];
     private static final long[] CUE_TICKS = new long[8];
-    private static @Nullable Player heldPlayer;
-    private static @Nullable Item heldItem;
-    private static int heldSlot;
     private static float previousAim;
     private static float aim;
     private static float handPartialTick;
@@ -83,17 +80,13 @@ public final class GunClientState {
     }
 
     public static void updateHeldItem(@Nullable Player player) {
-        if (player == null) {
-            heldPlayer = null;
-            heldItem = null;
-            return;
-        }
+        if (player == null) return;
         var item = player.getMainHandItem().getItem();
         int slot = player.getInventory().getSelectedSlot();
-        if (player == heldPlayer && item == heldItem && slot == heldSlot) return;
-        heldPlayer = player;
-        heldItem = item;
-        heldSlot = slot;
+        if (item == ((com.hbm.interfaces.injected.GunWielder) (player)).hbm$equippedItem()
+                && slot == ((com.hbm.interfaces.injected.GunWielder) (player)).hbm$equippedSlot())
+            return;
+        ((com.hbm.interfaces.injected.GunWielder) (player)).hbm$setEquipped(item, slot);
         Arrays.fill(CUES, GunAnimation.EQUIP);
         Arrays.fill(CUE_TICKS, GameTime.ticks());
     }

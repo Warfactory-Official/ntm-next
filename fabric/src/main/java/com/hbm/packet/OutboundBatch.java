@@ -36,7 +36,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-final class OutboundBatch implements Runnable {
+public final class OutboundBatch implements Runnable {
     private static final Recycler<OutboundBatch> POOL =
             new Recycler<>(256, false) {
                 @Override
@@ -62,7 +62,6 @@ final class OutboundBatch implements Runnable {
     private int threshold;
     private Connection connection;
     ServerPlayer player;
-    OutboundBatch next;
 
     private OutboundBatch(Recycler.Handle<OutboundBatch> handle) {
         this.handle = handle;
@@ -355,7 +354,6 @@ final class OutboundBatch implements Runnable {
         connection = null;
         framing = null;
         player = null;
-        next = null;
         handle.recycle(this);
     }
 }

@@ -29,7 +29,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -39,13 +38,13 @@ public class TurretSentryDamagedBlock extends TurretSentryBlock {
     public static final MapCodec<TurretSentryDamagedBlock> CODEC =
             simpleCodec(TurretSentryDamagedBlock::new);
 
-    public TurretSentryDamagedBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends TurretSentryDamagedBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public TurretSentryDamagedBlock(Properties props) {
+        super(props);
     }
 
     @Override

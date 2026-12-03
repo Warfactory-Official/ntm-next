@@ -31,7 +31,7 @@ public class RadarMenu extends BlockEntityMenu<RadarBlockEntity> {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    protected boolean usableBy(Player player) {
         return blockEntity().isRadarMenuValid(player);
     }
 

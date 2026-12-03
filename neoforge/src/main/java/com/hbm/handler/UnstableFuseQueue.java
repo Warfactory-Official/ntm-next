@@ -28,6 +28,7 @@ import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Arrays;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.Entity;
 
 public final class UnstableFuseQueue {
     private ItemInteriorSubscriptions subscriptions;
@@ -58,6 +59,7 @@ public final class UnstableFuseQueue {
     private final Reference2ObjectOpenHashMap<Object, FuseSlots> slotIndices =
             new Reference2ObjectOpenHashMap<>();
     private final ReferenceOpenHashSet<Object> wholeOwners = new ReferenceOpenHashSet<>();
+    private final ReferenceOpenHashSet<Entity> residents = new ReferenceOpenHashSet<>();
     private final SlotDeltaBuffer slotChanges = new SlotDeltaBuffer();
     private Object[] changes = new Object[16];
     private Object[] pendingChanges = new Object[16];
@@ -69,6 +71,18 @@ public final class UnstableFuseQueue {
     public UnstableFuseQueue() {
         indices.defaultReturnValue(-1);
         changed.defaultReturnValue(-1);
+    }
+
+    public void enter(Entity owner) {
+        residents.add(owner);
+    }
+
+    public void leave(Entity owner) {
+        residents.remove(owner);
+    }
+
+    public boolean resident(Entity owner) {
+        return residents.contains(owner);
     }
 
     public long nextDeadline() {

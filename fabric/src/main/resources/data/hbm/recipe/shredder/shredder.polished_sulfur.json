@@ -5,7 +5,7 @@
       "ingredient": "minecraft:polished_sulfur"
     }
   ],
-  "order": 15360,
+  "order": 16384,
   "output_items": [
     "hbm:sulfur"
   ]

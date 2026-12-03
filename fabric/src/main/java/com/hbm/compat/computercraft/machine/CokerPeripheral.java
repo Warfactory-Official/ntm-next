@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.machine;
 import com.hbm.blockentity.machine.oil.CokerBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
 import com.hbm.inventory.fluid.NTMFluids;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class CokerPeripheral extends BlockEntityPeripheral<CokerBlockEntity> {
@@ -31,31 +32,34 @@ public final class CokerPeripheral extends BlockEntityPeripheral<CokerBlockEntit
     }
 
     @LuaFunction
-    public Object[] getTypeStored() {
+    public Object[] getTypeStored() throws LuaException {
+        var machine = target();
         return new Object[] {
-            NTMFluids.legacyName(target.tanks[0].getTankType()),
-            NTMFluids.legacyName(target.tanks[1].getTankType())
+            NTMFluids.legacyName(machine.tanks[0].getTankType()),
+            NTMFluids.legacyName(machine.tanks[1].getTankType())
         };
     }
 
     @LuaFunction
-    public Object[] getFluidStored() {
-        return new Object[] {(int) target.tanks[0].getFill(), (int) target.tanks[1].getFill()};
+    public Object[] getFluidStored() throws LuaException {
+        var machine = target();
+        return new Object[] {(int) machine.tanks[0].getFill(), (int) machine.tanks[1].getFill()};
     }
 
     @LuaFunction
-    public Object[] getHeat() {
-        return new Object[] {(int) target.heat};
+    public Object[] getHeat() throws LuaException {
+        return new Object[] {(int) target().heat};
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
         return new Object[] {
-            NTMFluids.legacyName(target.tanks[0].getTankType()),
-            NTMFluids.legacyName(target.tanks[1].getTankType()),
-            (int) target.tanks[0].getFill(),
-            (int) target.tanks[1].getFill(),
-            (int) target.heat
+            NTMFluids.legacyName(machine.tanks[0].getTankType()),
+            NTMFluids.legacyName(machine.tanks[1].getTankType()),
+            (int) machine.tanks[0].getFill(),
+            (int) machine.tanks[1].getFill(),
+            (int) machine.heat
         };
     }
 }

@@ -24,4 +24,8 @@ import com.hbm.capability.ForeignBridges;
 public interface ForeignBridgeHost {
 
     ForeignBridges hbm$bridges();
+
+    void hbm$sever();
+
+    void hbm$rearm();
 }

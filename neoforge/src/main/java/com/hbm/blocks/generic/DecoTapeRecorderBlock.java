@@ -32,14 +32,14 @@ public class DecoTapeRecorderBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<DecoTapeRecorderBlock> CODEC =
             simpleCodec(DecoTapeRecorderBlock::new);
 
+    @Override
+    protected MapCodec<? extends DecoTapeRecorderBlock> codec() {
+        return CODEC;
+    }
+
     public DecoTapeRecorderBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

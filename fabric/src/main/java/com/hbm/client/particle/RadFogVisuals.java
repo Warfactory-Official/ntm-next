@@ -21,15 +21,13 @@ package com.hbm.client.particle;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;
 
 public final class RadFogVisuals {
-
-    private static final List<RadiationFogEffect> ACTIVE = new ArrayList<>();
 
     private RadFogVisuals() {}
 
@@ -37,23 +35,23 @@ public final class RadFogVisuals {
         if (!VisualizationManager.supportsVisualization(level)) return false;
         RadiationFogEffect effect = new RadiationFogEffect(level, x, y, z);
         VisualizationHelper.queueAdd(effect);
-        ACTIVE.add(effect);
+        ((com.hbm.interfaces.injected.ClientLevelExtension) (((ClientLevel) level)))
+                .hbm$radFogs()
+                .add(effect);
         return true;
     }
 
     public static void tick() {
-        if (ACTIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        Level current = mc.level;
-        boolean advance =
-                current != null && !mc.isPaused() && current.tickRateManager().runsNormally();
-        Iterator<RadiationFogEffect> it = ACTIVE.iterator();
+        ClientLevel current = mc.level;
+        if (current == null) return;
+        List<RadiationFogEffect> active =
+                ((com.hbm.interfaces.injected.ClientLevelExtension) (current)).hbm$radFogs();
+        if (active.isEmpty()) return;
+        boolean advance = !mc.isPaused() && current.tickRateManager().runsNormally();
+        Iterator<RadiationFogEffect> it = active.iterator();
         while (it.hasNext()) {
             RadiationFogEffect e = it.next();
-            if (e.level() != current) {
-                it.remove();
-                continue;
-            }
             if (advance) e.age++;
             if (e.expired()) {
                 VisualizationHelper.queueRemove(e);

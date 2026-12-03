@@ -71,6 +71,11 @@ public record ConfigEntry<T>(
                 domain, section, Kind.STRING_LIST, key, comment, List.copyOf(def), 0, 0, element);
     }
 
+    @Override
+    public int hashCode() {
+        return (31 * domain.ordinal() + section.hashCode()) * 31 + key.hashCode();
+    }
+
     public int intMin() {
         return (int) min;
     }

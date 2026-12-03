@@ -5,7 +5,7 @@
       "ingredient": "minecraft:short_grass"
     }
   ],
-  "order": 7936,
+  "order": 8192,
   "output_fluids": [
     {
       "type": "hbm:seedslurry",

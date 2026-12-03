@@ -48,6 +48,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.core.Vec3i;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -132,12 +133,12 @@ public final class RadVisVisual
             Entry entry = entries.get(key);
             if (entry == null || entry.model != model) {
                 if (entry != null) entry.instance.delete();
-                entry =
-                        new Entry(
-                                model,
-                                context.instancerProvider()
-                                        .instancer(InstanceTypes.TRANSFORMED, model)
-                                        .createInstance());
+                TransformedInstance instance =
+                        context.instancerProvider()
+                                .instancer(InstanceTypes.TRANSFORMED, model)
+                                .createInstance();
+                instance.light(LightCoordsUtil.FULL_BRIGHT);
+                entry = new Entry(model, instance);
                 entries.put(key, entry);
             }
             entry.seen = true;

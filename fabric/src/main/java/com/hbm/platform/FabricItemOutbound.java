@@ -19,10 +19,14 @@
 
 package com.hbm.platform;
 
+import com.hbm.capability.Binding;
+import com.hbm.capability.ForeignBridges;
 import com.hbm.capability.NtmCapabilities;
 import com.hbm.capability.port.CapabilityPortProvider;
 import com.hbm.capability.port.ItemPort;
+import com.hbm.inventory.SlotCapacity;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -86,8 +90,8 @@ public final class FabricItemOutbound {
 
     private static @Nullable Face core(
             BlockEntityType<?> type, @Nullable BlockEntity be, @Nullable Direction side) {
-        return be != null && be.getType() == type && be instanceof WorldlyContainer inventory
-                ? new Face(inventory, null, side)
+        return be != null && be.getType() == type && be instanceof WorldlyContainer
+                ? Faces.of(be).face(be, null, side)
                 : null;
     }
 
@@ -95,36 +99,105 @@ public final class FabricItemOutbound {
             Level level, BlockPos pos, BlockState state, @Nullable Direction side) {
         if (side == null) return null;
         BlockEntity owner = NtmCapabilities.itemOwnerAt(level, pos, state, side);
-        if (!(owner instanceof WorldlyContainer inventory)) return null;
+        if (!(owner instanceof WorldlyContainer)) return null;
         if (owner instanceof CapabilityPortProvider host) {
             ItemPort access = host.itemAccess(pos, side);
-            if (access != null) return access.isEmpty() ? null : new Face(inventory, access, side);
+            if (access != null)
+                return access.isEmpty() ? null : Faces.of(owner).face(owner, access, side);
         }
-        return new Face(inventory, null, side);
+        return Faces.of(owner).face(owner, null, side);
+    }
+
+    private static final class Faces implements Binding {
+
+        private static final Direction[] SIDES = Direction.values();
+        private static final int NULL_SIDE = SIDES.length;
+
+        private final Face[] plain = new Face[NULL_SIDE + 1];
+        private final IdentityHashMap<ItemPort, Face[]> ported = new IdentityHashMap<>(2);
+        private boolean severed;
+
+        static Faces of(BlockEntity be) {
+            ForeignBridges bridges = ForeignBridges.of(be);
+            if (bridges.items() instanceof Faces held) return held;
+            var faces = new Faces();
+            bridges.items(faces);
+            return faces;
+        }
+
+        Face face(BlockEntity be, @Nullable ItemPort access, @Nullable Direction side) {
+            Face[] bySide =
+                    access == null
+                            ? plain
+                            : ported.computeIfAbsent(
+                                    access, _ -> new Face[NULL_SIDE + 1]);
+            int index = side == null ? NULL_SIDE : side.ordinal();
+            Face face = bySide[index];
+            if (face == null) bySide[index] = face = new Face();
+            if (!severed) face.serve((WorldlyContainer) be, access, side);
+            return face;
+        }
+
+        @Override
+        public void sever() {
+            severed = true;
+            turn(null);
+        }
+
+        @Override
+        public void rearm(BlockEntity be) {
+            severed = false;
+            turn((WorldlyContainer) be);
+        }
+
+        private void turn(@Nullable WorldlyContainer inventory) {
+            turn(plain, inventory, null);
+            for (Map.Entry<ItemPort, Face[]> entry : ported.entrySet()) {
+                turn(entry.getValue(), inventory, entry.getKey());
+            }
+        }
+
+        private static void turn(
+                Face[] bySide, @Nullable WorldlyContainer inventory, @Nullable ItemPort access) {
+            for (int i = 0; i < bySide.length; i++) {
+                Face face = bySide[i];
+                if (face == null) continue;
+                if (inventory == null) face.sever();
+                else face.serve(inventory, access, i == NULL_SIDE ? null : SIDES[i]);
+            }
+        }
     }
 
     private static final class Face
             extends CombinedStorage<ItemVariant, SingleSlotStorage<ItemVariant>>
             implements SlottedStorage<ItemVariant> {
 
-        Face(WorldlyContainer inventory, @Nullable ItemPort access, @Nullable Direction side) {
-            super(slots(inventory, access, side));
+        private int @Nullable [] reach;
+
+        Face() {
+            super(List.of());
         }
 
-        private static List<SingleSlotStorage<ItemVariant>> slots(
+        void serve(
                 WorldlyContainer inventory, @Nullable ItemPort access, @Nullable Direction side) {
             int[] reach =
                     access != null
                             ? access.slots()
                             : side != null ? inventory.getSlotsForFace(side) : null;
             int count = reach != null ? reach.length : inventory.getContainerSize();
+            if (count == parts.size() && Arrays.equals(reach, this.reach)) return;
+            this.reach = reach;
             SlottedStorage<ItemVariant> backing = ContainerStorage.of(inventory, null);
             List<SingleSlotStorage<ItemVariant>> slots = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
                 int index = reach != null ? reach[i] : i;
                 slots.add(new Slot(backing.getSlot(index), inventory, access, side, index));
             }
-            return slots;
+            parts = slots;
+        }
+
+        void sever() {
+            parts = List.of();
         }
 
         @Override
@@ -150,8 +223,11 @@ public final class FabricItemOutbound {
         public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
             if (maxAmount == 0) return 0;
             var offered = resource.toStack((int) Math.min(maxAmount, Integer.MAX_VALUE));
+            int room = SlotCapacity.room(inventory, index, offered);
+            if (room == 0) return 0;
+            if (room < offered.getCount()) offered.setCount(room);
             return ItemPort.mayInsert(inventory, access, index, offered, side)
-                    ? backing.insert(resource, maxAmount, transaction)
+                    ? backing.insert(resource, Math.min(maxAmount, room), transaction)
                     : 0;
         }
 
@@ -179,7 +255,10 @@ public final class FabricItemOutbound {
 
         @Override
         public long getCapacity() {
-            return backing.getCapacity();
+            long capacity = backing.getCapacity();
+            return inventory instanceof SlotCapacity limit && !backing.isResourceBlank()
+                    ? Math.min(capacity, limit.slotCapacity(index, backing.getResource().toStack()))
+                    : capacity;
         }
 
         @Override

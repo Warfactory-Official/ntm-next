@@ -48,6 +48,8 @@ public final class ItemInteriorSubscriptions {
             new Reference2ObjectOpenHashMap<>();
     private final IdentityHashMap<Object, ReferenceOpenHashSet<Object>> aliases =
             new IdentityHashMap<>();
+    private final Reference2ObjectOpenHashMap<Object, ArrayList<Entry>> carriers =
+            new Reference2ObjectOpenHashMap<>();
     private boolean updating;
     private boolean pending;
     private boolean dirty;
@@ -135,6 +137,17 @@ public final class ItemInteriorSubscriptions {
                 forgetAlias(source, previous.identity);
             }
         if (changed) invalidate();
+    }
+
+    public void removed(Object owner) {
+        retire(owner);
+        var carried = carriers.remove(owner);
+        if (carried == null) return;
+        for (Entry entry : carried) {
+            entry.selected = null;
+            entry.backend.carrier(null);
+        }
+        invalidate();
     }
 
     public void replaceSources(Object owner, Object sources) {
@@ -377,10 +390,10 @@ public final class ItemInteriorSubscriptions {
                 pending = false;
                 dirty = false;
                 for (Entry entry : backends.values()) entry.selected = null;
+                carriers.clear();
                 for (var slots : roots.values())
                     for (Root root : slots.values()) {
-                        if (InventoryOwnerAccess.of(root.owner).live(root.owner))
-                            reach(root.owner, root.references, new ReferenceOpenHashSet<>());
+                        reach(root.owner, root.references, new ReferenceOpenHashSet<>());
                     }
                 for (Entry entry : new ArrayList<>(backends.values())) {
                     for (SlotSource claimed : entry.sources) {
@@ -388,8 +401,6 @@ public final class ItemInteriorSubscriptions {
                         if (matching == null) continue;
                         for (Object source : matching) {
                             Native nativeSource = natives.get(source);
-                            if (!InventoryOwnerAccess.of(nativeSource.owner)
-                                    .live(nativeSource.owner)) continue;
                             var seen = new ReferenceOpenHashSet<Entry>();
                             seen.add(entry);
                             entry.observe(nativeSource.owner);
@@ -400,12 +411,12 @@ public final class ItemInteriorSubscriptions {
                     }
                 }
                 for (Entry entry : new ArrayList<>(backends.values())) {
-                    if (entry.selected != null
-                            && !InventoryOwnerAccess.of(entry.selected).live(entry.selected)) {
-                        pending = true;
-                        continue;
-                    }
                     entry.backend.carrier(entry.selected);
+                    if (entry.selected != null)
+                        carriers.computeIfAbsent(
+                                        entry.selected,
+                                        _ -> new ArrayList<>(1))
+                                .add(entry);
                     boolean active = entry.selected != null;
                     if (active != entry.active) {
                         entry.active = active;

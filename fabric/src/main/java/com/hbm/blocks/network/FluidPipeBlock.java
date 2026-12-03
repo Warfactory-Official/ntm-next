@@ -204,7 +204,7 @@ public class FluidPipeBlock extends FluidDuctBlock implements SimpleWaterloggedB
     }
 
     static void queueConnections(BlockEntity owner) {
-        if (!(owner.getLevel() instanceof ServerLevel level) || owner.isRemoved()) return;
+        ServerLevel level = (ServerLevel) owner.getLevel();
         BlockPos origin = owner.getBlockPos();
         int domains = MachineCaps.declaredDomains(owner);
         if ((domains & (MachineCaps.FLUID_IN | MachineCaps.FLUID_OUT)) != 0
@@ -339,7 +339,8 @@ public class FluidPipeBlock extends FluidDuctBlock implements SimpleWaterloggedB
         for (Direction dir : Direction.VALUES) {
             updated =
                     updated.setValue(
-                            propertyFor(dir), pipe.connectsVisually(level, pos, dir, self));
+                            propertyFor(dir),
+                            pipe.connectsVisually(level, pos.relative(dir), dir, self));
         }
         if (updated != state)
             level.setBlock(pos, updated, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -351,8 +352,8 @@ public class FluidPipeBlock extends FluidDuctBlock implements SimpleWaterloggedB
     }
 
     protected boolean connectsVisually(
-            LevelReader level, BlockPos pos, Direction dir, Fluid selfFluid) {
-        return PhysicalGraph.fluidContact(level, pos.relative(dir), dir.getOpposite(), selfFluid);
+            LevelReader level, BlockPos neighbour, Direction dir, Fluid selfFluid) {
+        return PhysicalGraph.fluidContact(level, neighbour, dir.getOpposite(), selfFluid);
     }
 
     @Override
@@ -367,7 +368,8 @@ public class FluidPipeBlock extends FluidDuctBlock implements SimpleWaterloggedB
             state =
                     state.setValue(
                             propertyFor(dir),
-                            connectsVisually(ctx.getLevel(), ctx.getClickedPos(), dir, self));
+                            connectsVisually(
+                                    ctx.getLevel(), ctx.getClickedPos().relative(dir), dir, self));
         }
         return state;
     }
@@ -384,7 +386,7 @@ public class FluidPipeBlock extends FluidDuctBlock implements SimpleWaterloggedB
             RandomSource random) {
         if (state.getValue(WATERLOGGED))
             ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        boolean joins = connectsVisually(level, pos, dir, pipeFluidAt(level, pos));
+        boolean joins = connectsVisually(level, neighbourPos, dir, pipeFluidAt(level, pos));
         if (level.isClientSide())
             return PhysicalGraph.predictArm(state, propertyFor(dir), neighbourState, joins);
         return state.setValue(propertyFor(dir), joins);

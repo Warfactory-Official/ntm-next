@@ -51,6 +51,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class DigammaMatterBlock extends Block implements SectionGeometryProvider {
+    public static final MapCodec<DigammaMatterBlock> CODEC = simpleCodec(DigammaMatterBlock::new);
+
+    @Override
+    protected MapCodec<? extends DigammaMatterBlock> codec() {
+        return CODEC;
+    }
 
     @Override
     public boolean ownsBoundaryFaceAdmission() {
@@ -58,13 +64,6 @@ public class DigammaMatterBlock extends Block implements SectionGeometryProvider
     }
 
     public static final IntegerProperty AGE = IntegerProperty.create("age", 0, 7);
-
-    public static final MapCodec<DigammaMatterBlock> CODEC = simpleCodec(DigammaMatterBlock::new);
-
-    @Override
-    protected MapCodec<DigammaMatterBlock> codec() {
-        return CODEC;
-    }
 
     public DigammaMatterBlock(BlockBehaviour.Properties properties) {
         super(properties);

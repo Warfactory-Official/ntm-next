@@ -20,11 +20,9 @@
 package com.hbm.capability;
 
 import com.hbm.capability.port.ItemPort;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.lang.ref.WeakReference;
+import com.hbm.inventory.SlotCapacity;
 import java.util.Arrays;
-import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.IdentityHashMap;
 import net.minecraft.core.Direction;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -37,165 +35,231 @@ import org.jspecify.annotations.Nullable;
 public final class MachineItemHandler implements ResourceHandler<ItemResource> {
     private static final int NULL_SIDE = 6;
 
-    private static final int MAX_PORTS_PER_SIDE = 8;
-    private final WeakReference<Binding> binding;
-    private final @Nullable Direction side;
-    private final boolean[] accessible;
+    private static final ResourceHandler<ItemResource> DEAD =
+            new ResourceHandler<>() {
+                @Override
+                public int size() {
+                    return 0;
+                }
 
-    public MachineItemHandler(BlockEntity machine, @Nullable Direction side) {
-        this(
-                machine,
-                side,
-                side == null ? null : ((WorldlyContainer) machine).getSlotsForFace(side),
-                null);
-    }
+                @Override
+                public ItemResource getResource(int index) {
+                    return ItemResource.EMPTY;
+                }
 
-    public MachineItemHandler(BlockEntity machine, @Nullable Direction side, ItemPort access) {
-        this(machine, side, access.slots(), access);
-    }
+                @Override
+                public long getAmountAsLong(int index) {
+                    return 0;
+                }
 
-    public MachineItemHandler(
-            BlockEntity machine, @Nullable Direction side, int @Nullable [] slots) {
-        this(machine, side, slots, null);
-    }
+                @Override
+                public long getCapacityAsLong(int index, ItemResource resource) {
+                    return 0;
+                }
 
-    private MachineItemHandler(
-            BlockEntity machine,
-            @Nullable Direction side,
-            int @Nullable [] slots,
-            @Nullable ItemPort access) {
-        var binding = new Binding(machine, (WorldlyContainer) machine, access);
-        this.binding = new WeakReference<>(binding);
-        this.side = side;
-        var n = binding.inventory.getContainerSize();
-        this.accessible = new boolean[n];
-        if (slots == null) {
-            Arrays.fill(accessible, true);
-        } else {
-            for (int slot : slots) {
-                if (slot >= 0 && slot < n) accessible[slot] = true;
-            }
-        }
-        if (!machine.isRemoved()) PerMachine.of(machine).bindings.put(this, binding);
-    }
+                @Override
+                public boolean isValid(int index, ItemResource resource) {
+                    return false;
+                }
+
+                @Override
+                public int insert(
+                        int index,
+                        ItemResource resource,
+                        int amount,
+                        TransactionContext transaction) {
+                    return 0;
+                }
+
+                @Override
+                public int extract(
+                        int index,
+                        ItemResource resource,
+                        int amount,
+                        TransactionContext transaction) {
+                    return 0;
+                }
+            };
+
+    private ResourceHandler<ItemResource> view = DEAD;
+
+    private MachineItemHandler() {}
 
     public static MachineItemHandler of(BlockEntity machine, @Nullable Direction side) {
-        return handlerFor(machine, side, null);
+        return Faces.of(machine).issue(machine, side, null);
     }
 
     public static MachineItemHandler of(
             BlockEntity machine, @Nullable Direction side, ItemPort access) {
-        return handlerFor(machine, side, access);
-    }
-
-    private static MachineItemHandler handlerFor(
-            BlockEntity machine, @Nullable Direction side, @Nullable ItemPort access) {
-        if (machine.isRemoved()) {
-            return access == null
-                    ? new MachineItemHandler(machine, side)
-                    : new MachineItemHandler(machine, side, access);
-        }
-        var perMachine = PerMachine.of(machine);
-        int index = side == null ? NULL_SIDE : side.ordinal();
-        Int2ObjectOpenHashMap<MachineItemHandler> byAccess = perMachine.bySide[index];
-        if (byAccess == null) {
-            byAccess = new Int2ObjectOpenHashMap<>();
-            perMachine.bySide[index] = byAccess;
-        }
-        int key = access == null ? 0 : System.identityHashCode(access);
-        MachineItemHandler handler = byAccess.get(key);
-        var binding = handler == null ? null : handler.live();
-        if (binding != null && binding.access == access) return handler;
-        handler =
-                access == null
-                        ? new MachineItemHandler(machine, side)
-                        : new MachineItemHandler(machine, side, access);
-        if (access == null || byAccess.size() < MAX_PORTS_PER_SIDE) byAccess.put(key, handler);
-        return handler;
-    }
-
-    private @Nullable Binding live() {
-        var held = binding.get();
-        return held != null && !held.owner.isRemoved() ? held : null;
+        return Faces.of(machine).issue(machine, side, access);
     }
 
     @Override
     public int size() {
-        return accessible.length;
+        return view.size();
     }
 
     @Override
     public ItemResource getResource(int index) {
-        var binding = live();
-        return binding == null ? ItemResource.EMPTY : binding.core.getResource(index);
+        return view.getResource(index);
     }
 
     @Override
     public long getAmountAsLong(int index) {
-        var binding = live();
-        return binding == null ? 0 : binding.core.getAmountAsLong(index);
+        return view.getAmountAsLong(index);
     }
 
     @Override
     public long getCapacityAsLong(int index, ItemResource resource) {
-        var binding = live();
-        return binding == null ? 0 : binding.core.getCapacityAsLong(index, resource);
+        return view.getCapacityAsLong(index, resource);
     }
 
     @Override
     public boolean isValid(int index, ItemResource resource) {
-        var binding = live();
-        return binding != null && binding.core.isValid(index, resource);
+        return view.isValid(index, resource);
     }
 
     @Override
     public int insert(
             int index, ItemResource resource, int amount, TransactionContext transaction) {
-        var binding = live();
-        if (binding == null || amount == 0 || !accessible[index]) return 0;
-        return ItemPort.mayInsert(
-                        binding.inventory, binding.access, index, resource.toStack(amount), side)
-                ? binding.core.insert(index, resource, amount, transaction)
-                : 0;
+        return view.insert(index, resource, amount, transaction);
     }
 
     @Override
     public int extract(
             int index, ItemResource resource, int amount, TransactionContext transaction) {
-        var binding = live();
-        if (binding == null || !accessible[index]) return 0;
-        return ItemPort.mayExtract(binding.inventory, binding.access, index, side)
-                ? binding.core.extract(index, resource, amount, transaction)
-                : 0;
+        return view.extract(index, resource, amount, transaction);
     }
 
-    private static final class Binding {
-        final BlockEntity owner;
+    private static final class Face implements ResourceHandler<ItemResource> {
+        final MachineItemHandler handler = new MachineItemHandler();
+        final @Nullable Direction side;
+        final @Nullable ItemPort access;
         final WorldlyContainer inventory;
         final ResourceHandler<ItemResource> core;
-        final @Nullable ItemPort access;
+        final boolean[] accessible;
 
-        Binding(BlockEntity owner, WorldlyContainer inventory, @Nullable ItemPort access) {
-            this.owner = owner;
-            this.inventory = inventory;
-            this.core = VanillaContainerWrapper.of(inventory);
+        Face(BlockEntity machine, @Nullable Direction side, @Nullable ItemPort access) {
+            this.side = side;
             this.access = access;
+            this.inventory = (WorldlyContainer) machine;
+            this.core = VanillaContainerWrapper.of(inventory);
+            var n = inventory.getContainerSize();
+            this.accessible = new boolean[n];
+            int[] slots =
+                    access != null
+                            ? access.slots()
+                            : side == null ? null : inventory.getSlotsForFace(side);
+            if (slots == null) {
+                Arrays.fill(accessible, true);
+            } else {
+                for (int slot : slots) {
+                    if (slot >= 0 && slot < n) accessible[slot] = true;
+                }
+            }
+        }
+
+        @Override
+        public int size() {
+            return accessible.length;
+        }
+
+        @Override
+        public ItemResource getResource(int index) {
+            return core.getResource(index);
+        }
+
+        @Override
+        public long getAmountAsLong(int index) {
+            return core.getAmountAsLong(index);
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, ItemResource resource) {
+            long capacity = core.getCapacityAsLong(index, resource);
+            return inventory instanceof SlotCapacity limit && !resource.isEmpty()
+                    ? Math.min(capacity, limit.slotCapacity(index, resource.toStack()))
+                    : capacity;
+        }
+
+        @Override
+        public boolean isValid(int index, ItemResource resource) {
+            return core.isValid(index, resource);
+        }
+
+        @Override
+        public int insert(
+                int index, ItemResource resource, int amount, TransactionContext transaction) {
+            if (amount == 0 || !accessible[index]) return 0;
+            var offered = resource.toStack(amount);
+            int room = SlotCapacity.room(inventory, index, offered);
+            if (room == 0) return 0;
+            if (room < amount) offered.setCount(room);
+            return ItemPort.mayInsert(inventory, access, index, offered, side)
+                    ? core.insert(index, resource, Math.min(amount, room), transaction)
+                    : 0;
+        }
+
+        @Override
+        public int extract(
+                int index, ItemResource resource, int amount, TransactionContext transaction) {
+            if (!accessible[index]) return 0;
+            return ItemPort.mayExtract(inventory, access, index, side)
+                    ? core.extract(index, resource, amount, transaction)
+                    : 0;
         }
     }
 
-    private static final class PerMachine {
-        @SuppressWarnings("unchecked")
-        final Int2ObjectOpenHashMap<MachineItemHandler>[] bySide =
-                new Int2ObjectOpenHashMap[NULL_SIDE + 1];
+    private static final class Faces implements Binding {
+        private final Face[] plain = new Face[NULL_SIDE + 1];
+        private final IdentityHashMap<ItemPort, Face[]> ported = new IdentityHashMap<>(2);
+        private boolean severed;
 
-        final Map<MachineItemHandler, Binding> bindings = new WeakHashMap<>();
-
-        static PerMachine of(BlockEntity owner) {
-            var bridges = ForeignBridges.of(owner);
-            if (bridges.items() instanceof PerMachine held) return held;
-            var created = new PerMachine();
+        static Faces of(BlockEntity machine) {
+            var bridges = ForeignBridges.of(machine);
+            if (bridges.items() instanceof Faces held) return held;
+            var created = new Faces();
             bridges.items(created);
             return created;
+        }
+
+        MachineItemHandler issue(
+                BlockEntity machine, @Nullable Direction side, @Nullable ItemPort access) {
+            var row =
+                    access == null
+                            ? plain
+                            : ported.computeIfAbsent(
+                                    access, _ -> new Face[NULL_SIDE + 1]);
+            int index = side == null ? NULL_SIDE : side.ordinal();
+            var face = row[index];
+            if (face == null) {
+                row[index] = face = new Face(machine, side, access);
+                if (!severed) face.handler.view = face;
+            }
+            return face.handler;
+        }
+
+        @Override
+        public void sever() {
+            severed = true;
+            turn(false);
+        }
+
+        @Override
+        public void rearm(BlockEntity be) {
+            severed = false;
+            turn(true);
+        }
+
+        private void turn(boolean live) {
+            turn(plain, live);
+            for (Face[] row : ported.values()) turn(row, live);
+        }
+
+        private static void turn(Face[] row, boolean live) {
+            for (Face face : row) {
+                if (face != null) face.handler.view = live ? face : DEAD;
+            }
         }
     }
 }

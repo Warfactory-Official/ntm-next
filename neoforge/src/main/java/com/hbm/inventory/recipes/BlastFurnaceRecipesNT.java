@@ -20,14 +20,36 @@
 package com.hbm.inventory.recipes;
 
 import com.hbm.inventory.recipes.ingredient.CountIngredient;
-import com.hbm.inventory.recipes.loader.SimpleGenericRecipes;
+import com.hbm.inventory.recipes.loader.GenericRecipes;
+import com.hbm.inventory.recipes.loader.RecipeIndex;
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import org.jspecify.annotations.Nullable;
 
-public class BlastFurnaceRecipesNT extends SimpleGenericRecipes<BlastFurnaceRecipe> {
+public class BlastFurnaceRecipesNT
+        extends GenericRecipes<BlastFurnaceRecipe, RecipeIndex<Item, CountIngredient>> {
 
     public static final BlastFurnaceRecipesNT INSTANCE = new BlastFurnaceRecipesNT();
+
+    @Override
+    protected RecipeIndex<Item, CountIngredient> indexRows(List<BlastFurnaceRecipe> rows) {
+        var inputs = rows.stream().flatMap(recipe -> Arrays.stream(recipe.inputItem)).toList();
+        return RecipeIndex.of(
+                inputs,
+                (ingredient, add) ->
+                        ingredient.ingredient().items().forEach(item -> add.accept(item.value())));
+    }
+
+    public boolean acceptsIngredient(ItemStack stack) {
+        var inputs = index().candidates(stack.getItem());
+        for (int i = 0; i < inputs.size(); i++) {
+            if (inputs.get(i).matchesItem(stack)) return true;
+        }
+        return false;
+    }
 
     @Override
     protected String registryName() {

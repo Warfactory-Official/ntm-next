@@ -56,19 +56,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class FalloutBlock extends Block {
-    public static final IntegerProperty LAYERS = BlockStateProperties.LAYERS;
-
-    private static final VoxelShape[] LAYER_SHAPES =
-            Block.boxes(
-                    SnowLayerBlock.MAX_HEIGHT,
-                    layers -> Block.column(16.0, 0.0, 16.0 * layers / SnowLayerBlock.MAX_HEIGHT));
-
     public static final MapCodec<FalloutBlock> CODEC = simpleCodec(FalloutBlock::new);
 
     @Override
     protected MapCodec<? extends FalloutBlock> codec() {
         return CODEC;
     }
+
+    public static final IntegerProperty LAYERS = BlockStateProperties.LAYERS;
+
+    private static final VoxelShape[] LAYER_SHAPES =
+            Block.boxes(
+                    SnowLayerBlock.MAX_HEIGHT,
+                    layers -> Block.column(16.0, 0.0, 16.0 * layers / SnowLayerBlock.MAX_HEIGHT));
 
     public FalloutBlock(BlockBehaviour.Properties properties) {
         super(properties);

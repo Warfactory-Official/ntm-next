@@ -318,6 +318,12 @@ public class SteelFurnaceBlockEntity extends SmeltingFurnaceBlockEntity
         heatBelow.refresh(level, worldPosition.below());
     }
 
+    @java.lang.Override
+    public void setRemoved() {
+        super.setRemoved();
+        heatBelow.release();
+    }
+
     public final int hbm$syncArraySet$SteelFurnaceBlockEntity$progress(
             int[] array, int index, int next) {
         if (array[index] != next) {

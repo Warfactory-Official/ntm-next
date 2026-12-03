@@ -33,7 +33,6 @@ import com.hbm.interfaces.ToolInteractionHandler;
 import com.hbm.interfaces.ToolType;
 import com.hbm.inventory.BlockMenus;
 import com.hbm.inventory.fluid.NTMFluids;
-import com.hbm.platform.Caps;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.PhysicalGraph;
 import com.hbm.util.ChunkUtil;
@@ -264,7 +263,7 @@ public non-sealed class PneumoTubeBlock extends Block
             tube.hbm$syncSet$PneumaticTubeBlockEntity$intakeFace(selected);
         }
         tube.setChanged();
-        if (level instanceof ServerLevel server) Caps.invalidateCaps(server, pos);
+        if (level instanceof ServerLevel server) MultiblockCoreBlock.notifyCell(server, pos);
 
         BlockState state = level.getBlockState(pos);
         level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);

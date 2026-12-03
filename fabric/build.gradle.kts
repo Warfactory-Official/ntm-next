@@ -78,6 +78,21 @@ sourceSets.main {
     resources.exclude("assets/**/*.obj")
 }
 
+if (property("minecraft_version") == "26.3") {
+    val irisExperimental = sourceSets.create("irisExperimental") {
+        java.srcDir("src/irisExperimental/java")
+        compileClasspath = files(tasks.named<JavaCompile>("compileJava").flatMap { it.destinationDirectory }) +
+                sourceSets.main.get().compileClasspath -
+                configurations.detachedConfiguration(dependencies.create(property("dependency_fabric_iris") as String))
+                    .apply { isTransitive = false } +
+                configurations.detachedConfiguration(
+                    dependencies.create(property("dependency_fabric_iris_experimental") as String)
+                ).apply { isTransitive = false }
+    }
+    (sourceSets.main.get().output.classesDirs as ConfigurableFileCollection)
+        .from(tasks.named<JavaCompile>(irisExperimental.compileJavaTaskName).flatMap { it.destinationDirectory })
+}
+
 tasks.named<JavaCompile>("compileJava") {
     options.compilerArgs.add("-Xplugin:tenon-asm")
 }

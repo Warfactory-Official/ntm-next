@@ -175,6 +175,11 @@ public class IndustrialTurbineBlockEntity extends TurbineBaseBlockEntity
     }
 
     @Override
+    protected long readoutPower() {
+        return lastPowerTarget;
+    }
+
+    @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         input.getLong("lastPowerTarget").ifPresent(v -> lastPowerTarget = v);

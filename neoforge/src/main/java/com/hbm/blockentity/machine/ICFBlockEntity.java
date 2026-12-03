@@ -37,6 +37,8 @@ import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidFlushSender;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
@@ -54,6 +56,7 @@ import com.hbm.packet.PacketWire;
 import com.hbm.packet.SyncUnitSchema;
 import com.hbm.packet.layout.EffectHadronLayout;
 import com.hbm.saveddata.satellites.SatelliteRayEvents;
+import com.hbm.util.NumberFormatter;
 import io.netty.buffer.ByteBuf;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -75,7 +78,8 @@ public class ICFBlockEntity extends MachineBlockEntity
                 MenuProvider,
                 FluidSettingsHandler,
                 FluidFlushSender,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final int SLOT_MAGAZINE_START = 0;
     public static final int SLOT_MAGAZINE_END = 4;
@@ -230,6 +234,18 @@ public class ICFBlockEntity extends MachineBlockEntity
         this.networkPackNT(150);
         this.hbm$syncSet$ICFBlockEntity$laser(0);
         this.hbm$syncSet$ICFBlockEntity$maxLaser(0);
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(heatup > 0));
+        lines.accept(
+                Readout.heat(
+                        Readout.heatUnits(
+                                NumberFormatter.formatCompact(heat),
+                                NumberFormatter.formatCompact(maxHeat))));
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(consumption)));
+        lines.accept(Readout.output(Readout.millibucketsPerTick(output)));
     }
 
     @Override

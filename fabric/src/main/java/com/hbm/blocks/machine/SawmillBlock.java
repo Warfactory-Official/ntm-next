@@ -97,7 +97,7 @@ public class SawmillBlock extends MultiblockCoreBlock
     @Override
     protected InteractionResult useAtCore(
             BlockState state, Level level, BlockPos core, Player player, BlockHitResult hit) {
-        return interact(level, core, player, ItemStack.EMPTY)
+        return interact(level, core, hit.getBlockPos(), player, ItemStack.EMPTY)
                 ? InteractionResult.SUCCESS
                 : InteractionResult.PASS;
     }
@@ -112,12 +112,13 @@ public class SawmillBlock extends MultiblockCoreBlock
             InteractionHand hand,
             BlockHitResult hit) {
         if (player.isSecondaryUseActive()) return InteractionResult.PASS;
-        return interact(level, core, player, held)
+        return interact(level, core, hit.getBlockPos(), player, held)
                 ? InteractionResult.SUCCESS
                 : InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    private boolean interact(Level level, BlockPos core, Player player, ItemStack held) {
+    private boolean interact(
+            Level level, BlockPos core, BlockPos clicked, Player player, ItemStack held) {
         if (level.isClientSide()) return true;
         var saw = (TimberSawBlockEntity) level.getBlockEntity(core);
 
@@ -126,7 +127,7 @@ public class SawmillBlock extends MultiblockCoreBlock
             saw.hbm$syncSet$TimberSawBlockEntity$hasBlade(true);
             saw.setChanged();
             level.playSound(
-                    null, core, ModSounds.UPGRADE_PLUG.get(), SoundSource.BLOCKS, 1.5F, 0.75F);
+                    null, clicked, ModSounds.UPGRADE_PLUG.get(), SoundSource.BLOCKS, 1.5F, 0.75F);
             return true;
         }
 

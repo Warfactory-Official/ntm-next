@@ -20,14 +20,23 @@
 package com.hbm.mixin;
 
 import com.hbm.blocks.PlayerStepListener;
+import com.hbm.interfaces.injected.BulkReceiver;
+import com.hbm.interfaces.injected.GunWielder;
 import com.hbm.interfaces.injected.PlayerAppearance;
+import com.hbm.interfaces.injected.SuitStepTimer;
 import com.hbm.items.armor.ArmorDamageHandler;
+import com.hbm.items.armor.ArmorSuitEffects;
+import com.hbm.items.weapon.sedna.GunBaseNTItem;
+import com.hbm.packet.BulkTransfers;
 import com.hbm.packet.PlayerAppearanceSync;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -36,14 +45,25 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Player.class)
-public abstract class MixinPlayer implements PlayerAppearance {
+public abstract class MixinPlayer
+        implements PlayerAppearance, SuitStepTimer, GunWielder, BulkReceiver {
 
     @Unique private byte hbm$appearance;
+    @Unique private float hbm$suitStepSeen;
+    @Unique private GunBaseNTItem.@Nullable Recoil hbm$gunRecoil;
+    @Unique private @Nullable Item hbm$equippedItem;
+    @Unique private int hbm$equippedSlot;
+    @Unique private @Nullable Long2ObjectOpenHashMap<BulkTransfers.Pending> hbm$bulkFragments;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void hbm$refreshAppearance(CallbackInfo ci) {
         Player player = (Player) (Object) this;
         PlayerAppearanceSync.update(player);
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void hbm$suitStep(CallbackInfo ci) {
+        ArmorSuitEffects.stepTick((Player) (Object) this);
     }
 
     @Override
@@ -54,6 +74,50 @@ public abstract class MixinPlayer implements PlayerAppearance {
     @Override
     public void hbm$setAppearance(byte flags) {
         hbm$appearance = flags;
+    }
+
+    @Override
+    public float hbm$suitStepSeen() {
+        return hbm$suitStepSeen;
+    }
+
+    @Override
+    public void hbm$setSuitStepSeen(float threshold) {
+        hbm$suitStepSeen = threshold;
+    }
+
+    @Override
+    public GunBaseNTItem.Recoil hbm$gunRecoil() {
+        GunBaseNTItem.Recoil recoil = hbm$gunRecoil;
+        if (recoil == null) hbm$gunRecoil = recoil = new GunBaseNTItem.Recoil();
+        return recoil;
+    }
+
+    @Override
+    public @Nullable Item hbm$equippedItem() {
+        return hbm$equippedItem;
+    }
+
+    @Override
+    public int hbm$equippedSlot() {
+        return hbm$equippedSlot;
+    }
+
+    @Override
+    public void hbm$setEquipped(Item item, int slot) {
+        hbm$equippedItem = item;
+        hbm$equippedSlot = slot;
+    }
+
+    @Override
+    public @Nullable Long2ObjectOpenHashMap<BulkTransfers.Pending> hbm$bulkFragments() {
+        return hbm$bulkFragments;
+    }
+
+    @Override
+    public void hbm$setBulkFragments(
+            @Nullable Long2ObjectOpenHashMap<BulkTransfers.Pending> fragments) {
+        hbm$bulkFragments = fragments;
     }
 
     @Inject(method = "tick", at = @At("HEAD"))

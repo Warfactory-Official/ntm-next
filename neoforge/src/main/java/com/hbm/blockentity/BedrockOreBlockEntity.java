@@ -418,6 +418,7 @@ public class BedrockOreBlockEntity extends BlockEntity implements Synced, SyncUn
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -646,5 +647,11 @@ public class BedrockOreBlockEntity extends BlockEntity implements Synced, SyncUn
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

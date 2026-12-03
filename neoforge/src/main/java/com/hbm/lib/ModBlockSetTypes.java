@@ -26,12 +26,14 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 
 public final class ModBlockSetTypes {
-    public static final BlockSetType HBM_METAL = register("hbm_metal", SoundType.METAL);
-    public static final BlockSetType HBM_DOOR = register("hbm_door", SoundType.STONE);
+    public static final BlockSetType HBM_METAL =
+            register("hbm_metal", SoundType.METAL, "random.door");
+    public static final BlockSetType HBM_DOOR = register("hbm_door", SoundType.STONE, "door_open");
 
     private ModBlockSetTypes() {}
 
-    private static BlockSetType register(String name, SoundType step) {
+    private static BlockSetType register(String name, SoundType step, String sound) {
+        var event = SoundEvent.createVariableRangeEvent(RegistryUtil.id(sound));
         return BlockSetType.register(
                 new BlockSetType(
                         name,
@@ -40,10 +42,10 @@ public final class ModBlockSetTypes {
                         false,
                         BlockSetType.PressurePlateSensitivity.EVERYTHING,
                         step,
-                        SoundEvent.createVariableRangeEvent(RegistryUtil.id("door_open")),
-                        SoundEvent.createVariableRangeEvent(RegistryUtil.id("door_open")),
-                        SoundEvent.createVariableRangeEvent(RegistryUtil.id("door_open")),
-                        SoundEvent.createVariableRangeEvent(RegistryUtil.id("door_open")),
+                        event,
+                        event,
+                        event,
+                        event,
                         SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF,
                         SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON,
                         SoundEvents.STONE_BUTTON_CLICK_OFF,

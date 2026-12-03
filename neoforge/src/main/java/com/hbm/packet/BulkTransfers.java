@@ -24,7 +24,6 @@ import com.hbm.packet.layout.BulkUploadLayout;
 import com.hbm.packet.layout.PacketFamilyBulkCopy;
 import com.hbm.packet.layout.PacketFamilyBulkPaste;
 import com.hbm.packet.threading.EncodedPayload;
-import com.hbm.world.bulk.BulkCopyRequests;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufInputStream;
 import io.netty.buffer.Unpooled;
@@ -33,8 +32,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import java.util.zip.Deflater;
 import java.util.zip.InflaterInputStream;
@@ -45,21 +42,10 @@ import org.jspecify.annotations.Nullable;
 
 public final class BulkTransfers {
     private static final int LIMIT = 16 * 1024;
-    private static final Map<Player, Long2ObjectOpenHashMap<Pending>> UPLOADS = new WeakHashMap<>();
-    private static final Map<Player, Long2ObjectOpenHashMap<Pending>> DOWNLOADS =
-            new WeakHashMap<>();
     private static long nextUpload;
     private static long nextDownload;
 
     private BulkTransfers() {}
-
-    public static void disconnected(Player player) {
-        if (player instanceof ServerPlayer) UPLOADS.remove(player);
-        else {
-            DOWNLOADS.remove(player);
-            BulkCopyRequests.disconnected();
-        }
-    }
 
     public static void sendPaste(EncodedPayload payload) {
         write(payload, true, PacketWire::sendToServer);
@@ -126,7 +112,7 @@ public final class BulkTransfers {
         if (!(context.player() instanceof ServerPlayer player)
                 || !Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)
                         .test(player.createCommandSourceStack())) return;
-        ByteBuf body = receive(UPLOADS, player, message, total, rawLength, index, compressed, data);
+        ByteBuf body = receive(player, message, total, rawLength, index, compressed, data);
         if (body == null) return;
         try {
             if (rawLength < PacketFamilyBulkPaste.MIN_BODY_BYTES
@@ -150,8 +136,7 @@ public final class BulkTransfers {
         check(total, rawLength, index, data);
         Player player = context.playerOrNull();
         if (player == null) return;
-        ByteBuf body =
-                receive(DOWNLOADS, player, message, total, rawLength, index, compressed, data);
+        ByteBuf body = receive(player, message, total, rawLength, index, compressed, data);
         if (body == null) return;
         try {
             if (rawLength < PacketFamilyBulkCopy.MIN_BODY_BYTES
@@ -175,7 +160,6 @@ public final class BulkTransfers {
     }
 
     private static @Nullable ByteBuf receive(
-            Map<Player, Long2ObjectOpenHashMap<Pending>> transfers,
             Player player,
             long message,
             int total,
@@ -183,10 +167,14 @@ public final class BulkTransfers {
             int index,
             boolean compressed,
             byte[] data) {
-        var messages = transfers.computeIfAbsent(player, ignored -> new Long2ObjectOpenHashMap<>());
+        var messages = ((com.hbm.interfaces.injected.BulkReceiver) (player)).hbm$bulkFragments();
+        if (messages == null)
+            ((com.hbm.interfaces.injected.BulkReceiver) (player))
+                    .hbm$setBulkFragments(messages = new Long2ObjectOpenHashMap<>());
         Pending pending =
                 messages.computeIfAbsent(
-                        message, ignored -> new Pending(total, rawLength, compressed));
+                        message,
+                        _ -> new Pending(total, rawLength, compressed));
         if (pending.total != total
                 || pending.rawLength != rawLength
                 || pending.compressed != compressed) {
@@ -195,7 +183,8 @@ public final class BulkTransfers {
         if (pending.parts.putIfAbsent(index, data) == null) pending.received += data.length;
         if (pending.received != pending.total) return null;
         messages.remove(message);
-        if (messages.isEmpty()) transfers.remove(player);
+        if (messages.isEmpty())
+            ((com.hbm.interfaces.injected.BulkReceiver) (player)).hbm$setBulkFragments(null);
         return assemble(pending);
     }
 
@@ -225,7 +214,7 @@ public final class BulkTransfers {
         return Unpooled.wrappedBuffer(body);
     }
 
-    private static final class Pending {
+    public static final class Pending {
         final int total;
         final int rawLength;
         final boolean compressed;

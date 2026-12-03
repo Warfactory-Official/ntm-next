@@ -35,18 +35,18 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jspecify.annotations.Nullable;
 
 public class GeysirBlock extends Block implements TickingEntityBlock {
-    public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
-
     public static final MapCodec<GeysirBlock> CODEC = simpleCodec(GeysirBlock::new);
+
+    @Override
+    protected MapCodec<? extends GeysirBlock> codec() {
+        return CODEC;
+    }
+
+    public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     public GeysirBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(ACTIVE, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

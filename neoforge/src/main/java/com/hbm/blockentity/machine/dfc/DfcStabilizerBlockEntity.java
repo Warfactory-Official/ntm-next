@@ -23,6 +23,8 @@ import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.redstoneoverradio.RadioCommandParser;
 import com.hbm.api.redstoneoverradio.RadioControlHandler;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.machine.CoreComponentBlock;
@@ -30,6 +32,7 @@ import com.hbm.inventory.container.CoreStabilizerMenu;
 import com.hbm.items.ModItems;
 import com.hbm.packet.SyncUnitSchema;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
@@ -47,7 +50,8 @@ public class DfcStabilizerBlockEntity extends MachineBlockEntity
                 MenuProvider,
                 SyncUnitSchema,
                 RadioControlHandler,
-                RadioValueProvider {
+                RadioValueProvider,
+                MachineReadout {
     public static final int SLOT_LENS = 0, SLOT_COUNT = 1, RANGE = 15;
     public static final long MAX_POWER = 2_500_000_000L;
     private static final String[] RADIO = {
@@ -71,7 +75,7 @@ public class DfcStabilizerBlockEntity extends MachineBlockEntity
         networkPackNT(250);
         setWatts(watts);
         hbm$syncSet$DfcStabilizerBlockEntity$beam(0);
-        int square = watts * watts, demand = square * square;
+        int demand = demand();
         var lens = getItem(SLOT_LENS);
         if (power >= demand && usableLens(lens)) {
             var chamber =
@@ -94,6 +98,18 @@ public class DfcStabilizerBlockEntity extends MachineBlockEntity
                 setChanged();
             }
         }
+    }
+
+    private int demand() {
+        int square = watts * watts;
+        return square * square;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        int demand = demand();
+        boolean draws = power >= demand && usableLens(getItem(SLOT_LENS));
+        lines.accept(Readout.consumption(Readout.energyPerTick(draws ? demand : 0)));
     }
 
     public void setWatts(int value) {

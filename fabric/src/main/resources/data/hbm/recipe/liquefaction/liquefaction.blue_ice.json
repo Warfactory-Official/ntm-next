@@ -1,0 +1,15 @@
+{
+  "type": "hbm:liquefaction",
+  "input_items": [
+    {
+      "ingredient": "minecraft:blue_ice"
+    }
+  ],
+  "order": 5120,
+  "output_fluids": [
+    {
+      "type": "minecraft:water",
+      "amount": 9000
+    }
+  ]
+}

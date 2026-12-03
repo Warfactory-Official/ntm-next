@@ -136,7 +136,7 @@ public class XFactory9mm {
                                 server,
                                 ModifiedDamageSource.of(
                                         BulletConfig.getDamage(
-                                                player, player, ModDamageTypes.PHYSICAL),
+                                                server, player, player, ModDamageTypes.PHYSICAL),
                                         true,
                                         1D,
                                         5F,

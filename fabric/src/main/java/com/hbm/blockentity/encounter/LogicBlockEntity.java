@@ -97,7 +97,7 @@ public class LogicBlockEntity extends BlockEntity
             this.timer++;
             if (this.timer <= 60) this.setChanged();
         }
-        if (!this.isRemoved()) this.networkPackNTTracking();
+        this.networkPackNTTracking();
     }
 
     public boolean isPowered() {
@@ -349,6 +349,7 @@ public class LogicBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -577,5 +578,11 @@ public class LogicBlockEntity extends BlockEntity
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

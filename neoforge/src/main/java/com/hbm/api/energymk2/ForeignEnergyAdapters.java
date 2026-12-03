@@ -41,7 +41,7 @@ public final class ForeignEnergyAdapters {
             ServerLevel level, BlockPos pos, Direction side) {
         if (adapters.length == 0) return null;
         BlockEntity be = ChunkUtil.blockEntityIfLoaded(level, pos);
-        if (be == null || be.isRemoved()) return null;
+        if (be == null) return null;
         for (ForeignEnergyAdapter adapter : adapters) {
             ForeignEnergyNode node = adapter.node(level, pos, side, be);
             if (node != null) return node;

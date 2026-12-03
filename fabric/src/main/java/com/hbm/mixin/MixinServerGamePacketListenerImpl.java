@@ -22,7 +22,6 @@ package com.hbm.mixin;
 import com.hbm.interfaces.injected.FarViewer;
 import com.hbm.items.armor.ArmorSuitEffects;
 import com.hbm.items.weapon.sedna.impl.GunChargeThrowerItem;
-import com.hbm.packet.BulkTransfers;
 import com.hbm.world.bulk.BulkPasteSessions;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.network.DisconnectionDetails;
@@ -44,7 +43,6 @@ public class MixinServerGamePacketListenerImpl implements FarViewer {
     @Inject(method = "onDisconnect", at = @At("HEAD"))
     private void hbm$closeBulkTransfers(DisconnectionDetails details, CallbackInfo ci) {
         BulkPasteSessions.disconnected(player);
-        BulkTransfers.disconnected(player);
     }
 
     @Override

@@ -25,24 +25,25 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import org.jspecify.annotations.Nullable;
 
 public final class ClientGameTime {
 
-    private static volatile @Nullable ClientLevel clockLevel;
     private static final VarHandle TICK_FLOOR;
     private static final VarHandle NOW_FLOOR;
-    private static volatile long tickFloor;
-    private static volatile long nowFloor;
 
     static {
         try {
             MethodHandles.Lookup lookup = MethodHandles.lookup();
-            TICK_FLOOR = lookup.findStaticVarHandle(ClientGameTime.class, "tickFloor", long.class);
-            NOW_FLOOR = lookup.findStaticVarHandle(ClientGameTime.class, "nowFloor", long.class);
+            TICK_FLOOR = lookup.findVarHandle(Floors.class, "tick", long.class);
+            NOW_FLOOR = lookup.findVarHandle(Floors.class, "now", long.class);
         } catch (ReflectiveOperationException e) {
             throw new ExceptionInInitializerError(e);
         }
+    }
+
+    public static final class Floors {
+        volatile long tick;
+        volatile long now;
     }
 
     private ClientGameTime() {}
@@ -56,34 +57,30 @@ public final class ClientGameTime {
     private static long millis() {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return 0L;
-        follow(level);
-        return raise(TICK_FLOOR, level.getGameTime() * 50L);
+        return raise(
+                ((com.hbm.interfaces.injected.ClientLevelExtension) (level)).hbm$clockFloors(),
+                TICK_FLOOR,
+                level.getGameTime() * 50L);
     }
 
     private static long now() {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null) return 0L;
-        follow(level);
+        Floors floors =
+                ((com.hbm.interfaces.injected.ClientLevelExtension) (level)).hbm$clockFloors();
         long raw =
                 level.getGameTime() * 50L
                         + (long) (mc.getDeltaTracker().getGameTimeDeltaPartialTick(false) * 50F);
-        return raise(NOW_FLOOR, Math.max(raw, tickFloor));
+        return raise(floors, NOW_FLOOR, Math.max(raw, floors.tick));
     }
 
-    private static void follow(ClientLevel level) {
-        if (clockLevel == level) return;
-        clockLevel = level;
-        tickFloor = 0L;
-        nowFloor = 0L;
-    }
-
-    private static long raise(VarHandle floor, long value) {
+    private static long raise(Floors floors, VarHandle floor, long value) {
         long current;
         do {
-            current = (long) floor.getVolatile();
+            current = (long) floor.getVolatile(floors);
             if (current >= value) return current;
-        } while (!floor.compareAndSet(current, value));
+        } while (!floor.compareAndSet(floors, current, value));
         return value;
     }
 }

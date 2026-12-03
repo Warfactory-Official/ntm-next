@@ -22,6 +22,7 @@ package com.hbm.items.weapon.sedna.factory;
 import com.hbm.client.HeldItemAnimations;
 import com.hbm.client.weapon.GunClientState;
 import com.hbm.handler.threading.TargetPoint;
+import com.hbm.interfaces.injected.GunShooter;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.GunBaseNTItem.LambdaContext;
 import com.hbm.items.weapon.sedna.GunBaseNTItem;
@@ -1358,20 +1359,21 @@ public final class GunAnimationActions {
             Supplier<SoundHandle> start,
             boolean follow,
             Consumer<SoundHandle> refresh) {
-        var playing = GunBaseNTItem.loopedSounds.get(shooter);
-        if (playing != null && playing.isPlaying()) {
+        var playing = ((com.hbm.interfaces.injected.GunShooter) (shooter)).hbm$gunLoop();
+        if (playing.isPlaying()) {
             refresh.accept(playing);
             return;
         }
         var loop = start.get();
         if (loop == null) return;
-        GunBaseNTItem.loopedSounds.put(shooter, loop);
+        ((com.hbm.interfaces.injected.GunShooter) (shooter)).hbm$setGunLoop(loop);
         loop.start();
         if (follow) loop.follow(shooter);
     }
 
     private static void stopLoop(LivingEntity shooter) {
-        var playing = GunBaseNTItem.loopedSounds.get(shooter);
-        if (playing != null && playing.isPlaying()) playing.stop();
+        var playing = ((com.hbm.interfaces.injected.GunShooter) (shooter)).hbm$gunLoop();
+        if (playing.isPlaying()) playing.stop();
+        ((com.hbm.interfaces.injected.GunShooter) (shooter)).hbm$setGunLoop(GunShooter.SILENT);
     }
 }

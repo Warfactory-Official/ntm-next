@@ -208,8 +208,7 @@ public class FluidPumpBlockEntity extends BlockEntity
 
     @Override
     public long beginForwarding(Fluid fluid, int lane, int outputOrdinal) {
-        if (isRemoved()
-                || recursionBrake
+        if (recursionBrake
                 || redstone
                 || fluid != type
                 || lane != pressure
@@ -622,6 +621,7 @@ public class FluidPumpBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -850,5 +850,11 @@ public class FluidPumpBlockEntity extends BlockEntity
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

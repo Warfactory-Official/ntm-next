@@ -70,7 +70,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import org.joml.Matrix4f;
 import org.joml.Quaternionfc;
 import org.jspecify.annotations.Nullable;
@@ -87,21 +86,8 @@ public abstract class WeaponItemRenderer {
             UnitQuad.of(new float[] {0F, 1F, 1F, 1F, 1F, 0F, 0F, 0F}, 0F, 1F, 0F);
     private static final HashMap<Item, WeaponItemRenderer> RENDERERS = new HashMap<>();
 
-    public static HashMap<LivingEntity, Long> flashMap = new HashMap<>();
-
     public static void register(Supplier<? extends Item> item, WeaponItemRenderer renderer) {
         RENDERERS.put(item.get(), renderer);
-    }
-
-    public static void expireFlashes() {
-        Level level = Minecraft.getInstance().level;
-        if (level == null) {
-            flashMap.clear();
-            return;
-        }
-        if (level.getGameTime() % 30L != 0L) return;
-        long now = GameTime.millis(level);
-        flashMap.values().removeIf(stamp -> now - stamp >= 150L);
     }
 
     public static WeaponItemRenderer get(ItemStack stack) {

@@ -150,6 +150,7 @@ public class TeleporterBlockEntity extends BlockEntity
                 1F,
                 1F);
 
+        var traveller = entity;
         var arrivalLevel = server.getServer().getLevel(destination.dimension());
         if (arrivalLevel != null) {
             var arrival = destination.pos();
@@ -159,21 +160,23 @@ public class TeleporterBlockEntity extends BlockEntity
                     arrivalLevel == server
                             ? TeleportTransition.DO_NOTHING
                             : TeleportTransition.PLACE_PORTAL_TICKET;
-            entity.teleport(
-                    new TeleportTransition(
-                            arrivalLevel,
-                            arrivalPosition,
-                            entity.getDeltaMovement(),
-                            entity.getYRot(),
-                            entity.getXRot(),
-                            postTravel));
+            var arrived =
+                    entity.teleport(
+                            new TeleportTransition(
+                                    arrivalLevel,
+                                    arrivalPosition,
+                                    entity.getDeltaMovement(),
+                                    entity.getYRot(),
+                                    entity.getXRot(),
+                                    postTravel));
+            if (arrived != null) traveller = arrived;
         }
 
         EntitySounds.play(
-                entity,
-                entity.getX(),
-                entity.getY(),
-                entity.getZ(),
+                traveller,
+                traveller.getX(),
+                traveller.getY(),
+                traveller.getZ(),
                 SoundEvents.ENDERMAN_TELEPORT,
                 SoundSource.BLOCKS,
                 1F,
@@ -441,6 +444,7 @@ public class TeleporterBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -669,5 +673,11 @@ public class TeleporterBlockEntity extends BlockEntity
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

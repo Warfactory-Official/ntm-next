@@ -26,6 +26,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
 
 public class DamageSourceSedna extends ModifiedDamageSource {
 
@@ -33,7 +34,7 @@ public class DamageSourceSedna extends ModifiedDamageSource {
         super(type, null, null);
     }
 
-    public DamageSourceSedna(Holder<DamageType> type, Entity projectile, Entity shooter) {
+    public DamageSourceSedna(Holder<DamageType> type, @Nullable Entity projectile, Entity shooter) {
         super(type, projectile, shooter);
     }
 

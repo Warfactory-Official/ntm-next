@@ -60,15 +60,16 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class LootCrateBlock extends FallingBlock {
     public static final MapCodec<LootCrateBlock> CODEC = simpleCodec(LootCrateBlock::new);
+
+    @Override
+    protected MapCodec<? extends LootCrateBlock> codec() {
+        return CODEC;
+    }
+
     private static final long CONTENT_DOMAIN = WorldgenHash.identifier(RegistryUtil.id("crate"));
 
     public LootCrateBlock(BlockBehaviour.Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<LootCrateBlock> codec() {
-        return CODEC;
     }
 
     public static List<ItemStack> poolOf(Block block) {

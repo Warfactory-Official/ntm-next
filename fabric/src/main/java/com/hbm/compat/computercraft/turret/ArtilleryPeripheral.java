@@ -20,6 +20,7 @@
 package com.hbm.compat.computercraft.turret;
 
 import com.hbm.blockentity.turret.TurretBaseArtilleryBlockEntity;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
@@ -57,7 +58,7 @@ public abstract class ArtilleryPeripheral<BE extends TurretBaseArtilleryBlockEnt
     }
 
     @LuaFunction
-    public final Object[] getCurrentTarget() {
+    public final Object[] getCurrentTarget() throws LuaException {
         return read(
                 s ->
                         s.booleanAt(QUEUED)
@@ -68,7 +69,7 @@ public abstract class ArtilleryPeripheral<BE extends TurretBaseArtilleryBlockEnt
     }
 
     @LuaFunction
-    public final Object[] getTargetDistance(double x, double y, double z) {
+    public final Object[] getTargetDistance(double x, double y, double z) throws LuaException {
         return read(
                 s ->
                         new Object[] {

@@ -473,6 +473,10 @@
       {
         "name": "hbm:block/open_c2",
         "stream": false
+      },
+      {
+        "name": "hbm:block/opencsqueaky",
+        "stream": false
       }
     ]
   },
@@ -1028,6 +1032,41 @@
       }
     ]
   },
+  "random.door": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "minecraft:random/door_open",
+        "stream": false
+      },
+      {
+        "name": "minecraft:random/door_close",
+        "stream": false
+      }
+    ]
+  },
+  "random.anvil_land": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "minecraft:random/anvil_land",
+        "stream": false
+      }
+    ]
+  },
+  "mob.chicken.step": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "minecraft:mob/chicken/step1",
+        "stream": false
+      },
+      {
+        "name": "minecraft:mob/chicken/step2",
+        "stream": false
+      }
+    ]
+  },
   "electric_hum_loop": {
     "category": "block",
     "sounds": [
@@ -1419,11 +1458,11 @@
       }
     ]
   },
-  "misc.null_mine": {
-    "category": "player",
+  "entity.chopper_mine_loop": {
+    "category": "hostile",
     "sounds": [
       {
-        "name": "hbm:misc/null",
+        "name": "hbm:entity/chopper_mine_loop",
         "stream": false
       }
     ]
@@ -1697,6 +1736,27 @@
       }
     ]
   },
+  "step.iron": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "hbm:step/iron1",
+        "stream": false
+      },
+      {
+        "name": "hbm:step/iron2",
+        "stream": false
+      },
+      {
+        "name": "hbm:step/iron3",
+        "stream": false
+      },
+      {
+        "name": "hbm:step/iron4",
+        "stream": false
+      }
+    ]
+  },
   "step.iron_jump": {
     "category": "player",
     "sounds": [
@@ -1726,6 +1786,27 @@
     "sounds": [
       {
         "name": "hbm:step/metal",
+        "stream": false
+      }
+    ]
+  },
+  "step.metal_block": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "hbm:step/metalstep1",
+        "stream": false
+      },
+      {
+        "name": "hbm:step/metalstep2",
+        "stream": false
+      },
+      {
+        "name": "hbm:step/metalstep3",
+        "stream": false
+      },
+      {
+        "name": "hbm:step/metalstep4",
         "stream": false
       }
     ]
@@ -2503,6 +2584,24 @@
     "sounds": [
       {
         "name": "hbm:weapon/fire/tesla",
+        "stream": false
+      }
+    ]
+  },
+  "weapon.tesla_shoot": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "hbm:weapon/teslashoot",
+        "stream": false
+      }
+    ]
+  },
+  "weapon.kapeng": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "hbm:weapon/kapeng",
         "stream": false
       }
     ]

@@ -22,6 +22,8 @@ package com.hbm.blockentity.machine;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidTankHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
@@ -39,6 +41,7 @@ import com.hbm.modules.ModuleBurnTime;
 import com.hbm.packet.SyncUnitSchema;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -56,7 +59,8 @@ public final class WoodGeneratorBlockEntity extends MachineBlockEntity
                 FluidTankHandler,
                 FluidSettingsHandler,
                 SyncUnitSchema,
-                MenuProvider {
+                MenuProvider,
+                MachineReadout {
 
     public static final int SLOT_FUEL = 0;
     public static final int SLOT_ASH = 1;
@@ -82,6 +86,7 @@ public final class WoodGeneratorBlockEntity extends MachineBlockEntity
     public int ashLevelWood;
     public int ashLevelCoal;
     public int ashLevelMisc;
+    private int liquidBurned;
 
     public WoodGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.WOOD_BURNER.get(), pos, state, SLOT_COUNT);
@@ -94,6 +99,7 @@ public final class WoodGeneratorBlockEntity extends MachineBlockEntity
         var charged = ItemEnergyTransfer.insert(this, SLOT_BATTERY, power, false);
         if (charged > 0) setPower(power - charged);
         hbm$syncSet$WoodGeneratorBlockEntity$powerGen(0);
+        liquidBurned = 0;
         if (liquidBurn) burnLiquid();
         else burnSolid();
         networkPackNT(25);
@@ -166,6 +172,7 @@ public final class WoodGeneratorBlockEntity extends MachineBlockEntity
         if (fuel == null) return;
         int amount = Math.min(tank.getFill(), 2);
         tank.setFill(tank.getFill() - amount);
+        liquidBurned = amount;
         hbm$syncSet$WoodGeneratorBlockEntity$powerGen(
                 (int) (fuel.heatPerBucket() * amount / 2_000L));
         setChanged();
@@ -202,6 +209,14 @@ public final class WoodGeneratorBlockEntity extends MachineBlockEntity
     public void toggleFuelMode() {
         hbm$syncSet$WoodGeneratorBlockEntity$liquidBurn(!liquidBurn);
         setChanged();
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(isOn));
+        if (liquidBurned > 0)
+            lines.accept(Readout.consumption(Readout.millibucketsPerTick(liquidBurned)));
+        lines.accept(Readout.output(Readout.energyPerTick(powerGen)));
     }
 
     @Override

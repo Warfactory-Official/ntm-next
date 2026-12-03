@@ -69,7 +69,7 @@ public class TurretBaseMenu extends BlockEntityMenu<TurretBaseNTBlockEntity> {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    protected boolean usableBy(Player player) {
         return blockEntity().stillValid(player);
     }
 

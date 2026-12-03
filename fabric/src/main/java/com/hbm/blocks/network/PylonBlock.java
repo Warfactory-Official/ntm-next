@@ -42,6 +42,12 @@ import org.jspecify.annotations.Nullable;
 
 public class PylonBlock extends MultiblockCoreBlock implements EntityBlock, PhysicalConnector {
     public static final MapCodec<PylonBlock> CODEC = simpleCodec(PylonBlock::new);
+
+    @Override
+    protected MapCodec<? extends PylonBlock> codec() {
+        return CODEC;
+    }
+
     private static final int HORIZONTAL_MASK =
             (1 << Direction.NORTH.ordinal())
                     | (1 << Direction.SOUTH.ordinal())
@@ -50,11 +56,6 @@ public class PylonBlock extends MultiblockCoreBlock implements EntityBlock, Phys
 
     public PylonBlock(Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

@@ -41,6 +41,7 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.cubemob.MagmaCube;
 import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -193,6 +194,7 @@ public final class WeaponAbility extends BaseAbility {
             case Skeleton _ -> drop(world, victim, Items.SKELETON_SKULL, 1);
             case Zombie _ -> drop(world, victim, Items.ZOMBIE_HEAD, 1);
             case Creeper _ -> drop(world, victim, Items.CREEPER_HEAD, 1);
+            case Piglin _ -> drop(world, victim, Items.PIGLIN_HEAD, 1);
             case MagmaCube _ -> drop(world, victim, Items.MAGMA_CREAM, 3);
             case Slime _ -> drop(world, victim, Items.SLIME_BALL, 3);
             case Player player -> {

@@ -71,10 +71,8 @@ public final class No9Flashlight {
         Direction.NORTH
     };
 
-    private static final Long2LongOpenHashMap written = new Long2LongOpenHashMap();
     private static final LongOpenHashSet visited = new LongOpenHashSet();
     private static final Long2ObjectOpenHashMap<DataLayer> patched = new Long2ObjectOpenHashMap<>();
-    private static ClientLevel owner;
 
     private No9Flashlight() {}
 
@@ -82,10 +80,6 @@ public final class No9Flashlight {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         ClientLevel level = mc.level;
-        if (level != owner) {
-            written.clear();
-            owner = level;
-        }
         if (player == null || level == null) return;
 
         expire(level);
@@ -142,7 +136,9 @@ public final class No9Flashlight {
                 SectionPos.sectionRelative(pos.getY()),
                 SectionPos.sectionRelative(pos.getZ()),
                 value);
-        written.put(pos.asLong(), level.getGameTime() + LINGER);
+        ((com.hbm.interfaces.injected.ClientLevelExtension) (level))
+                .hbm$no9Written()
+                .put(pos.asLong(), level.getGameTime() + LINGER);
     }
 
     private static void flush(ClientLevel level) {
@@ -157,6 +153,8 @@ public final class No9Flashlight {
     }
 
     private static void expire(ClientLevel level) {
+        Long2LongOpenHashMap written =
+                ((com.hbm.interfaces.injected.ClientLevelExtension) (level)).hbm$no9Written();
         if (written.isEmpty()) return;
         long now = level.getGameTime();
         LevelLightEngine engine = level.getLightEngine();

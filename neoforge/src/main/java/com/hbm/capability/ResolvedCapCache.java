@@ -19,14 +19,14 @@
 
 package com.hbm.capability;
 
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
+import com.hbm.platform.ResidentLookup;
 import com.hbm.platform.ServerEvents;
 import com.hbm.util.ChunkPositionIndex;
-import com.hbm.util.ChunkUtil;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import java.lang.ref.WeakReference;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,6 +40,7 @@ public final class ResolvedCapCache {
 
     private final Long2ObjectOpenHashMap<Bucket> byPos = new Long2ObjectOpenHashMap<>();
     private final ChunkPositionIndex byChunk = new ChunkPositionIndex();
+    private final ResidentLookup.Index lookups = new ResidentLookup.Index();
 
     public static ResolvedCapCache of(ServerLevel level) {
         return ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$resolvedCaps();
@@ -51,10 +52,18 @@ public final class ResolvedCapCache {
         ServerEvents.CHUNK_UNLOAD.add(callback);
     }
 
+    public ResidentLookup.Index lookups() {
+        return lookups;
+    }
+
     public void onChunkUnload(long chunkKey) {
+        lookups.invalidateChunk(chunkKey);
         LongOpenHashSet positions = byChunk.take(chunkKey);
         if (positions == null) return;
-        for (LongIterator it = positions.iterator(); it.hasNext(); ) byPos.remove(it.nextLong());
+        for (LongIterator it = positions.iterator(); it.hasNext(); ) {
+            Bucket bucket = byPos.remove(it.nextLong());
+            for (int i = 0; i < bucket.size; i++) unwatch(bucket.entries[i]);
+        }
     }
 
     public <T> @Nullable T serve(
@@ -66,27 +75,14 @@ public final class ResolvedCapCache {
             int passivePlane) {
         int slot = slot(side, role, passivePlane);
         if (slot < 0) return null;
-        long posKey = pos.asLong();
-        Bucket bucket = byPos.get(posKey);
+        Bucket bucket = byPos.get(pos.asLong());
         if (bucket == null) return null;
         Entry entry = bucket.find(slot);
         if (entry == null) return null;
-        Object value = entry.value.get();
-        BlockEntity anchor = entry.anchor.get();
-        LevelChunk anchorChunk = entry.anchorChunk.get();
-        if (value != null
-                && anchor != null
-                && anchorChunk != null
-                && state == entry.queriedState
-                && ChunkUtil.resident(anchor, anchorChunk)
-                && anchor.getBlockState() == entry.coreState) {
-            return type.cast(value);
+        if (state == entry.queriedState && entry.anchor.getBlockState() == entry.coreState) {
+            return type.cast(entry.value);
         }
-        bucket.remove(slot);
-        if (bucket.size == 0) {
-            byPos.remove(posKey);
-            byChunk.remove(posKey);
-        }
+        evict(entry);
         return null;
     }
 
@@ -102,19 +98,39 @@ public final class ResolvedCapCache {
             BlockEntity anchor) {
         int slot = slot(side, role, passivePlane);
         if (slot < 0) return;
-        LevelChunk anchorChunk =
-                MultiblockCoreBlock.readableChunk(
-                        level, anchor.getBlockPos().getX(), anchor.getBlockPos().getZ());
-        if (anchorChunk == null) return;
-        Entry entry = new Entry(slot, value, anchor, anchorChunk, anchor.getBlockState(), state);
+        BlockPos at = anchor.getBlockPos();
+        if (MultiblockCoreBlock.readableChunk(level, at.getX(), at.getZ()) == null) return;
         long posKey = pos.asLong();
-        byPos.computeIfAbsent(posKey, k -> new Bucket()).put(entry);
+        Entry entry = new Entry(posKey, slot, value, anchor, anchor.getBlockState(), state);
+        Entry replaced =
+                byPos.computeIfAbsent(posKey, _ -> new Bucket()).put(entry);
+        if (replaced != null) unwatch(replaced);
         byChunk.add(posKey);
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$transitions()
+                .watch(at.asLong(), entry);
     }
 
     public boolean isArmed(BlockPos pos) {
         Bucket bucket = byPos.get(pos.asLong());
         return bucket != null && bucket.size > 0;
+    }
+
+    private void evict(Entry entry) {
+        unwatch(entry);
+        Bucket bucket = byPos.get(entry.posKey);
+        bucket.remove(entry.slot);
+        if (bucket.size == 0) {
+            byPos.remove(entry.posKey);
+            byChunk.remove(entry.posKey);
+        }
+    }
+
+    private static void unwatch(Entry entry) {
+        BlockEntity anchor = entry.anchor;
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) anchor.getLevel())))
+                .hbm$transitions()
+                .unwatch(anchor.getBlockPos().asLong(), entry);
     }
 
     private static int slot(Direction side, NtmCapabilities.CapRole role, int passivePlane) {
@@ -136,28 +152,33 @@ public final class ResolvedCapCache {
         return side.ordinal() | (typeIndex << 3) | (planeIndex << 5);
     }
 
-    private static final class Entry {
+    private final class Entry implements TransitionWatch.Watcher {
 
+        final long posKey;
         final int slot;
-        final WeakReference<Object> value;
-        final WeakReference<BlockEntity> anchor;
-        final WeakReference<LevelChunk> anchorChunk;
+        final Object value;
+        final BlockEntity anchor;
         final BlockState coreState;
         final BlockState queriedState;
 
         Entry(
+                long posKey,
                 int slot,
                 Object value,
                 BlockEntity anchor,
-                LevelChunk anchorChunk,
                 BlockState coreState,
                 BlockState queriedState) {
+            this.posKey = posKey;
             this.slot = slot;
-            this.value = new WeakReference<>(value);
-            this.anchor = new WeakReference<>(anchor);
-            this.anchorChunk = new WeakReference<>(anchorChunk);
+            this.value = value;
+            this.anchor = anchor;
             this.coreState = coreState;
             this.queriedState = queriedState;
+        }
+
+        @Override
+        public void gone(BlockEntity be, boolean expired) {
+            evict(this);
         }
     }
 
@@ -173,11 +194,12 @@ public final class ResolvedCapCache {
             return null;
         }
 
-        void put(Entry entry) {
+        @Nullable Entry put(Entry entry) {
             for (int i = 0; i < size; i++) {
                 if (entries[i].slot == entry.slot) {
+                    Entry replaced = entries[i];
                     entries[i] = entry;
-                    return;
+                    return replaced;
                 }
             }
             if (size == entries.length) {
@@ -186,6 +208,7 @@ public final class ResolvedCapCache {
                 entries = grown;
             }
             entries[size++] = entry;
+            return null;
         }
 
         void remove(int slot) {

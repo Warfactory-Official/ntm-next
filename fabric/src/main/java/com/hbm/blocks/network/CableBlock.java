@@ -23,6 +23,7 @@ import com.hbm.api.energymk2.CableData;
 import com.hbm.api.energymk2.PowerGraph;
 import com.hbm.blocks.CapabilityDependentShape;
 import com.hbm.capability.PhysicalConnector;
+import com.hbm.platform.Caps;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.PhysicalGraph;
 import net.minecraft.core.BlockPos;
@@ -148,7 +149,7 @@ public class CableBlock extends Block
             RandomSource random) {
         if (state.getValue(WATERLOGGED))
             ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        boolean joins = PhysicalGraph.powerContact(level, pos.relative(dir), dir.getOpposite());
+        boolean joins = PhysicalGraph.powerContact(level, neighbourPos, dir.getOpposite());
         if (level.isClientSide())
             return PhysicalGraph.predictArm(state, propertyFor(dir), neighbourState, joins);
         return state.setValue(propertyFor(dir), joins);
@@ -183,6 +184,7 @@ public class CableBlock extends Block
             BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
         PowerGraph.get(level).removeNode(pos.asLong());
+        Caps.invalidateCaps(level, pos);
     }
 
     @Override

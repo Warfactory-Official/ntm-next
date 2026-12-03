@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.machine;
 
 import com.hbm.blockentity.machine.GeigerBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class GeigerPeripheral extends BlockEntityPeripheral<GeigerBlockEntity> {
@@ -30,7 +31,7 @@ public final class GeigerPeripheral extends BlockEntityPeripheral<GeigerBlockEnt
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] getRads() {
+    public Object[] getRads() throws LuaException {
         return new Object[] {machine().check()};
     }
 }

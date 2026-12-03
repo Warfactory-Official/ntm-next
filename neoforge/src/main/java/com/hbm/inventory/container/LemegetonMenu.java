@@ -82,7 +82,7 @@ public final class LemegetonMenu extends NtmContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    protected boolean usableBy(Player player) {
         return player.getInventory().contains(stack -> stack.is(ModItems.BOOK_LEMEGETON.get()))
                 || player.getOffhandItem().is(ModItems.BOOK_LEMEGETON.get());
     }

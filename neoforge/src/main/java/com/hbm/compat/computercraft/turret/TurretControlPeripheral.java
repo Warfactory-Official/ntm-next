@@ -74,7 +74,7 @@ public class TurretControlPeripheral<BE extends TurretBaseNTBlockEntity>
     }
 
     @LuaFunction(mainThread = true)
-    public final void setActive(boolean on) {
+    public final void setActive(boolean on) throws LuaException {
         var machine = machine();
         if (machine.isOn == on) return;
         machine.hbm$syncSet$TurretBaseNTBlockEntity$isOn(on);
@@ -82,17 +82,17 @@ public class TurretControlPeripheral<BE extends TurretBaseNTBlockEntity>
     }
 
     @LuaFunction
-    public final Object[] isActive() {
-        return new Object[] {booleanAt(ON)};
+    public final Object[] isActive() throws LuaException {
+        return new Object[] {published().booleanAt(ON)};
     }
 
     @LuaFunction
-    public final Object[] getEnergyInfo() {
+    public final Object[] getEnergyInfo() throws LuaException {
         return read(s -> new Object[] {s.longAt(POWER), s.longAt(MAX_POWER)});
     }
 
     @LuaFunction(mainThread = true)
-    public final Object[] getWhitelisted() {
+    public final Object[] getWhitelisted() throws LuaException {
         var machine = machine();
         if (!machine.getItem(TurretBaseNTBlockEntity.SLOT_CHIP).is(ModItems.TURRET_CHIP.get()))
             return new Object[0];
@@ -101,7 +101,7 @@ public class TurretControlPeripheral<BE extends TurretBaseNTBlockEntity>
     }
 
     @LuaFunction(mainThread = true)
-    public final Object[] addWhitelist(String name) {
+    public final Object[] addWhitelist(String name) throws LuaException {
         var machine = machine();
         var whitelist = machine.getWhitelist();
         if (whitelist != null && whitelist.contains(name)) return new Object[] {false};
@@ -121,8 +121,8 @@ public class TurretControlPeripheral<BE extends TurretBaseNTBlockEntity>
     }
 
     @LuaFunction(mainThread = true)
-    public final void setTargeting(
-            boolean players, boolean animals, boolean mobs, boolean machines) {
+    public final void setTargeting(boolean players, boolean animals, boolean mobs, boolean machines)
+            throws LuaException {
         var machine = machine();
         if (machine.targetPlayers == players
                 && machine.targetAnimals == animals
@@ -138,7 +138,7 @@ public class TurretControlPeripheral<BE extends TurretBaseNTBlockEntity>
     }
 
     @LuaFunction
-    public final Object[] getTargeting() {
+    public final Object[] getTargeting() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -150,22 +150,22 @@ public class TurretControlPeripheral<BE extends TurretBaseNTBlockEntity>
     }
 
     @LuaFunction
-    public final Object[] hasTarget() {
-        return new Object[] {booleanAt(HAS_TARGET)};
+    public final Object[] hasTarget() throws LuaException {
+        return new Object[] {published().booleanAt(HAS_TARGET)};
     }
 
     @LuaFunction
-    public final Object[] getAngle() {
+    public final Object[] getAngle() throws LuaException {
         return read(s -> new Object[] {s.doubleAt(PITCH), s.doubleAt(YAW)});
     }
 
     @LuaFunction
-    public final Object[] isAligned() {
-        return new Object[] {booleanAt(ALIGNED)};
+    public final Object[] isAligned() throws LuaException {
+        return new Object[] {published().booleanAt(ALIGNED)};
     }
 
     @LuaFunction
-    public final Object[] getPos() {
+    public final Object[] getPos() throws LuaException {
         return read(s -> new Object[] {s.intAt(CORE_X), s.intAt(CORE_Y), s.intAt(CORE_Z)});
     }
 }

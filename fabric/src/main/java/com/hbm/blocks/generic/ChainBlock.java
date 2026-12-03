@@ -47,10 +47,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class ChainBlock extends Block implements SimpleWaterloggedBlock {
+    public static final MapCodec<ChainBlock> CODEC = simpleCodec(ChainBlock::new);
+
+    @Override
+    protected MapCodec<? extends ChainBlock> codec() {
+        return CODEC;
+    }
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-
-    public static final MapCodec<ChainBlock> CODEC = simpleCodec(ChainBlock::new);
 
     public static final BooleanProperty END = BooleanProperty.create("end");
     public static final EnumProperty<Direction> FACING =
@@ -75,11 +79,6 @@ public class ChainBlock extends Block implements SimpleWaterloggedBlock {
                         .setValue(FACING, Direction.DOWN)
                         .setValue(END, true)
                         .setValue(WATERLOGGED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

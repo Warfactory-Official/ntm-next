@@ -20,6 +20,7 @@
 package com.hbm.compat.computercraft.storage;
 
 import com.hbm.blockentity.machine.storage.ReddBlockEntity;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class BatteryREDDPeripheral extends StorageModesPeripheral<ReddBlockEntity> {
@@ -39,12 +40,12 @@ public final class BatteryREDDPeripheral extends StorageModesPeripheral<ReddBloc
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
+    public Object[] getEnergyInfo() throws LuaException {
         return read(s -> new Object[] {s.doubleAt(POWER), s.longAt(DELTA)});
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {

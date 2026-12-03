@@ -161,7 +161,6 @@ public class FluidTankBlockEntity extends MachineBlockEntity
                     .updateComparatorOutput(server, worldPosition);
         }
         hazard.tickServer();
-        if (isRemoved()) return;
         if (tank.unloadTank(SLOT_UNLOAD, SLOT_UNLOAD_OUT, inventory)) setChanged();
         networkPackNT(150);
     }
@@ -239,13 +238,13 @@ public class FluidTankBlockEntity extends MachineBlockEntity
     }
 
     private void declaredFluidChanged() {
-        if (!(level instanceof ServerLevel) || isRemoved()) return;
+        if (!(level instanceof ServerLevel)) return;
         flush.invalidate();
         refreshBufferNodes();
     }
 
     private void refreshBufferNodes() {
-        if (!(level instanceof ServerLevel server) || isRemoved()) return;
+        if (!(level instanceof ServerLevel server)) return;
         Fluid wanted = wantedBufferFluid();
         if (wanted == bufferFluid) return;
         if (bufferFluid != null) FluidBufferCells.leave(server, bufferCells());

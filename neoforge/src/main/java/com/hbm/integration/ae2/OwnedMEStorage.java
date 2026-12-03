@@ -24,11 +24,10 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.MEStorage;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 public sealed interface OwnedMEStorage extends MEStorage
         permits MassStorageMEInventory, ArcFurnaceMEInventory {
-    BlockEntity physicalOwner();
+    PhysicalOwner physicalOwner();
 
     long insertPhysical(AEKey what, long amount, Actionable mode, IActionSource source);
 

@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.machine;
 import com.hbm.blockentity.machine.TurbineGasBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
 import com.hbm.inventory.fluid.NTMFluids;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class GasTurbineGeneratorPeripheral
@@ -36,46 +37,46 @@ public final class GasTurbineGeneratorPeripheral
         super(machine, "ntm_gas_turbine");
     }
 
-    private Object[] tanks(Object[] out, int at) {
+    private static Object[] tanks(TurbineGasBlockEntity machine, Object[] out, int at) {
         for (var i = 0; i < 4; i++) {
-            out[at + 2 * i] = target.tanks[i].getFill();
-            out[at + 2 * i + 1] = target.tanks[i].getMaxFill();
+            out[at + 2 * i] = machine.tanks[i].getFill();
+            out[at + 2 * i + 1] = machine.tanks[i].getMaxFill();
         }
         return out;
     }
 
     @LuaFunction
-    public Object[] getFluid() {
-        return tanks(new Object[8], 0);
+    public Object[] getFluid() throws LuaException {
+        return tanks(target(), new Object[8], 0);
     }
 
     @LuaFunction("getType")
-    public Object[] fuelName() {
-        return new Object[] {NTMFluids.legacyName(target.tanks[0].getTankType())};
+    public Object[] fuelName() throws LuaException {
+        return new Object[] {NTMFluids.legacyName(target().tanks[0].getTankType())};
     }
 
     @LuaFunction
-    public Object[] getPower() {
-        return new Object[] {target.power};
+    public Object[] getPower() throws LuaException {
+        return new Object[] {target().power};
     }
 
     @LuaFunction
-    public Object[] getThrottle() {
-        return new Object[] {target.throttle};
+    public Object[] getThrottle() throws LuaException {
+        return new Object[] {target().throttle};
     }
 
     @LuaFunction
-    public Object[] getState() {
-        return new Object[] {target.state};
+    public Object[] getState() throws LuaException {
+        return new Object[] {target().state};
     }
 
     @LuaFunction
-    public Object[] getAuto() {
-        return new Object[] {target.autoMode};
+    public Object[] getAuto() throws LuaException {
+        return new Object[] {target().autoMode};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setThrottle(int percent) {
+    public Object[] setThrottle(int percent) throws LuaException {
         if (percent < 0 || percent > 100) return new Object[] {null, "Input out of range."};
         var slider = percent * SLIDER_STEPS / 100;
         var machine = machine();
@@ -87,7 +88,7 @@ public final class GasTurbineGeneratorPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public void setAuto(boolean on) {
+    public void setAuto(boolean on) throws LuaException {
         var machine = machine();
         if (machine.autoMode == on) return;
         machine.hbm$syncSet$TurbineGasBlockEntity$autoMode(on);
@@ -95,16 +96,16 @@ public final class GasTurbineGeneratorPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public void start() {
+    public void start() throws LuaException {
         transition(OFFLINE, STARTING);
     }
 
     @LuaFunction(mainThread = true)
-    public void stop() {
+    public void stop() throws LuaException {
         transition(ONLINE, OFFLINE);
     }
 
-    private void transition(int from, int to) {
+    private void transition(int from, int to) throws LuaException {
         var machine = machine();
         if (machine.state != from) return;
         machine.hbm$syncSet$TurbineGasBlockEntity$state(to);
@@ -112,10 +113,11 @@ public final class GasTurbineGeneratorPeripheral
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
         var out = new Object[10];
-        out[0] = target.throttle;
-        out[1] = target.state;
-        return tanks(out, 2);
+        out[0] = machine.throttle;
+        out[1] = machine.state;
+        return tanks(machine, out, 2);
     }
 }

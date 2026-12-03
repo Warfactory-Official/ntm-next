@@ -46,20 +46,19 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class EmitterBlock extends Block implements TickingEntityBlock, ToolInteractionHandler {
+    public static final MapCodec<EmitterBlock> CODEC = simpleCodec(EmitterBlock::new);
+
+    @Override
+    protected MapCodec<? extends EmitterBlock> codec() {
+        return CODEC;
+    }
 
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     private static final float GIRTH_STEP = 0.125F;
 
-    public static final MapCodec<EmitterBlock> CODEC = simpleCodec(EmitterBlock::new);
-
     public EmitterBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

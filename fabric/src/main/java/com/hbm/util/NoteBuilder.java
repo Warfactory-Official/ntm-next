@@ -179,7 +179,28 @@ public class NoteBuilder {
         BASSDRUM,
         SNARE,
         CLICKS,
-        BASSGUITAR
+        BASSGUITAR,
+        BELL,
+        CHIME,
+        FLUTE,
+        GUITAR,
+        PLING,
+        XYLO,
+        IRONXYLO,
+        COWBELL,
+        DIDGERIDOO,
+        BIT,
+        BANJO,
+        ZOMBIE,
+        SKELETON,
+        DRAGON,
+        CREEPER,
+        WITHER,
+        PIGLIN,
+        TRUMPET,
+        TRUMPET_EXPOSED,
+        TRUMPET_WEATHERED,
+        TRUMPET_OXIDIZED
     }
 
     public enum Note {

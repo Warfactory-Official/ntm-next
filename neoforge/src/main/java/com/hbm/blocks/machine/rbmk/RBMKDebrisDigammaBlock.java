@@ -34,6 +34,11 @@ public class RBMKDebrisDigammaBlock extends Block {
     public static final MapCodec<RBMKDebrisDigammaBlock> CODEC =
             simpleCodec(RBMKDebrisDigammaBlock::new);
 
+    @Override
+    protected MapCodec<? extends RBMKDebrisDigammaBlock> codec() {
+        return CODEC;
+    }
+
     private static final int SPREAD_DELAY = 2;
 
     public RBMKDebrisDigammaBlock(BlockBehaviour.Properties props) {
@@ -46,11 +51,6 @@ public class RBMKDebrisDigammaBlock extends Block {
                 || b == ModBlocks.RBMK_DEBRIS_RADIATING.get()
                 || b == ModBlocks.CORIUM.get()
                 || b == ModBlocks.BLOCK_CORIUM.get();
-    }
-
-    @Override
-    protected MapCodec<RBMKDebrisDigammaBlock> codec() {
-        return CODEC;
     }
 
     @Override

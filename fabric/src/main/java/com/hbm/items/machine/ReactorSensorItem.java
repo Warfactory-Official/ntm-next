@@ -22,6 +22,7 @@ package com.hbm.items.machine;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.items.ModDataComponents;
+import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,16 +96,18 @@ public class ReactorSensorItem extends Item {
     }
 
     public static void confirm(UseOnContext context) {
-        context.getLevel()
-                .playSound(
-                        null,
-                        context.getClickedPos(),
-                        ModSounds.TECH_BOOP.get(),
-                        SoundSource.PLAYERS,
-                        1.0F,
-                        1.0F);
         Player player = context.getPlayer();
-        if (player != null) ((LivingEntity) player).swing(InteractionHand.MAIN_HAND);
+        if (player == null) return;
+        EntitySounds.play(
+                player,
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                ModSounds.TECH_BOOP.get(),
+                SoundSource.PLAYERS,
+                1.0F,
+                1.0F);
+        ((LivingEntity) player).swing(InteractionHand.MAIN_HAND);
     }
 
     @Override

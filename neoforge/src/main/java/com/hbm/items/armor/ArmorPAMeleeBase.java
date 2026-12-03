@@ -78,6 +78,10 @@ public abstract class ArmorPAMeleeBase implements PowerArmorMeleeWeapon {
         return false;
     }
 
+    protected boolean hitsLivingOnly() {
+        return false;
+    }
+
     protected boolean gibsOnKill(boolean light, LivingEntity victim) {
         return true;
     }
@@ -118,7 +122,8 @@ public abstract class ArmorPAMeleeBase implements PowerArmorMeleeWeapon {
         HitResult mop = EntityTargeting.getMouseOver(player, REACH, THRESHOLD);
         if (mop == null) return;
 
-        if (mop instanceof EntityHitResult entityHit) {
+        if (mop instanceof EntityHitResult entityHit
+                && (!hitsLivingOnly() || entityHit.getEntity().isAlive())) {
             hitEntity(player, entity, entityHit.getEntity(), light);
         }
         if (mop instanceof BlockHitResult blockHit) {

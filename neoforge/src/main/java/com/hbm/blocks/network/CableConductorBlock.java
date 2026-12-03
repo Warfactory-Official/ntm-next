@@ -23,6 +23,7 @@ import com.hbm.api.energymk2.CableData;
 import com.hbm.api.energymk2.PowerGraph;
 import com.hbm.blockentity.network.PylonBaseBlockEntity;
 import com.hbm.capability.PhysicalConnector;
+import com.hbm.platform.Caps;
 import com.hbm.uninos.graph.GraphNode;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import net.minecraft.core.BlockPos;
@@ -89,6 +90,7 @@ public abstract class CableConductorBlock extends Block implements PhysicalConne
             BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
         dropNode(level, pos);
+        Caps.invalidateCaps(level, pos);
     }
 
     @Override

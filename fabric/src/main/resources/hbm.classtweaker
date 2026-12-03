@@ -1,5 +1,11 @@
 classTweaker	v2	official
 
+transitive-accessible field net/minecraft/world/level/levelgen/LegacyRandomSource seed Ljava/util/concurrent/atomic/AtomicLong;
+transitive-accessible field net/minecraft/world/level/levelgen/LegacyRandomSource gaussianSource Lnet/minecraft/world/level/levelgen/MarsagliaPolarGaussian;
+transitive-accessible field net/minecraft/world/level/levelgen/MarsagliaPolarGaussian nextNextGaussian D
+transitive-accessible field net/minecraft/world/level/levelgen/MarsagliaPolarGaussian haveNextNextGaussian Z
+transitive-accessible field net/minecraft/util/Mth SIN [F
+
 transitive-extendable method net/minecraft/world/entity/LivingEntity getCurrentSwingDuration ()I
 
 transitive-accessible method net/minecraft/world/entity/projectile/Projectile hitTargetOrDeflectSelf (Lnet/minecraft/world/phys/HitResult;)Lnet/minecraft/world/entity/projectile/ProjectileDeflection;
@@ -115,6 +121,7 @@ accessible field net/minecraft/world/entity/item/ItemEntity LIFETIME I
 
 transitive-accessible field net/minecraft/world/entity/Entity xRot F
 transitive-accessible field net/minecraft/world/entity/Entity yRot F
+accessible field net/minecraft/world/entity/Entity nextStep F
 
 transitive-extendable method net/minecraft/world/entity/vehicle/boat/AbstractBoat controlBoat ()V
 transitive-accessible field net/minecraft/world/entity/vehicle/boat/AbstractBoat inputLeft Z
@@ -149,10 +156,10 @@ transitive-inject-interface	net/minecraft/server/level/ServerLevel	com/hbm/inter
 transitive-inject-interface	net/minecraft/world/level/chunk/ChunkAccess	com/hbm/interfaces/injected/ChunkExtension
 transitive-inject-interface	net/minecraft/world/level/chunk/storage/SerializableChunkData	com/hbm/interfaces/injected/ChunkExtension
 transitive-inject-interface	net/minecraft/world/entity/player/Player	com/hbm/interfaces/injected/PlayerAppearance
+transitive-inject-interface	net/minecraft/world/entity/player/Player	com/hbm/interfaces/injected/SuitStepTimer
 transitive-inject-interface	net/minecraft/client/renderer/entity/state/AvatarRenderState	com/hbm/interfaces/injected/PlayerAppearance
 transitive-inject-interface	net/minecraft/world/level/block/piston/PistonMovingBlockEntity	com/hbm/interfaces/injected/MovedBlockEntityData
 transitive-inject-interface	net/minecraft/client/resources/model/geometry/BakedQuad$MaterialInfo	com/hbm/interfaces/injected/QuadLightOriginAccess
-transitive-inject-interface	net/minecraft/server/level/ServerLevel	com/hbm/interfaces/injected/CapCacheHost
 transitive-inject-interface	net/minecraft/world/level/block/Block	com/hbm/interfaces/injected/BlockEntityLifecycle
 
 transitive-accessible field net/minecraft/client/renderer/item/ItemStackRenderState layers [Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;

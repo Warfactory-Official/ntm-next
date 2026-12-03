@@ -62,6 +62,9 @@
       "ingredient": "hbm:ingot_cft"
     }
   ],
+  "late_inputs": [
+    9
+  ],
   "name": "ass.fensusanEx",
   "order": 9984,
   "output_items": [

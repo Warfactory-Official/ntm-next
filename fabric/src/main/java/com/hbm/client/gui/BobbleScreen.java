@@ -52,11 +52,11 @@ public class BobbleScreen extends Screen {
     private static final int HEADING = 0xFF00FF00;
     private static final int BODY = 0xFF009900;
 
-    private final BobbleBlockEntity bobble;
+    private final Bobble type;
 
     public BobbleScreen(BobbleBlockEntity bobble) {
         super(Component.translatable("desc.gui.bobble.nuclearTechCommemorative"));
-        this.bobble = bobble;
+        this.type = bobble.type;
     }
 
     @Override
@@ -84,7 +84,6 @@ public class BobbleScreen extends Screen {
         line(graphics, "Nuclear Tech Commemorative Bobblehead", centre, nextLevel, HEADING);
         nextLevel += 10;
 
-        Bobble type = this.bobble.type;
         String bobbleName = type.fullName();
         if (type == BobbleType.MELLOW) {
             double guiMillis = (minecraft.gui.hud.getGuiTicks() + (double) partialTick) * 50D;

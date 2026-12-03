@@ -19,6 +19,7 @@
 
 package com.hbm.inventory;
 
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -32,15 +33,7 @@ public enum InventoryOwnerAccess {
 
         @Override
         public boolean live(Object owner) {
-            BlockEntity block = (BlockEntity) owner;
-            ServerLevel level = level(owner);
-            if (level == null || block.isRemoved()) return false;
-            var chunk =
-                    level.getChunkSource()
-                            .getChunkNow(
-                                    block.getBlockPos().getX() >> 4,
-                                    block.getBlockPos().getZ() >> 4);
-            return chunk != null && chunk.getBlockEntities().get(block.getBlockPos()) == block;
+            return InventoryChanges.sources((BlockEntity) owner) != null;
         }
 
         @Override
@@ -61,7 +54,6 @@ public enum InventoryOwnerAccess {
         @Override
         public void publish(Object owner) {
             BlockEntity block = (BlockEntity) owner;
-            if (block.isRemoved()) return;
             block.setChanged();
             ((ServerLevel) block.getLevel())
                     .sendBlockUpdated(
@@ -76,11 +68,11 @@ public enum InventoryOwnerAccess {
 
         @Override
         public boolean live(Object owner) {
-            Entity entity = (Entity) owner;
             ServerLevel level = level(owner);
             return level != null
-                    && !entity.isRemoved()
-                    && level.getEntity(entity.getId()) == entity;
+                    && ((com.hbm.interfaces.injected.UnstableFuseSchedule) (level.getServer()))
+                            .hbm$unstableFuses()
+                            .resident((Entity) owner);
         }
 
         @Override
@@ -108,6 +100,13 @@ public enum InventoryOwnerAccess {
         public ServerLevel level(Object owner) {
             Object carrier = carrier(owner);
             return carrier == null ? null : of(carrier).level(carrier);
+        }
+
+        @Override
+        public MinecraftServer server(Object owner) {
+            return owner instanceof ItemInteriorBackend backend
+                    ? backend.server
+                    : super.server(owner);
         }
 
         @Override
@@ -155,6 +154,11 @@ public enum InventoryOwnerAccess {
     }
 
     public void publish(Object owner) {}
+
+    public MinecraftServer server(Object owner) {
+        ServerLevel level = level(owner);
+        return level == null ? null : level.getServer();
+    }
 
     public abstract ServerLevel level(Object owner);
 

@@ -51,24 +51,29 @@ public final class SatelliteDeployment {
             ServerLevel level, ItemStack payload, int frequency, double x, double y, double z) {
         int blockX = Mth.floor(x);
         int blockZ = Mth.floor(z);
-        var registry = SatelliteSavedData.at(level, blockX, blockZ, frequency);
-        var occupant = registry.getSatFromFreq(frequency);
-        if (occupant != null) {
-            occupant.receivePart(level, payload);
-            registry.setDirty();
+        if (deliver(level, SatelliteSavedData.at(level, blockX, blockZ), payload, frequency))
             return true;
-        }
 
         var kind = SatelliteType.fromStack(payload);
         if (kind == null) return false;
         var orbit = ORBIT_LEVEL.get().orbitOf(level, kind);
         var home = SatelliteSavedData.at(orbit, blockX, blockZ);
+        if (deliver(level, home, payload, frequency)) return true;
         var satellite = kind.create();
         satellite.carry(carriedOf(payload));
         home.put(frequency, satellite);
         satellite.aim(blockX, blockZ);
         satellite.enterOrbit(orbit, x, y, z);
         home.setDirty();
+        return true;
+    }
+
+    private static boolean deliver(
+            ServerLevel level, SatelliteSavedData registry, ItemStack part, int frequency) {
+        var occupant = registry.getSatFromFreq(frequency);
+        if (occupant == null) return false;
+        occupant.receivePart(level, part);
+        registry.setDirty();
         return true;
     }
 

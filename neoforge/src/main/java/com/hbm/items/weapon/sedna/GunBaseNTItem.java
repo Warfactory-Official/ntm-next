@@ -57,7 +57,6 @@ import com.hbm.items.weapon.sedna.mods.XWeaponModManager;
 import com.hbm.packet.PacketWire;
 import com.hbm.packet.layout.GunAnimationLayout;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
-import com.hbm.sound.SoundHandle;
 import com.hbm.util.Blink;
 import com.mojang.serialization.Codec;
 import java.text.DecimalFormat;
@@ -66,7 +65,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -113,15 +111,6 @@ public class GunBaseNTItem extends Item implements KeybindHandler, EquipmentChan
     public static final String KEY_CANCELRELOAD = "cancel";
     public static final String KEY_EQUIPPED = "eqipped";
     public static List<Item> secrets = new ArrayList<>();
-    private static float recoilVertical;
-    private static float recoilHorizontal;
-    private static float recoilDecay = 0.75F;
-    private static float recoilRebound = 0.25F;
-    private static float offsetVertical;
-    private static float offsetHorizontal;
-    private static Player recoilPlayer;
-    public static ConcurrentHashMap<LivingEntity, SoundHandle> loopedSounds =
-            new ConcurrentHashMap<>();
     public List<Supplier<ItemStack>> recognizedMods = new ArrayList<>();
     public Enum<?> defaultAmmoType;
     public int defaultAmmoAmount;
@@ -140,11 +129,13 @@ public class GunBaseNTItem extends Item implements KeybindHandler, EquipmentChan
     }
 
     public static void setupRecoil(float vertical, float horizontal, float decay, float rebound) {
-        bindRecoilPlayer(ClientPlayerAccess.player());
-        recoilVertical += vertical;
-        recoilHorizontal += horizontal;
-        recoilDecay = decay;
-        recoilRebound = rebound;
+        var recoil =
+                ((com.hbm.interfaces.injected.GunWielder) (ClientPlayerAccess.player()))
+                        .hbm$gunRecoil();
+        recoil.vertical += vertical;
+        recoil.horizontal += horizontal;
+        recoil.decay = decay;
+        recoil.rebound = rebound;
     }
 
     public static void setupRecoil(float vertical, float horizontal) {
@@ -203,38 +194,30 @@ public class GunBaseNTItem extends Item implements KeybindHandler, EquipmentChan
 
     public static void clientRecoilTick() {
         var player = ClientPlayerAccess.player();
-        bindRecoilPlayer(player);
         if (player == null) return;
+        var recoil = ((com.hbm.interfaces.injected.GunWielder) (player)).hbm$gunRecoil();
 
         if (GunVisualConfig.visualRecoil) {
             var pitch = player.getXRot();
             var yaw = player.getYRot();
-            var vertical = -recoilVertical + (offsetVertical + recoilVertical) * recoilRebound;
+            var vertical =
+                    -recoil.vertical + (recoil.offsetVertical + recoil.vertical) * recoil.rebound;
             var horizontal =
-                    -recoilHorizontal + (offsetHorizontal + recoilHorizontal) * recoilRebound;
+                    -recoil.horizontal
+                            + (recoil.offsetHorizontal + recoil.horizontal) * recoil.rebound;
             player.setXRot(Mth.clamp(pitch + vertical, -90F, 90F));
             player.setYRot(yaw + horizontal);
 
-            offsetVertical += pitch - player.getXRot();
-            offsetHorizontal += yaw - player.getYRot();
-            recoilVertical *= recoilDecay;
-            recoilHorizontal *= recoilDecay;
+            recoil.offsetVertical += pitch - player.getXRot();
+            recoil.offsetHorizontal += yaw - player.getYRot();
+            recoil.vertical *= recoil.decay;
+            recoil.horizontal *= recoil.decay;
         } else {
-            resetRecoil();
+            recoil.offsetVertical = 0;
+            recoil.offsetHorizontal = 0;
+            recoil.vertical = 0;
+            recoil.horizontal = 0;
         }
-    }
-
-    private static void bindRecoilPlayer(Player player) {
-        if (recoilPlayer == player) return;
-        recoilPlayer = player;
-        resetRecoil();
-    }
-
-    private static void resetRecoil() {
-        offsetVertical = 0;
-        offsetHorizontal = 0;
-        recoilVertical = 0;
-        recoilHorizontal = 0;
     }
 
     public static boolean getIsDrawn(ItemStack stack) {
@@ -759,6 +742,15 @@ public class GunBaseNTItem extends Item implements KeybindHandler, EquipmentChan
         JAMMED;
 
         public static final GunState[] VALUES = values();
+    }
+
+    public static final class Recoil {
+        private float vertical;
+        private float horizontal;
+        private float decay = 0.75F;
+        private float rebound = 0.25F;
+        private float offsetVertical;
+        private float offsetHorizontal;
     }
 
     public record LambdaContext(

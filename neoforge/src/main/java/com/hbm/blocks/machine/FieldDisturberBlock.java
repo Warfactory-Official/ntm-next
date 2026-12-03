@@ -29,19 +29,18 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class FieldDisturberBlock extends Block {
+    public static final MapCodec<FieldDisturberBlock> CODEC = simpleCodec(FieldDisturberBlock::new);
+
+    @Override
+    protected MapCodec<? extends FieldDisturberBlock> codec() {
+        return CODEC;
+    }
 
     public static final int TICK_RATE = 10;
     public static final int CLAIM_TICKS = 100;
 
-    public static final MapCodec<FieldDisturberBlock> CODEC = simpleCodec(FieldDisturberBlock::new);
-
     public FieldDisturberBlock(Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

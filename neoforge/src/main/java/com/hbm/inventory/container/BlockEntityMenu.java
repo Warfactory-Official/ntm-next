@@ -40,7 +40,7 @@ public abstract class BlockEntityMenu<BE extends BlockEntity> extends NtmContain
 
     protected BlockEntityMenu(
             MenuType<?> menuType, int containerId, BE blockEntity, @Nullable Container container) {
-        super(menuType, containerId, container);
+        super(menuType, containerId, container, blockEntity);
         this.blockEntity = blockEntity;
     }
 

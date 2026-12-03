@@ -34,14 +34,18 @@
 package com.hbm.blockentity.machine;
 
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
 import com.hbm.blockentity.BlockEntityTicks;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.handler.radiation.RadiationSystemNT;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.WorldSounds;
+import com.hbm.util.ContaminationUtil;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -50,7 +54,8 @@ import org.jspecify.annotations.Nullable;
 
 import static com.hbm.api.redstoneoverradio.RadioCommandParser.VAL;
 
-public class GeigerBlockEntity extends BlockEntity implements BlockEntityTicks, RadioValueProvider {
+public class GeigerBlockEntity extends BlockEntity
+        implements BlockEntityTicks, RadioValueProvider, MachineReadout {
 
     public static final String[] ROR =
             new String[] {
@@ -117,6 +122,11 @@ public class GeigerBlockEntity extends BlockEntity implements BlockEntityTicks, 
 
     public int comparatorPower() {
         return Math.clamp((int) Math.ceil(check() / 5F), 0, 15);
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(ContaminationUtil.radLine("geiger.chunkRad", ticker));
     }
 
     @Override

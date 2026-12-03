@@ -20,6 +20,7 @@
 package com.hbm.blocks.machine;
 
 import com.hbm.blockentity.machine.CargoElevatorBlockEntity;
+import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.multiblock.MultiblockSurface;
@@ -105,18 +106,35 @@ public class CargoElevatorBlock extends MultiblockCoreBlock implements TickingEn
                 level.getBlockEntity(core) instanceof CargoElevatorBlockEntity elevator
                         ? elevator.height()
                         : 0;
-        visitSections(core, height, visitor);
+        visitSections(core, 0, height, visitor);
+    }
+
+    @Override
+    public boolean visitItemPlacementCells(
+            Level level,
+            PlacementTarget target,
+            Player player,
+            ItemStack stack,
+            FootprintVisitor visitor) {
+        var tag = placementTag(stack, player, ModBlockEntities.CARGO_ELEVATOR.get());
+        if (tag == null) return true;
+        int height = tag.getIntOr("height", 0);
+        BlockPos core = target.core();
+        if (height < 0 || (long) core.getY() + height > level.getMaxY()) return false;
+        visitSections(core, 1, height, visitor);
+        return true;
     }
 
     @Override
     protected void visitTeardownCells(
             LevelAccessor level, BlockPos core, Direction facing, FootprintVisitor visitor) {
-        visitSections(core, level.getMaxY() - core.getY(), visitor);
+        visitSections(core, 0, level.getMaxY() - core.getY(), visitor);
     }
 
-    private static void visitSections(BlockPos core, int height, FootprintVisitor visitor) {
+    private static void visitSections(
+            BlockPos core, int firstY, int height, FootprintVisitor visitor) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int y = 0; y <= height; y++) {
+        for (int y = firstY; y <= height; y++) {
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
                     if (x == 0 && y == 0 && z == 0) continue;

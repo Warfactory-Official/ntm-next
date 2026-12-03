@@ -27,6 +27,8 @@ import net.minecraft.server.level.ServerLevel;
 
 public final class NeutronHandler {
 
+    private static long walks;
+
     private NeutronHandler() {}
 
     public static void install() {
@@ -36,6 +38,10 @@ public final class NeutronHandler {
 
     public static void enqueue(ServerLevel level, NeutronRay ray) {
         ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$neutronRays().add(ray);
+    }
+
+    static long walks() {
+        return walks;
     }
 
     private static void walk(MinecraftServer server) {
@@ -51,5 +57,6 @@ public final class NeutronHandler {
             for (int i = 0; i < rays.size(); i++) rays.get(i).travel(level);
             rays.clear();
         }
+        walks++;
     }
 }

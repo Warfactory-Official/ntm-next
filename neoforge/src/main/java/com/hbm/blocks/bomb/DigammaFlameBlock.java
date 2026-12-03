@@ -44,13 +44,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class DigammaFlameBlock extends Block {
     public static final MapCodec<DigammaFlameBlock> CODEC = simpleCodec(DigammaFlameBlock::new);
 
-    public DigammaFlameBlock(BlockBehaviour.Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends DigammaFlameBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<DigammaFlameBlock> codec() {
-        return CODEC;
+    public DigammaFlameBlock(BlockBehaviour.Properties props) {
+        super(props);
     }
 
     @Override

@@ -53,6 +53,11 @@ public class RBMKDebrisBurningBlock extends Block {
     public static final MapCodec<RBMKDebrisBurningBlock> CODEC =
             simpleCodec(RBMKDebrisBurningBlock::new);
 
+    @Override
+    protected MapCodec<? extends RBMKDebrisBurningBlock> codec() {
+        return CODEC;
+    }
+
     protected static final int FLAME_CHANCE = 5;
     protected static final int FLAME_MAX_AGE = 300;
     protected static final int FLAME_RANGE = 75;
@@ -64,11 +69,6 @@ public class RBMKDebrisBurningBlock extends Block {
 
     public RBMKDebrisBurningBlock(BlockBehaviour.Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     protected int tickRate(RandomSource rand) {

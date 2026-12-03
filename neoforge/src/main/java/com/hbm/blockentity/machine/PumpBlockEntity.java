@@ -67,6 +67,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -117,10 +118,8 @@ public abstract class PumpBlockEntity extends BlockEntity
 
         private static ReferenceOpenHashSet<Block> resolve() {
             var blocks = new ReferenceOpenHashSet<Block>();
-            blocks.add(Blocks.GRASS_BLOCK);
-            blocks.add(Blocks.DIRT);
             blocks.add(Blocks.SAND);
-            blocks.add(Blocks.MYCELIUM);
+            blocks.add(Blocks.RED_SAND);
             blocks.add(ModBlocks.WASTE_EARTH.get());
             blocks.add(ModBlocks.DIRT_DEAD.get());
             blocks.add(ModBlocks.DIRT_OILY.get());
@@ -180,7 +179,8 @@ public abstract class PumpBlockEntity extends BlockEntity
                             server.getBlockState(sample.set(coreX + x, coreY - layer, coreZ + z));
                     if (layer == 1 && (!state.isSolidRender() || state.isSignalSource()))
                         return false;
-                    if (soils.contains(state.getBlock())) valid++;
+                    if (state.is(BlockTags.SUBSTRATE_OVERWORLD) || soils.contains(state.getBlock()))
+                        valid++;
                 }
             }
         }
@@ -463,6 +463,7 @@ public abstract class PumpBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -691,6 +692,12 @@ public abstract class PumpBlockEntity extends BlockEntity
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 
     private boolean hbm$soundActive;

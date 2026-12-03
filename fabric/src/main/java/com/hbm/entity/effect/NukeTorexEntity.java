@@ -95,10 +95,9 @@ public class NukeTorexEntity extends Entity implements FarVisible {
     public boolean didShake = false;
     public @Nullable CompletableFuture<?> lodSurface;
 
-    public int lastRenderSortTick = -1;
-
     public NukeTorexEntity(EntityType<? extends NukeTorexEntity> type, Level level) {
         super(type, level);
+        if (!level.isClientSide()) this.entityData.set(BIRTH, level.getGameTime());
     }
 
     public static NukeTorexEntity statFac(Level level, double x, double y, double z, float scale) {
@@ -160,9 +159,6 @@ public class NukeTorexEntity extends Entity implements FarVisible {
             tickClient();
             return;
         }
-        if (this.entityData.get(BIRTH) == Long.MIN_VALUE) {
-            this.entityData.set(BIRTH, level().getGameTime() - this.tickCount);
-        }
         if (FarTracking.anyFarViewer(this)) ChunkUtil.holdOwnChunk(this);
         if (age() > maxAge) this.discard();
     }
@@ -177,6 +173,44 @@ public class NukeTorexEntity extends Entity implements FarVisible {
     private static final int CATCHUP_UPDATES = 200_000;
     private static final List<Simulation> SIMULATIONS = new CopyOnWriteArrayList<>();
     private @Nullable Simulation simulation;
+    private boolean simulationInitialized;
+    private @Nullable ClientSimulation clientSimulation;
+
+    public interface ClientSimulation {
+        boolean tick(int targetAge);
+
+        void delete();
+    }
+
+    public synchronized @Nullable Simulation selectedSimulation() {
+        initializeClientSimulation();
+        return simulation;
+    }
+
+    public @Nullable ClientSimulation clientSimulation() {
+        return clientSimulation;
+    }
+
+    public void clientSimulation(@Nullable ClientSimulation simulation) {
+        clientSimulation = simulation;
+    }
+
+    public int simulatedAge() {
+        return simAge;
+    }
+
+    public void simulatedAge(int age) {
+        simAge = age;
+    }
+
+    @Override
+    public synchronized void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (clientSimulation != null) {
+            clientSimulation.delete();
+            clientSimulation = null;
+        }
+    }
 
     public static void registerSimulation(Simulation simulation) {
         SIMULATIONS.add(simulation);
@@ -192,8 +226,9 @@ public class NukeTorexEntity extends Entity implements FarVisible {
         }
     }
 
-    private void tickClient() {
-        if (this.tickCount == 1) {
+    private void initializeClientSimulation() {
+        if (!simulationInitialized) {
+            simulationInitialized = true;
             this.setScale((float) this.getScaleVal());
             this.simAge = 0;
             for (Simulation candidate : SIMULATIONS) {
@@ -203,7 +238,12 @@ public class NukeTorexEntity extends Entity implements FarVisible {
                 }
             }
         }
+    }
+
+    private synchronized void tickClient() {
+        initializeClientSimulation();
         int target = age();
+        if (clientSimulation != null && clientSimulation.tick(target)) return;
         for (int spent = 0; simAge < target && spent < CATCHUP_UPDATES; ) {
             simAge++;
             spent +=
@@ -337,7 +377,7 @@ public class NukeTorexEntity extends Entity implements FarVisible {
 
     private void spawnCondensationClouds(
             int age, float humidity, int height, int count, int spreadAngle, double s, double cs) {
-        if ((getY() + age) <= height) return;
+        if (Math.abs(height - getY()) >= age) return;
         RandomSource rand = this.random;
         int outer = (int) (5 * humidity * count / (double) spreadAngle);
         for (int i = 0; i < outer; i++) {
@@ -458,14 +498,14 @@ public class NukeTorexEntity extends Entity implements FarVisible {
         public float colorMod = 1.0F;
         public double colorR, colorG, colorB;
         public double prevColorR, prevColorG, prevColorB;
-        public double renderSortDistanceSq;
+        public double renderSortDepth;
         public TorexType type;
         public float startingScale = 3F;
         public float growingScale = 5F;
         private double computedMotionX;
         private double computedMotionY;
         private double computedMotionZ;
-        private double motionMult = 1F;
+        public double motionMult = 1F;
 
         public Cloudlet(double posX, double posY, double posZ, float angle, int age, int maxAge) {
             this(posX, posY, posZ, angle, age, maxAge, TorexType.STANDARD);

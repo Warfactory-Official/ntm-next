@@ -19,6 +19,8 @@
 
 package com.hbm.blockentity.machine.reactor;
 
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.ModBlocks;
@@ -32,7 +34,9 @@ import com.hbm.items.machine.PlateFuelItem;
 import com.hbm.items.tool.SwordMeteoriteItem;
 import com.hbm.packet.SyncArrays;
 import com.hbm.packet.SyncUnitSchema;
+import com.hbm.util.NumberFormatter;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -49,7 +53,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public final class ResearchReactorBlockEntity extends MachineBlockEntity
-        implements MenuProvider, SyncUnitSchema {
+        implements MenuProvider, SyncUnitSchema, MachineReadout {
     public static final int SLOT_COUNT = 12;
     public static final int HEAT_LIMIT = 50_000;
     private static final int[] NO_PENDING_FLUX = new int[SLOT_COUNT];
@@ -122,6 +126,15 @@ public final class ResearchReactorBlockEntity extends MachineBlockEntity
     @Override
     public void tickClient() {
         previousRodPosition = rodPosition;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.temperature(Readout.celsius(Math.round(heat * 2.0E-5D * 980D + 20D))));
+        lines.accept(
+                Component.translatable(
+                        "desc.gui.pwr.flux", NumberFormatter.formatGrouped(totalFlux)));
+        lines.accept(Component.translatable("readout.hbm.water", Integer.toString(waterCount)));
     }
 
     public void reactPlates() {

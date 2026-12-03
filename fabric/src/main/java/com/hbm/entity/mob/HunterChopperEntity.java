@@ -426,8 +426,8 @@ public class HunterChopperEntity extends FlyingMobEntity implements Enemy, Suffo
     }
 
     @Override
-    public void remove(RemovalReason reason) {
-        super.remove(reason);
+    public void onClientRemoval() {
+        super.onClientRemoval();
         this.flyingLoop.stop();
         this.crashingLoop.stop();
     }

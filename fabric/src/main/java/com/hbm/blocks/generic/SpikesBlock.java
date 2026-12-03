@@ -49,10 +49,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class SpikesBlock extends Block implements SimpleWaterloggedBlock {
+    public static final MapCodec<SpikesBlock> CODEC = simpleCodec(SpikesBlock::new);
+
+    @Override
+    protected MapCodec<? extends SpikesBlock> codec() {
+        return CODEC;
+    }
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-
-    public static final MapCodec<SpikesBlock> CODEC = simpleCodec(SpikesBlock::new);
 
     public SpikesBlock(Properties props) {
         super(props);
@@ -70,11 +74,6 @@ public class SpikesBlock extends Block implements SimpleWaterloggedBlock {
                 .setValue(
                         WATERLOGGED,
                         ctx.getLevel().getFluidState(ctx.getClickedPos()).is(Fluids.WATER));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

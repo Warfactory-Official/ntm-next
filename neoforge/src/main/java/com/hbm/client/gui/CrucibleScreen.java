@@ -112,13 +112,15 @@ public class CrucibleScreen extends InfoContainerScreen<CrucibleMenu> {
                 graphics, mouseX, mouseY, 125, 90, 34, 7, thermalUnits(be.heat, maxHeat));
 
         if (checkClick(mouseX, mouseY, RECIPE_X, RECIPE_Y, 18, 18)) {
-            List<Component> lines =
-                    recipe != null
-                            ? recipe.print()
-                            : List.of(
-                                    Component.translatable("gui.recipe.setRecipe")
-                                            .withStyle(ChatFormatting.YELLOW));
-            graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
+            if (recipe != null)
+                GUIElements.headedTooltip(graphics, font, recipe.print(), mouseX, mouseY);
+            else
+                graphics.setTooltipForNextFrame(
+                        font,
+                        Component.translatable("gui.recipe.setRecipe")
+                                .withStyle(ChatFormatting.YELLOW),
+                        mouseX,
+                        mouseY);
         }
 
         super.extractLabels(graphics, mouseX, mouseY);

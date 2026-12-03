@@ -32,14 +32,14 @@ public class PoleSatelliteReceiverBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<PoleSatelliteReceiverBlock> CODEC =
             simpleCodec(PoleSatelliteReceiverBlock::new);
 
+    @Override
+    protected MapCodec<? extends PoleSatelliteReceiverBlock> codec() {
+        return CODEC;
+    }
+
     public PoleSatelliteReceiverBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

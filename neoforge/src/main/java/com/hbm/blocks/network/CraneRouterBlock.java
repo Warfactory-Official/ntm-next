@@ -62,13 +62,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class CraneRouterBlock extends Block implements TickingEntityBlock, ConveyorInputHandler {
-    public static final int[] FACE_COLOURS = TransportBlockData.ROUTER_FACE_COLOURS;
     public static final MapCodec<CraneRouterBlock> CODEC = simpleCodec(CraneRouterBlock::new);
 
     @Override
-    protected MapCodec<? extends Block> codec() {
+    protected MapCodec<? extends CraneRouterBlock> codec() {
         return CODEC;
     }
+
+    public static final int[] FACE_COLOURS = TransportBlockData.ROUTER_FACE_COLOURS;
 
     public CraneRouterBlock(Properties properties) {
         super(properties);
@@ -220,11 +221,11 @@ public class CraneRouterBlock extends Block implements TickingEntityBlock, Conve
             return;
         }
 
-        var moving = new MovingItemEntity(level);
-        moving.setItemStack(item.copy());
         var snapped =
                 belt.getSnappingPosition(level, destination, new Vec3(mouthX, mouthY, mouthZ));
-        moving.snapTo(snapped.x, snapped.y, snapped.z, 0, 0);
+        var moving = new MovingItemEntity(level);
+        moving.setPos(snapped);
+        moving.setItemStack(item.copy());
         level.addFreshEntity(moving);
     }
 
@@ -257,12 +258,12 @@ public class CraneRouterBlock extends Block implements TickingEntityBlock, Conve
             if (belt == null) {
                 spillBucket(level, mouthX, mouthY, mouthZ, bucket);
             } else {
-                var parcel = new MovingPackageEntity(level);
-                parcel.setItemStacks(bucket);
                 var snapped =
                         belt.getSnappingPosition(
                                 level, destination, new Vec3(mouthX, mouthY, mouthZ));
-                parcel.snapTo(snapped.x, snapped.y, snapped.z, 0, 0);
+                var parcel = new MovingPackageEntity(level);
+                parcel.setPos(snapped);
+                parcel.setItemStacks(bucket);
                 level.addFreshEntity(parcel);
             }
         }

@@ -107,7 +107,7 @@ public final class BookMenu extends NtmContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    protected boolean usableBy(Player player) {
         return player.getInventory().contains(stack -> stack.is(ModItems.BOOK_OF.get()));
     }
 

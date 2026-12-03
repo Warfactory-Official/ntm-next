@@ -30,7 +30,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,6 +38,11 @@ import org.jspecify.annotations.Nullable;
 
 public class SubstationBlock extends MultiblockCoreBlock implements EntityBlock {
     public static final MapCodec<SubstationBlock> CODEC = simpleCodec(SubstationBlock::new);
+
+    @Override
+    protected MapCodec<? extends SubstationBlock> codec() {
+        return CODEC;
+    }
 
     public SubstationBlock(Properties props) {
         super(props);
@@ -50,11 +54,6 @@ public class SubstationBlock extends MultiblockCoreBlock implements EntityBlock 
             visitor.cell(core.relative(dir), MASK_HORIZONTAL & ~(1 << dir.ordinal()));
             visitor.cell(core.relative(dir).relative(dir.getClockWise()), MASK_HORIZONTAL);
         }
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

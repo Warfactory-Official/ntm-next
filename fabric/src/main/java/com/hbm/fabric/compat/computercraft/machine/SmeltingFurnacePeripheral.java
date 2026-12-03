@@ -57,12 +57,12 @@ public final class SmeltingFurnacePeripheral<T extends SmeltingFurnaceBlockEntit
     }
 
     @LuaFunction(mainThread = true)
-    public int size() {
+    public int size() throws LuaException {
         return machine().getContainerSize();
     }
 
     @LuaFunction(mainThread = true)
-    public Map<Integer, Map<String, Object>> list() {
+    public Map<Integer, Map<String, Object>> list() throws LuaException {
         T furnace = machine();
         Map<Integer, Map<String, Object>> items = new HashMap<>();
         for (int slot = 0; slot < furnace.getContainerSize(); slot++) {

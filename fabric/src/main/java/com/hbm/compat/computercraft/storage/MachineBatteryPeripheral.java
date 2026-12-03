@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.storage;
 
 import com.hbm.blockentity.machine.storage.BatteryBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class MachineBatteryPeripheral extends SnapshotPeripheral<BatteryBlockEntity> {
@@ -39,12 +40,12 @@ public final class MachineBatteryPeripheral extends SnapshotPeripheral<BatteryBl
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
+    public Object[] getEnergyInfo() throws LuaException {
         return read(s -> new Object[] {s.longAt(POWER), s.longAt(MAX_POWER)});
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(s -> new Object[] {s.longAt(POWER), s.longAt(MAX_POWER)});
     }
 }

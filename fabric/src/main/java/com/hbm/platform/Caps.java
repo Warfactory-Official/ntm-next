@@ -21,6 +21,9 @@ package com.hbm.platform;
 
 import com.hbm.api.energymk2.EnergyProbe;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
+import com.hbm.capability.CapListeners;
+import com.hbm.capability.ConductorFaces;
+import com.hbm.capability.ResolvedCapCache;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,26 +81,33 @@ public class Caps {
 
     public static <T, C> BlockLookupCache<T> createCache(
             BlockApiLookup<T, C> token, ServerLevel level, BlockPos pos, @Nullable C context) {
-        MemoCache<T> memo =
-                new MemoCache<>(
-                        new ApiCache<>(
-                                level, pos, context, BlockApiCache.create(token, level, pos)));
-        ((com.hbm.interfaces.injected.CapCacheHost) (level)).hbm$capCaches().register(pos, memo);
-        return memo;
+        ResidentLookup<T> filed = ResolvedCapCache.of(level).lookups().find(pos, token, context);
+        if (filed != null) return filed;
+        return new MemoCache<>(
+                token,
+                new ApiCache<>(level, pos, context, BlockApiCache.create(token, level, pos)));
     }
 
     public static void invalidateCaps(Level level, BlockPos pos) {
         if (level instanceof ServerLevel server) {
-            ((com.hbm.interfaces.injected.CapCacheHost) (server))
-                    .hbm$capCaches()
-                    .invalidate(pos.asLong());
+            ConductorFaces.of(server).leave(pos.asLong());
+            ResolvedCapCache.of(server).lookups().invalidate(pos.asLong());
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (server))
+                    .hbm$capListeners()
+                    .changed(pos.asLong());
             LevelNodeGraph.invalidateTransportAround(server, pos);
         }
     }
 
-    public static @Nullable Object listenForCapChanges(
+    public static Object listenForCapChanges(
             ServerLevel level, Iterable<BlockPos> positions, BooleanSupplier onInvalidate) {
-        return null;
+        return ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$capListeners()
+                .listen(positions, onInvalidate);
+    }
+
+    public static void stopListening(Object registration) {
+        ((CapListeners.Registration) registration).leave();
     }
 
     public static @Nullable Storage<FluidVariant> findFluidStore(ItemStack stack) {
@@ -318,18 +328,19 @@ public class Caps {
         final BiConsumer<ServerLevel, LevelChunk> callback =
                 (level, chunk) -> {
                     final long chunkKey = chunk.getPos().pack();
-                    ((com.hbm.interfaces.injected.CapCacheHost) (level))
-                            .hbm$capCaches()
-                            .invalidateChunk(chunkKey);
+                    {
+                        ResolvedCapCache.of(level).lookups().invalidateChunk(chunkKey);
+                        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                .hbm$capListeners()
+                                .chunkChanged(chunkKey);
+                    }
                 };
         ServerEvents.CHUNK_LOAD.add(callback);
         final BiConsumer<ServerLevel, LevelChunk> callback2 =
-                (level, chunk) -> {
-                    final long chunkKey2 = chunk.getPos().pack();
-                    ((com.hbm.interfaces.injected.CapCacheHost) (level))
-                            .hbm$capCaches()
-                            .invalidateChunk(chunkKey2);
-                };
+                (level, chunk) ->
+                        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                .hbm$capListeners()
+                                .chunkChanged(chunk.getPos().pack());
         ServerEvents.CHUNK_UNLOAD.add(callback2);
         for (Registration<?, ?, ?> r : pending) r.register();
         for (BlockRegistration<?, ?> r : pendingBlocks) r.register();
@@ -343,8 +354,8 @@ public class Caps {
     private static final class MemoCache<T> extends ResidentLookup<T> {
         private final ApiCache<T, ?> api;
 
-        public MemoCache(ApiCache<T, ?> api) {
-            super(api.level());
+        public MemoCache(Object token, ApiCache<T, ?> api) {
+            super(api.level(), api.pos(), token, api.context());
             this.api = api;
         }
 

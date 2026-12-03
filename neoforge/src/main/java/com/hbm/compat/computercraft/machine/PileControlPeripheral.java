@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.machine;
 
 import com.hbm.blockentity.machine.pile.PileControlBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class PileControlPeripheral extends BlockEntityPeripheral<PileControlBlockEntity> {
@@ -30,12 +31,12 @@ public final class PileControlPeripheral extends BlockEntityPeripheral<PileContr
     }
 
     @LuaFunction
-    public Object[] getLevel() {
-        return new Object[] {target.travel};
+    public Object[] getLevel() throws LuaException {
+        return new Object[] {target().travel};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setLevel(double percent) {
+    public Object[] setLevel(double percent) throws LuaException {
         machine().setTargetPosition(percent / 100D);
         return new Object[] {};
     }

@@ -36,6 +36,7 @@ package com.hbm.compat.computercraft.rbmk;
 import com.hbm.blockentity.machine.rbmk.RBMKCraneConsoleBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
 import com.hbm.items.machine.RBMKRodItem;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -76,7 +77,7 @@ public final class CraneConsolePeripheral extends SnapshotPeripheral<RBMKCraneCo
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] move(String direction) {
+    public Object[] move(String direction) throws LuaException {
         RBMKCraneConsoleBlockEntity machine = machine();
         if (!machine.rigged) return new Object[] {"Crane not found"};
         switch (direction) {
@@ -107,7 +108,7 @@ public final class CraneConsolePeripheral extends SnapshotPeripheral<RBMKCraneCo
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] load() {
+    public Object[] load() throws LuaException {
         RBMKCraneConsoleBlockEntity machine = machine();
         if (!machine.rigged) return new Object[] {"Crane not found"};
         machine.requestLift();
@@ -115,7 +116,7 @@ public final class CraneConsolePeripheral extends SnapshotPeripheral<RBMKCraneCo
     }
 
     @LuaFunction
-    public Object[] getRodInfo() {
+    public Object[] getRodInfo() throws LuaException {
         return read(
                 s -> {
                     if (!s.booleanAt(HAS_ROD)) return new Object[] {false, "No rod loaded"};
@@ -130,18 +131,18 @@ public final class CraneConsolePeripheral extends SnapshotPeripheral<RBMKCraneCo
     }
 
     @LuaFunction
-    public Object[] getDepletion() {
+    public Object[] getDepletion() throws LuaException {
         return read(
                 s -> new Object[] {s.booleanAt(HAS_ROD) ? (Object) s.doubleAt(ENRICHMENT) : "N/A"});
     }
 
     @LuaFunction
-    public Object[] getXenonPoison() {
+    public Object[] getXenonPoison() throws LuaException {
         return read(s -> new Object[] {s.booleanAt(HAS_ROD) ? (Object) s.doubleAt(XENON) : "N/A"});
     }
 
     @LuaFunction
-    public Object[] getCranePos() {
+    public Object[] getCranePos() throws LuaException {
         return read(s -> new Object[] {s.intAt(CRANE_X), s.intAt(CRANE_Z)});
     }
 }

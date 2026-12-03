@@ -34,6 +34,7 @@
 package com.hbm.blockentity.machine.rbmk;
 
 import com.hbm.blockentity.MachineBlockEntity;
+import com.hbm.blockentity.PeerSlots;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.extprop.PlayerState;
@@ -91,10 +92,11 @@ public class RBMKCraneConsoleBlockEntity extends MachineBlockEntity implements S
     public double receivedLeft;
     public double receivedLift = 1D;
     private boolean carrying;
+    private boolean aboveTarget;
     private boolean liftRequested;
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
-    private @Nullable RBMKBaseBlockEntity hooked;
+    private final PeerSlots<RBMKBaseBlockEntity> hooked = new PeerSlots<>(1);
     private int hookedX;
     private int hookedY;
     private int hookedZ;
@@ -172,12 +174,11 @@ public class RBMKCraneConsoleBlockEntity extends MachineBlockEntity implements S
     public @Nullable RBMKBaseBlockEntity hookColumn() {
         if (!rigged) return null;
         int x = hookX(), y = centerY - 1, z = hookZ();
-        if (hooked != null && !hooked.isRemoved() && x == hookedX && y == hookedY && z == hookedZ)
-            return hooked;
-        hooked = null;
+        var held = hooked.get(0);
+        if (held != null && x == hookedX && y == hookedY && z == hookedZ) return held;
         var column = ColumnLookup.column(level, cursor.set(x, y, z), probe);
+        hooked.set(0, column);
         if (column == null) return null;
-        hooked = column;
         hookedX = x;
         hookedY = y;
         hookedZ = z;
@@ -185,7 +186,7 @@ public class RBMKCraneConsoleBlockEntity extends MachineBlockEntity implements S
     }
 
     public boolean isAboveTarget() {
-        return hookColumn() instanceof CraneLoadable;
+        return level.isClientSide() ? aboveTarget : hookColumn() instanceof CraneLoadable;
     }
 
     @Override
@@ -225,6 +226,7 @@ public class RBMKCraneConsoleBlockEntity extends MachineBlockEntity implements S
         hbm$syncSet$RBMKCraneConsoleBlockEntity$hookLeft(receivedLeft);
         hbm$syncSet$RBMKCraneConsoleBlockEntity$lift(receivedLift);
         steer(true);
+        aboveTarget = hookColumn() instanceof CraneLoadable;
     }
 
     private void exchange(CraneLoadable column) {
@@ -291,6 +293,12 @@ public class RBMKCraneConsoleBlockEntity extends MachineBlockEntity implements S
             }
         }
         return null;
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        hooked.clear();
     }
 
     @Override

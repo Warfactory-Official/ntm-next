@@ -73,7 +73,7 @@ public class GibletParticle extends LegacyMoveParticle implements QuadParticle {
                                     this.y,
                                     this.z,
                                     (this.gibType == TYPE_SLIME
-                                                    ? Blocks.MELON
+                                                    ? Blocks.SLIME_BLOCK
                                                     : Blocks.REDSTONE_BLOCK)
                                             .defaultBlockState()));
         }

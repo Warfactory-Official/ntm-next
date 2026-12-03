@@ -21,6 +21,7 @@ package com.hbm.blocks.machine;
 
 import com.hbm.blockentity.machine.GeigerBlockEntity;
 import com.hbm.blocks.TickingEntityBlock;
+import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.ContaminationUtil;
 import com.mojang.serialization.MapCodec;
@@ -46,6 +47,11 @@ import org.jspecify.annotations.Nullable;
 public class GeigerCounterBlock extends HorizontalDirectionalBlock implements TickingEntityBlock {
     public static final MapCodec<GeigerCounterBlock> CODEC = simpleCodec(GeigerCounterBlock::new);
 
+    @Override
+    protected MapCodec<? extends GeigerCounterBlock> codec() {
+        return CODEC;
+    }
+
     private static final VoxelShape NORTH = Shapes.box(0.09375D, 0D, 0D, 1D, 0.5625D, 0.875D);
     private static final VoxelShape SOUTH = Shapes.box(0D, 0D, 0.125D, 0.90625D, 0.5625D, 1D);
     private static final VoxelShape WEST = Shapes.box(0D, 0D, 0D, 0.875D, 0.5625D, 0.90625D);
@@ -54,11 +60,6 @@ public class GeigerCounterBlock extends HorizontalDirectionalBlock implements Ti
     public GeigerCounterBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -98,7 +99,15 @@ public class GeigerCounterBlock extends HorizontalDirectionalBlock implements Ti
             BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.isShiftKeyDown()) return InteractionResult.PASS;
         if (!level.isClientSide()) {
-            level.playSound(null, pos, ModSounds.TECH_BOOP.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            EntitySounds.play(
+                    player,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    ModSounds.TECH_BOOP.get(),
+                    SoundSource.BLOCKS,
+                    1.0F,
+                    1.0F);
             ContaminationUtil.printGeigerData(player);
         }
         return InteractionResult.SUCCESS;

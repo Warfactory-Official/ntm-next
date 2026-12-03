@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.rbmk;
 
 import com.hbm.blockentity.machine.rbmk.RBMKHeaterBlockEntity;
 import com.hbm.inventory.fluid.NTMFluids;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class RBMKHeaterColumnPeripheral extends RBMKColumnPeripheral<RBMKHeaterBlockEntity> {
@@ -48,42 +49,42 @@ public final class RBMKHeaterColumnPeripheral extends RBMKColumnPeripheral<RBMKH
     }
 
     @LuaFunction
-    public Object[] getHeat() {
-        return new Object[] {doubleAt(HEAT)};
+    public Object[] getHeat() throws LuaException {
+        return new Object[] {published().doubleAt(HEAT)};
     }
 
     @LuaFunction
-    public Object[] getFill() {
-        return new Object[] {intAt(FEED)};
+    public Object[] getFill() throws LuaException {
+        return new Object[] {published().intAt(FEED)};
     }
 
     @LuaFunction
-    public Object[] getFillMax() {
-        return new Object[] {intAt(FEED_MAX)};
+    public Object[] getFillMax() throws LuaException {
+        return new Object[] {published().intAt(FEED_MAX)};
     }
 
     @LuaFunction
-    public Object[] getExport() {
-        return new Object[] {intAt(OUTPUT)};
+    public Object[] getExport() throws LuaException {
+        return new Object[] {published().intAt(OUTPUT)};
     }
 
     @LuaFunction
-    public Object[] getExportMax() {
-        return new Object[] {intAt(OUTPUT_MAX)};
+    public Object[] getExportMax() throws LuaException {
+        return new Object[] {published().intAt(OUTPUT_MAX)};
     }
 
     @LuaFunction
-    public Object[] getFillType() {
-        return new Object[] {refAt(FEED_NAME)};
+    public Object[] getFillType() throws LuaException {
+        return new Object[] {published().refAt(FEED_NAME)};
     }
 
     @LuaFunction
-    public Object[] getExportType() {
-        return new Object[] {refAt(OUTPUT_NAME)};
+    public Object[] getExportType() throws LuaException {
+        return new Object[] {published().refAt(OUTPUT_NAME)};
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {

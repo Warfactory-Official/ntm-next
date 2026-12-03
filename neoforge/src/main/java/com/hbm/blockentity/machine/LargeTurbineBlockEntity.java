@@ -42,6 +42,8 @@ import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.fluidmk2.PlainFluidProvider;
 import com.hbm.api.fluidmk2.PlainFluidReceiver;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
@@ -86,7 +88,8 @@ public class LargeTurbineBlockEntity extends MachineBlockEntity
                 PlainFluidReceiver,
                 MenuProvider,
                 FluidSettingsHandler,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final int SLOT_FLUID_ID = 0;
     public static final int SLOT_FLUID_ID_OUT = 1;
@@ -108,6 +111,9 @@ public class LargeTurbineBlockEntity extends MachineBlockEntity
     public float rotor;
     public float lastRotor;
     public float fanAcceleration = 0F;
+    private int steamConsumed;
+    private int steamProduced;
+    private long powerGenerated;
 
     private final FluidFlushOutputs flush = new FluidFlushOutputs();
     private final FluidTankNTM[] sending;
@@ -141,6 +147,8 @@ public class LargeTurbineBlockEntity extends MachineBlockEntity
         Fluid in = tanks[0].getTankType();
         boolean valid = false;
         hbm$syncSet$LargeTurbineBlockEntity$operational(false);
+        steamConsumed = steamProduced = 0;
+        powerGenerated = 0L;
         if (in != null && NTMFluidProperties.hasTrait(in, CoolableTrait.class)) {
             CoolableTrait trait = NTMFluidProperties.getTrait(in, CoolableTrait.class);
             double eff = trait.efficiency(CoolableTrait.Mode.TURBINE) * efficiency;
@@ -152,8 +160,11 @@ public class LargeTurbineBlockEntity extends MachineBlockEntity
                 int ops = Math.min(inputOps, Math.min(outputOps, cap));
                 tanks[0].setFill(tanks[0].getFill() - ops * trait.consumed());
                 tanks[1].setFill(tanks[1].getFill() + ops * trait.produced());
+                steamConsumed = ops * trait.consumed();
+                steamProduced = ops * trait.produced();
+                powerGenerated = (long) (ops * trait.heat() * eff);
                 this.hbm$syncSet$LargeTurbineBlockEntity$power(
-                        (long) (this.power + ((long) (ops * trait.heat() * eff))));
+                        (long) (this.power + (powerGenerated)));
                 valid = true;
                 hbm$syncSet$LargeTurbineBlockEntity$operational(ops > 0);
                 if (operational) markChanged();
@@ -187,6 +198,14 @@ public class LargeTurbineBlockEntity extends MachineBlockEntity
 
     public long getPowerScaled(int i) {
         return (power * i) / maxPower;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(operational));
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(steamConsumed)));
+        lines.accept(Readout.output(Readout.millibucketsPerTick(steamProduced)));
+        lines.accept(Readout.output(Readout.energyPerTick(powerGenerated)));
     }
 
     @Override

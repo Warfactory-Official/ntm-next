@@ -1299,8 +1299,6 @@ public final class ModItems {
             Reg.item("reactor_core", Item::new, Item.Properties::new).addTo(COMPONENT_ALL);
     public static final RegistryHandle<Item> RTG_UNIT =
             Reg.item("rtg_unit", Item::new, Item.Properties::new).addTo(COMPONENT_ALL);
-    public static final RegistryHandle<Item> PIPES_STEEL =
-            Reg.item("pipes_steel", Item::new, Item.Properties::new).addTo(COMPONENT_ALL);
     public static final RegistryHandle<Item> CIRCUIT_SILICON =
             Reg.item("circuit_silicon", Item::new, Item.Properties::new).addTo(COMPONENT_ALL);
     public static final RegistryHandle<Item> CIRCUIT_CAPACITOR =
@@ -9983,6 +9981,15 @@ public final class ModItems {
                 ZIRCONIUM_LEGS.get(),
                 ZIRCONIUM_LEGS.get(),
                 DamageResistanceProfile.builder().fallback(0F, 1F).build());
+
+        ArmorFullSetBonus.register(
+                Suit.LIQUIDATOR,
+                ArmorFullSetBonus.builder()
+                        .steps(
+                                ModSounds.STEP_METAL,
+                                ModSounds.STEP_IRON_JUMP,
+                                ModSounds.STEP_IRON_LAND)
+                        .build());
 
         ArmorFullSetBonus.register(
                 Suit.SCHRABIDIUM,

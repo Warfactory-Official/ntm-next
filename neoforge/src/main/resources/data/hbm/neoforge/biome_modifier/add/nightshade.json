@@ -1,6 +1,9 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "minecraft:dark_forest",
+  "biomes": [
+    "minecraft:dark_forest",
+    "minecraft:pale_garden"
+  ],
   "features": "hbm:nightshade",
   "step": "vegetal_decoration"
 }

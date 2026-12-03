@@ -60,13 +60,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MeltdownGasBlock extends GasBlock {
     public static final MapCodec<MeltdownGasBlock> CODEC = simpleCodec(MeltdownGasBlock::new);
 
-    public MeltdownGasBlock(Properties props) {
-        super(props);
-    }
-
     @Override
     protected MapCodec<? extends MeltdownGasBlock> codec() {
         return CODEC;
+    }
+
+    public MeltdownGasBlock(Properties props) {
+        super(props);
     }
 
     @Override

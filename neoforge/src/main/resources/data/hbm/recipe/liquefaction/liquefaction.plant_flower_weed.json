@@ -5,7 +5,7 @@
       "ingredient": "hbm:plant_flower_weed"
     }
   ],
-  "order": 8960,
+  "order": 9216,
   "output_fluids": [
     {
       "type": "hbm:ethanol",

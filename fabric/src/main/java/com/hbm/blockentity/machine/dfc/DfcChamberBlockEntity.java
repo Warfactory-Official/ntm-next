@@ -19,6 +19,8 @@
 
 package com.hbm.blockentity.machine.dfc;
 
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.entity.effect.CloudFleijaRainbowEntity;
@@ -37,6 +39,7 @@ import com.hbm.saveddata.satellites.SatelliteRayEvents;
 import com.hbm.util.LineOfSight;
 import com.hbm.util.SectionAccess;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -57,7 +60,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 public class DfcChamberBlockEntity extends MachineBlockEntity
-        implements MenuProvider, FluidTankAccess, SyncUnitSchema {
+        implements MenuProvider, FluidTankAccess, SyncUnitSchema, MachineReadout {
     public static final int SLOT_CATALYST_A = 0, SLOT_CORE = 1, SLOT_CATALYST_B = 2, SLOT_COUNT = 3;
 
     public final FluidTankNTM[] tanks = {
@@ -69,6 +72,7 @@ public class DfcChamberBlockEntity extends MachineBlockEntity
     public boolean meltdownTick;
     private boolean surroundingsReady;
     private int consumed, previousConsumption;
+    private int lastHeat;
 
     public DfcChamberBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CORE_CORE.get(), pos, state, SLOT_COUNT);
@@ -147,6 +151,7 @@ public class DfcChamberBlockEntity extends MachineBlockEntity
             }
         }
         networkPackNT(250);
+        lastHeat = heat;
         hbm$syncSet$DfcChamberBlockEntity$heat(0);
         if (surroundingsReady && field > 0) {
             hbm$syncSet$DfcChamberBlockEntity$field((int) (field - 1));
@@ -267,6 +272,13 @@ public class DfcChamberBlockEntity extends MachineBlockEntity
 
     public int getHeatScaled(int scale) {
         return heat * scale / 100;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Component.translatable("desc.gui.dfc.field", Integer.toString(field)));
+        lines.accept(Component.translatable("desc.gui.dfc.heat", Integer.toString(lastHeat)));
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(previousConsumption)));
     }
 
     @Override

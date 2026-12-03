@@ -40,12 +40,10 @@ import com.hbm.packet.PacketWire;
 import com.hbm.packet.layout.PneumoAccessClickLayout;
 import com.hbm.util.NumberFormatter;
 import com.hbm.util.RegistryUtil;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -285,41 +283,6 @@ public class PneumoStorageAccessScreen extends InfoContainerScreen<PneumoStorage
         }
 
         graphics.pose().popMatrix();
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (!menu.getCarried().isEmpty() || hoveredSlot == null || !hoveredSlot.hasItem()) return;
-
-        ItemStack stack = hoveredSlot.getItem();
-        List<Component> tooltip = getTooltipFromContainerItem(stack);
-        List<Component> lines = new ArrayList<>(tooltip.size());
-
-        for (int i = 0; i < tooltip.size(); i++) {
-            lines.add(
-                    i == 0
-                            ? Component.empty()
-                                    .append(tooltip.get(i))
-                                    .withStyle(stack.getRarity().color())
-                            : Component.empty()
-                                    .append(tooltip.get(i))
-                                    .withStyle(ChatFormatting.GRAY));
-        }
-
-        GUIElements.drawHoveringText(
-                graphics,
-                font,
-                lines,
-                mouseX,
-                mouseY,
-                width,
-                height,
-                GUIElements.STANDARD_HEADER_OFFSET,
-                GUIElements.STANDARD_LINE_DIST,
-                GUIElements.STANDARD_COLOR_BACKGROUND,
-                GUIElements.STANDARD_COLOR_BACKGROUND,
-                0xFFD57C4F,
-                0xFFAB4223);
     }
 
     private int scrollKnobY() {

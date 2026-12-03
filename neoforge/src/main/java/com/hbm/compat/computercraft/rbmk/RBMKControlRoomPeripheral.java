@@ -39,6 +39,7 @@ import com.hbm.compat.computercraft.SnapshotPeripheral;
 import com.hbm.items.machine.RBMKRodItem;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.ChunkUtil;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import java.util.HashMap;
 import java.util.Map;
@@ -87,7 +88,7 @@ public final class RBMKControlRoomPeripheral extends SnapshotPeripheral<RBMKCons
     }
 
     @LuaFunction
-    public Object[] getRBMKPos() {
+    public Object[] getRBMKPos() throws LuaException {
         return read(
                 s -> {
                     int x = s.intAt(CENTER_X), y = s.intAt(CENTER_Y), z = s.intAt(CENTER_Z);
@@ -132,7 +133,7 @@ public final class RBMKControlRoomPeripheral extends SnapshotPeripheral<RBMKCons
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] getColumnData(int gx, int gy) {
+    public Object[] getColumnData(int gx, int gy) throws LuaException {
         if (gx < 0 || gx > 2 * RADIUS || gy < 0 || gy > 2 * RADIUS) return new Object[] {null};
         var console = machine();
         int dx = gx - RADIUS, dz = RADIUS - gy;
@@ -246,12 +247,12 @@ public final class RBMKControlRoomPeripheral extends SnapshotPeripheral<RBMKCons
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setLevel(double level) {
+    public Object[] setLevel(double level) throws LuaException {
         return retargetSquare(machine(), level, null) > 0 ? DONE : new Object[] {NO_RODS};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setColumnLevel(int gx, int gy, double level) {
+    public Object[] setColumnLevel(int gx, int gy, double level) throws LuaException {
         if (!(columnAt(machine(), gx - RADIUS, RADIUS - gy)
                 instanceof RBMKManualControlBlockEntity rod)) {
             return new Object[] {noRodAt(gx, gy)};
@@ -261,7 +262,7 @@ public final class RBMKControlRoomPeripheral extends SnapshotPeripheral<RBMKCons
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setColorLevel(int color, double level) {
+    public Object[] setColorLevel(int color, double level) throws LuaException {
         var group = LuaEnums.group(color);
         if (group == null) return new Object[] {noColor(color)};
         return retargetSquare(machine(), level, group) > 0
@@ -270,7 +271,7 @@ public final class RBMKControlRoomPeripheral extends SnapshotPeripheral<RBMKCons
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setColor(int gx, int gy, int color) {
+    public Object[] setColor(int gx, int gy, int color) throws LuaException {
         var group = LuaEnums.group(color);
         if (group == null) return new Object[] {noColor(color)};
         if (!(columnAt(machine(), gx - RADIUS, RADIUS - gy)
@@ -282,7 +283,7 @@ public final class RBMKControlRoomPeripheral extends SnapshotPeripheral<RBMKCons
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] pressAZ5() {
+    public Object[] pressAZ5() throws LuaException {
         var console = machine();
         console.getLevel()
                 .playSound(

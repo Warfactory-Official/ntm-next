@@ -96,11 +96,7 @@ public class MultiblockCellBlock extends Block implements RigidPistonStructure, 
     }
 
     public MultiblockCellBlock(Properties properties) {
-        super(
-                properties
-                        .isValidSpawn((state, level, pos, type) -> false)
-                        .isSuffocating((state, level, pos) -> false)
-                        .isViewBlocking((state, level, pos) -> false));
+        super(MultiblockCoreBlock.dummyable(properties, false));
         registerDefaultState(stateDefinition.any());
     }
 

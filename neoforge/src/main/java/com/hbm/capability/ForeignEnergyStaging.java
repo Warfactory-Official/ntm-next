@@ -36,7 +36,7 @@ public final class ForeignEnergyStaging {
     }
 
     public long insertableFe(long maxFe, EnergyHandler receiver) {
-        if (be.isRemoved() || maxFe <= 0) return 0;
+        if (maxFe <= 0) return 0;
         long offered =
                 Math.min(receiver.getMaxPower() - receiver.getPower(), receiver.getReceiveRate());
         long quantum = EnergyConversion.feQuantum();
@@ -46,7 +46,7 @@ public final class ForeignEnergyStaging {
     }
 
     public long extractableFe(long maxFe, EnergyHandler provider) {
-        if (be.isRemoved() || maxFe <= 0) return 0;
+        if (maxFe <= 0) return 0;
         long available = Math.min(provider.getPower(), provider.getSendRate());
         long quantum = EnergyConversion.feQuantum();
         return Math.max(
@@ -82,11 +82,10 @@ public final class ForeignEnergyStaging {
     }
 
     public long amountFe() {
-        if (be.isRemoved()) return 0;
         return Math.max(0, EnergyConversion.feFromHe(machine.getPower()) + insertFe - extractFe);
     }
 
     public long capacityFe() {
-        return be.isRemoved() ? 0 : EnergyConversion.feFromHe(machine.getMaxPower());
+        return EnergyConversion.feFromHe(machine.getMaxPower());
     }
 }

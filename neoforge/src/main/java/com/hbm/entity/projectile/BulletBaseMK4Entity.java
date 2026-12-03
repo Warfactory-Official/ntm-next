@@ -361,6 +361,12 @@ public class BulletBaseMK4Entity extends InterpolatedProjectileEntity {
     }
 
     @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        double range = getBoundingBox().getSize() * 4D * 64D;
+        return distance < range * range;
+    }
+
+    @Override
     public boolean displayFireAnimation() {
         return false;
     }

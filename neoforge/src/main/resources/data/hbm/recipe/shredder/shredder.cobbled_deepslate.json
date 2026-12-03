@@ -1,0 +1,12 @@
+{
+  "type": "hbm:shredder",
+  "input_items": [
+    {
+      "ingredient": "minecraft:cobbled_deepslate"
+    }
+  ],
+  "order": 6656,
+  "output_items": [
+    "minecraft:gravel"
+  ]
+}

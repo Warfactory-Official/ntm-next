@@ -51,6 +51,11 @@ import org.jspecify.annotations.Nullable;
 public class FileCabinetBlock extends HorizontalDirectionalBlock implements TickingEntityBlock {
     public static final MapCodec<FileCabinetBlock> CODEC = simpleCodec(FileCabinetBlock::new);
 
+    @Override
+    protected MapCodec<? extends FileCabinetBlock> codec() {
+        return CODEC;
+    }
+
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
     static {
@@ -63,11 +68,6 @@ public class FileCabinetBlock extends HorizontalDirectionalBlock implements Tick
     public FileCabinetBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

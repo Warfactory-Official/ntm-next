@@ -38,6 +38,7 @@ import com.hbm.entity.mob.ai.StartFlyingGoal;
 import com.hbm.entity.mob.ai.StopFlyingGoal;
 import com.hbm.entity.mob.ai.SwimmingConditionalGoal;
 import com.hbm.entity.mob.ai.WanderConditionalGoal;
+import com.hbm.sound.ModSounds;
 import com.hbm.util.FertilizerUtil;
 import com.hbm.util.MobUtil;
 import java.util.function.Predicate;
@@ -49,7 +50,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -128,7 +128,7 @@ public class PigeonEntity extends PathfinderMob {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        playSound(SoundEvents.CHICKEN_STEP.value(), 0.15F, 1.0F);
+        playSound(ModSounds.MOB_CHICKEN_STEP.get(), 0.15F, 1.0F);
     }
 
     @Override

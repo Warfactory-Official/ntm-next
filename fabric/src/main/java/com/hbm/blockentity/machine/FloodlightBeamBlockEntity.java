@@ -21,6 +21,7 @@ package com.hbm.blockentity.machine;
 
 import com.hbm.blockentity.ChunkPublication;
 import com.hbm.blockentity.GraphResident;
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.blockentity.machine.FloodlightBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class FloodlightBeamBlockEntity extends BlockEntity implements GraphResident {
 
@@ -53,11 +55,10 @@ public class FloodlightBeamBlockEntity extends BlockEntity implements GraphResid
             return;
         }
         MinecraftServer host = server.getServer();
-        host.schedule(host.wrapRunnable(() -> check(server)));
+        host.schedule(host.wrapRunnable(new PlacedCheck(server, this)));
     }
 
     public void check(ServerLevel level) {
-        if (isRemoved()) return;
         if (hasSource) {
             BlockPos source = new BlockPos(sourceX, sourceY, sourceZ);
             LevelChunk chunk = level.getChunkSource().getChunkNow(sourceX >> 4, sourceZ >> 4);
@@ -109,5 +110,38 @@ public class FloodlightBeamBlockEntity extends BlockEntity implements GraphResid
         out.putInt("sourceZ", sourceZ);
         out.putInt("index", index);
         out.putBoolean("hasSource", hasSource);
+    }
+
+    private static final class PlacedCheck implements Runnable, TransitionWatch.Watcher {
+        private final ServerLevel level;
+        private @Nullable FloodlightBeamBlockEntity beam;
+
+        PlacedCheck(ServerLevel level, FloodlightBeamBlockEntity beam) {
+            this.level = level;
+            this.beam = beam;
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$transitions()
+                    .watch(beam.getBlockPos().asLong(), this);
+        }
+
+        @Override
+        public void run() {
+            FloodlightBeamBlockEntity held = beam;
+            if (held == null) return;
+            forget(held);
+            held.check(level);
+        }
+
+        @Override
+        public void gone(BlockEntity be, boolean expired) {
+            if (be == beam) forget(be);
+        }
+
+        private void forget(BlockEntity held) {
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$transitions()
+                    .unwatch(held.getBlockPos().asLong(), this);
+            beam = null;
+        }
     }
 }

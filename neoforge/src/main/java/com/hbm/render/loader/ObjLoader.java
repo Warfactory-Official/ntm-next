@@ -129,6 +129,10 @@ public final class ObjLoader {
             consume('-');
             digits();
             if (consume('.')) digits();
+            if (consume('e') || consume('E')) {
+                consume('-');
+                digits();
+            }
             int stop = at;
             endToken();
             try {

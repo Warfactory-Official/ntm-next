@@ -1092,7 +1092,6 @@ public final class CreativeContents {
                 "centrifuge_element",
                 "reactor_core",
                 "rtg_unit",
-                "pipes_steel",
                 "drill_titanium",
                 "photo_panel",
                 "chlorine_pinwheel",

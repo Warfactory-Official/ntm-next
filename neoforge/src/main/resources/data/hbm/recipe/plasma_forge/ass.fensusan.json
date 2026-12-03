@@ -62,6 +62,9 @@
       "ingredient": "hbm:ingot_cft"
     }
   ],
+  "late_inputs": [
+    9
+  ],
   "order": 9728,
   "output_items": [
     "hbm:machine_battery_redd"

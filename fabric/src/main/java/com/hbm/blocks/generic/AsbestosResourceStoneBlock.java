@@ -35,13 +35,13 @@ public final class AsbestosResourceStoneBlock extends Block {
     public static final MapCodec<AsbestosResourceStoneBlock> CODEC =
             simpleCodec(AsbestosResourceStoneBlock::new);
 
-    public AsbestosResourceStoneBlock(BlockBehaviour.Properties properties) {
-        super(properties);
+    @Override
+    protected MapCodec<? extends AsbestosResourceStoneBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<AsbestosResourceStoneBlock> codec() {
-        return CODEC;
+    public AsbestosResourceStoneBlock(BlockBehaviour.Properties properties) {
+        super(properties);
     }
 
     @Override

@@ -66,6 +66,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -73,6 +74,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class BulletConfig implements Cloneable {
 
@@ -162,7 +164,11 @@ public class BulletConfig implements Cloneable {
                         return;
 
                     DamageSource source =
-                            getDamage(bullet, bullet.getThrower(), bullet.config.dmgClass);
+                            getDamage(
+                                    bullet.level(),
+                                    bullet,
+                                    bullet.getThrower(),
+                                    bullet.config.dmgClass);
                     float intendedDamage = bullet.damage;
 
                     if (!(entity instanceof LivingEntity)) {
@@ -217,7 +223,11 @@ public class BulletConfig implements Cloneable {
                         return;
 
                     DamageSource source =
-                            getDamage(bullet, bullet.getThrower(), bullet.config.dmgClass);
+                            getDamage(
+                                    bullet.level(),
+                                    bullet,
+                                    bullet.getThrower(),
+                                    bullet.config.dmgClass);
 
                     if (!(entity instanceof LivingEntity living)) {
                         entity.hurtServer(
@@ -247,7 +257,8 @@ public class BulletConfig implements Cloneable {
                     if (entity instanceof LivingEntity && ((LivingEntity) entity).getHealth() <= 0)
                         return;
 
-                    DamageSource source = getDamage(beam, beam.getThrower(), beam.config.dmgClass);
+                    DamageSource source =
+                            getDamage(beam.level(), beam, beam.getThrower(), beam.config.dmgClass);
 
                     if (!(entity instanceof LivingEntity living)) {
                         entity.hurtServer(
@@ -309,13 +320,12 @@ public class BulletConfig implements Cloneable {
     }
 
     public static DamageSource getDamage(
-            Entity projectile, LivingEntity shooter, ResourceKey<DamageType> dmgClass) {
+            Level level,
+            @Nullable Entity projectile,
+            @Nullable LivingEntity shooter,
+            ResourceKey<DamageType> dmgClass) {
         var type =
-                projectile
-                        .level()
-                        .registryAccess()
-                        .lookupOrThrow(Registries.DAMAGE_TYPE)
-                        .getOrThrow(dmgClass);
+                level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(dmgClass);
         if (shooter != null) return new DamageSourceSedna(type, projectile, shooter);
         return new DamageSourceSedna(type);
     }

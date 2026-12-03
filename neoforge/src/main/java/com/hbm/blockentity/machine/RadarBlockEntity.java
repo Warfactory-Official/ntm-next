@@ -387,10 +387,9 @@ public class RadarBlockEntity extends MachineBlockEntity
     }
 
     public boolean isRadarMenuValid(Player player) {
-        return ChunkUtil.blockEntityIfLoaded(level, worldPosition) == this
-                && (player.containerMenu instanceof RadarMenu menu && menu.blockEntity() == this
-                        || player.containerMenu instanceof RadarSlotsMenu slots
-                                && slots.blockEntity() == this);
+        return player.containerMenu instanceof RadarMenu menu && menu.blockEntity() == this
+                || player.containerMenu instanceof RadarSlotsMenu slots
+                        && slots.blockEntity() == this;
     }
 
     public boolean openMap(Player player) {

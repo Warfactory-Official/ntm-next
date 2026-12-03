@@ -36,6 +36,8 @@ package com.hbm.blockentity.machine.fusion;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidTankHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.SoundEmitter;
@@ -50,6 +52,7 @@ import com.hbm.platform.BlockLookupCache;
 import com.hbm.sound.AudioSystem;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.SoundHandle;
+import com.hbm.util.NumberFormatter;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.function.Consumer;
@@ -76,7 +79,8 @@ public class FusionKlystronBlockEntity extends MachineBlockEntity
                 EnergyHandler,
                 FluidTankHandler,
                 MenuProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
     public static final long MAX_OUTPUT = 1_000_000;
     public static final int AIR_CONSUMPTION = 2_500;
     public static final float FAN_ACCELERATION = 0.125F;
@@ -220,6 +224,16 @@ public class FusionKlystronBlockEntity extends MachineBlockEntity
     @Override
     public FluidTankNTM[] getReceivingTanks() {
         return receiving;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(
+                Readout.output(
+                        Component.translatable(
+                                "unit.ignition_rate",
+                                NumberFormatter.formatCompact(output),
+                                NumberFormatter.formatCompact(outputTarget))));
     }
 
     public void setOutputTarget(long amount) {

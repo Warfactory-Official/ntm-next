@@ -20,16 +20,22 @@
 package com.hbm.mixin;
 
 import com.hbm.client.render.BlockEntityShading;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollection;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(SubmitNodeCollection.class)
 public class MixinSubmitNodeCollection {
-    @ModifyVariable(method = "submitCustomGeometry", at = @At("HEAD"), argsOnly = true)
-    private RenderType hbm$chunkShading(RenderType type) {
-        return BlockEntityShading.shade(type);
+    @WrapMethod(method = "submitCustomGeometry", order = 1100)
+    private void hbm$chunkShading(
+            PoseStack pose,
+            RenderType type,
+            SubmitNodeCollector.CustomGeometryRenderer renderer,
+            Operation<Void> original) {
+        original.call(pose, BlockEntityShading.shade(type), renderer);
     }
 }

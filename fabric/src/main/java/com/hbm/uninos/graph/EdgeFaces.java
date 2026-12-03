@@ -27,4 +27,15 @@ public final class EdgeFaces {
     public int activeMask;
     public int roleA;
     public int roleB;
+
+    public void drop(int face) {
+        if (attachments[face] instanceof GatherFace<?, ?, ?> held) held.disarm();
+        attachments[face] = null;
+    }
+
+    public void disarm() {
+        for (Object attachment : attachments) {
+            if (attachment instanceof GatherFace<?, ?, ?> held) held.disarm();
+        }
+    }
 }

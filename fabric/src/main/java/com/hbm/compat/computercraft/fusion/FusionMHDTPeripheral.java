@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.fusion;
 
 import com.hbm.blockentity.machine.fusion.FusionMHDTBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class FusionMHDTPeripheral extends BlockEntityPeripheral<FusionMHDTBlockEntity> {
@@ -30,34 +31,36 @@ public final class FusionMHDTPeripheral extends BlockEntityPeripheral<FusionMHDT
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
-        return new Object[] {(long) target.power};
+    public Object[] getEnergyInfo() throws LuaException {
+        return new Object[] {(long) target().power};
     }
 
     @LuaFunction
-    public Object[] getPlasmaEnergy() {
-        return new Object[] {(long) target.plasmaEnergySync};
+    public Object[] getPlasmaEnergy() throws LuaException {
+        return new Object[] {(long) target().plasmaEnergySync};
     }
 
     @LuaFunction
-    public Object[] getCoolant() {
+    public Object[] getCoolant() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (int) target.tanks[0].getFill(),
-            (int) target.tanks[0].getMaxFill(),
-            (int) target.tanks[1].getFill(),
-            (int) target.tanks[1].getMaxFill()
+            (int) machine.tanks[0].getFill(),
+            (int) machine.tanks[0].getMaxFill(),
+            (int) machine.tanks[1].getFill(),
+            (int) machine.tanks[1].getMaxFill()
         };
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (long) target.power,
-            (long) target.plasmaEnergySync,
-            (int) target.tanks[0].getFill(),
-            (int) target.tanks[0].getMaxFill(),
-            (int) target.tanks[1].getFill(),
-            (int) target.tanks[1].getMaxFill()
+            (long) machine.power,
+            (long) machine.plasmaEnergySync,
+            (int) machine.tanks[0].getFill(),
+            (int) machine.tanks[0].getMaxFill(),
+            (int) machine.tanks[1].getFill(),
+            (int) machine.tanks[1].getMaxFill()
         };
     }
 }

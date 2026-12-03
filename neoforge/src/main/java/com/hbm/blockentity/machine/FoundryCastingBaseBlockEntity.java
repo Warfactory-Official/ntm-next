@@ -43,7 +43,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
@@ -216,7 +215,7 @@ public abstract class FoundryCastingBaseBlockEntity extends FoundryBaseBlockEnti
 
     @Override
     public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
+        return player.isWithinBlockInteractionRange(worldPosition, 4.0);
     }
 
     @Override

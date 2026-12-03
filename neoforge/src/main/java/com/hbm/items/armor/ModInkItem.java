@@ -46,7 +46,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class ModInkItem extends ArmorModItem {
-    private static final Item[] RED_FLOWERS = {
+    private static final Item[] FLOWERS = {
         Items.POPPY,
         Items.BLUE_ORCHID,
         Items.ALLIUM,
@@ -55,7 +55,12 @@ public class ModInkItem extends ArmorModItem {
         Items.ORANGE_TULIP,
         Items.WHITE_TULIP,
         Items.PINK_TULIP,
-        Items.OXEYE_DAISY
+        Items.OXEYE_DAISY,
+        Items.CORNFLOWER,
+        Items.LILY_OF_THE_VALLEY,
+        Items.TORCHFLOWER,
+        Items.OPEN_EYEBLOSSOM,
+        Items.CLOSED_EYEBLOSSOM
     };
 
     public ModInkItem(Properties properties) {
@@ -86,10 +91,12 @@ public class ModInkItem extends ArmorModItem {
             LivingEntity entity, DamageSource source, float amount, ItemStack armor) {
         if (entity.getRandom().nextInt(10) != 0) return amount;
         if (entity.level() instanceof ServerLevel level) {
-            if (entity.getRandom().nextInt(10) == 0) entity.spawnAtLocation(level, Items.DANDELION);
+            if (entity.getRandom().nextInt(10) == 0)
+                entity.spawnAtLocation(level, new ItemStack(Items.DANDELION), 1.0F);
             entity.spawnAtLocation(
                     level,
-                    new ItemStack(RED_FLOWERS[entity.getRandom().nextInt(RED_FLOWERS.length)]));
+                    new ItemStack(FLOWERS[entity.getRandom().nextInt(FLOWERS.length)]),
+                    1.0F);
         }
         return 0F;
     }

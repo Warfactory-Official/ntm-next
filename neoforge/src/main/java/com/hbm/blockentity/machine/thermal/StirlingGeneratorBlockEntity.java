@@ -276,6 +276,12 @@ public class StirlingGeneratorBlockEntity extends MachineBlockEntity
         heatBelow.refresh(level, worldPosition.below());
     }
 
+    @java.lang.Override
+    public void setRemoved() {
+        super.setRemoved();
+        heatBelow.release();
+    }
+
     public final void hbm$syncSet$StirlingGeneratorBlockEntity$powerBuffer(long next) {
         if (this.powerBuffer != next) {
             this.powerBuffer = next;

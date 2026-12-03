@@ -105,6 +105,31 @@ public final class RadioReceiverBlockEntity extends BlockEntity
                                 case SNARE -> SoundEvents.NOTE_BLOCK_SNARE.value();
                                 case CLICKS -> SoundEvents.NOTE_BLOCK_HAT.value();
                                 case BASSGUITAR -> SoundEvents.NOTE_BLOCK_BASS.value();
+                                case BELL -> SoundEvents.NOTE_BLOCK_BELL.value();
+                                case CHIME -> SoundEvents.NOTE_BLOCK_CHIME.value();
+                                case FLUTE -> SoundEvents.NOTE_BLOCK_FLUTE.value();
+                                case GUITAR -> SoundEvents.NOTE_BLOCK_GUITAR.value();
+                                case PLING -> SoundEvents.NOTE_BLOCK_PLING.value();
+                                case XYLO -> SoundEvents.NOTE_BLOCK_XYLOPHONE.value();
+                                case IRONXYLO -> SoundEvents.NOTE_BLOCK_IRON_XYLOPHONE.value();
+                                case COWBELL -> SoundEvents.NOTE_BLOCK_COW_BELL.value();
+                                case DIDGERIDOO -> SoundEvents.NOTE_BLOCK_DIDGERIDOO.value();
+                                case BIT -> SoundEvents.NOTE_BLOCK_BIT.value();
+                                case BANJO -> SoundEvents.NOTE_BLOCK_BANJO.value();
+                                case ZOMBIE -> SoundEvents.NOTE_BLOCK_IMITATE_ZOMBIE.value();
+                                case SKELETON -> SoundEvents.NOTE_BLOCK_IMITATE_SKELETON.value();
+                                case DRAGON -> SoundEvents.NOTE_BLOCK_IMITATE_ENDER_DRAGON.value();
+                                case CREEPER -> SoundEvents.NOTE_BLOCK_IMITATE_CREEPER.value();
+                                case WITHER ->
+                                        SoundEvents.NOTE_BLOCK_IMITATE_WITHER_SKELETON.value();
+                                case PIGLIN -> SoundEvents.NOTE_BLOCK_IMITATE_PIGLIN.value();
+                                case TRUMPET -> SoundEvents.NOTE_BLOCK_TRUMPET.value();
+                                case TRUMPET_EXPOSED ->
+                                        SoundEvents.NOTE_BLOCK_TRUMPET_EXPOSED.value();
+                                case TRUMPET_WEATHERED ->
+                                        SoundEvents.NOTE_BLOCK_TRUMPET_WEATHERED.value();
+                                case TRUMPET_OXIDIZED ->
+                                        SoundEvents.NOTE_BLOCK_TRUMPET_OXIDIZED.value();
                             };
                     float pitch =
                             NoteBlock.getPitchFromNote(
@@ -378,6 +403,7 @@ public final class RadioReceiverBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -606,5 +632,11 @@ public final class RadioReceiverBlockEntity extends BlockEntity
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

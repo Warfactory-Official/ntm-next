@@ -37,8 +37,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public final class BlockMenus {
     public static boolean withinTwelveBlocks(BlockEntity blockEntity, Player player) {
         var position = blockEntity.getBlockPos();
-        if (blockEntity.getLevel().getBlockEntity(position) != blockEntity) return false;
-
         double deltaX = player.getX() - position.getX() - 0.5;
         double deltaY = player.getY() - position.getY() - 0.5;
         double deltaZ = player.getZ() - position.getZ() - 0.5;

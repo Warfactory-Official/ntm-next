@@ -41,6 +41,7 @@ import com.hbm.util.GameTime;
 import com.hbm.util.RegistryUtil;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -173,11 +174,12 @@ public final class NTMSkybox {
         float lodeSize = 0.5F + player.level().getRandom().nextFloat() * 0.25F;
         PoseStack pose = new PoseStack();
 
+        GpuBufferSlice lode = null;
         if (mode == Mode.CHAINLOADER && renderLodeStar) {
             pose.pushPose();
             pose.mulPose((Quaternionfc) Axis.XP.rotationDegrees(-75.0F));
             pose.mulPose((Quaternionfc) Axis.YP.rotationDegrees(10.0F));
-            draw(LODE_STAR, pose, lodeSize, 100.0F, 1.0F, 1.0F);
+            lode = transform(pose, lodeSize, 100.0F, 1.0F, 1.0F);
             pose.popPose();
         }
 
@@ -187,13 +189,13 @@ public final class NTMSkybox {
         pose.mulPose((Quaternionfc) Axis.XP.rotation(sunAngle));
         pose.mulPose((Quaternionfc) Axis.XP.rotationDegrees(140.0F));
         pose.mulPose((Quaternionfc) Axis.ZP.rotationDegrees(-40.0F));
-        draw(
-                DIGAMMA_STAR,
-                pose,
-                1.0F + digamma * 0.25F,
-                100.0F - digamma * 2.5F,
-                brightness,
-                starAlpha);
+        var star =
+                transform(
+                        pose,
+                        1.0F + digamma * 0.25F,
+                        100.0F - digamma * 2.5F,
+                        brightness,
+                        starAlpha);
         pose.popPose();
 
         long now = GameTime.now();
@@ -201,17 +203,39 @@ public final class NTMSkybox {
         pose.mulPose((Quaternionfc) Axis.XP.rotationDegrees(-40.0F));
         pose.mulPose((Quaternionfc) Axis.YP.rotationDegrees(now % 360_000L / 1000.0F));
         pose.mulPose((Quaternionfc) Axis.XP.rotationDegrees(now % 36_000L / 100.0F));
-        draw(BOBMAZON_SAT, pose, 0.5F, 100.0F, brightness, satAlpha);
+        var satellite = transform(pose, 0.5F, 100.0F, brightness, satAlpha);
         pose.popPose();
+
+        RenderTarget target = mc.gameRenderer.mainRenderTarget();
+        var textures = mc.getTextureManager();
+        var lodeTexture = lode == null ? null : textures.getTexture(LODE_STAR);
+        var starTexture = textures.getTexture(DIGAMMA_STAR);
+        var satelliteTexture = textures.getTexture(BOBMAZON_SAT);
+        var indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+        var vertices = quad();
+        var indexBuffer = indices.getBuffer(6);
+
+        try (RenderPass pass =
+                RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .createRenderPass(
+                                () -> "NTM sky sprites",
+                                target.getColorTextureView(),
+                                Optional.empty(),
+                                target.getDepthTextureView(),
+                                OptionalDouble.empty())) {
+            pass.setPipeline(RenderPipelines.CELESTIAL);
+            RenderSystem.bindDefaultUniforms(pass);
+            pass.setVertexBuffer(0, vertices.slice());
+            pass.setIndexBuffer(indexBuffer, indices.type());
+            if (lode != null) draw(pass, lodeTexture, lode);
+            draw(pass, starTexture, star);
+            draw(pass, satelliteTexture, satellite);
+        }
     }
 
-    private static void draw(
-            Identifier texture,
-            PoseStack pose,
-            float size,
-            float distance,
-            float brightness,
-            float alpha) {
+    private static GpuBufferSlice transform(
+            PoseStack pose, float size, float distance, float brightness, float alpha) {
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
         modelView.mul(pose.last().pose());
@@ -222,31 +246,14 @@ public final class NTMSkybox {
                         .writeTransform(
                                 new Matrix4f(modelView),
                                 new Vector4f(brightness, brightness, brightness, alpha));
-        RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        AbstractTexture sprite = Minecraft.getInstance().getTextureManager().getTexture(texture);
-        RenderSystem.AutoStorageIndexBuffer indices =
-                RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-        var vertices = quad();
-        var indexBuffer = indices.getBuffer(6);
-
-        try (RenderPass pass =
-                RenderSystem.getDevice()
-                        .createCommandEncoder()
-                        .createRenderPass(
-                                () -> "NTM sky sprite",
-                                target.getColorTextureView(),
-                                Optional.empty(),
-                                target.getDepthTextureView(),
-                                OptionalDouble.empty())) {
-            pass.setPipeline(RenderPipelines.CELESTIAL);
-            RenderSystem.bindDefaultUniforms(pass);
-            pass.setUniform("DynamicTransforms", transforms);
-            pass.bindTexture("Sampler0", sprite.getTextureView(), sprite.getSampler());
-            pass.setVertexBuffer(0, vertices.slice());
-            pass.setIndexBuffer(indexBuffer, indices.type());
-            pass.drawIndexed(6, 1, 0, 0, 0);
-        }
         modelView.popMatrix();
+        return transforms;
+    }
+
+    private static void draw(RenderPass pass, AbstractTexture sprite, GpuBufferSlice transforms) {
+        pass.setUniform("DynamicTransforms", transforms);
+        pass.bindTexture("Sampler0", sprite.getTextureView(), sprite.getSampler());
+        pass.drawIndexed(6, 1, 0, 0, 0);
     }
 
     private static GpuBuffer quad() {

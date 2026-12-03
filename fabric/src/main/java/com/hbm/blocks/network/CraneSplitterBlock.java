@@ -37,7 +37,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -52,7 +51,7 @@ public class CraneSplitterBlock extends MultiblockCoreBlock
     public static final MapCodec<CraneSplitterBlock> CODEC = simpleCodec(CraneSplitterBlock::new);
 
     @Override
-    protected MapCodec<? extends Block> codec() {
+    protected MapCodec<? extends CraneSplitterBlock> codec() {
         return CODEC;
     }
 

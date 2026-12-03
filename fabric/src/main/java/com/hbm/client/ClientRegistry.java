@@ -99,7 +99,6 @@ import com.hbm.particle.CoolingTowerParticleOptions;
 import com.hbm.particle.FlameParticleOptions;
 import com.hbm.particle.SplashParticleOptions;
 import com.hbm.registration.RegistryHandle;
-import com.hbm.render.item.weapon.sedna.WeaponItemRenderer;
 import com.hbm.render.util.ScreenOverlayRenderer;
 import com.hbm.sound.AudioSystem;
 import com.hbm.sound.ModSounds;
@@ -245,7 +244,6 @@ public final class ClientRegistry {
         FusionMHDTBlockEntity.CLIENT_SOUND = FusionSound::tick;
         FusionPlasmaForgeBlockEntity.PLAY_STRIKER =
                 be -> {
-                    if (be.isMuffled()) return;
                     BlockPos pos = be.getBlockPos();
                     Minecraft.getInstance()
                             .getSoundManager()
@@ -302,7 +300,6 @@ public final class ClientRegistry {
         RebarPlacerPreview.clientTick();
         DroneLinkerReadout.clientTick();
         HeldItemAnimations.removeExpired();
-        WeaponItemRenderer.expireFlashes();
         GunBaseNTItem.clientHeldTick();
         GrenadeUniversalItem.clientHeldTick();
         BoltgunItem.clientHeldTick();

@@ -41,6 +41,8 @@ import com.hbm.api.fluidmk2.FluidFlushSender;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
@@ -99,7 +101,8 @@ public class WatzBlockEntity extends MachineBlockEntity
                 RadioValueProvider,
                 FluidSettingsHandler,
                 FluidFlushSender,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final int SLOT_COUNT = 24;
     public static final int TANK_CAPACITY = 64_000;
@@ -589,6 +592,11 @@ public class WatzBlockEntity extends MachineBlockEntity
         if ((VAL + "coolant_hot").equals(name)) return "" + this.tanks[1].getFill();
         if ((VAL + "coolant_cold").equals(name)) return "" + this.tanks[0].getFill();
         return null;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.heat(Readout.heatUnits(heat)));
     }
 
     @Override

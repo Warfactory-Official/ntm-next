@@ -37,6 +37,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.network.BaseConveyorBlock;
 import com.hbm.blocks.network.ConveyorBend;
 import com.hbm.blocks.network.ConveyorBendableBlock;
+import com.hbm.blocks.network.ConveyorNeighbors;
 import com.hbm.client.ModifierKeys;
 import com.hbm.interfaces.ItemLookOverlayProvider;
 import com.hbm.interfaces.LookOverlay;
@@ -210,12 +211,14 @@ public class ConveyorWandItem extends Item implements ItemLookOverlayProvider {
             else if (side == Direction.DOWN) onBlock = ModBlocks.CONVEYOR_CHUTE.get();
 
             if (onBlock != ModBlocks.CONVEYOR.get()) {
-                level.setBlock(
-                        pos,
+                var converted =
                         onBlock.defaultBlockState()
                                 .setValue(
                                         BaseConveyorBlock.FACING,
-                                        onState.getValue(BaseConveyorBlock.FACING)),
+                                        onState.getValue(BaseConveyorBlock.FACING));
+                level.setBlock(
+                        pos,
+                        ConveyorNeighbors.columnState(level, pos, converted),
                         Block.UPDATE_ALL);
             }
         }
@@ -233,7 +236,8 @@ public class ConveyorWandItem extends Item implements ItemLookOverlayProvider {
         BlockState placed =
                 toPlace.defaultBlockState()
                         .setValue(BaseConveyorBlock.FACING, player.getDirection());
-        level.setBlock(target, placed, Block.UPDATE_ALL);
+        level.setBlock(
+                target, ConveyorNeighbors.columnState(level, target, placed), Block.UPDATE_ALL);
         placeSound(level, target, placed);
         stack.consume(1, player);
     }

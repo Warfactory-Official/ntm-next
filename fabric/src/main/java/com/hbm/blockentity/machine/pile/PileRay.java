@@ -27,6 +27,7 @@ import com.hbm.handler.neutron.PileNeutronReceiver;
 import com.hbm.util.ContaminationUtil.ContaminationType;
 import com.hbm.util.ContaminationUtil.HazardType;
 import com.hbm.util.ContaminationUtil;
+import com.hbm.util.Frame;
 import com.hbm.util.RegistryUtil;
 import com.hbm.world.gen.LegacyWorldgenRotation;
 import java.util.ArrayList;
@@ -57,7 +58,7 @@ public record PileRay(PileBaseBlockEntity source, double dx, double dy, double d
             EntityTypeTest.forClass(LivingEntity.class);
 
     private static final BlockPos.MutableBlockPos CELL = new BlockPos.MutableBlockPos();
-    private static final List<LivingEntity> NEARBY = new ArrayList<>();
+    @Frame private static final List<LivingEntity> NEARBY = new ArrayList<>();
 
     public static PileRay turned(
             PileBaseBlockEntity source, float roll, float yaw, float pitch, int flux) {

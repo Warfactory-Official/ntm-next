@@ -34,6 +34,8 @@
 package com.hbm.client.gui;
 
 import com.hbm.blockentity.machine.rbmk.RBMKTerminalBlockEntity;
+import com.hbm.capability.Binding;
+import com.hbm.capability.ForeignBridges;
 import com.hbm.inventory.container.ScreenMenu;
 import com.hbm.packet.PacketWire;
 import com.hbm.packet.layout.RBMKTerminalCommandLayout;
@@ -45,8 +47,10 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
-public final class RBMKTerminalScreen extends MenuScreen<ScreenMenu<RBMKTerminalBlockEntity>> {
+public final class RBMKTerminalScreen extends MenuScreen<ScreenMenu<RBMKTerminalBlockEntity>>
+        implements Binding {
 
     private static final int MAX_LINE = 50;
     private static final String[] LEGEND = {
@@ -60,6 +64,7 @@ public final class RBMKTerminalScreen extends MenuScreen<ScreenMenu<RBMKTerminal
 
     private final RBMKTerminalBlockEntity terminal;
     private EditBox line;
+    private boolean severed;
 
     public RBMKTerminalScreen(
             ScreenMenu<RBMKTerminalBlockEntity> menu, Inventory inventory, Component title) {
@@ -103,8 +108,27 @@ public final class RBMKTerminalScreen extends MenuScreen<ScreenMenu<RBMKTerminal
 
     @Override
     public void tick() {
-        if (terminal.isRemoved()) onClose();
+        if (severed) onClose();
     }
+
+    @Override
+    public void added() {
+        ForeignBridges.of(terminal).bind(this);
+    }
+
+    @Override
+    public void removed() {
+        ForeignBridges.of(terminal).unbind(this);
+        super.removed();
+    }
+
+    @Override
+    public void sever() {
+        severed = true;
+    }
+
+    @Override
+    public void rearm(BlockEntity be) {}
 
     @Override
     public boolean keyPressed(KeyEvent event) {

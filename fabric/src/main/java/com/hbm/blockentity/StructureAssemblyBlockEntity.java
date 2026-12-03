@@ -25,7 +25,6 @@ import com.hbm.blocks.multiblock.MultiblockMaskTable;
 import com.hbm.platform.ServerEvents;
 import com.hbm.util.PositionWatchers;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
@@ -42,10 +41,10 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 public abstract class StructureAssemblyBlockEntity extends BlockEntity {
-    private static final PositionWatchers<StructureAssemblyBlockEntity> WATCHERS =
-            new PositionWatchers<>();
-    private static final List<StructureAssemblyBlockEntity> PENDING = new ArrayList<>();
+    private static final PositionWatchers.Kind<StructureAssemblyBlockEntity> WATCHERS =
+            PositionWatchers.kind();
     private static final long[] NO_CHUNKS = {};
+    private static final boolean[] UNREADABLE = {false};
 
     private AssemblyPattern pattern;
     private Direction facing;
@@ -63,14 +62,8 @@ public abstract class StructureAssemblyBlockEntity extends BlockEntity {
     }
 
     public static void init() {
-        final Consumer<MinecraftServer> callback = _ -> processPending();
+        final Consumer<MinecraftServer> callback = StructureAssemblyBlockEntity::processPending;
         ServerEvents.TICK_POST.add(callback);
-        final Consumer<MinecraftServer> callback2 =
-                _ -> {
-                    WATCHERS.clear();
-                    PENDING.clear();
-                };
-        ServerEvents.STOPPING.add(callback2);
     }
 
     public abstract AssemblyPattern getPattern();
@@ -159,7 +152,9 @@ public abstract class StructureAssemblyBlockEntity extends BlockEntity {
     private void queue() {
         if (queued) return;
         queued = true;
-        PENDING.add(this);
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) level)))
+                .hbm$assemblyPending()
+                .add(this);
     }
 
     private void changed(BlockPos pos, BlockState state) {
@@ -217,20 +212,24 @@ public abstract class StructureAssemblyBlockEntity extends BlockEntity {
         for (var seed : WATCHERS.at(level, chunk)) seed.refreshChunk(chunk, readable);
     }
 
-    public static void processPending() {
-        for (int i = 0; i < PENDING.size(); i++) {
-            var seed = PENDING.get(i);
-            if (!seed.isRemoved()) {
-                if (seed.reset) seed.initializeAssembly();
-                int variant = seed.completedVariant();
-                if (variant >= 0) {
-                    seed.detach((ServerLevel) seed.level);
-                    seed.assemble(variant);
-                }
+    private static void processPending(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) processPending(level);
+    }
+
+    public static void processPending(ServerLevel level) {
+        List<StructureAssemblyBlockEntity> pending =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$assemblyPending();
+        for (int i = 0; i < pending.size(); i++) {
+            var seed = pending.get(i);
+            if (seed.reset) seed.initializeAssembly();
+            int variant = seed.completedVariant();
+            if (variant >= 0) {
+                seed.detach(level);
+                seed.assemble(variant);
             }
             seed.queued = false;
         }
-        PENDING.clear();
+        pending.clear();
     }
 
     private void detach(ServerLevel server) {
@@ -242,5 +241,8 @@ public abstract class StructureAssemblyBlockEntity extends BlockEntity {
     public void setRemoved() {
         super.setRemoved();
         if (level instanceof ServerLevel server) detach(server);
+        reset = false;
+        readable = UNREADABLE;
+        ownerChunk = 0;
     }
 }

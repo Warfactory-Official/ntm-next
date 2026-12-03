@@ -133,11 +133,15 @@ public final class SectionGeometry {
             List<BlockStateModelPart> parts,
             BlockState state,
             @Nullable List<TextureAtlasSprite> sprites) {
-        var vertices = new FloatArrayList();
-        var normals = new FloatArrayList();
-        var layers = new ByteArrayList();
-        var surface = new ByteArrayList();
         boolean[] ownBlock = {true};
+        float[] data;
+        float[] normals;
+        byte[] layers;
+        byte[] surface;
+        var vertexList = new FloatArrayList();
+        var normalList = new FloatArrayList();
+        var layerList = new ByteArrayList();
+        var surfaceList = new ByteArrayList();
         var finder = blockSprites;
         var emitter =
                 Renderer.get()
@@ -147,23 +151,26 @@ public final class SectionGeometry {
                                             QuadLighting.isOwnBlock(quad.tag())
                                                     && quad.tintIndex() == -1
                                                     && quad.cullFace() == null;
-                                    surface.add(
+                                    surfaceList.add(
                                             QuadLighting.isOwnBlock(quad.tag())
                                                     ? importedEmission(quad)
                                                     : -1);
-                                    appendNormals(normals, quad);
+                                    appendNormals(normalList, quad);
                                     for (int v = 0; v < 4; v++) {
-                                        vertices.add(quad.x(v));
-                                        vertices.add(quad.y(v));
-                                        vertices.add(quad.z(v));
-                                        vertices.add(quad.u(v));
-                                        vertices.add(quad.v(v));
+                                        vertexList.add(quad.x(v));
+                                        vertexList.add(quad.y(v));
+                                        vertexList.add(quad.z(v));
+                                        vertexList.add(quad.u(v));
+                                        vertexList.add(quad.v(v));
                                     }
-                                    layers.add((byte) quad.chunkLayer().ordinal());
+                                    layerList.add((byte) quad.chunkLayer().ordinal());
                                     if (sprites != null) sprites.add(finder.find(quad));
                                 });
         for (var part : parts) part.emitQuads(emitter, face -> false);
-        float[] data = vertices.toFloatArray();
+        data = vertexList.toFloatArray();
+        normals = normalList.toFloatArray();
+        layers = layerList.toByteArray();
+        surface = surfaceList.toByteArray();
         boolean contained = true;
         for (int i = 0; i < data.length; i += 5) {
             for (int axis = 0; axis < 3; axis++) {
@@ -173,13 +180,7 @@ public final class SectionGeometry {
                 contained &= value >= 0 && value <= 1;
             }
         }
-        return new Mesh(
-                data,
-                normals.toFloatArray(),
-                layers.toByteArray(),
-                surface.toByteArray(),
-                contained,
-                ownBlock[0]);
+        return new Mesh(data, normals, layers, surface, contained, ownBlock[0]);
     }
 
     public record Mesh(

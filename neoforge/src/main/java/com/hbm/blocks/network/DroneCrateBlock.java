@@ -47,13 +47,13 @@ public class DroneCrateBlock extends Block
         implements TickingEntityBlock, CapabilityBlock, LookOverlayProvider {
     public static final MapCodec<DroneCrateBlock> CODEC = simpleCodec(DroneCrateBlock::new);
 
-    public DroneCrateBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends DroneCrateBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public DroneCrateBlock(Properties props) {
+        super(props);
     }
 
     @Override

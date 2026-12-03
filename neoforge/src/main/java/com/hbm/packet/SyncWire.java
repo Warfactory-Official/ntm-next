@@ -21,10 +21,9 @@ package com.hbm.packet;
 
 import com.hbm.blockentity.Synced;
 import com.hbm.platform.Platform;
+import com.hbm.platform.ServerEvents;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import java.util.IdentityHashMap;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -63,7 +62,11 @@ public final class SyncWire {
     public static void beforeTick() {
         if (!recipesChanged) return;
         recipesChanged = false;
-        for (Synced source : ACTIVE.keySet()) source.syncChanged(3);
+        for (ServerLevel level : ServerEvents.getCurrentServer().getAllLevels()) {
+            for (Synced source :
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$syncSources())
+                source.syncChanged(3);
+        }
     }
 
     public static long nextRevision() {
@@ -71,7 +74,6 @@ public final class SyncWire {
         return revision;
     }
 
-    private static final Map<Synced, Boolean> ACTIVE = new IdentityHashMap<>();
     private static final ClassValue<Integer> INITIAL_LAYOUT =
             new ClassValue<>() {
                 @Override
@@ -100,27 +102,22 @@ public final class SyncWire {
     }
 
     public static void retain(Synced source) {
-        ACTIVE.put(source, Boolean.TRUE);
+        if (((BlockEntity) source).getLevel() instanceof ServerLevel level)
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$syncSources()
+                    .add(source);
     }
 
     public static void release(Synced source) {
-        ACTIVE.remove(source);
-    }
-
-    public static void clear() {
-        recipesChanged = false;
-        var iterator = ACTIVE.keySet().iterator();
-        while (iterator.hasNext()) {
-            Synced source = iterator.next();
-            iterator.remove();
-            source.releaseSync();
-        }
+        if (((BlockEntity) source).getLevel() instanceof ServerLevel level)
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$syncSources()
+                    .remove(source);
     }
 
     public static void resendToTracking(BlockEntity entity) {
-        if (entity.isRemoved()
-                || !(entity instanceof Synced synced)
-                || !(entity.getLevel() instanceof ServerLevel level)) return;
+        if (!(entity instanceof Synced synced) || !(entity.getLevel() instanceof ServerLevel level))
+            return;
         BlockPos pos = entity.getBlockPos();
         var players = ChunkTrackerIndex.players(level, pos.getX() >> 4, pos.getZ() >> 4);
         for (int i = 0; i < players.size(); i++) synced.syncTo(players.get(i));

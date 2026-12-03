@@ -20,6 +20,7 @@
 package com.hbm.client.render.flywheel;
 
 import com.hbm.blockentity.door.BlastDoorBlockEntity;
+import com.hbm.blocks.generic.GenericDoorBlock;
 import com.hbm.blocks.machine.BlastDoorBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.main.ResourceManager;
@@ -27,7 +28,9 @@ import com.hbm.render.loader.HFRWavefrontObject;
 import dev.engine_room.flywheel.api.instance.Instance;
 import dev.engine_room.flywheel.api.material.CardinalLightingMode;
 import dev.engine_room.flywheel.api.material.Material;
+import dev.engine_room.flywheel.api.visual.FarVisualState;
 import dev.engine_room.flywheel.api.visual.ShaderLightVisual;
+import dev.engine_room.flywheel.api.visualization.FarVisualModel;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.lib.instance.InstanceTypes;
 import dev.engine_room.flywheel.lib.instance.TransformedInstance;
@@ -37,11 +40,14 @@ import dev.engine_room.flywheel.lib.material.Materials;
 import dev.engine_room.flywheel.lib.material.SimpleMaterial;
 import dev.engine_room.flywheel.lib.visual.AbstractBoundedBlockEntityVisual;
 import dev.engine_room.flywheel.lib.visual.CulledDynamicVisual;
+import java.util.ArrayList;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 public final class BlastDoorVisual extends AbstractBoundedBlockEntityVisual<BlastDoorBlockEntity>
         implements ShaderLightVisual, CulledDynamicVisual {
@@ -75,6 +81,12 @@ public final class BlastDoorVisual extends AbstractBoundedBlockEntityVisual<Blas
             MeshPart.obj(tooth.groups[0], tooth.smoothing(), MATERIAL);
     private static final MeshPart SLIDER_PART =
             MeshPart.obj(slider.groups[0], slider.smoothing(), SLIDER_MATERIAL);
+    private static final MeshPart FAR_TOOTH =
+            TOOTH_PART.withMaterial(
+                    SimpleMaterial.builderOf(MATERIAL).light(LightShaders.FLAT).build());
+    private static final MeshPart FAR_SLIDER =
+            SLIDER_PART.withMaterial(
+                    SimpleMaterial.builderOf(SLIDER_MATERIAL).light(LightShaders.FLAT).build());
     private static final MeshPart[] MOVING_PARTS = {
         TOOTH_PART, SLIDER_PART, SLIDER_PART, SLIDER_PART, SLIDER_PART
     };
@@ -90,9 +102,7 @@ public final class BlastDoorVisual extends AbstractBoundedBlockEntityVisual<Blas
     public BlastDoorVisual(
             VisualizationContext context, BlastDoorBlockEntity blockEntity, float partialTick) {
         super(context, blockEntity, partialTick);
-        Matrix4f bodyBase = new Matrix4f().translation(.5F, 0F, .5F).rotateY(180F * Mth.DEG_TO_RAD);
-        if (blockEntity.getBlockState().getValue(MultiblockCoreBlock.FACING).getAxis()
-                == Direction.Axis.Z) bodyBase.rotateY(90F * Mth.DEG_TO_RAD);
+        var bodyBase = basePose(blockEntity.getBlockState());
         basePose.set(bodyBase);
         Matrix4f blockLocal = new Matrix4f(bodyBase).translate(0F, 3F, 0F);
         bodyBounds =
@@ -117,11 +127,35 @@ public final class BlastDoorVisual extends AbstractBoundedBlockEntityVisual<Blas
     public void updateMovingParts(float partialTick) {
         float ramp = ramp(partialTick);
         if (ramp == lastRamp) return;
-        local[0].set(basePose).translate(0F, 5F - ramp, 0F);
-        for (int i = 0; i < SLIDERS; i++) local[i + 1].set(local[0]).translate(0F, i, 0F);
+        poseParts(basePose, ramp, local);
         write(0, local[0], true);
         for (int i = 0; i < SLIDERS; i++) write(i + 1, local[i + 1], ramp > i + 1);
         lastRamp = ramp;
+    }
+
+    private static Matrix4f basePose(BlockState state) {
+        var pose = new Matrix4f().translation(.5F, 0F, .5F).rotateY(180F * Mth.DEG_TO_RAD);
+        if (state.getValue(MultiblockCoreBlock.FACING).getAxis() == Direction.Axis.Z)
+            pose.rotateY(90F * Mth.DEG_TO_RAD);
+        return pose;
+    }
+
+    private static void poseParts(Matrix4fc base, float ramp, Matrix4f[] parts) {
+        parts[0].set(base).translate(0F, EXTEND - ramp, 0F);
+        for (int i = 0; i < SLIDERS; i++) parts[i + 1].set(parts[0]).translate(0F, i, 0F);
+    }
+
+    static FarVisualModel farModel(BlockState state) {
+        float ramp = state.getValue(GenericDoorBlock.OPEN) ? 0F : EXTEND;
+        var poses = new Matrix4f[MOVING_PARTS.length];
+        for (int i = 0; i < poses.length; i++) poses[i] = new Matrix4f();
+        poseParts(basePose(state), ramp, poses);
+        var parts = new ArrayList<FarVisualState.Node>(MOVING_PARTS.length);
+        parts.add(DoorFarVisuals.geometry(FAR_TOOTH.model(), poses[0]));
+        for (int i = 0; i < SLIDERS; i++) {
+            if (ramp > i + 1) parts.add(DoorFarVisuals.geometry(FAR_SLIDER.model(), poses[i + 1]));
+        }
+        return new FarVisualModel(parts);
     }
 
     private float ramp(float partialTick) {

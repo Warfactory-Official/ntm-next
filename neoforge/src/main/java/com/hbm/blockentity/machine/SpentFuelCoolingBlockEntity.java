@@ -27,7 +27,6 @@ import com.hbm.items.machine.RBMKRodItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -112,7 +111,7 @@ public class SpentFuelCoolingBlockEntity extends MachineBlockEntity implements M
 
     @Override
     public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
+        return player.isWithinBlockInteractionRange(worldPosition, 4.0);
     }
 
     @Override

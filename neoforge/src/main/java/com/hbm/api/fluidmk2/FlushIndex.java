@@ -19,12 +19,10 @@
 
 package com.hbm.api.fluidmk2;
 
-import com.hbm.platform.ServerEvents;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-import java.util.function.BiConsumer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
@@ -35,17 +33,6 @@ public final class FlushIndex {
             new Long2ObjectOpenHashMap<>();
 
     private FlushIndex() {}
-
-    public static void init() {
-        final BiConsumer<ServerLevel, LevelChunk> callback =
-                (level, chunk) -> {
-                    FlushIndex index =
-                            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
-                                    .hbm$flushIndex();
-                    if (index != null) index.evict(chunk.getPos().pack());
-                };
-        ServerEvents.CHUNK_UNLOAD.add(callback);
-    }
 
     static FlushIndex of(ServerLevel level) {
         FlushIndex index =
@@ -110,15 +97,5 @@ public final class FlushIndex {
         if (bucket == null) return;
         bucket.remove(register);
         if (bucket.isEmpty()) byChunk.remove(chunkKey);
-    }
-
-    private void evict(long chunkKey) {
-        ReferenceOpenHashSet<FlushRegister> bucket = byChunk.get(chunkKey);
-        if (bucket == null) return;
-        for (FlushRegister register : bucket.toArray(new FlushRegister[0])) {
-            if (register.machineChunk() != chunkKey) continue;
-            for (long key : register.buckets()) drop(key, register);
-            register.setBuckets(new long[0]);
-        }
     }
 }

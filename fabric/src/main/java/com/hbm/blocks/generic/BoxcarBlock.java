@@ -31,14 +31,14 @@ import org.jspecify.annotations.Nullable;
 public class BoxcarBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<BoxcarBlock> CODEC = simpleCodec(BoxcarBlock::new);
 
+    @Override
+    protected MapCodec<? extends BoxcarBlock> codec() {
+        return CODEC;
+    }
+
     public BoxcarBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

@@ -31,14 +31,14 @@ import org.jspecify.annotations.Nullable;
 public class SteelPolesBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<SteelPolesBlock> CODEC = simpleCodec(SteelPolesBlock::new);
 
+    @Override
+    protected MapCodec<? extends SteelPolesBlock> codec() {
+        return CODEC;
+    }
+
     public SteelPolesBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

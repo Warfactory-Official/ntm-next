@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.network;
 
 import com.hbm.blockentity.network.RadioTorchBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import java.util.Map;
 
@@ -45,22 +46,22 @@ public final class RadioSignalTorchPeripheral extends SnapshotPeripheral<RadioTo
     }
 
     @LuaFunction
-    public Object[] getChannel() {
-        return new Object[] {refAt(CHANNEL)};
+    public Object[] getChannel() throws LuaException {
+        return new Object[] {published().refAt(CHANNEL)};
     }
 
     @LuaFunction
-    public Object[] getPolling() {
-        return new Object[] {booleanAt(POLLING)};
+    public Object[] getPolling() throws LuaException {
+        return new Object[] {published().booleanAt(POLLING)};
     }
 
     @LuaFunction
-    public Object[] getCustomMap() {
-        return new Object[] {booleanAt(CUSTOM)};
+    public Object[] getCustomMap() throws LuaException {
+        return new Object[] {published().booleanAt(CUSTOM)};
     }
 
     @LuaFunction
-    public Object[] getCustomMapValues() {
+    public Object[] getCustomMapValues() throws LuaException {
         return read(
                 s -> {
                     var mapping = new String[STRENGTHS];
@@ -70,25 +71,25 @@ public final class RadioSignalTorchPeripheral extends SnapshotPeripheral<RadioTo
     }
 
     @LuaFunction(mainThread = true)
-    public void setChannel(String channel) {
+    public void setChannel(String channel) throws LuaException {
         var machine = machine();
         if (!channel.equals(machine.channel)) machine.setMappedChannel(channel);
     }
 
     @LuaFunction(mainThread = true)
-    public void setPolling(boolean polling) {
+    public void setPolling(boolean polling) throws LuaException {
         var machine = machine();
         if (machine.polling != polling) machine.setPolling(polling);
     }
 
     @LuaFunction(mainThread = true)
-    public void setCustomMap(boolean custom) {
+    public void setCustomMap(boolean custom) throws LuaException {
         var machine = machine();
         if (machine.customMap != custom) machine.setCustomMap(custom);
     }
 
     @LuaFunction(mainThread = true)
-    public void setCustomMapValues(Map<?, ?> values) {
+    public void setCustomMapValues(Map<?, ?> values) throws LuaException {
         var machine = machine();
         var changed = false;
         for (var entry : values.entrySet()) {

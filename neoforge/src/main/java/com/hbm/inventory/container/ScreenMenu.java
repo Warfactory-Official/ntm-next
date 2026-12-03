@@ -36,10 +36,8 @@ public final class ScreenMenu<BE extends BlockEntity & ScreenMenu.Host>
     }
 
     @Override
-    public boolean stillValid(Player player) {
-        BE host = blockEntity();
-        return host.getLevel().getBlockEntity(host.getBlockPos()) == host
-                && host.stillValid(player);
+    protected boolean usableBy(Player player) {
+        return blockEntity().stillValid(player);
     }
 
     @Override

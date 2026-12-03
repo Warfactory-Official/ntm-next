@@ -5,7 +5,7 @@
       "ingredient": "minecraft:tropical_fish"
     }
   ],
-  "order": 6912,
+  "order": 7168,
   "output_fluids": [
     {
       "type": "hbm:fishoil",

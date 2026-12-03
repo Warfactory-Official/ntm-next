@@ -21,17 +21,21 @@ package com.hbm.integration.top;
 
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.integration.ProbeReadouts;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
+import com.hbm.uninos.graph.Distribution;
 import com.hbm.util.RegistryUtil;
 import java.util.function.Function;
 import mcjty.theoneprobe.Tools;
 import mcjty.theoneprobe.api.Color;
 import mcjty.theoneprobe.api.CompoundText;
+import mcjty.theoneprobe.api.ElementAlignment;
 import mcjty.theoneprobe.api.IProbeConfig;
 import mcjty.theoneprobe.api.IProbeHitData;
 import mcjty.theoneprobe.api.IProbeInfo;
 import mcjty.theoneprobe.api.IProbeInfoProvider;
+import mcjty.theoneprobe.api.IProgressStyle;
 import mcjty.theoneprobe.api.ITheOneProbe;
 import mcjty.theoneprobe.api.NumberFormat;
 import mcjty.theoneprobe.api.ProbeMode;
@@ -107,24 +111,23 @@ public final class NTMTopPlugin
                         tank.getMaxFill());
             }
         }
+        for (Component line : ProbeReadouts.of(owner)) info.mcText(line);
     }
 
     private static void energy(IProbeInfo info, int rfMode, long power, long maxPower) {
+        Component label = ElementProgress.format(power, Config.rfFormat.get(), HE);
         if (rfMode == 1) {
-            info.progress(
-                    power,
-                    maxPower,
+            IProgressStyle style =
                     info.defaultProgressStyle()
-                            .suffix(HE)
+                            .suffix(label)
                             .filledColor(Config.rfbarFilledColor)
                             .alternateFilledColor(Config.rfbarAlternateFilledColor)
                             .borderColor(Config.rfbarBorderColor)
-                            .numberFormat(Config.rfFormat.get()));
+                            .numberFormat(NumberFormat.NONE);
+            int inner = style.getWidth() - 2;
+            info.progress(Distribution.weightedShare(inner, power, maxPower, inner), inner, style);
         } else {
-            info.text(
-                    CompoundText.create()
-                            .style(TextStyleClass.PROGRESS)
-                            .text(ElementProgress.format(power, Config.rfFormat.get(), HE)));
+            info.text(CompoundText.create().style(TextStyleClass.PROGRESS).text(label));
         }
     }
 
@@ -140,14 +143,18 @@ public final class NTMTopPlugin
                             .append(ElementProgress.format(contents, Config.tankFormat.get(), MB))
                             .append("/")
                             .append(ElementProgress.format(capacity, Config.tankFormat.get(), MB));
-            info.tankSimple(
-                    capacity,
-                    stack,
-                    info.defaultProgressStyle()
-                            .numberFormat(NumberFormat.NONE)
-                            .borderlessColor(color, color.darker().darker())
-                            .prefix(stack.getHoverName().copy().append(": "))
-                            .suffix(text));
+            info.horizontal(
+                            info.defaultLayoutStyle()
+                                    .alignment(ElementAlignment.ALIGN_CENTER)
+                                    .spacing(4))
+                    .mcText(stack.getHoverName().copy().append(":"))
+                    .tankSimple(
+                            capacity,
+                            stack,
+                            info.defaultProgressStyle()
+                                    .numberFormat(NumberFormat.NONE)
+                                    .borderlessColor(color, color.darker().darker())
+                                    .suffix(text));
         } else {
             info.text(
                     CompoundText.create()

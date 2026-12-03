@@ -35,6 +35,7 @@ import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.port.CapabilityPortProvider;
 import com.hbm.capability.port.FluidPort;
 import com.hbm.capability.port.ItemPort;
+import com.hbm.inventory.SlotCapacity;
 import com.hbm.inventory.container.ChemicalFactoryMenu;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
@@ -78,7 +79,8 @@ public class ChemicalFactoryBlockEntity extends MachineBlockEntity
                 AudioLoop,
                 SyncUnitSchema,
                 RadioValueProvider,
-                CapabilityPortProvider {
+                CapabilityPortProvider,
+                SlotCapacity {
 
     public static final int MODULES = 4;
     public static final int SLOTS_PER_MODULE = 7;
@@ -196,7 +198,8 @@ public class ChemicalFactoryBlockEntity extends MachineBlockEntity
                 (slot, stack) ->
                         slot >= firstInput
                                 && slot < firstInput + 3
-                                && module[index].isItemValid(slot, stack),
+                                && module[index].canInsert(
+                                        slot, stack, speed(), level.getGameTime()),
                 (slot, _) ->
                         outputSlot(slot) || module[index].isSlotClogged(slot));
     }
@@ -222,7 +225,7 @@ public class ChemicalFactoryBlockEntity extends MachineBlockEntity
         }
         setPower(power + ItemEnergyTransfer.extract(this, SLOT_BATTERY, maxPower - power, false));
         upgradeManager.scan(this, SLOT_UPGRADE_START, SLOT_UPGRADE_END);
-        double speed = 2D * SelectedProcessorSupport.speed(upgradeManager);
+        double speed = speed();
         double consumption = 2D * SelectedProcessorSupport.power(upgradeManager);
         flush.provide((ServerLevel) level, this);
         boolean changed = false;
@@ -400,6 +403,14 @@ public class ChemicalFactoryBlockEntity extends MachineBlockEntity
     }
 
     @Override
+    public int slotCapacity(int slot, ItemStack stack) {
+        int limit = Integer.MAX_VALUE;
+        for (var recipeModule : module)
+            limit = Math.min(limit, recipeModule.insertLimit(slot, stack));
+        return limit;
+    }
+
+    @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == SLOT_BATTERY) return true;
         if (slot >= SLOT_UPGRADE_START && slot <= SLOT_UPGRADE_END)
@@ -408,7 +419,12 @@ public class ChemicalFactoryBlockEntity extends MachineBlockEntity
         int offset = (slot - BLUEPRINT_OFFSET) % SLOTS_PER_MODULE;
         if (offset == 0) return stack.getItem() instanceof BlueprintsItem;
         return offset <= 3
-                && module[(slot - BLUEPRINT_OFFSET) / SLOTS_PER_MODULE].isItemValid(slot, stack);
+                && module[(slot - BLUEPRINT_OFFSET) / SLOTS_PER_MODULE].canInsert(
+                        slot, stack, speed(), level.getGameTime());
+    }
+
+    private double speed() {
+        return 2D * SelectedProcessorSupport.speed(upgradeManager);
     }
 
     @Override

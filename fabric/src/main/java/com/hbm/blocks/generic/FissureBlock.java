@@ -38,19 +38,18 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jspecify.annotations.Nullable;
 
 public class FissureBlock extends Block implements TickingEntityBlock, CapabilityBlock {
+    public static final MapCodec<FissureBlock> CODEC = simpleCodec(FissureBlock::new);
+
+    @Override
+    protected MapCodec<? extends FissureBlock> codec() {
+        return CODEC;
+    }
 
     public static final BooleanProperty CRATER = BooleanProperty.create("crater");
-
-    public static final MapCodec<FissureBlock> CODEC = simpleCodec(FissureBlock::new);
 
     public FissureBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(CRATER, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

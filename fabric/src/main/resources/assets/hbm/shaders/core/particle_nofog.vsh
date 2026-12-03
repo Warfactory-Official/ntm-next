@@ -20,5 +20,9 @@ void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
 
     texCoord0 = UV0;
+#ifdef EMISSIVE
+    vertexColor = Color;
+#else
     vertexColor = Color * sample_lightmap(Sampler2, UV2);
+#endif
 }

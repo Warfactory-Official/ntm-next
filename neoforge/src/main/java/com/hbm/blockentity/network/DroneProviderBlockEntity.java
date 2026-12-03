@@ -71,7 +71,7 @@ public final class DroneProviderBlockEntity extends RequestNetworkBlockEntity
 
     @Override
     public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
+        return player.isWithinBlockInteractionRange(worldPosition, 4.0);
     }
 
     @Override

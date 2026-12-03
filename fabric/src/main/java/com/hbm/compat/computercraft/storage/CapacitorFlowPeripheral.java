@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.storage;
 
 import com.hbm.blockentity.machine.storage.CapacitorBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class CapacitorFlowPeripheral extends SnapshotPeripheral<CapacitorBlockEntity> {
@@ -43,27 +44,27 @@ public final class CapacitorFlowPeripheral extends SnapshotPeripheral<CapacitorB
     }
 
     @LuaFunction
-    public Object[] getEnergy() {
-        return new Object[] {longAt(STORED)};
+    public Object[] getEnergy() throws LuaException {
+        return new Object[] {published().longAt(STORED)};
     }
 
     @LuaFunction
-    public Object[] getMaxEnergy() {
-        return new Object[] {longAt(CAPACITY)};
+    public Object[] getMaxEnergy() throws LuaException {
+        return new Object[] {published().longAt(CAPACITY)};
     }
 
     @LuaFunction
-    public Object[] getEnergySent() {
-        return new Object[] {longAt(SENT)};
+    public Object[] getEnergySent() throws LuaException {
+        return new Object[] {published().longAt(SENT)};
     }
 
     @LuaFunction
-    public Object[] getEnergyReceived() {
-        return new Object[] {longAt(RECEIVED)};
+    public Object[] getEnergyReceived() throws LuaException {
+        return new Object[] {published().longAt(RECEIVED)};
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {

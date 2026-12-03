@@ -167,7 +167,7 @@ public class ItemBoxMenu extends NtmContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    protected boolean usableBy(Player player) {
         return container().stillValid(player);
     }
 

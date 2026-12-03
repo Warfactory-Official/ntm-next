@@ -23,6 +23,7 @@ import com.hbm.blockentity.machine.storage.EnergyTransferSettings;
 import com.hbm.blockentity.machine.storage.TransferMode;
 import com.hbm.compat.computercraft.LuaEnums;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -50,7 +51,7 @@ public abstract class StorageModesPeripheral<BE extends BlockEntity & EnergyTran
     }
 
     @LuaFunction
-    public final Object[] getModeInfo() {
+    public final Object[] getModeInfo() throws LuaException {
         return read(s -> new Object[] {s.intAt(MODE_LOW), s.intAt(MODE_HIGH), s.intAt(PRIORITY)});
     }
 
@@ -60,21 +61,21 @@ public abstract class StorageModesPeripheral<BE extends BlockEntity & EnergyTran
     }
 
     @LuaFunction(mainThread = true)
-    public final Object[] setModeLow(int mode) {
+    public final Object[] setModeLow(int mode) throws LuaException {
         if (!validMode(mode)) return new Object[] {INVALID};
         machine().setLowMode(TransferMode.of((short) mode));
         return new Object[0];
     }
 
     @LuaFunction(mainThread = true)
-    public final Object[] setModeHigh(int mode) {
+    public final Object[] setModeHigh(int mode) throws LuaException {
         if (!validMode(mode)) return new Object[] {INVALID};
         machine().setHighMode(TransferMode.of((short) mode));
         return new Object[0];
     }
 
     @LuaFunction(mainThread = true)
-    public final Object[] setPriority(int index) {
+    public final Object[] setPriority(int index) throws LuaException {
         var priority = LuaEnums.storagePriority(index);
         if (priority == null) return new Object[] {INVALID};
         machine().setPriority(priority);

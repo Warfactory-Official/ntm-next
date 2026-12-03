@@ -39,12 +39,12 @@ import com.hbm.potion.HbmPotion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -66,9 +66,8 @@ public class WasteMyceliumBlock extends WasteEarthBlock {
                         candidate.set(
                                 pos.getX() + offsetX, pos.getY() + offsetY, pos.getZ() + offsetZ);
                         var target = level.getBlockState(candidate);
-                        if (!target.is(Blocks.DIRT)
-                                && !target.is(Blocks.GRASS_BLOCK)
-                                && !target.is(Blocks.MYCELIUM)
+                        if (!target.is(BlockTags.DIRT)
+                                && !target.is(BlockTags.GRASS_BLOCKS)
                                 && !target.is(ModBlocks.WASTE_EARTH.get())) {
                             continue;
                         }

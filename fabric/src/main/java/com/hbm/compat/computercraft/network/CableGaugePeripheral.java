@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.network;
 
 import com.hbm.blockentity.network.CableGaugeBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class CableGaugePeripheral extends BlockEntityPeripheral<CableGaugeBlockEntity> {
@@ -30,20 +31,22 @@ public final class CableGaugePeripheral extends BlockEntityPeripheral<CableGauge
     }
 
     @LuaFunction
-    public Object[] getTransfer() {
+    public Object[] getTransfer() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (long) target.getTransferredThisTick(), (long) target.getTransferredLastInterval()
+            (long) machine.getTransferredThisTick(), (long) machine.getTransferredLastInterval()
         };
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (long) target.getTransferredThisTick(),
-            (long) target.getTransferredLastInterval(),
-            (int) target.getBlockPos().getX(),
-            (int) target.getBlockPos().getY(),
-            (int) target.getBlockPos().getZ()
+            (long) machine.getTransferredThisTick(),
+            (long) machine.getTransferredLastInterval(),
+            (int) machine.getBlockPos().getX(),
+            (int) machine.getBlockPos().getY(),
+            (int) machine.getBlockPos().getZ()
         };
     }
 }

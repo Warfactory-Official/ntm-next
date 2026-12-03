@@ -766,6 +766,7 @@ public class ThresherBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -996,6 +997,12 @@ public class ThresherBlockEntity extends BlockEntity
         hbm$syncRemove();
 
         com$hbm$blockentity$AudioLoop$setRemoved();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 
     private SoundHandle hbm$audio;

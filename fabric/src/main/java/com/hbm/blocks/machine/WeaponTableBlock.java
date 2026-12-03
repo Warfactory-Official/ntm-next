@@ -36,13 +36,13 @@ import org.jspecify.annotations.Nullable;
 public class WeaponTableBlock extends Block {
     public static final MapCodec<WeaponTableBlock> CODEC = simpleCodec(WeaponTableBlock::new);
 
-    public WeaponTableBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends WeaponTableBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public WeaponTableBlock(Properties props) {
+        super(props);
     }
 
     @Override

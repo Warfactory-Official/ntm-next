@@ -42,10 +42,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class SteelRoofBlock extends Block implements SimpleWaterloggedBlock {
+    public static final MapCodec<SteelRoofBlock> CODEC = simpleCodec(SteelRoofBlock::new);
+
+    @Override
+    protected MapCodec<? extends SteelRoofBlock> codec() {
+        return CODEC;
+    }
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-
-    public static final MapCodec<SteelRoofBlock> CODEC = simpleCodec(SteelRoofBlock::new);
 
     private static final VoxelShape SHAPE = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, 1.0D / 16.0D, 1.0D);
 
@@ -65,11 +69,6 @@ public class SteelRoofBlock extends Block implements SimpleWaterloggedBlock {
                 .setValue(
                         WATERLOGGED,
                         ctx.getLevel().getFluidState(ctx.getClickedPos()).is(Fluids.WATER));
-    }
-
-    @Override
-    protected MapCodec<SteelRoofBlock> codec() {
-        return CODEC;
     }
 
     @Override

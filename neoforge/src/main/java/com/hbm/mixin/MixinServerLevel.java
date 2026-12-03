@@ -22,26 +22,44 @@ package com.hbm.mixin;
 import com.hbm.api.environment.LevelWeather;
 import com.hbm.api.fluidmk2.FlushIndex;
 import com.hbm.blockentity.ChunkPublication;
+import com.hbm.blockentity.StructureAssemblyBlockEntity;
+import com.hbm.blockentity.Synced;
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.capability.CapabilityInvalidation;
+import com.hbm.capability.ConductorFaces;
 import com.hbm.capability.ResolvedCapCache;
+import com.hbm.compat.computercraft.SnapshotRefresh;
+import com.hbm.entity.mob.botprime.WormTypes;
 import com.hbm.explosion.FalloutJournal;
 import com.hbm.handler.neutron.NeutronRay;
 import com.hbm.handler.pollution.PollutionSavedData;
+import com.hbm.handler.radiation.WorldRadiationData;
 import com.hbm.handler.radio.RadioSystem;
 import com.hbm.interfaces.injected.ServerLevelExtension;
+import com.hbm.packet.BeSyncTable;
 import com.hbm.uninos.graph.EndpointRegistry;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.PhysicalGraph;
+import com.hbm.util.ChunkUtil;
+import com.hbm.util.PositionWatchers;
 import com.hbm.world.NtmWorldgenFields;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
@@ -71,6 +89,38 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
     @Unique private @Nullable PollutionSavedData hbm$pollution;
     @Unique private final List<NeutronRay> hbm$neutronRays = new ArrayList<>();
     @Unique private final RadioSystem.Table hbm$radio = new RadioSystem.Table();
+    @Unique private final TransitionWatch hbm$transitions = new TransitionWatch();
+    @Unique private @Nullable ConductorFaces hbm$conductorFaces;
+    @Unique private @Nullable SnapshotRefresh hbm$snapshotRefresh;
+    @Unique private final PositionWatchers hbm$positionWatchers = new PositionWatchers();
+
+    @Unique
+    private final List<StructureAssemblyBlockEntity> hbm$assemblyPending = new ArrayList<>();
+
+    @Unique private final List<ChunkPublication.Loading> hbm$loadingChunks = new ArrayList<>(2);
+    @Unique private final List<LevelChunk> hbm$risenChunks = new ArrayList<>();
+
+    @Unique
+    private final Long2ObjectMap<LongOpenHashSet> hbm$waitingMembers =
+            new Long2ObjectOpenHashMap<>();
+
+    @Unique private final Int2ObjectMap<WormTypes.Worm> hbm$worms = new Int2ObjectOpenHashMap<>();
+    @Unique private @Nullable LongLinkedOpenHashSet hbm$ductRedraw;
+    @Unique private @Nullable LongLinkedOpenHashSet hbm$ductOwners;
+    @Unique private volatile ChunkUtil.@Nullable Mirror hbm$chunkMirror;
+    @Unique private final Long2IntOpenHashMap hbm$blastClaims = new Long2IntOpenHashMap();
+    @Unique private volatile FalloutJournal.@Nullable Runtime hbm$falloutRuntime;
+    @Unique private @Nullable WorldRadiationData hbm$radiation;
+    @Unique private double hbm$disabledAmbientRad = Double.NaN;
+
+    @Unique
+    private final Long2ObjectOpenHashMap<ObjectArrayList<ServerPlayer>> hbm$chunkTrackers =
+            new Long2ObjectOpenHashMap<>();
+
+    @Unique private final BeSyncTable hbm$beSync = new BeSyncTable();
+
+    @Unique
+    private final ReferenceOpenHashSet<Synced> hbm$syncSources = new ReferenceOpenHashSet<>();
 
     @Override
     public @Nullable PollutionSavedData hbm$pollution() {
@@ -90,6 +140,138 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
     @Override
     public RadioSystem.Table hbm$radio() {
         return hbm$radio;
+    }
+
+    @Override
+    public TransitionWatch hbm$transitions() {
+        return hbm$transitions;
+    }
+
+    @Override
+    public Long2ObjectOpenHashMap<ObjectArrayList<ServerPlayer>> hbm$chunkTrackers() {
+        return hbm$chunkTrackers;
+    }
+
+    @Override
+    public BeSyncTable hbm$beSync() {
+        return hbm$beSync;
+    }
+
+    @Override
+    public ReferenceOpenHashSet<Synced> hbm$syncSources() {
+        return hbm$syncSources;
+    }
+
+    @Override
+    public ConductorFaces hbm$conductorFaces() {
+        ConductorFaces faces = hbm$conductorFaces;
+        if (faces == null) {
+            hbm$conductorFaces = faces = new ConductorFaces((ServerLevel) (Object) this);
+            hbm$transitions.watchChunks(faces);
+        }
+        return faces;
+    }
+
+    @Override
+    public SnapshotRefresh hbm$snapshotRefresh() {
+        SnapshotRefresh refresh = hbm$snapshotRefresh;
+        if (refresh == null) hbm$snapshotRefresh = refresh = new SnapshotRefresh();
+        return refresh;
+    }
+
+    @Override
+    public PositionWatchers hbm$positionWatchers() {
+        return hbm$positionWatchers;
+    }
+
+    @Override
+    public List<StructureAssemblyBlockEntity> hbm$assemblyPending() {
+        return hbm$assemblyPending;
+    }
+
+    @Override
+    public List<ChunkPublication.Loading> hbm$loadingChunks() {
+        return hbm$loadingChunks;
+    }
+
+    @Override
+    public List<LevelChunk> hbm$risenChunks() {
+        return hbm$risenChunks;
+    }
+
+    @Override
+    public Long2ObjectMap<LongOpenHashSet> hbm$waitingMembers() {
+        return hbm$waitingMembers;
+    }
+
+    @Override
+    public Int2ObjectMap<WormTypes.Worm> hbm$worms() {
+        return hbm$worms;
+    }
+
+    @Override
+    public @Nullable LongLinkedOpenHashSet hbm$ductRedraw() {
+        return hbm$ductRedraw;
+    }
+
+    @Override
+    public void hbm$ductRedraw(@Nullable LongLinkedOpenHashSet positions) {
+        hbm$ductRedraw = positions;
+    }
+
+    @Override
+    public @Nullable LongLinkedOpenHashSet hbm$ductOwners() {
+        return hbm$ductOwners;
+    }
+
+    @Override
+    public void hbm$ductOwners(@Nullable LongLinkedOpenHashSet positions) {
+        hbm$ductOwners = positions;
+    }
+
+    @Override
+    public ChunkUtil.@Nullable Mirror hbm$chunkMirror() {
+        return hbm$chunkMirror;
+    }
+
+    @Override
+    public void hbm$chunkMirror(ChunkUtil.@Nullable Mirror mirror) {
+        hbm$chunkMirror = mirror;
+    }
+
+    @Override
+    public Long2IntOpenHashMap hbm$blastClaims() {
+        return hbm$blastClaims;
+    }
+
+    @Override
+    public FalloutJournal.@Nullable Runtime hbm$falloutRuntime() {
+        return hbm$falloutRuntime;
+    }
+
+    @Override
+    public void hbm$falloutRuntime(FalloutJournal.@Nullable Runtime runtime) {
+        hbm$falloutRuntime = runtime;
+    }
+
+    @Override
+    public @Nullable WorldRadiationData hbm$radiation() {
+        return hbm$radiation;
+    }
+
+    @Override
+    public void hbm$radiation(@Nullable WorldRadiationData data) {
+        hbm$radiation = data;
+    }
+
+    @Override
+    public double hbm$disabledAmbientRad() {
+        return hbm$disabledAmbientRad;
+    }
+
+    @Override
+    public void hbm$disabledAmbientRad(double rad) {
+        hbm$disabledAmbientRad = rad;
     }
 
     @Override
@@ -163,6 +345,15 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
         return chunks;
     }
 
+    @Unique
+    private CapabilityInvalidation.ChunkNotice hbm$chunkNotice =
+            CapabilityInvalidation.ChunkNotice.BROADCAST;
+
+    @Override
+    public void hbm$chunkNotice(CapabilityInvalidation.ChunkNotice notice) {
+        hbm$chunkNotice = notice;
+    }
+
     @Unique private @Nullable Long2IntOpenHashMap hbm$capShapePending;
     @Unique private @Nullable Long2IntOpenHashMap hbm$capShapeDraining;
 
@@ -188,7 +379,12 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
         FlushIndex.invalidateChunk((ServerLevel) (Object) this, pos.pack());
         if (!CapabilityInvalidation.hasConsumers(hbm$capGraphChunks, hbm$endpoints)) return;
         CapabilityInvalidation.invalidateChunk(
-                hbm$graphs, hbm$capGraphChunks, hbm$endpoints, pos.pack(), hbm$capShapes());
+                hbm$graphs,
+                hbm$capGraphChunks,
+                hbm$endpoints,
+                pos.pack(),
+                hbm$chunkNotice,
+                hbm$capShapes());
     }
 
     @Unique

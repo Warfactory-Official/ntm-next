@@ -20,6 +20,7 @@
 package com.hbm.compat.computercraft.turret;
 
 import com.hbm.blockentity.turret.TurretArtyBlockEntity;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,7 +31,7 @@ public final class ArtyPeripheral extends ArtilleryPeripheral<TurretArtyBlockEnt
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] addCoords(double x, double y, double z) {
+    public Object[] addCoords(double x, double y, double z) throws LuaException {
         TurretArtyBlockEntity machine = machine();
         machine.hbm$syncSet$TurretArtyBlockEntity$mode(TurretArtyBlockEntity.MODE_MANUAL);
         machine.markChanged();

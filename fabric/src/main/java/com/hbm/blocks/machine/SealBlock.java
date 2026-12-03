@@ -68,23 +68,22 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public class SealBlock extends Block implements TriggerHandler {
+    public static final MapCodec<SealBlock> CODEC = simpleCodec(SealBlock::new);
+
+    @Override
+    protected MapCodec<? extends SealBlock> codec() {
+        return CODEC;
+    }
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     private static final int MAX_SIZE = 6;
 
-    public static final MapCodec<SealBlock> CODEC = simpleCodec(SealBlock::new);
-
     public SealBlock(Properties props) {
         super(props);
         registerDefaultState(
                 stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     public static boolean toggle(Level level, BlockPos pos, BlockState state) {

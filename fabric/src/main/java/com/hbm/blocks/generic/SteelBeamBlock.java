@@ -42,10 +42,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class SteelBeamBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<SteelBeamBlock> CODEC = simpleCodec(SteelBeamBlock::new);
+
+    @Override
+    protected MapCodec<? extends SteelBeamBlock> codec() {
+        return CODEC;
+    }
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-
-    public static final MapCodec<SteelBeamBlock> CODEC = simpleCodec(SteelBeamBlock::new);
 
     private static final VoxelShape SHAPE = Shapes.box(7 / 16D, 0D, 7 / 16D, 9 / 16D, 1D, 9 / 16D);
 
@@ -56,11 +60,6 @@ public class SteelBeamBlock extends HorizontalDirectionalBlock implements Simple
                         .any()
                         .setValue(FACING, Direction.NORTH)
                         .setValue(WATERLOGGED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

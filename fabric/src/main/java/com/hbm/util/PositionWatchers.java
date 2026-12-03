@@ -21,39 +21,68 @@ package com.hbm.util;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
+import org.jspecify.annotations.Nullable;
 
-public final class PositionWatchers<T> {
+public final class PositionWatchers {
 
-    private final Map<ServerLevel, Long2ObjectOpenHashMap<List<T>>> levels =
-            new IdentityHashMap<>();
+    private static int kinds;
 
-    public void clear() {
-        levels.clear();
+    @SuppressWarnings("unchecked")
+    private Long2ObjectOpenHashMap<List<Object>>[] byKind = new Long2ObjectOpenHashMap[0];
+
+    public static synchronized <T> Kind<T> kind() {
+        return new Kind<>(kinds++);
     }
 
-    public void add(ServerLevel level, long key, T watcher) {
-        List<T> watchers =
-                levels.computeIfAbsent(level, l -> new Long2ObjectOpenHashMap<>())
-                        .computeIfAbsent(key, k -> new ArrayList<>(1));
-        if (!watchers.contains(watcher)) watchers.add(watcher);
+    private @Nullable Long2ObjectOpenHashMap<List<Object>> existing(int index) {
+        return index < byKind.length ? byKind[index] : null;
     }
 
-    public void remove(ServerLevel level, long key, T watcher) {
-        Long2ObjectOpenHashMap<List<T>> keys = levels.get(level);
-        if (keys == null) return;
-        List<T> watchers = keys.get(key);
-        if (watchers == null || !watchers.remove(watcher)) return;
-        if (watchers.isEmpty()) keys.remove(key);
-        if (keys.isEmpty()) levels.remove(level);
+    private Long2ObjectOpenHashMap<List<Object>> keys(int index) {
+        if (index >= byKind.length) byKind = Arrays.copyOf(byKind, index + 1);
+        Long2ObjectOpenHashMap<List<Object>> keys = byKind[index];
+        if (keys == null) byKind[index] = keys = new Long2ObjectOpenHashMap<>();
+        return keys;
     }
 
-    public List<T> at(ServerLevel level, long key) {
-        Long2ObjectOpenHashMap<List<T>> keys = levels.get(level);
-        List<T> watchers = keys == null ? null : keys.get(key);
-        return watchers == null ? List.of() : watchers;
+    public static final class Kind<T> {
+        private final int index;
+
+        private Kind(int index) {
+            this.index = index;
+        }
+
+        public void add(ServerLevel level, long key, T watcher) {
+            List<Object> watchers =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                            .hbm$positionWatchers()
+                            .keys(index)
+                            .computeIfAbsent(key, _ -> new ArrayList<>(1));
+            if (!watchers.contains(watcher)) watchers.add(watcher);
+        }
+
+        public void remove(ServerLevel level, long key, T watcher) {
+            Long2ObjectOpenHashMap<List<Object>> keys =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                            .hbm$positionWatchers()
+                            .existing(index);
+            if (keys == null) return;
+            List<Object> watchers = keys.get(key);
+            if (watchers == null || !watchers.remove(watcher)) return;
+            if (watchers.isEmpty()) keys.remove(key);
+        }
+
+        @SuppressWarnings("unchecked")
+        public List<T> at(ServerLevel level, long key) {
+            Long2ObjectOpenHashMap<List<Object>> keys =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                            .hbm$positionWatchers()
+                            .existing(index);
+            List<Object> watchers = keys == null ? null : keys.get(key);
+            return watchers == null ? List.of() : (List<T>) watchers;
+        }
     }
 }

@@ -247,8 +247,7 @@ public class AssemblyFactoryScreen extends InfoContainerScreen<AssemblyFactoryMe
             if (!checkClick(mouseX, mouseY, x, y, BTN_W, BTN_H)) continue;
             GenericRecipe recipe = be.module[i].getRecipe();
             if (recipe != null) {
-                GUIElements.drawHoveringTextRecipe(
-                        graphics, font, recipe.print(), mouseX, mouseY, width, height);
+                GUIElements.headedTooltip(graphics, font, recipe.print(), mouseX, mouseY);
             } else {
                 graphics.setTooltipForNextFrame(
                         font,

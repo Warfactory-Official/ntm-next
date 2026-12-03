@@ -25,17 +25,13 @@ import com.hbm.blocks.multiblock.AssembledMembers;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.network.FluidPipeBlock;
 import com.hbm.handler.UnstableFuses;
-import com.hbm.platform.ServerEvents;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.PhysicalGraph;
 import com.hbm.world.bulk.BulkAction;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
@@ -53,64 +49,77 @@ import org.jspecify.annotations.Nullable;
 
 public final class ChunkPublication {
 
-    private static final List<Loading> LOADING = new ArrayList<>(2);
-    private static final List<LevelChunk> RISEN = new ArrayList<>();
-
     private ChunkPublication() {}
 
-    public static void init() {
-        final Consumer<MinecraftServer> callback =
-                server -> {
-                    LOADING.clear();
-                    RISEN.clear();
-                };
-        ServerEvents.STOPPING.add(callback);
-    }
-
     public static void enter(ServerLevel level, LevelChunk chunk) {
-        LOADING.add(new Loading(level, chunk));
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$loadingChunks()
+                .add(new Loading(chunk));
         level.getChunkSource().clearCache();
     }
 
     public static void abandon(LevelChunk chunk) {
-        Loading entry = entry(chunk);
-        if (entry != null) LOADING.remove(entry);
+        List<Loading> loading =
+                ((com.hbm.interfaces.injected.ServerLevelExtension)
+                                (((ServerLevel) chunk.getLevel())))
+                        .hbm$loadingChunks();
+        Loading entry = entry(loading, chunk);
+        if (entry != null) loading.remove(entry);
     }
 
     public static void registered(ServerLevel level, LevelChunk chunk) {
-        Loading entry = entry(chunk);
+        List<Loading> loading =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$loadingChunks();
+        Loading entry = entry(loading, chunk);
         if (entry == null) return;
         entry.registering = false;
         try {
             for (BlockEntity be : List.copyOf(chunk.getBlockEntities().values())) {
                 if (!be.isRemoved()) graphLoad(level, be);
             }
+            long key = chunk.getPos().pack();
             ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
                     .hbm$publishedChunks()
-                    .add(chunk.getPos().pack());
+                    .add(key);
             promoteNow(level, chunk);
+            if (!chunk.getFullStatus().isOrAfter(FullChunkStatus.FULL)) {
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$publishedChunks()
+                        .remove(key);
+                StructureAssemblyBlockEntity.chunkReadabilityChanged(level, key, false);
+                suspend(level, chunk);
+            }
         } finally {
-            LOADING.remove(entry);
+            loading.remove(entry);
         }
     }
 
     public static @Nullable LevelChunk loading(ServerLevel level, int x, int z) {
-        for (int i = LOADING.size() - 1; i >= 0; i--) {
-            Loading entry = LOADING.get(i);
-            ChunkPos pos = entry.chunk.getPos();
-            if (entry.level == level && pos.x() == x && pos.z() == z) return entry.chunk;
+        List<Loading> loading =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$loadingChunks();
+        for (int i = loading.size() - 1; i >= 0; i--) {
+            LevelChunk chunk = loading.get(i).chunk;
+            ChunkPos pos = chunk.getPos();
+            if (pos.x() == x && pos.z() == z) return chunk;
         }
         return null;
     }
 
     public static @Nullable LevelChunk loading(ChunkHolder holder) {
-        if (LOADING.isEmpty()) return null;
         ChunkAccess latest = holder.getLatestChunk();
         LevelChunk chunk =
                 latest instanceof ImposterProtoChunk imposter
                         ? imposter.getWrapped()
                         : latest instanceof LevelChunk full ? full : null;
-        return chunk != null && entry(chunk) != null ? chunk : null;
+        return chunk != null
+                        && entry(
+                                        ((com.hbm.interfaces.injected.ServerLevelExtension)
+                                                        (((ServerLevel) chunk.getLevel())))
+                                                .hbm$loadingChunks(),
+                                        chunk)
+                                != null
+                ? chunk
+                : null;
     }
 
     public static boolean publishing(ServerLevel level, BlockPos pos) {
@@ -119,7 +128,11 @@ public final class ChunkPublication {
     }
 
     public static void added(ServerLevel level, BlockEntity be) {
-        if (BulkAction.deferPublication(level, be)) return;
+        if (BulkAction.deferPublication(level, be)) {
+            ((com.hbm.interfaces.injected.ForeignBridgeHost) (be)).hbm$sever();
+            return;
+        }
+        ((com.hbm.interfaces.injected.ForeignBridgeHost) (be)).hbm$rearm();
         UnstableFuses.onBlockLoad(level, be);
         if (be instanceof GraphResident) GraphResident.attach(level, be);
         if (be instanceof FluidHandler handler) {
@@ -138,21 +151,19 @@ public final class ChunkPublication {
     }
 
     public static void risen(LevelChunk chunk) {
-        RISEN.add(chunk);
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) chunk.getLevel())))
+                .hbm$risenChunks()
+                .add(chunk);
     }
 
     public static void settle(ServerLevel level) {
-        if (RISEN.isEmpty()) return;
-        List<LevelChunk> risen = null;
-        for (int i = RISEN.size() - 1; i >= 0; i--) {
-            if (RISEN.get(i).getLevel() != level) continue;
-            if (risen == null) risen = new ArrayList<>();
-            risen.add(RISEN.remove(i));
-        }
-        if (risen == null) return;
+        List<LevelChunk> pending =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$risenChunks();
+        if (pending.isEmpty()) return;
+        LevelChunk[] risen = pending.toArray(LevelChunk[]::new);
+        pending.clear();
         level.getChunkSource().clearCache();
-        for (int i = risen.size() - 1; i >= 0; i--) {
-            LevelChunk chunk = risen.get(i);
+        for (LevelChunk chunk : risen) {
             if (chunk.getFullStatus().isOrAfter(FullChunkStatus.FULL)) promote(level, chunk);
         }
     }
@@ -162,22 +173,62 @@ public final class ChunkPublication {
                 .hbm$publishedChunks()
                 .add(chunk.getPos().pack())) return;
         for (BlockEntity be : List.copyOf(chunk.getBlockEntities().values())) {
-            if (!be.isRemoved()
-                    && be.getBlockState().getBlock() instanceof MultiblockCoreBlock core) {
+            if (be.isRemoved()) continue;
+            ((com.hbm.interfaces.injected.ForeignBridgeHost) (be)).hbm$rearm();
+            if (be.getBlockState().getBlock() instanceof MultiblockCoreBlock core) {
                 core.invalidateCellCaps(
                         level,
                         be.getBlockPos(),
                         MultiblockCoreBlock.coreFacing(be.getBlockState()));
             }
         }
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$transitions()
+                .resumed(chunk.getPos().pack());
         promoteNow(level, chunk);
     }
 
+    public static void ticketChanged(ServerLevel level, long pos, @Nullable ChunkHolder holder) {
+        boolean published =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$publishedChunks()
+                        .contains(pos);
+        if (holder == null || !holder.getFullStatus().isOrAfter(FullChunkStatus.FULL)) {
+            if (published) demote(level, ChunkPos.unpack(pos));
+        } else if (!published
+                && holder.getChunkIfPresentUnchecked(ChunkStatus.FULL)
+                        instanceof LevelChunk chunk) {
+            risen(chunk);
+        }
+    }
+
     public static void demote(ServerLevel level, ChunkPos pos) {
-        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
-                .hbm$publishedChunks()
-                .remove(pos.pack());
+        boolean published =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$publishedChunks()
+                        .remove(pos.pack());
         StructureAssemblyBlockEntity.chunkReadabilityChanged(level, pos.pack(), false);
+        if (!published) return;
+        ChunkAccess latest =
+                level.getChunkSource()
+                        .chunkMap
+                        .getUpdatingChunkIfPresent(pos.pack())
+                        .getLatestChunk();
+        suspend(
+                level,
+                latest instanceof ImposterProtoChunk imposter
+                        ? imposter.getWrapped()
+                        : (LevelChunk) latest);
+    }
+
+    private static void suspend(ServerLevel level, LevelChunk chunk) {
+        TransitionWatch watch =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$transitions();
+        for (BlockEntity be : chunk.getBlockEntities().values()) {
+            ((com.hbm.interfaces.injected.ForeignBridgeHost) (be)).hbm$sever();
+            watch.gone(be, false);
+        }
+        watch.suspended(chunk.getPos().pack());
     }
 
     private static void promoteNow(ServerLevel level, LevelChunk chunk) {
@@ -188,21 +239,23 @@ public final class ChunkPublication {
         StructureAssemblyBlockEntity.chunkReadabilityChanged(level, chunk.getPos().pack(), true);
     }
 
-    private static @Nullable Loading entry(LevelChunk chunk) {
-        for (int i = LOADING.size() - 1; i >= 0; i--) {
-            if (LOADING.get(i).chunk == chunk) return LOADING.get(i);
+    private static @Nullable Loading entry(List<Loading> loading, LevelChunk chunk) {
+        for (int i = loading.size() - 1; i >= 0; i--) {
+            if (loading.get(i).chunk == chunk) return loading.get(i);
         }
         return null;
     }
 
     private static @Nullable Loading entry(ServerLevel level, BlockPos pos) {
-        if (LOADING.isEmpty()) return null;
+        List<Loading> loading =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$loadingChunks();
+        if (loading.isEmpty()) return null;
         int x = SectionPos.blockToSectionCoord(pos.getX());
         int z = SectionPos.blockToSectionCoord(pos.getZ());
-        for (int i = LOADING.size() - 1; i >= 0; i--) {
-            Loading entry = LOADING.get(i);
+        for (int i = loading.size() - 1; i >= 0; i--) {
+            Loading entry = loading.get(i);
             ChunkPos at = entry.chunk.getPos();
-            if (entry.level == level && at.x() == x && at.z() == z) return entry;
+            if (at.x() == x && at.z() == z) return entry;
         }
         return null;
     }
@@ -215,13 +268,11 @@ public final class ChunkPublication {
         return new Signals(level, holder.getLatestChunk());
     }
 
-    private static final class Loading {
-        final ServerLevel level;
+    public static final class Loading {
         final LevelChunk chunk;
         boolean registering = true;
 
-        Loading(ServerLevel level, LevelChunk chunk) {
-            this.level = level;
+        Loading(LevelChunk chunk) {
             this.chunk = chunk;
         }
     }

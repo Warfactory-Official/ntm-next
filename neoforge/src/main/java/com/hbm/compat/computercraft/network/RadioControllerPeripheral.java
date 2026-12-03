@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.network;
 
 import com.hbm.blockentity.network.RadioTorchControllerBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class RadioControllerPeripheral
@@ -39,29 +40,29 @@ public final class RadioControllerPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setChannel(String channel) {
+    public Object[] setChannel(String channel) throws LuaException {
         machine().setChannel(channel);
         return new Object[] {};
     }
 
     @LuaFunction
-    public Object[] getChannel() {
-        return new Object[] {refAt(CHANNEL)};
+    public Object[] getChannel() throws LuaException {
+        return new Object[] {published().refAt(CHANNEL)};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setPolling(boolean polling) {
+    public Object[] setPolling(boolean polling) throws LuaException {
         machine().setPolling(polling);
         return new Object[] {};
     }
 
     @LuaFunction
-    public Object[] getPolling() {
-        return new Object[] {booleanAt(POLLING)};
+    public Object[] getPolling() throws LuaException {
+        return new Object[] {published().booleanAt(POLLING)};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] send(String command) {
+    public Object[] send(String command) throws LuaException {
         machine().send(command);
         return new Object[] {};
     }

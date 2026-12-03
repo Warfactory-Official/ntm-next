@@ -24,18 +24,23 @@ import com.hbm.util.RegistryUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.objects.Reference2DoubleOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 public record BiomeRadiation(HolderSet<Biome> targets, double radPerSecond, double wetMultiplier) {
 
@@ -79,18 +84,18 @@ public record BiomeRadiation(HolderSet<Biome> targets, double radPerSecond, doub
                                                     () ->
                                                             "biome radiation wet dose must be finite"));
 
-    private static Reference2DoubleOpenHashMap<Biome> dryDose =
-            new Reference2DoubleOpenHashMap<>(0);
-    private static Reference2DoubleOpenHashMap<Biome> wetDose =
-            new Reference2DoubleOpenHashMap<>(0);
+    private record Exposure(double dry, double wet) {}
+
+    private static Reference2ObjectOpenHashMap<Biome, Exposure> doses =
+            new Reference2ObjectOpenHashMap<>(0);
 
     public static void applyDataPack(RegistryAccess registries) {
-        Reference2DoubleOpenHashMap<Biome> dry = new Reference2DoubleOpenHashMap<>();
-        Reference2DoubleOpenHashMap<Biome> wet = new Reference2DoubleOpenHashMap<>();
+        var loaded = new Reference2ObjectOpenHashMap<Biome, Exposure>();
         Map<Biome, Identifier> claims = new HashMap<>();
         for (var holder : registries.lookupOrThrow(REGISTRY).listElements().toList()) {
             BiomeRadiation rule = holder.value();
             Identifier id = holder.key().identifier();
+            var exposure = new Exposure(rule.radPerSecond, rule.radPerSecond * rule.wetMultiplier);
             for (Holder<Biome> target : rule.targets) {
                 Biome biome = target.value();
                 Identifier prior = claims.putIfAbsent(biome, id);
@@ -103,20 +108,32 @@ public record BiomeRadiation(HolderSet<Biome> targets, double radPerSecond, doub
                                     + " and "
                                     + id);
                 }
-                dry.put(biome, rule.radPerSecond);
-                wet.put(biome, rule.radPerSecond * rule.wetMultiplier);
+                loaded.put(biome, exposure);
             }
         }
-        dryDose = dry;
-        wetDose = wet;
+        doses = loaded;
     }
 
-    public static double dose(Holder<Biome> biome, boolean wet) {
-        return (wet ? wetDose : dryDose).getDouble(biome.value());
+    public static double dose(ServerLevel level, BlockPos pos, LivingEntity entity) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return 0D;
+        return dose(
+                chunk.getNoiseBiome(
+                        QuartPos.fromBlock(pos.getX()),
+                        QuartPos.fromBlock(pos.getY()),
+                        QuartPos.fromBlock(pos.getZ())),
+                entity);
+    }
+
+    public static double dose(Holder<Biome> biome, LivingEntity entity) {
+        var exposure = doses.get(biome.value());
+        if (exposure == null) return 0D;
+        return exposure.dry != exposure.wet && entity.isInWaterOrRain()
+                ? exposure.wet
+                : exposure.dry;
     }
 
     public static void clear() {
-        dryDose = new Reference2DoubleOpenHashMap<>(0);
-        wetDose = new Reference2DoubleOpenHashMap<>(0);
+        doses = new Reference2ObjectOpenHashMap<>(0);
     }
 }

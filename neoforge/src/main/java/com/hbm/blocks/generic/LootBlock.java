@@ -439,6 +439,7 @@ public class LootBlock extends Block implements EntityBlock {
 
         private void hbm$syncRemove() {
             releaseSync();
+            syncWatching(false);
         }
 
         public final void releaseSync() {
@@ -673,6 +674,12 @@ public class LootBlock extends Block implements EntityBlock {
         public void setRemoved() {
             super.setRemoved();
             hbm$syncRemove();
+        }
+
+        @Override
+        public void clearRemoved() {
+            super.clearRemoved();
+            syncWatching(true);
         }
     }
 }

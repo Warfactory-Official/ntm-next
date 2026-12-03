@@ -20,6 +20,7 @@
 package com.hbm.items.tool;
 
 import com.hbm.sound.EntitySounds;
+import com.hbm.sound.WorldSounds;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -80,8 +81,8 @@ public final class RodOfDiscordItem extends Item {
             }
         } else if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.stopRiding();
-            EntitySounds.play(
-                    player,
+            level.playSound(
+                    null,
                     player.getX(),
                     player.getY(),
                     player.getZ(),
@@ -89,6 +90,7 @@ public final class RodOfDiscordItem extends Item {
                     SoundSource.PLAYERS,
                     1.0F,
                     1.0F);
+            WorldSounds.entityNoise(player, player.getX(), player.getY(), player.getZ(), 1.0F);
 
             Direction direction = blockHit.getDirection();
             Vec3 location = blockHit.getLocation();

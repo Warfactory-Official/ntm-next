@@ -23,8 +23,6 @@ import com.hbm.client.render.WorldRenderPipeline;
 import com.mojang.blaze3d.opengl.GlProgram;
 import com.mojang.blaze3d.opengl.GlRenderPass.TextureViewAndSampler;
 import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
-import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.HashMap;
 import net.irisshaders.iris.compat.SkipList;
@@ -33,7 +31,6 @@ import net.irisshaders.iris.gl.framebuffer.GlFramebuffer;
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
 import net.irisshaders.iris.pipeline.programs.IrisProgram;
 import net.irisshaders.iris.pipeline.programs.ShaderCreator;
-import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL31C;
 
 public final class WorldFallbackShader extends GlProgram implements IrisProgram {
@@ -58,22 +55,14 @@ public final class WorldFallbackShader extends GlProgram implements IrisProgram 
     }
 
     private static int link(String name, WorldRenderPipeline pipeline) {
-        var shaders = Minecraft.getInstance().getShaderManager();
-        String vertex =
-                GlslPreprocessor.injectDefines(
-                        shaders.getShader(pipeline.getVertexShader(), ShaderType.VERTEX),
-                        pipeline.getShaderDefines());
-        String fragment =
-                GlslPreprocessor.injectDefines(
-                        shaders.getShader(pipeline.getFragmentShader(), ShaderType.FRAGMENT),
-                        pipeline.getShaderDefines());
+        var sources = NativeShaderSources.of(name, pipeline);
         return ShaderCreator.link(
                         name,
-                        vertex,
+                        sources.vertex(),
                         null,
                         null,
                         null,
-                        fragment,
+                        sources.fragment(),
                         pipeline.getVertexFormatBinding(0),
                         true)
                 .getFinally();

@@ -26,6 +26,8 @@ import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.blocks.network.CableBlock;
 import com.hbm.blocks.network.CableConductorBlock;
 import com.hbm.capability.*;
+import com.hbm.capability.ConductorFaces;
+import com.hbm.capability.ResolvedCapCache;
 import com.hbm.capability.port.CapabilityPortProvider;
 import com.hbm.capability.port.ItemPort;
 import com.hbm.registration.Registrar;
@@ -82,19 +84,24 @@ public class Caps {
 
     public static <T, C> BlockLookupCache<T> createCache(
             BlockCapability<T, C> token, ServerLevel level, BlockPos pos, @Nullable C context) {
+        ResidentLookup<T> filed = ResolvedCapCache.of(level).lookups().find(pos, token, context);
+        if (filed != null) return filed;
         return new CapCache<>(token, level, pos, context);
     }
 
     public static void invalidateCaps(Level level, BlockPos pos) {
+        if (level instanceof ServerLevel server) ConductorFaces.of(server).leave(pos.asLong());
         level.invalidateCapabilities(pos);
     }
 
-    public static @Nullable Object listenForCapChanges(
+    public static Object listenForCapChanges(
             ServerLevel level, Iterable<BlockPos> positions, BooleanSupplier onInvalidate) {
         ICapabilityInvalidationListener listener = onInvalidate::getAsBoolean;
         for (BlockPos pos : positions) level.registerCapabilityListener(pos.immutable(), listener);
         return listener;
     }
+
+    public static void stopListening(Object registration) {}
 
     public static @Nullable ResourceHandler<FluidResource> findFluidStore(ItemStack stack) {
         if (stack.isEmpty()) return null;
@@ -364,12 +371,13 @@ public class Caps {
                 conductors.add(block);
         }
         if (conductors.isEmpty()) return;
+        ConductorFaces.init();
         registerBlock(
                 event,
                 Capabilities.Energy.BLOCK,
                 (level, pos, state, be, side) ->
                         level instanceof ServerLevel sl
-                                ? new ConductorEnergyHandler(sl, pos, side)
+                                ? ConductorEnergyHandler.of(sl, pos, side)
                                 : null,
                 conductors.toArray(new Block[0]));
     }
@@ -544,15 +552,13 @@ public class Caps {
 
     private static final class CapCache<T, C> extends ResidentLookup<T> {
         private final BlockCapability<T, C> cap;
-        private final BlockPos pos;
         private final @Nullable C context;
         private final BlockCapabilityCache<T, C> cache;
 
         public CapCache(
                 BlockCapability<T, C> cap, ServerLevel level, BlockPos pos, @Nullable C context) {
-            super(level);
+            super(level, pos, cap, context);
             this.cap = cap;
-            this.pos = pos;
             this.context = context;
             this.cache =
                     BlockCapabilityCache.create(

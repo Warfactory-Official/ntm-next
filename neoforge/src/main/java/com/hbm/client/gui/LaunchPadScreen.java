@@ -169,8 +169,7 @@ public class LaunchPadScreen extends InfoContainerScreen<LaunchPadBaseMenu<?>> {
                 || !isHovering(designator.x, designator.y, 16, 16, mouseX, mouseY)) {
             return;
         }
-        GUIElements.drawCyclingStackText(
-                graphics, this.font, null, designators, mouseX, mouseY, this.width, this.height);
+        GUIElements.cyclingStackTooltip(graphics, this.font, null, designators, mouseX, mouseY);
     }
 
     private void drawStatusText(GuiGraphicsExtractor graphics, LaunchPlatformBlockEntity be) {

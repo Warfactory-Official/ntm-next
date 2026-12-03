@@ -30,13 +30,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class SealHatchBlock extends Block implements AssembledMembers.Member {
     public static final MapCodec<SealHatchBlock> CODEC = simpleCodec(SealHatchBlock::new);
 
-    public SealHatchBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends SealHatchBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public SealHatchBlock(Properties props) {
+        super(props);
     }
 
     @Override

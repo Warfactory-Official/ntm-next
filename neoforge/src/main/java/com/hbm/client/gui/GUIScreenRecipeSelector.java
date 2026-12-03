@@ -264,16 +264,15 @@ public class GUIScreenRecipeSelector extends Screen {
                 int ind = i - pageIndex * 8;
                 int ix = 7 + 18 * (ind % 8), iy = 17 + 18 * (ind / 8);
                 if (isOver(mouseX, mouseY, ix, iy, 18, 18)) {
-                    GUIElements.drawHoveringTextRecipe(
-                            graphics, font, recipes.get(i).print(), mouseX, mouseY, width, height);
+                    GUIElements.headedTooltip(
+                            graphics, font, recipes.get(i).print(), mouseX, mouseY);
                 }
             }
         }
 
         GenericRecipe selected = recipeSet.getRecipe(selection);
         if (selected != null && isOver(mouseX, mouseY, 151, 71, 18, 18)) {
-            GUIElements.drawHoveringTextRecipe(
-                    graphics, font, selected.print(), mouseX, mouseY, width, height);
+            GUIElements.headedTooltip(graphics, font, selected.print(), mouseX, mouseY);
         }
         if (isOver(mouseX, mouseY, 152, 90, 16, 16)) {
             graphics.setComponentTooltipForNextFrame(

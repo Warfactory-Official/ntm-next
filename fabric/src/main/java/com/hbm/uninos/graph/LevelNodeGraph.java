@@ -369,7 +369,10 @@ public class LevelNodeGraph<D> extends SavedData {
     public static <D> void install(ServerLevel level, Kind<D> kind, LevelNodeGraph<D> graph) {
         LevelNodeGraph<D> previous = kind.loaded(level);
         if (previous == graph) return;
-        if (previous != null) previous.detachChunks();
+        if (previous != null) {
+            previous.detachChunks();
+            previous.disarmFaces();
+        }
         level.getDataStorage().set(kind.type, graph);
         attach(level, kind, graph);
     }
@@ -386,11 +389,6 @@ public class LevelNodeGraph<D> extends SavedData {
 
     public static LevelNodeGraph<?>[] emptySlots() {
         return NO_GRAPHS;
-    }
-
-    public static void invalidateEndpointsAround(ServerLevel level, BlockPos pos) {
-        invalidateTransportAround(level, pos);
-        PhysicalGraph.refreshAround(level, pos);
     }
 
     public static void invalidateTransportAround(ServerLevel level, BlockPos pos) {
@@ -560,6 +558,12 @@ public class LevelNodeGraph<D> extends SavedData {
     private void tick(ServerLevel level) {
         applyCompiledSwaps();
         if (!networks.isEmpty()) provider.tick(level, this);
+    }
+
+    private void disarmFaces() {
+        for (GraphNode<D> node : nodesByPos.values()) {
+            if (node.ef != null) node.ef.disarm();
+        }
     }
 
     private void detachChunks() {}
@@ -810,6 +814,7 @@ public class LevelNodeGraph<D> extends SavedData {
         retire(net, give, null);
         topologyChanged(net);
         nodesByPos.remove(v.posKey);
+        if (v.ef != null) v.ef.disarm();
         if (net.edgeFaces != null && v.ef != null) {
             net.edgeFaces.remove(v);
             if (net.activeFaces != null) net.activeFaces.remove(v);
@@ -982,6 +987,7 @@ public class LevelNodeGraph<D> extends SavedData {
         }
         nodesByPos.remove(posKey);
         removeFromChunkIndex(posKey);
+        if (node.ef != null) node.ef.disarm();
         NodeNetwork<D> net = node.net;
         node.net = null;
         setDirty();
@@ -1085,7 +1091,7 @@ public class LevelNodeGraph<D> extends SavedData {
         if (ef == null) return;
         int o = face.ordinal();
         ef.mask &= ~(1 << o);
-        ef.attachments[o] = null;
+        ef.drop(o);
         ef.probedMask &= ~(1 << o);
         ef.activeMask &= ~(1 << o);
         if (ef.activeMask == 0 && net.activeFaces != null) net.activeFaces.remove(node);
@@ -1328,6 +1334,7 @@ public class LevelNodeGraph<D> extends SavedData {
         if (set != null) return set;
         set = new ReferenceOpenHashSet<>();
         for (GraphNode<D> node : net.nodes) {
+            if (node.ef != null) node.ef.disarm();
             int mask = node.selfEndpoint ? 1 << EdgeFaces.SELF : 0;
             for (Direction dir : DIRS) {
                 if (node.isOpen(dir) && node.segments[dir.ordinal()] == null)
@@ -1371,7 +1378,7 @@ public class LevelNodeGraph<D> extends SavedData {
             markUnprobed(net, node, ef, EdgeFaces.SELF);
         } else if (ef != null) {
             ef.mask &= ~(1 << EdgeFaces.SELF);
-            ef.attachments[EdgeFaces.SELF] = null;
+            ef.drop(EdgeFaces.SELF);
             ef.probedMask &= ~(1 << EdgeFaces.SELF);
             ef.activeMask &= ~(1 << EdgeFaces.SELF);
             if (ef.activeMask == 0 && net.activeFaces != null) net.activeFaces.remove(node);
@@ -1925,6 +1932,7 @@ public class LevelNodeGraph<D> extends SavedData {
         newEndB.segments[newDirB] = host;
         net.nodes.remove(v);
         nodesByPos.remove(v.posKey);
+        if (v.ef != null) v.ef.disarm();
         interiorIndex.put(v.posKey, host);
         unlinkPeel(host, absorbed);
         retire(net, absorbed, host);

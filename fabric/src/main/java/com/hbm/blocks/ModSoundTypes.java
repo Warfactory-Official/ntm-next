@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.SoundType;
 
 public final class ModSoundTypes {
     public static final SoundType PIPE = new PipeSoundType();
+    public static final SoundType GRATE = new GrateSoundType();
     public static final SoundType PLATEMETAL = new PlatemetalSoundType();
     public static final SoundType FLESH = new FleshSoundType();
 
@@ -66,6 +67,34 @@ public final class ModSoundTypes {
         @Override
         public SoundEvent getFallSound() {
             return ModSounds.PLATEMETAL_STEP.get();
+        }
+    }
+
+    private static final class GrateSoundType extends SoundType {
+        private GrateSoundType() {
+            super(
+                    0.5F,
+                    1.0F,
+                    SoundType.STONE.getBreakSound(),
+                    SoundType.STONE.getStepSound(),
+                    SoundType.STONE.getPlaceSound(),
+                    SoundType.STONE.getHitSound(),
+                    SoundType.STONE.getFallSound());
+        }
+
+        @Override
+        public SoundEvent getStepSound() {
+            return ModSounds.STEP_METAL_BLOCK.get();
+        }
+
+        @Override
+        public SoundEvent getHitSound() {
+            return ModSounds.STEP_METAL_BLOCK.get();
+        }
+
+        @Override
+        public SoundEvent getFallSound() {
+            return ModSounds.STEP_METAL_BLOCK.get();
         }
     }
 
@@ -138,6 +167,18 @@ public final class ModSoundTypes {
         public SoundEvent getStepSound() {
             BREAKING.set(Boolean.FALSE);
             return super.getStepSound();
+        }
+
+        @Override
+        public SoundEvent getHitSound() {
+            BREAKING.set(Boolean.FALSE);
+            return super.getHitSound();
+        }
+
+        @Override
+        public SoundEvent getFallSound() {
+            BREAKING.set(Boolean.FALSE);
+            return super.getFallSound();
         }
 
         @Override

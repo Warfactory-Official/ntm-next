@@ -27,6 +27,7 @@ import com.hbm.items.machine.RTGPelletItem;
 import com.hbm.items.machine.upgrade.UpgradeLimits;
 import com.hbm.items.machine.upgrade.UpgradeType;
 import com.hbm.module.ModulePatternMatcher;
+import com.hbm.modules.machine.ModuleMachineBase;
 import com.hbm.uninos.ConnectionPriority;
 import com.hbm.util.Blink;
 import com.hbm.util.NumberFormatter;
@@ -50,6 +51,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -234,6 +236,18 @@ public abstract class InfoContainerScreen<T extends AbstractContainerMenu>
 
     protected List<Component> slotTooltip(Slot slot) {
         return List.of();
+    }
+
+    protected static List<Component> lateInputCue(
+            Slot slot, Container machine, ModuleMachineBase module, boolean processing) {
+        if (processing
+                || slot.container != machine
+                || !module.awaitsLateInput(slot.getContainerSlot())) {
+            return List.of();
+        }
+        return List.of(
+                Component.translatable("gui.recipe.late_input_waiting")
+                        .withStyle(ChatFormatting.YELLOW));
     }
 
     protected static List<Component> patternModeLines(@Nullable String mode) {

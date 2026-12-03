@@ -35,7 +35,8 @@ public final class HbmWorldgen {
     public static final BiomeTarget FOXGLOVE_FORESTS =
             BiomeTarget.vanilla("forest", "flower_forest", "birch_forest", "dark_forest");
 
-    public static final BiomeTarget NIGHTSHADE_FORESTS = BiomeTarget.vanilla("dark_forest");
+    public static final BiomeTarget NIGHTSHADE_FORESTS =
+            BiomeTarget.vanilla("dark_forest", "pale_garden");
 
     public static final BiomeTarget TOBACCO_JUNGLES = BiomeTarget.tags(BiomeTags.IS_JUNGLE);
 

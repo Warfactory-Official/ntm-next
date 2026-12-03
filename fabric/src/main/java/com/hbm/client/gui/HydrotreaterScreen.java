@@ -37,6 +37,7 @@ import com.hbm.blockentity.machine.HydrotreaterBlockEntity;
 import com.hbm.inventory.container.HydrotreaterMenu;
 import com.hbm.items.ModItems;
 import com.hbm.util.RegistryUtil;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -124,8 +125,15 @@ public class HydrotreaterScreen extends InfoContainerScreen<HydrotreaterMenu> {
         if (menu.getCarried().isEmpty()
                 && isHovering(CATALYST_X, CATALYST_Y, 16, 16, mouseX, mouseY)
                 && !menu.slots.get(HydrotreaterBlockEntity.SLOT_CATALYST).hasItem()) {
-            graphics.setTooltipForNextFrame(
-                    this.font, new ItemStack(ModItems.CATALYTIC_CONVERTER), mouseX, mouseY);
+            ItemStack converter = new ItemStack(ModItems.CATALYTIC_CONVERTER);
+            GUIElements.stackTooltip(
+                    graphics,
+                    font,
+                    List.of(
+                            List.of(new StackTooltip.Stack(converter, false)),
+                            List.of(new StackTooltip.Text(converter.getHoverName()))),
+                    mouseX,
+                    mouseY);
         }
 
         super.extractLabels(graphics, mouseX, mouseY);

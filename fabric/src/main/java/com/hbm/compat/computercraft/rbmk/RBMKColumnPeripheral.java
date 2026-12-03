@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.rbmk;
 
 import com.hbm.blockentity.machine.rbmk.RBMKBaseBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public abstract class RBMKColumnPeripheral<BE extends RBMKBaseBlockEntity>
@@ -45,7 +46,7 @@ public abstract class RBMKColumnPeripheral<BE extends RBMKBaseBlockEntity>
     }
 
     @LuaFunction
-    public final Object[] getCoordinates() {
+    public final Object[] getCoordinates() throws LuaException {
         return read(s -> new Object[] {s.intAt(X), s.intAt(Y), s.intAt(Z)});
     }
 }

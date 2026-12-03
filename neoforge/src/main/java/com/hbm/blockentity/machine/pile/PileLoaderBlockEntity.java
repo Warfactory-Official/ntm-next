@@ -34,6 +34,7 @@
 package com.hbm.blockentity.machine.pile;
 
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.blockentity.MachineSoundProvider;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.machine.pile.PileBlock;
 import com.hbm.items.machine.PileRodMK2Item;
@@ -53,7 +54,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public final class PileLoaderBlockEntity extends PileDeviceBaseBlockEntity
-        implements RadioValueProvider, SyncUnitSchema {
+        implements RadioValueProvider, SyncUnitSchema, MachineSoundProvider {
     private static final double STEP = 1D / 7D;
     private static final int[] STAGING = {0};
     private static final String[] READOUTS = {
@@ -148,7 +149,7 @@ public final class PileLoaderBlockEntity extends PileDeviceBaseBlockEntity
                 worldPosition,
                 ModSounds.GUN_BOLT_OPEN.get(),
                 SoundSource.BLOCKS,
-                1F,
+                getVolume(1F),
                 pitch);
     }
 

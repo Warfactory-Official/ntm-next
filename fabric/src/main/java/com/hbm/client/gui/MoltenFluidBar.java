@@ -25,9 +25,7 @@ import com.hbm.inventory.material.Material;
 import com.hbm.inventory.material.MaterialStack;
 import com.hbm.inventory.material.MaterialTooltip;
 import com.hbm.inventory.material.SmeltingBehavior;
-import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -87,18 +85,6 @@ record MoltenFluidBar(
     }
 
     static List<Component> describe(List<MaterialStack> stacks) {
-        List<Component> lines = new ArrayList<>(Math.max(stacks.size(), 1));
-        if (stacks.isEmpty())
-            lines.add(Component.translatable("desc.shared.empty").withStyle(ChatFormatting.RED));
-        boolean millibuckets = ModifierKeys.detailsHeld();
-        for (MaterialStack stack : stacks) {
-            lines.add(
-                    Component.empty()
-                            .append(stack.material.displayName())
-                            .append(Component.literal(": "))
-                            .append(MaterialTooltip.of(stack.amount, millibuckets))
-                            .withStyle(ChatFormatting.YELLOW));
-        }
-        return lines;
+        return MaterialTooltip.describe(stacks, ModifierKeys.detailsHeld());
     }
 }

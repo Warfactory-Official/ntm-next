@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.storage;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -35,26 +36,27 @@ public abstract class FluidTankPeripheral<BE extends BlockEntity>
     protected abstract FluidTankNTM tank(BE machine);
 
     @LuaFunction
-    public final Object[] getFluidStored() {
-        return new Object[] {(int) tank(target).getFill()};
+    public final Object[] getFluidStored() throws LuaException {
+        return new Object[] {(int) tank(target()).getFill()};
     }
 
     @LuaFunction
-    public final Object[] getMaxStored() {
-        return new Object[] {(int) tank(target).getMaxFill()};
+    public final Object[] getMaxStored() throws LuaException {
+        return new Object[] {(int) tank(target()).getMaxFill()};
     }
 
     @LuaFunction
-    public final Object[] getTypeStored() {
-        return new Object[] {NTMFluids.legacyName(tank(target).getTankType())};
+    public final Object[] getTypeStored() throws LuaException {
+        return new Object[] {NTMFluids.legacyName(tank(target()).getTankType())};
     }
 
     @LuaFunction
-    public final Object[] getInfo() {
+    public final Object[] getInfo() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (int) tank(target).getFill(),
-            (int) tank(target).getMaxFill(),
-            NTMFluids.legacyName(tank(target).getTankType())
+            (int) tank(machine).getFill(),
+            (int) tank(machine).getMaxFill(),
+            NTMFluids.legacyName(tank(machine).getTankType())
         };
     }
 }

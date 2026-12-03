@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.machine;
 import com.hbm.blockentity.machine.pile.PileLoaderBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
 import com.hbm.items.machine.PileRodMK2Item;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class PileLoaderPeripheral extends SnapshotPeripheral<PileLoaderBlockEntity> {
@@ -49,37 +50,37 @@ public final class PileLoaderPeripheral extends SnapshotPeripheral<PileLoaderBlo
     }
 
     @LuaFunction
-    public Object[] getTemp() {
-        return new Object[] {doubleAt(TEMP)};
+    public Object[] getTemp() throws LuaException {
+        return new Object[] {published().doubleAt(TEMP)};
     }
 
     @LuaFunction
-    public Object[] getDepletion() {
-        return new Object[] {doubleAt(DEPLETION)};
+    public Object[] getDepletion() throws LuaException {
+        return new Object[] {published().doubleAt(DEPLETION)};
     }
 
     @LuaFunction
-    public Object[] getLifetime() {
-        return new Object[] {doubleAt(LIFETIME)};
+    public Object[] getLifetime() throws LuaException {
+        return new Object[] {published().doubleAt(LIFETIME)};
     }
 
     @LuaFunction("getType")
-    public Object[] rodType() {
-        return new Object[] {intAt(TYPE)};
+    public Object[] rodType() throws LuaException {
+        return new Object[] {published().intAt(TYPE)};
     }
 
     @LuaFunction
-    public Object[] getLoadingType() {
-        return new Object[] {intAt(LOADING_TYPE)};
+    public Object[] getLoadingType() throws LuaException {
+        return new Object[] {published().intAt(LOADING_TYPE)};
     }
 
     @LuaFunction
-    public Object[] isLoading() {
-        return new Object[] {booleanAt(LOADING)};
+    public Object[] isLoading() throws LuaException {
+        return new Object[] {published().booleanAt(LOADING)};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] load() {
+    public Object[] load() throws LuaException {
         machine().startLoading();
         return new Object[] {};
     }

@@ -78,7 +78,7 @@ public final class TrappedBrickBlockEntity extends BlockEntity implements BlockE
                 level,
                 null,
                 worldPosition,
-                SoundEvents.UI_BUTTON_CLICK.value(),
+                SoundEvents.LEVER_CLICK,
                 SoundSource.BLOCKS,
                 0.3F,
                 0.6F);

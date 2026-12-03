@@ -66,6 +66,7 @@ final class StructureCellLayoutFix extends DataFix {
         if (!shared) return input;
         var fixed = source.copy();
         var blocks = source.getListOrEmpty("blocks").compoundStream().toList();
+        int[] stateIds = blocks.stream().mapToInt(block -> block.getIntOr("state", 0)).toArray();
         var positions =
                 blocks.stream()
                         .map(
@@ -79,7 +80,7 @@ final class StructureCellLayoutFix extends DataFix {
         for (var palette : palettes) {
             var owners = new Long2ObjectOpenHashMap<Owner>();
             for (int i = 0; i < blocks.size(); i++) {
-                var state = palette.getCompoundOrEmpty(blocks.get(i).getInt("state").orElseThrow());
+                var state = palette.getCompoundOrEmpty(stateIds[i]);
                 if (!CellLayouts14.has(state.getStringOr("Name", ""))) continue;
                 var core = positions.get(i);
                 var owner = new Owner(core, state, blocks.get(i).getCompoundOrEmpty("nbt"));
@@ -98,7 +99,7 @@ final class StructureCellLayoutFix extends DataFix {
             }
             var states = new ArrayList<CompoundTag>();
             for (int i = 0; i < blocks.size(); i++) {
-                var state = palette.getCompoundOrEmpty(blocks.get(i).getInt("state").orElseThrow());
+                var state = palette.getCompoundOrEmpty(stateIds[i]);
                 if (MultiblockCellLayoutFix.shared(state.getStringOr("Name", ""))) {
                     var pos = positions.get(i);
                     var owner = owners.get(pos.asLong());

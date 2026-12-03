@@ -26,6 +26,7 @@ import com.hbm.entity.effect.NukeTorexEntity;
 import com.hbm.util.RegistryUtil;
 import dev.engine_room.flywheel.api.instance.Instancer;
 import dev.engine_room.flywheel.api.material.CardinalLightingMode;
+import dev.engine_room.flywheel.api.material.CutoutShader;
 import dev.engine_room.flywheel.api.material.Material;
 import dev.engine_room.flywheel.api.material.Transparency;
 import dev.engine_room.flywheel.api.material.WriteMask;
@@ -36,6 +37,7 @@ import dev.engine_room.flywheel.lib.instance.InstanceTypes;
 import dev.engine_room.flywheel.lib.instance.TransformedInstance;
 import dev.engine_room.flywheel.lib.material.FogShaders;
 import dev.engine_room.flywheel.lib.material.Materials;
+import dev.engine_room.flywheel.lib.material.SimpleCutoutShader;
 import dev.engine_room.flywheel.lib.material.SimpleMaterial;
 import dev.engine_room.flywheel.lib.model.SingleMeshModel;
 import dev.engine_room.flywheel.lib.util.OverlayTexture;
@@ -48,14 +50,19 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 public final class TorexVisual extends HbmDynamicEntityVisual<NukeTorexEntity> {
     private static final Identifier CLOUDLET_TEX =
             RegistryUtil.id("textures/particle/particle_base.png");
+    private static final CutoutShader ZERO_CUTOUT =
+            new SimpleCutoutShader(RegistryUtil.id("cutout/zero.glsl"));
     private static final Material MATERIAL =
             SimpleMaterial.builderOf(Materials.TRANSLUCENT_NO_DEPTH_WRITE)
                     .texture(CLOUDLET_TEX)
                     .mipmap(false)
+                    .useLight(false)
+                    .cutout(ZERO_CUTOUT)
                     .fog(FogShaders.NONE)
                     .build();
     private static final Model MODEL = new SingleMeshModel(FogQuadMesh.INSTANCE, MATERIAL);
@@ -86,7 +93,8 @@ public final class TorexVisual extends HbmDynamicEntityVisual<NukeTorexEntity> {
             new SingleMeshModel(TorexFlashMesh.INSTANCE, FLASH_MATERIAL);
     private static final int FLARE_QUADS = 3;
     private final BillboardInstance[] flare = new BillboardInstance[FLARE_QUADS];
-    private final TransformedInstance flash;
+    private final @Nullable TransformedInstance flash;
+    private final @Nullable TorexGpuSimulation gpu;
     private final Matrix4f flashPose = new Matrix4f();
     private final float[] flareGaussX = new float[FLARE_QUADS];
     private final float[] flareGaussY = new float[FLARE_QUADS];
@@ -102,6 +110,14 @@ public final class TorexVisual extends HbmDynamicEntityVisual<NukeTorexEntity> {
 
     public TorexVisual(VisualizationContext ctx, NukeTorexEntity entity, float partialTick) {
         super(ctx, entity, partialTick);
+
+        var recipe = TorexGpuSimulation.recipe(entity);
+        if (ctx.instancerProvider().supportsGpuSimulation() && recipe != null) {
+            gpu = TorexGpuSimulation.acquire(ctx, entity, MODEL, FLARE_MODEL, FLASH_MODEL, recipe);
+            flash = null;
+            return;
+        }
+        gpu = null;
 
         Instancer<BillboardInstance> flareInstancer =
                 ctx.instancerProvider().instancer(InstanceTypes.BILLBOARD, FLARE_MODEL);
@@ -130,6 +146,7 @@ public final class TorexVisual extends HbmDynamicEntityVisual<NukeTorexEntity> {
 
     @Override
     public boolean isVisible(FrustumIntersection frustum) {
+        if (gpu != null) return true;
         if (extentTick != entity.tickCount) {
             extentTick = entity.tickCount;
             extent = extent();
@@ -185,14 +202,19 @@ public final class TorexVisual extends HbmDynamicEntityVisual<NukeTorexEntity> {
     }
 
     @Override
-    protected void frame(Context ctx) {
-        writeFrame(ctx.partialTick());
+    protected void frame(Context context) {
+        if (gpu != null) {
+            gpu.frame(context, renderOrigin());
+        } else {
+            writeFrame(context.partialTick());
+        }
     }
 
     private void writeFrame(float partialTick) {
+        TorexRenderer.sortBackToFront(entity, partialTick);
         List<Cloudlet> cloudlets = entity.cloudlets;
         int n = cloudlets.size();
-        ensureCapacity(n);
+        int visibleCount = 0;
 
         Vec3i origin = renderOrigin();
         double ox = origin.getX(), oy = origin.getY(), oz = origin.getZ();
@@ -200,18 +222,21 @@ public final class TorexVisual extends HbmDynamicEntityVisual<NukeTorexEntity> {
         for (int i = 0; i < n; i++) {
             Cloudlet c = cloudlets.get(i);
             int shading = TorexRenderer.cloudletShading(c, partialTick);
-            BillboardInstance inst = pool[i];
-            if (i >= live) inst.setVisible(true);
+            if ((shading >>> 24) == 0) continue;
+            if (visibleCount == created) ensureCapacity(visibleCount + 1);
+            else if (visibleCount >= live) pool[visibleCount].setVisible(true);
+            BillboardInstance inst = pool[visibleCount++];
             inst.position(
                             (float) (c.prevPosX + (c.posX - c.prevPosX) * partialTick - ox),
                             (float) (c.prevPosY + (c.posY - c.prevPosY) * partialTick - oy),
                             (float) (c.prevPosZ + (c.posZ - c.prevPosZ) * partialTick - oz))
                     .size(c.getScale() * 2F);
             inst.colorArgb(shading);
+            inst.light(LightCoordsUtil.FULL_BRIGHT);
             inst.setChanged();
         }
-        for (int i = n; i < live; i++) pool[i].setVisible(false);
-        live = n;
+        for (int i = visibleCount; i < live; i++) pool[i].setVisible(false);
+        live = visibleCount;
 
         writeFlare(partialTick, ox, oy, oz);
         writeFlash(partialTick, ox, oy, oz);
@@ -299,6 +324,7 @@ public final class TorexVisual extends HbmDynamicEntityVisual<NukeTorexEntity> {
 
     @Override
     protected void _delete() {
+        if (gpu != null) return;
         for (int i = 0; i < created; i++) {
             pool[i].delete();
         }

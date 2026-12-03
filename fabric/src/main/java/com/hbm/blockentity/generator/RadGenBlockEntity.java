@@ -20,11 +20,14 @@
 package com.hbm.blockentity.generator;
 
 import com.hbm.api.energymk2.EnergyHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.container.RadGenMenu;
 import com.hbm.packet.SyncUnitSchema;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -41,7 +44,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public final class RadGenBlockEntity extends MachineBlockEntity
-        implements EnergyHandler, MenuProvider, SyncUnitSchema {
+        implements EnergyHandler, MenuProvider, SyncUnitSchema, MachineReadout {
 
     public static final int CHANNELS = 12;
     public static final int SLOT_COUNT = 24;
@@ -56,6 +59,7 @@ public final class RadGenBlockEntity extends MachineBlockEntity
     public long power;
     public boolean isOn;
     private final NonNullList<ItemStack> burning = NonNullList.withSize(CHANNELS, ItemStack.EMPTY);
+    private long produced;
 
     public RadGenBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RADGEN.get(), pos, state, SLOT_COUNT);
@@ -84,12 +88,12 @@ public final class RadGenBlockEntity extends MachineBlockEntity
         }
 
         boolean active = false;
-        long generated = power;
+        produced = 0L;
         for (int channel = 0; channel < CHANNELS; channel++) {
             var item = burning.get(channel);
             if (item.isEmpty()) continue;
             active = true;
-            generated += production[channel];
+            produced += production[channel];
             hbm$syncArraySet$RadGenBlockEntity$progress(
                     progress, channel, (int) (progress[channel] + (1)));
             if (progress[channel] < maxProgress[channel]) continue;
@@ -98,12 +102,17 @@ public final class RadGenBlockEntity extends MachineBlockEntity
             inventory.set(productSlot, fuelFor(item).finish(inventory.get(productSlot)));
             burning.set(channel, ItemStack.EMPTY);
         }
-        long capped = Math.min(MAX_POWER, generated);
+        long capped = Math.min(MAX_POWER, power + produced);
         boolean changed = active || power != capped || isOn != active;
         hbm$syncSet$RadGenBlockEntity$power(capped);
         hbm$syncSet$RadGenBlockEntity$isOn(active);
         if (changed) setChanged();
         networkPackNT(50);
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.output(Readout.energyPerTick(produced)));
     }
 
     @Override

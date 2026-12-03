@@ -36,6 +36,7 @@ package com.hbm.particle;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -52,7 +53,9 @@ public final class SkeletonBones {
 
     public static Bone @Nullable [] of(LivingEntity entity) {
         if (entity instanceof Zombie || entity instanceof AbstractSkeleton) return zombie(entity);
-        if (entity instanceof AbstractVillager || entity instanceof Witch) return villager(entity);
+        if (entity instanceof AbstractVillager
+                || entity instanceof Witch
+                || entity instanceof AbstractIllager) return villager(entity);
         if (entity instanceof Player) return biped(entity);
         return null;
     }

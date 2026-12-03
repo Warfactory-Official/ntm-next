@@ -52,6 +52,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.animal.feline.Ocelot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -125,7 +126,8 @@ public final class ContaminationUtil {
     public static void applyDigammaData(LivingEntity entity, double f) {
         if (entity == null) return;
         if (entity.level().isClientSide()) return;
-        if (entity instanceof Ocelot || entity instanceof DuckEntity) return;
+        if (entity instanceof Ocelot || entity instanceof Cat || entity instanceof DuckEntity)
+            return;
         if (entity instanceof Player player) {
             if (player.isSpectator() || player.isCreative()) return;
             if (player.tickCount < 200) return;
@@ -237,7 +239,7 @@ public final class ContaminationUtil {
                         .append(Component.literal(" N/A").withStyle(ChatFormatting.BLUE)));
     }
 
-    private static Component radLine(String key, double rate) {
+    public static Component radLine(String key, double rate) {
         return Component.translatable(key)
                 .withStyle(ChatFormatting.YELLOW)
                 .append(

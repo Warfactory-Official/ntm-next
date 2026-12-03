@@ -28,6 +28,7 @@ import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.inventory.SlotCapacity;
 import com.hbm.inventory.container.SuperComputerMenu;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
@@ -49,7 +50,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class SuperComputerBlockEntity extends MachineBlockEntity
-        implements EnergyHandler, FluidTankHandler, MenuProvider, SyncUnitSchema {
+        implements EnergyHandler, FluidTankHandler, MenuProvider, SyncUnitSchema, SlotCapacity {
     public static final int SLOT_BATTERY = 0;
     public static final int SLOT_SCHEMATIC = 1;
     public static final int SLOT_INPUT_START = 2;
@@ -134,10 +135,15 @@ public class SuperComputerBlockEntity extends MachineBlockEntity
     }
 
     @Override
+    public int slotCapacity(int slot, ItemStack stack) {
+        return module.insertLimit(slot, stack);
+    }
+
+    @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == SLOT_BATTERY) return EnergyItem.matches(stack);
         if (slot == SLOT_SCHEMATIC) return stack.getItem() instanceof BlueprintsItem;
-        return module.isItemValid(slot, stack);
+        return module.canInsert(slot, stack, 1D, level.getGameTime());
     }
 
     @Override

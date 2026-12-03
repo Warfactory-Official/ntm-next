@@ -24,6 +24,7 @@ import com.hbm.interfaces.injected.BufferBuilderExtension;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -102,6 +103,8 @@ public abstract class MixinBufferBuilder implements BufferBuilderExtension {
 
     @Unique private boolean hbm$blockEntity;
 
+    @Unique private boolean hbm$blockParticle;
+
     @Unique private boolean hbm$blockColorOnly;
 
     @Override
@@ -146,7 +149,8 @@ public abstract class MixinBufferBuilder implements BufferBuilderExtension {
     @Override
     public boolean hbm$beginBlock(int count) {
         boolean entity = this.entityFormat;
-        if (!entity && !this.blockFormat) return false;
+        boolean particle = this.format == DefaultVertexFormat.PARTICLE;
+        if (!entity && !this.blockFormat && !particle) return false;
         if (count <= 0) return false;
         int size = this.vertexSize;
         if ((long) count * size > Integer.MAX_VALUE) return false;
@@ -161,6 +165,7 @@ public abstract class MixinBufferBuilder implements BufferBuilderExtension {
         this.hbm$blockPtr = this.buffer.reserve(count * size);
         this.hbm$blockLeft = count;
         this.hbm$blockEntity = entity;
+        this.hbm$blockParticle = particle;
         this.hbm$blockColorOnly = false;
         this.vertices += count;
         return true;
@@ -185,6 +190,15 @@ public abstract class MixinBufferBuilder implements BufferBuilderExtension {
         long ptr = this.hbm$blockPtr;
 
         putVec3f(ptr, x, y, z);
+        if (this.hbm$blockParticle) {
+            MemoryUtil.memPutFloat(ptr + 12L, u);
+            MemoryUtil.memPutFloat(ptr + 16L, v);
+            putRgba(ptr + 20L, color);
+            putPackedUv(ptr + 24L, light);
+            this.hbm$blockPtr = ptr + this.vertexSize;
+            this.hbm$blockLeft = left - 1;
+            return;
+        }
         putRgba(ptr + 12L, color);
         MemoryUtil.memPutFloat(ptr + 16L, u);
         MemoryUtil.memPutFloat(ptr + 20L, v);

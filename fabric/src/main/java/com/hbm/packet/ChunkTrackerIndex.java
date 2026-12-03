@@ -20,15 +20,15 @@
 package com.hbm.packet;
 
 import com.hbm.blockentity.Synced;
+import com.hbm.platform.ServerEvents;
+import com.hbm.util.Frame;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongConsumer;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,17 +36,15 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class ChunkTrackerIndex {
-    private static final Map<ServerLevel, Long2ObjectOpenHashMap<ObjectArrayList<ServerPlayer>>>
-            HOLDERS = new IdentityHashMap<>();
-    private static final Map<ServerPlayer, Sent> SENT = new IdentityHashMap<>();
-    private static ServerPlayer initialRecipient;
+    @Frame private static ServerPlayer initialRecipient;
 
     private ChunkTrackerIndex() {}
 
     public static List<ServerPlayer> players(ServerLevel level, int chunkX, int chunkZ) {
-        var chunks = HOLDERS.get(level);
-        if (chunks == null) return List.of();
-        var players = chunks.get(ChunkPos.pack(chunkX, chunkZ));
+        var players =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$chunkTrackers()
+                        .get(ChunkPos.pack(chunkX, chunkZ));
         return players == null ? List.of() : players;
     }
 
@@ -62,8 +60,7 @@ public final class ChunkTrackerIndex {
     public static void beginInitial(ServerPlayer player, long chunkKey) {
         beginInitial(player);
         PacketWire.dropSyncChunk(player.level(), player, chunkKey);
-        Sent sent = SENT.computeIfAbsent(player, Sent::new);
-        sent.dropReceipts(chunkKey);
+        sent(player).dropReceipts(chunkKey);
     }
 
     public static void endInitial() {
@@ -73,19 +70,20 @@ public final class ChunkTrackerIndex {
     public static void initialSnapshot(
             BlockEntity be, SyncUnitState.Snapshot publication, boolean shared) {
         if (initialRecipient == null) return;
-        SENT.get(initialRecipient)
+        ((com.hbm.interfaces.injected.SyncRecipient) (initialRecipient))
+                .hbm$syncSent()
                 .record(
                         be.getBlockPos().asLong(),
                         shared ? publication.revision() : -publication.revision());
     }
 
     static long revision(ServerPlayer player, long position) {
-        Sent sent = SENT.get(player);
+        Sent sent = ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncSent();
         return sent == null ? 0 : sent.revisions.get(position);
     }
 
     static void dispatched(ServerPlayer player, long position, long revision) {
-        Sent sent = SENT.get(player);
+        Sent sent = ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncSent();
         if (sent != null) sent.record(position, revision);
     }
 
@@ -94,7 +92,7 @@ public final class ChunkTrackerIndex {
     }
 
     public static boolean canRepair(ServerPlayer player, long chunkKey) {
-        Sent sent = SENT.get(player);
+        Sent sent = ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncSent();
         if (sent == null || !sent.chunks.contains(chunkKey)) return false;
         long tick = player.level().getGameTime();
         if (sent.repairTick != tick) {
@@ -110,12 +108,12 @@ public final class ChunkTrackerIndex {
     }
 
     static long blobRevision(ServerPlayer player, long position) {
-        Sent sent = SENT.get(player);
+        Sent sent = ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncSent();
         return sent == null || sent.blobs == null ? 0 : sent.blobs.get(position);
     }
 
     static void blobDispatched(ServerPlayer player, long position, long revision) {
-        Sent sent = SENT.get(player);
+        Sent sent = ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncSent();
         if (sent == null) return;
         if (sent.blobs == null) sent.blobs = new Long2LongOpenHashMap();
         if (sent.blobs.put(position, revision) == 0 && !sent.revisions.containsKey(position))
@@ -124,29 +122,41 @@ public final class ChunkTrackerIndex {
 
     public static void onChunkSent(ServerLevel level, ServerPlayer player, long chunkKey) {
         PacketWire.dropSyncChunk(level, player, chunkKey);
-        Sent sent = SENT.computeIfAbsent(player, Sent::new);
+        Sent sent = sent(player);
         if (sent.chunks.add(chunkKey)) {
             var players =
-                    HOLDERS.computeIfAbsent(level, ignored -> new Long2ObjectOpenHashMap<>())
-                            .computeIfAbsent(chunkKey, ignored -> new ObjectArrayList<>(2));
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                            .hbm$chunkTrackers()
+                            .computeIfAbsent(
+                                    chunkKey, _ -> new ObjectArrayList<>(2));
             players.add(player);
             if (players.size() == 1) watching(level, chunkKey, true);
         }
         BeSyncTable.chunkSent(level, player, chunkKey);
     }
 
+    private static Sent sent(ServerPlayer player) {
+        Sent sent = ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncSent();
+        if (sent == null)
+            ((com.hbm.interfaces.injected.SyncRecipient) (player))
+                    .hbm$setSyncSent(sent = new Sent(player));
+        return sent;
+    }
+
     public static void onChunkDropped(ServerLevel level, ServerPlayer player, long chunkKey) {
-        Sent sent = SENT.get(player);
+        Sent sent = ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncSent();
         if (sent == null || !sent.chunks.remove(chunkKey)) return;
         dropKnownChunk(level, player, chunkKey, sent);
-        if (sent.chunks.isEmpty()) SENT.remove(player);
+        if (sent.chunks.isEmpty())
+            ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$setSyncSent(null);
     }
 
     private static void dropKnownChunk(
             ServerLevel level, ServerPlayer player, long chunkKey, Sent sent) {
         sent.dropReceipts(chunkKey);
         PacketWire.dropSyncChunk(level, player, chunkKey);
-        var chunks = HOLDERS.get(level);
+        var chunks =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$chunkTrackers();
         var players = chunks.get(chunkKey);
         players.remove(player);
         BeSyncTable.chunkDropped(level, player, chunkKey, players.isEmpty());
@@ -154,7 +164,6 @@ public final class ChunkTrackerIndex {
             chunks.remove(chunkKey);
             watching(level, chunkKey, false);
         }
-        if (chunks.isEmpty()) HOLDERS.remove(level);
     }
 
     private static void watching(ServerLevel level, long key, boolean watched) {
@@ -166,35 +175,22 @@ public final class ChunkTrackerIndex {
     }
 
     static void pumpMovement() {
-        SENT.forEach((player, sent) -> sent.move());
+        for (ServerPlayer player : ServerEvents.getCurrentServer().getPlayerList().getPlayers()) {
+            Sent sent = ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncSent();
+            if (sent != null) sent.move();
+        }
     }
 
     public static void forget(ServerPlayer player, ServerLevel level) {
         PacketWire.forget(player);
-        Sent sent = SENT.remove(player);
+        Sent sent = ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncSent();
         if (sent == null) return;
+        ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$setSyncSent(null);
         var chunks = sent.chunks.iterator();
         while (chunks.hasNext()) dropKnownChunk(level, player, chunks.nextLong(), sent);
     }
 
-    public static void respawn(ServerPlayer replacement) {
-        ServerPlayer previous = null;
-        for (ServerPlayer player : SENT.keySet()) {
-            if (player != replacement && player.getUUID().equals(replacement.getUUID())) {
-                previous = player;
-                break;
-            }
-        }
-        if (previous != null) forget(previous, previous.level());
-    }
-
-    public static void clear() {
-        HOLDERS.clear();
-        SENT.clear();
-        initialRecipient = null;
-    }
-
-    private static final class Sent implements LongConsumer {
+    public static final class Sent implements LongConsumer {
         final ServerPlayer player;
         final LongOpenHashSet chunks = new LongOpenHashSet();
         final Long2LongOpenHashMap revisions = new Long2LongOpenHashMap();

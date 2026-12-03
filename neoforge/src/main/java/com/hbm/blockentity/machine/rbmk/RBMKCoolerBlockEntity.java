@@ -36,6 +36,7 @@ package com.hbm.blockentity.machine.rbmk;
 import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushLanes;
+import com.hbm.blockentity.PeerSlots;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
@@ -57,7 +58,7 @@ public final class RBMKCoolerBlockEntity extends RBMKBaseBlockEntity
     private final FluidTankNTM[] intake = {coolant};
     private final FluidTankNTM[] products = {product};
     private final FluidTankNTM[] tanks = {coolant, product};
-    private final RBMKBaseBlockEntity[] columns = new RBMKBaseBlockEntity[25];
+    private final PeerSlots<RBMKBaseBlockEntity> columns = new PeerSlots<>(25);
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     private final FluidFlushOutputs delivery = new FluidFlushOutputs();
     private int discoveryDelay;
@@ -76,11 +77,12 @@ public final class RBMKCoolerBlockEntity extends RBMKBaseBlockEntity
             for (int x = -2; x <= 2; x++) {
                 for (int z = -2; z <= 2; z++) {
                     cursor.setWithOffset(worldPosition, x, 0, z);
-                    columns[index++] =
+                    columns.set(
+                            index++,
                             ChunkUtil.blockEntityIfLoaded(server, cursor)
                                             instanceof RBMKBaseBlockEntity column
                                     ? column
-                                    : null;
+                                    : null);
                 }
             }
             discoveryDelay = 60;
@@ -92,8 +94,9 @@ public final class RBMKCoolerBlockEntity extends RBMKBaseBlockEntity
             coolant.setFill(coolant.getFill() - 50);
             product.receive(warmFluid, 50);
             setChanged();
-            for (var column : columns) {
-                if (column == null || column.isRemoved()) continue;
+            for (int i = 0; i < columns.size(); i++) {
+                var column = columns.get(i);
+                if (column == null) continue;
                 double cooled = Math.max(column.heat - 200.0, 20.0);
                 if (cooled == column.heat) continue;
                 column.hbm$syncSet$RBMKBaseBlockEntity$heat(cooled);
@@ -102,6 +105,12 @@ public final class RBMKCoolerBlockEntity extends RBMKBaseBlockEntity
         }
         delivery.provide(server, this);
         super.tickServer();
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        columns.clear();
     }
 
     @Override

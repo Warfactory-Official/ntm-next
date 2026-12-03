@@ -130,6 +130,7 @@ public final class ClientPacketEvents {
             }
         }
         var animations = config.getAnims(stack);
+        if (animations == null) return;
         BusAnimation animation = animations.apply(stack, type);
         if (animation == null
                 && (type == GunAnimation.ALT_CYCLE || type == GunAnimation.CYCLE_EMPTY)) {
@@ -270,7 +271,8 @@ public final class ClientPacketEvents {
         if (!(entity instanceof LivingEntity living)
                 || living == minecraft.player
                 || !(living.getMainHandItem().getItem() instanceof GunBaseNTItem)) return;
-        WeaponItemRenderer.flashMap.put(living, GameTime.millis(living.level()));
+        ((com.hbm.interfaces.injected.GunShooter) (living))
+                .hbm$setMuzzleFlash(GameTime.millis(living.level()));
     }
 
     public static void teslaArc(int entityId, List<Vec3> targets) {

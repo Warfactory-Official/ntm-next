@@ -35,14 +35,14 @@ import org.jspecify.annotations.Nullable;
 public class DemonLampBlock extends DirectionalBlock implements TickingEntityBlock {
     public static final MapCodec<DemonLampBlock> CODEC = simpleCodec(DemonLampBlock::new);
 
+    @Override
+    protected MapCodec<? extends DemonLampBlock> codec() {
+        return CODEC;
+    }
+
     public DemonLampBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN));
-    }
-
-    @Override
-    protected MapCodec<? extends net.minecraft.world.level.block.DirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

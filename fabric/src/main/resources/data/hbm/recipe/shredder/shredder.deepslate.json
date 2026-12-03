@@ -1,0 +1,12 @@
+{
+  "type": "hbm:shredder",
+  "input_items": [
+    {
+      "ingredient": "minecraft:deepslate"
+    }
+  ],
+  "order": 6400,
+  "output_items": [
+    "minecraft:gravel"
+  ]
+}

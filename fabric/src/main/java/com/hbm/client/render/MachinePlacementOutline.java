@@ -20,7 +20,6 @@
 package com.hbm.client.render;
 
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
-import com.hbm.blocks.multiblock.MultiblockLayout;
 import com.hbm.util.GameTime;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -29,9 +28,10 @@ import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -49,29 +49,26 @@ public final class MachinePlacementOutline {
                 || !(player.getMainHandItem().getItem() instanceof BlockItem item)
                 || !(item.getBlock() instanceof MultiblockCoreBlock block)) return null;
 
-        int quadrant = Mth.floor(player.getYRot() * 4F / block.placementYawSpan() + 0.5D) & 3;
-        Direction direction =
-                block.getDirModified(
-                        switch (quadrant) {
-                            case 1 -> Direction.EAST;
-                            case 2 -> Direction.SOUTH;
-                            case 3 -> Direction.WEST;
-                            default -> Direction.NORTH;
-                        });
-        MultiblockLayout.Placement placement = block.placement();
-        int offset = -placement.offset();
-        BlockPos placed =
-                hit.getBlockPos().relative(hit.getDirection()).above(placement.heightOffset());
-        BlockPos core =
-                placed.offset(
-                        direction.getStepX() * offset,
-                        direction.getStepY() * offset,
-                        direction.getStepZ() * offset);
+        var context =
+                item.updatePlacementContext(
+                        new BlockPlaceContext(
+                                player, InteractionHand.MAIN_HAND, player.getMainHandItem(), hit));
+        if (context == null) return null;
+
+        var target =
+                block.playerPlacement(context.getClickedPos(), context.getClickedFace(), player);
+        Direction direction = target.facing();
+        var state = block.getStateForPlacement(context);
+        boolean placeable =
+                context.canPlace()
+                        && state != null
+                        && item.canPlace(context, state)
+                        && block.placementClear(level, target, player, context.getItemInHand());
         return new State(
-                core,
+                target.core(),
                 block.placementOutline(direction),
                 block.placementExtraOutlines(direction),
-                block.placementClear(level, core, direction));
+                placeable);
     }
 
     public static void submit(

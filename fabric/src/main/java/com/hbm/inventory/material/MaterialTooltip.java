@@ -19,6 +19,9 @@
 
 package com.hbm.inventory.material;
 
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -42,6 +45,21 @@ public final class MaterialTooltip {
         part(text, nuggets, "matshape.nugget", "matshape.nuggets");
         part(text, rest, "matshape.quantum", "matshape.quanta");
         return text;
+    }
+
+    public static List<Component> describe(List<MaterialStack> stacks, boolean millibuckets) {
+        List<Component> lines = new ArrayList<>(Math.max(stacks.size(), 1));
+        if (stacks.isEmpty())
+            lines.add(Component.translatable("desc.shared.empty").withStyle(ChatFormatting.RED));
+        for (MaterialStack stack : stacks) {
+            lines.add(
+                    Component.empty()
+                            .append(stack.material.displayName())
+                            .append(Component.literal(": "))
+                            .append(of(stack.amount, millibuckets))
+                            .withStyle(ChatFormatting.YELLOW));
+        }
+        return lines;
     }
 
     private static void part(MutableComponent text, int count, String one, String many) {

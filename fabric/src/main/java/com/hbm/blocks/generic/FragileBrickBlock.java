@@ -32,13 +32,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class FragileBrickBlock extends Block {
     public static final MapCodec<FragileBrickBlock> CODEC = simpleCodec(FragileBrickBlock::new);
 
-    public FragileBrickBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends FragileBrickBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public FragileBrickBlock(Properties props) {
+        super(props);
     }
 
     @Override

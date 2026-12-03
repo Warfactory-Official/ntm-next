@@ -43,6 +43,11 @@ public class ChargerBlock extends HorizontalDirectionalBlock
         implements TickingEntityBlock, CapabilityBlock {
     public static final MapCodec<ChargerBlock> CODEC = simpleCodec(ChargerBlock::new);
 
+    @Override
+    protected MapCodec<? extends ChargerBlock> codec() {
+        return CODEC;
+    }
+
     private final VoxelShape[] shapesByFacing = new VoxelShape[4];
 
     public ChargerBlock(Properties props) {
@@ -62,11 +67,6 @@ public class ChargerBlock extends HorizontalDirectionalBlock
             case EAST -> Shapes.box(1 - thin, yLo, lo, 1, yHi, hi);
             default -> Shapes.box(lo, yLo, lo, hi, yHi, hi);
         };
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

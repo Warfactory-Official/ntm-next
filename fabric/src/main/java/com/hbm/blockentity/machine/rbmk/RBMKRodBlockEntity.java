@@ -45,6 +45,8 @@ import com.hbm.blocks.machine.rbmk.RBMKBlock;
 import com.hbm.blocks.machine.rbmk.RBMKRodBlock;
 import com.hbm.data.MachineData;
 import com.hbm.entity.projectile.RBMKDebrisEntity;
+import com.hbm.handler.neutron.NeutronRay;
+import com.hbm.handler.neutron.QueuedRays;
 import com.hbm.handler.radiation.RadiationSystemNT;
 import com.hbm.handler.threading.TargetPoint;
 import com.hbm.inventory.container.RBMKRodMenu;
@@ -90,6 +92,8 @@ public class RBMKRodBlockEntity extends RBMKBaseBlockEntity
     {
         hbm$syncSet$RBMKRodBlockEntity$rodColor(0);
     }
+
+    private @Nullable QueuedRays rays;
 
     public RBMKRodBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.RBMK_ROD.get(), pos, state);
@@ -208,6 +212,12 @@ public class RBMKRodBlockEntity extends RBMKBaseBlockEntity
         for (Vec3 dir : fluxDirs) {
             RbmkRay.emit(this, dir, flux, ratio);
         }
+    }
+
+    public final void queue(NeutronRay ray) {
+        QueuedRays queued = rays;
+        if (queued == null) rays = queued = new QueuedRays(this);
+        queued.add(ray);
     }
 
     @Override

@@ -22,7 +22,6 @@ package com.hbm.blockentity.machine.rbmk;
 import com.hbm.blockentity.machine.rbmk.RBMKBaseBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RBMKRodBlockEntity;
 import com.hbm.data.MachineData;
-import com.hbm.handler.neutron.NeutronHandler;
 import com.hbm.handler.neutron.NeutronRay;
 import com.hbm.handler.radiation.RadiationSystemNT;
 import com.hbm.util.ChunkUtil;
@@ -51,8 +50,7 @@ public record RbmkRay(RBMKRodBlockEntity source, Vec3 direction, double flux, do
     public static void emit(
             RBMKRodBlockEntity source, Vec3 direction, double flux, double fastRatio) {
         if (flux == 0D) return;
-        NeutronHandler.enqueue(
-                (ServerLevel) source.getLevel(), new RbmkRay(source, direction, flux, fastRatio));
+        source.queue(new RbmkRay(source, direction, flux, fastRatio));
     }
 
     public static void readDials() {
@@ -80,7 +78,6 @@ public record RbmkRay(RBMKRodBlockEntity source, Vec3 direction, double flux, do
         double flux = this.flux;
         if (flux == 0D) return;
         BlockPos origin = source.getBlockPos();
-        if (source.isRemoved() || ChunkUtil.blockEntityIfLoaded(level, origin) != source) return;
         double ratio = fastRatio;
         int moderations = 0;
         boolean endsInColumn = false;

@@ -33,8 +33,8 @@ import net.irisshaders.iris.gl.blending.BlendModeOverride;
 import net.irisshaders.iris.gl.state.ShaderAttributeInputs;
 import net.irisshaders.iris.pathways.HandRenderer;
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
+import net.irisshaders.iris.pipeline.WorldRenderingPhase;
 import net.irisshaders.iris.pipeline.programs.ShaderKey;
-import net.irisshaders.iris.pipeline.programs.ShaderOverrides;
 import net.irisshaders.iris.shaderpack.loading.ProgramId;
 import net.irisshaders.iris.shaderpack.programs.ProgramSource;
 import net.irisshaders.iris.shadows.ShadowRenderingState;
@@ -48,11 +48,10 @@ public final class WorldShaderCompiler {
 
     private WorldShaderCompiler() {}
 
-    public static int phase(IrisRenderingPipeline world) {
+    public static int phase(IrisRenderingPipeline world, HandRenderer hand) {
         if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) return 4;
-        if (HandRenderer.INSTANCE.isActive())
-            return HandRenderer.INSTANCE.isRenderingSolid() ? 2 : 3;
-        return ShaderOverrides.isBlockEntities(world) ? 1 : 0;
+        if (hand.isActive()) return hand.isRenderingSolid() ? 2 : 3;
+        return world.getPhase() == WorldRenderingPhase.BLOCK_ENTITIES ? 1 : 0;
     }
 
     public static ShaderKey key(WorldRenderPipeline pipeline, int phase) {
@@ -159,6 +158,10 @@ public final class WorldShaderCompiler {
     public static void end() {
         active = null;
         blend = null;
+    }
+
+    public static boolean active() {
+        return active != null;
     }
 
     public static BlendModeOverride blend(BlendModeOverride original) {

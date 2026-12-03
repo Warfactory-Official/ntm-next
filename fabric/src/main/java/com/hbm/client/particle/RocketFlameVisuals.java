@@ -22,15 +22,13 @@ package com.hbm.client.particle;
 import com.hbm.particle.RocketFlameColor;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;
 
 public final class RocketFlameVisuals {
-
-    private static final List<RocketFlameEffect> ACTIVE = new ArrayList<>();
 
     private RocketFlameVisuals() {}
 
@@ -49,23 +47,23 @@ public final class RocketFlameVisuals {
         RocketFlameEffect effect =
                 new RocketFlameEffect(level, x, y, z, scale, mX, mY, mZ, maxAge, color);
         VisualizationHelper.queueAdd(effect);
-        ACTIVE.add(effect);
+        ((com.hbm.interfaces.injected.ClientLevelExtension) (((ClientLevel) level)))
+                .hbm$rocketFlames()
+                .add(effect);
         return true;
     }
 
     public static void tick() {
-        if (ACTIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        Level current = mc.level;
-        boolean advance =
-                current != null && !mc.isPaused() && current.tickRateManager().runsNormally();
-        Iterator<RocketFlameEffect> it = ACTIVE.iterator();
+        ClientLevel current = mc.level;
+        if (current == null) return;
+        List<RocketFlameEffect> active =
+                ((com.hbm.interfaces.injected.ClientLevelExtension) (current)).hbm$rocketFlames();
+        if (active.isEmpty()) return;
+        boolean advance = !mc.isPaused() && current.tickRateManager().runsNormally();
+        Iterator<RocketFlameEffect> it = active.iterator();
         while (it.hasNext()) {
             RocketFlameEffect e = it.next();
-            if (e.level() != current) {
-                it.remove();
-                continue;
-            }
             if (advance) e.tick();
             if (e.expired()) {
                 VisualizationHelper.queueRemove(e);

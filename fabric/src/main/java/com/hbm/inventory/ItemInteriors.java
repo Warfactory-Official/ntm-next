@@ -76,10 +76,8 @@ public final class ItemInteriors {
     }
 
     public static void publish(Object owner, Object source, int slot, ItemStack item) {
-        var access = InventoryOwnerAccess.of(owner);
-        var level = access.level(owner);
-        if (level == null) return;
-        var server = level.getServer();
+        var server = InventoryOwnerAccess.of(owner).server(owner);
+        if (server == null) return;
         var state =
                 ((com.hbm.interfaces.injected.UnstableFuseSchedule) (server))
                         .hbm$unstableFuses()
@@ -123,10 +121,17 @@ public final class ItemInteriors {
         if (state != null) state.retire(owner);
     }
 
+    public static void removed(MinecraftServer server, Object owner) {
+        var state =
+                ((com.hbm.interfaces.injected.UnstableFuseSchedule) (server))
+                        .hbm$unstableFuses()
+                        .interiorSubscriptions();
+        if (state != null) state.removed(owner);
+    }
+
     public static void replaceSources(Object owner, Object sources) {
-        var level = InventoryOwnerAccess.of(owner).level(owner);
-        if (level == null) return;
-        var server = level.getServer();
+        var server = InventoryOwnerAccess.of(owner).server(owner);
+        if (server == null) return;
         var state =
                 ((com.hbm.interfaces.injected.UnstableFuseSchedule) (server))
                         .hbm$unstableFuses()

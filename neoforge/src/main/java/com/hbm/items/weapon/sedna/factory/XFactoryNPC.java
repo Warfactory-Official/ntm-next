@@ -42,6 +42,7 @@ import com.hbm.sound.ModSounds;
 import com.hbm.sound.WorldSounds;
 import com.hbm.util.NtmMath;
 import java.util.List;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -217,6 +218,16 @@ public final class XFactoryNPC {
                                             SoundSource.HOSTILE,
                                             5F,
                                             0.9F + bullet.getRandom().nextFloat() * 0.2F);
+                                    WorldSounds.play(
+                                            bullet.level(),
+                                            null,
+                                            bullet.getX(),
+                                            bullet.getY(),
+                                            bullet.getZ(),
+                                            SoundEvents.FIREWORK_ROCKET_BLAST,
+                                            SoundSource.HOSTILE,
+                                            5F,
+                                            0.5F);
                                     NuclearShockwave.sweep(
                                             bullet.level(),
                                             bullet.getX(),

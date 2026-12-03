@@ -31,14 +31,14 @@ import org.jspecify.annotations.Nullable;
 public class BoilerOffBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<BoilerOffBlock> CODEC = simpleCodec(BoilerOffBlock::new);
 
+    @Override
+    protected MapCodec<? extends BoilerOffBlock> codec() {
+        return CODEC;
+    }
+
     public BoilerOffBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

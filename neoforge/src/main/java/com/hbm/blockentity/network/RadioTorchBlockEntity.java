@@ -174,6 +174,14 @@ public abstract class RadioTorchBlockEntity extends BlockEntity
         }
     }
 
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (attachment != null) attachment.release();
+
+        com$hbm$blockentity$Synced$setRemoved();
+    }
+
     protected void setState(int state) {
         setState(state, true);
     }
@@ -549,6 +557,7 @@ public abstract class RadioTorchBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -773,9 +782,13 @@ public abstract class RadioTorchBlockEntity extends BlockEntity
         return null;
     }
 
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
+    private void com$hbm$blockentity$Synced$setRemoved() {
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

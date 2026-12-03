@@ -105,6 +105,7 @@ final class OptionalMixinTargets {
         if (!installed.test("neoforge"))
             Collections.addAll(
                     out,
+                    "net.neoforged.neoforge.capabilities.CapabilityHooks",
                     "net.neoforged.neoforge.client.model.ao.EnhancedBlockModelLighter",
                     "net.neoforged.neoforge.network.handling.QueuedPacket$CustomPayload",
                     "net.neoforged.neoforge.transfer.StacksResourceHandler",

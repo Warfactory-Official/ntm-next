@@ -1,0 +1,19 @@
+#include "hbm:torex/state.glsl"
+
+layout(local_size_x = 128) in;
+
+void main() {
+    uint slot = gl_LocalInvocationID.x;
+    if (slot < flw_capacity) order[slot] = slot;
+    if (slot != 0u) return;
+    control.count = flw_capacity;
+    control.tick = parameters.initialTick;
+    control.sortNeeded = 0u;
+    control.capacity = flw_capacity;
+    control.coreHeight = parameters.initialCoreHeight;
+    control.torusWidth = parameters.initialTorusWidth;
+    control.rollerSize = parameters.initialRollerSize;
+    control.convectionHeight = parameters.initialConvectionHeight;
+    control.heat = parameters.initialHeat;
+    control.lastSpawnY = parameters.initialLastSpawnY;
+}

@@ -53,7 +53,7 @@ public final class RBMKTerminalScreenPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] enableOCMode(boolean on) {
+    public Object[] enableOCMode(boolean on) throws LuaException {
         var machine = machine();
         var changed = machine.ocMode != on;
         machine.ocMode = on;
@@ -68,8 +68,8 @@ public final class RBMKTerminalScreenPeripheral
     }
 
     @LuaFunction
-    public Object[] isOCMode() {
-        return new Object[] {booleanAt(OC_MODE)};
+    public Object[] isOCMode() throws LuaException {
+        return new Object[] {published().booleanAt(OC_MODE)};
     }
 
     @LuaFunction(mainThread = true)
@@ -90,7 +90,7 @@ public final class RBMKTerminalScreenPeripheral
     }
 
     @LuaFunction
-    public Object[] readInput() {
+    public Object[] readInput() throws LuaException {
         return read(
                 s -> {
                     if (!s.booleanAt(OC_MODE)) return new Object[] {"", OFF};
@@ -100,7 +100,7 @@ public final class RBMKTerminalScreenPeripheral
     }
 
     @LuaFunction
-    public Object[] getAllHistory() {
+    public Object[] getAllHistory() throws LuaException {
         return read(
                 s -> {
                     if (!s.booleanAt(OC_MODE)) return new Object[] {null, OFF};
@@ -114,7 +114,7 @@ public final class RBMKTerminalScreenPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] clearScreen() {
+    public Object[] clearScreen() throws LuaException {
         var machine = machine();
         if (!machine.ocMode) return new Object[] {false, OFF};
         if (clear(machine)) machine.markChanged();

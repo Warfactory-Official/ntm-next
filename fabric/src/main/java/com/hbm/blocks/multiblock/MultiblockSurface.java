@@ -29,7 +29,6 @@ import com.hbm.util.BlockReadBounds;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrays;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -129,7 +128,6 @@ public final class MultiblockSurface {
     }
 
     private static final class CoreHit {
-        @Nullable LevelChunk chunk;
         @Nullable BlockState state;
         @Nullable MultiblockCoreBlock block;
         int x;
@@ -167,7 +165,6 @@ public final class MultiblockSurface {
         BlockState coreState = stateAt(coreChunk, cx, cy, cz);
         MultiblockCoreBlock block = coreState == null ? null : foldedCore(coreState);
         if (block == null) return NO_CORE;
-        hit.chunk = coreChunk;
         hit.state = coreState;
         hit.block = block;
         hit.x = cx;
@@ -178,10 +175,13 @@ public final class MultiblockSurface {
 
     private static @Nullable BlockEntity ownerAt(ServerLevel level, CoreHit hit) {
         if (!level.getServer().isSameThread()) return null;
-        BlockEntity be =
-                hit.chunk.getBlockEntity(
-                        new BlockPos(hit.x, hit.y, hit.z), LevelChunk.EntityCreationType.IMMEDIATE);
-        return be == null || be.isRemoved() ? null : be;
+        LevelChunk chunk =
+                level.getChunkSource()
+                        .getChunkNow(
+                                SectionPos.blockToSectionCoord(hit.x),
+                                SectionPos.blockToSectionCoord(hit.z));
+        return chunk.getBlockEntity(
+                new BlockPos(hit.x, hit.y, hit.z), LevelChunk.EntityCreationType.IMMEDIATE);
     }
 
     public static long recordedCorePacked(ServerLevel level, int x, int y, int z) {
@@ -238,8 +238,7 @@ public final class MultiblockSurface {
                             role)) {
                 return null;
             }
-            BlockEntity be = level.getBlockEntity(pos);
-            return be == null || be.isRemoved() ? null : be;
+            return level.getBlockEntity(pos);
         }
         if (isFoldedCell(state)) {
             if (!(level instanceof ServerLevel server)) return null;
@@ -274,8 +273,7 @@ public final class MultiblockSurface {
                     NtmCapabilities.ITEM_PLANE)) {
                 return null;
             }
-            BlockEntity be = level.getBlockEntity(pos);
-            return be == null || be.isRemoved() ? null : be;
+            return level.getBlockEntity(pos);
         }
         if (isFoldedCell(state)) {
             if (!(level instanceof ServerLevel server)) return null;
@@ -430,7 +428,7 @@ public final class MultiblockSurface {
 
     public static @Nullable BlockPos clientCoreOf(BlockGetter level, BlockPos cell) {
         ClientCoreHintAccess hints =
-                level instanceof ClientCoreHintAccess own ? own : foreignHints.get().forView(level);
+                level instanceof ClientCoreHintAccess own ? own : foreignHints.get();
         BlockPos hint = hints.hbm$coreHint();
         if (hint != null && coreClaims(level, hint, cell)) return hint;
 
@@ -455,7 +453,7 @@ public final class MultiblockSurface {
     public static long clientCorePacked(
             BlockGetter level, BlockPos cell, BlockPos.MutableBlockPos probe) {
         ClientCoreHintAccess hints =
-                level instanceof ClientCoreHintAccess own ? own : foreignHints.get().forView(level);
+                level instanceof ClientCoreHintAccess own ? own : foreignHints.get();
         BlockPos hint = hints.hbm$coreHint();
         if (hint != null && coreClaims(level, hint, cell)) return hint.asLong();
         if (!BlockReadBounds.canRead(level, cell)) return NO_CORE;
@@ -579,16 +577,7 @@ public final class MultiblockSurface {
     }
 
     private static final class ForeignHint implements ClientCoreHintAccess {
-        private WeakReference<BlockGetter> view = new WeakReference<>(null);
         private @Nullable BlockPos pos;
-
-        private ForeignHint forView(BlockGetter next) {
-            if (view.get() != next) {
-                view = new WeakReference<>(next);
-                pos = null;
-            }
-            return this;
-        }
 
         @Override
         public @Nullable BlockPos hbm$coreHint() {

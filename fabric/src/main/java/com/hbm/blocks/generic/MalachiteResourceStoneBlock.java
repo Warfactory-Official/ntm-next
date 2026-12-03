@@ -40,13 +40,13 @@ public class MalachiteResourceStoneBlock extends Block {
     public static final MapCodec<MalachiteResourceStoneBlock> CODEC =
             simpleCodec(MalachiteResourceStoneBlock::new);
 
-    public MalachiteResourceStoneBlock(BlockBehaviour.Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends MalachiteResourceStoneBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<MalachiteResourceStoneBlock> codec() {
-        return CODEC;
+    public MalachiteResourceStoneBlock(BlockBehaviour.Properties props) {
+        super(props);
     }
 
     @Override

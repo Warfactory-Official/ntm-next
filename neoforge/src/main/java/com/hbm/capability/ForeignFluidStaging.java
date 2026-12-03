@@ -55,7 +55,7 @@ public final class ForeignFluidStaging {
 
     public static @Nullable BlockEntity ownerOf(
             Level level, BlockPos pos, Direction side, FluidHandler handler) {
-        if (handler instanceof BlockEntity be) return be.isRemoved() ? null : be;
+        if (handler instanceof BlockEntity be) return be;
         return MultiblockSurface.resolveOwner(
                 level, pos, level.getBlockState(pos), side, MultiblockCoreBlock.PASSIVE_ANY, null);
     }
@@ -105,9 +105,7 @@ public final class ForeignFluidStaging {
             int index,
             Fluid fluid,
             DataComponentPatch components) {
-        if (receiver == null
-                || be.isRemoved()
-                || !addressable(tanks, index, fluid, components, true)) return 0L;
+        if (receiver == null || !addressable(tanks, index, fluid, components, true)) return 0L;
         long room = roomIn(tanks.tank(index)) - delta[index];
         long demand =
                 Math.min(
@@ -122,9 +120,7 @@ public final class ForeignFluidStaging {
             int index,
             Fluid fluid,
             DataComponentPatch components) {
-        if (provider == null
-                || be.isRemoved()
-                || !addressable(tanks, index, fluid, components, false)) return 0L;
+        if (provider == null || !addressable(tanks, index, fluid, components, false)) return 0L;
         long held = tanks.tank(index).getFill() + delta[index];
         long offered =
                 Math.min(

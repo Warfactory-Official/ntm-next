@@ -146,6 +146,7 @@ public class XFactoryFolly {
                                                     server,
                                                     ModifiedDamageSource.of(
                                                             BulletConfig.getDamage(
+                                                                    server,
                                                                     beam,
                                                                     beam.getThrower(),
                                                                     beam.config.dmgClass),
@@ -159,6 +160,7 @@ public class XFactoryFolly {
                                                     server,
                                                     ModifiedDamageSource.bypassingCooldown(
                                                             BulletConfig.getDamage(
+                                                                    server,
                                                                     beam,
                                                                     beam.getThrower(),
                                                                     beam.config.dmgClass)),

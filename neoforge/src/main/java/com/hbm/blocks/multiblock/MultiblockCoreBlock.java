@@ -19,7 +19,6 @@
 
 package com.hbm.blocks.multiblock;
 
-import com.hbm.blockentity.GraphResident;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.Tiltable;
 import com.hbm.blocks.BlockOutlineProvider;
@@ -49,6 +48,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
@@ -59,8 +59,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Explosion;
@@ -72,6 +72,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -138,7 +139,11 @@ public abstract class MultiblockCoreBlock extends Block
     private @Nullable MultiblockGeometryCellBlock geometryCell;
 
     protected MultiblockCoreBlock(Properties properties) {
-        super(properties.isValidSpawn((state, level, pos, type) -> false));
+        this(properties, false);
+    }
+
+    protected MultiblockCoreBlock(Properties properties, boolean normalCube) {
+        super(dummyable(properties, normalCube));
         BlockState state = stateDefinition.any().setValue(FACING, Direction.NORTH);
         registerDefaultState(tilts() ? state.setValue(Tiltable.TILT, false) : state);
         for (int base = 0;
@@ -147,6 +152,24 @@ public abstract class MultiblockCoreBlock extends Block
             coreShapes[base + MultiblockLayout.CellGeometry.OUTLINE_PROJECTION] = Shapes.block();
             coreShapes[base + MultiblockLayout.CellGeometry.COLLISION_PROJECTION] = Shapes.block();
         }
+    }
+
+    static Properties dummyable(Properties properties, boolean normalCube) {
+        properties.isValidSpawn(
+                (_,
+                        _,
+                        _,
+                        _) -> false);
+        if (normalCube) return properties;
+        return properties
+                .isSuffocating(
+                        (_,
+                                _,
+                                _) -> false)
+                .isViewBlocking(
+                        (_,
+                                _,
+                                _) -> false);
     }
 
     public static void withoutTeardown(Runnable body) {
@@ -506,13 +529,6 @@ public abstract class MultiblockCoreBlock extends Block
         }
     }
 
-    private static void detachGraphs(Level level, BlockPos pos) {
-        if (level instanceof ServerLevel server
-                && level.getBlockEntity(pos) instanceof GraphResident resident) {
-            resident.onGraphDetach(server);
-        }
-    }
-
     public @Nullable VoxelShape selectionOutline(Direction facing) {
         VoxelShape authored = boundingOutline(facing);
         if (authored != null) return authored;
@@ -800,6 +816,40 @@ public abstract class MultiblockCoreBlock extends Block
         return (mask & (1 << MultiblockMaskTable.toLocal(side, facing).ordinal())) != 0;
     }
 
+    public record PlacementTarget(BlockPos core, Direction facing) {}
+
+    protected float placementYaw(Player player) {
+        return player.getYRot();
+    }
+
+    public Direction placementDirection(float yaw) {
+        int quadrant = Mth.floor(yaw * 4.0F / placementYawSpan() + 0.5D) & 3;
+        return Direction.from2DDataValue(quadrant).getOpposite();
+    }
+
+    public PlacementTarget playerPlacement(
+            BlockPos clicked, @Nullable Direction face, Player player) {
+        Direction facing = getDirModified(placementDirection(placementYaw(player)));
+        var placement = placement();
+        return new PlacementTarget(
+                clicked.above(placement.heightOffset()).relative(facing, -placement.offset()),
+                facing);
+    }
+
+    public static BlockPlaceContext atCore(BlockPlaceContext context, BlockPos core) {
+        return new BlockPlaceContext(context) {
+            @Override
+            public BlockPos getClickedPos() {
+                return core;
+            }
+        };
+    }
+
+    public final BlockState coreStateForPlacement(Level level, PlacementTarget target) {
+        return takeWater(
+                defaultBlockState().setValue(FACING, target.facing()), level, target.core());
+    }
+
     @Override
     public void setPlacedBy(
             Level level,
@@ -807,97 +857,66 @@ public abstract class MultiblockCoreBlock extends Block
             BlockState state,
             @Nullable LivingEntity placer,
             ItemStack stack) {
-        if (!(placer instanceof Player pl)) return;
-
-        boolean prev = BUSY.get();
-        BUSY.set(true);
-        try {
-            detachGraphs(level, pos);
-            level.setBlock(
-                    pos,
-                    state.getFluidState().createLegacyBlock(),
-                    UPDATE_ALL | UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
-        } finally {
-            BUSY.set(prev);
+        if (level instanceof ServerLevel && placer instanceof Player) {
+            BlockEntity entity = level.getBlockEntity(pos);
+            if (entity != null) entity.setChanged();
+            fillSpace(level, pos, state.getValue(FACING));
         }
-
-        int i = Mth.floor(placer.getYRot() * 4.0F / placementYawSpan() + 0.5D) & 3;
-        MultiblockLayout.Placement placement = placement();
-        int o = -placement.offset();
-        BlockPos placed = pos.offset(0, placement.heightOffset(), 0);
-
-        Direction dir =
-                getDirModified(
-                        switch (i) {
-                            case 1 -> Direction.EAST;
-                            case 2 -> Direction.SOUTH;
-                            case 3 -> Direction.WEST;
-                            default -> Direction.NORTH;
-                        });
-
-        BlockPos core = placed.offset(dir.getStepX() * o, dir.getStepY() * o, dir.getStepZ() * o);
-        if (!placementClear(level, core, dir)) {
-            ItemStack refund = stack.copyWithCount(1);
-            if (!pl.getAbilities().instabuild) pl.getInventory().placeItemBackInInventory(refund);
-            return;
-        }
-
-        if (!level.isClientSide()) {
-            level.setBlock(
-                    core, takeWater(defaultBlockState().setValue(FACING, dir), level, core), 3);
-            BlockEntity placedCore = level.getBlockEntity(core);
-            if (placedCore != null) {
-                BlockItem.updateCustomBlockEntityTag(level, pl, core, stack);
-                placedCore.applyComponentsFromItemStack(stack);
-                placedCore.setChanged();
-            }
-            if (hasVariableFootprint() && !cellsClear(level, core, dir)) {
-                withoutTeardown(
-                        () -> {
-                            detachGraphs(level, core);
-                            level.setBlock(
-                                    core,
-                                    level.getBlockState(core).getFluidState().createLegacyBlock(),
-                                    UPDATE_ALL | UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
-                        });
-                if (!pl.getAbilities().instabuild)
-                    pl.getInventory().placeItemBackInInventory(stack.copyWithCount(1));
-                return;
-            }
-            fillSpace(level, core, dir);
-        }
-
         super.setPlacedBy(level, pos, state, placer, stack);
     }
 
     public boolean placementClear(Level level, BlockPos core, Direction dir) {
-        if (level.isOutsideBuildHeight(core) || !level.getBlockState(core).canBeReplaced())
-            return false;
+        if (!cellClear(level, core)) return false;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (long offset : clearance[dir.get2DDataValue()]) {
             pos.setWithOffset(
                     core, BlockPos.getX(offset), BlockPos.getY(offset), BlockPos.getZ(offset));
             if (!level.getBlockState(pos).canBeReplaced()) return false;
         }
-        return hasVariableFootprint() || cellsClear(level, core, dir);
-    }
-
-    private boolean cellsClear(Level level, BlockPos core, Direction dir) {
         try {
-            visitPlacedCells(
-                    level,
-                    core,
-                    dir,
-                    pos -> {
-                        if (level.isOutsideBuildHeight(pos)
-                                || !level.getBlockState(pos).canBeReplaced()) {
-                            throw PlacementRefusal.INSTANCE;
-                        }
-                    });
+            footprint(dir).visit(core, cell -> requireClearCell(level, cell));
             return true;
         } catch (PlacementRefusal refused) {
             return false;
         }
+    }
+
+    public final boolean placementClear(
+            Level level, PlacementTarget target, Player player, ItemStack stack) {
+        if (!placementClear(level, target.core(), target.facing())) return false;
+        try {
+            return visitItemPlacementCells(
+                    level, target, player, stack, pos -> requireClearCell(level, pos));
+        } catch (PlacementRefusal refused) {
+            return false;
+        }
+    }
+
+    private static boolean cellClear(Level level, BlockPos pos) {
+        return !level.isOutsideBuildHeight(pos) && level.getBlockState(pos).canBeReplaced();
+    }
+
+    private static void requireClearCell(Level level, BlockPos pos) {
+        if (!cellClear(level, pos)) throw PlacementRefusal.INSTANCE;
+    }
+
+    public boolean visitItemPlacementCells(
+            Level level,
+            PlacementTarget target,
+            Player player,
+            ItemStack stack,
+            FootprintVisitor visitor) {
+        return true;
+    }
+
+    protected static @Nullable CompoundTag placementTag(
+            ItemStack stack, Player player, BlockEntityType<?> expected) {
+        var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        return data != null
+                        && data.type() == expected
+                        && (!expected.onlyOpCanSetNbt() || player.canUseGameMasterBlocks())
+                ? data.getUnsafe()
+                : null;
     }
 
     public final void placeAssembled(LevelAccessor level, BlockPos core, Direction dir) {

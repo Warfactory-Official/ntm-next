@@ -23,6 +23,7 @@ import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.handler.ArmorUtil;
 import com.hbm.items.armor.ArmorSuitEffects;
 import com.hbm.items.armor.ModArmorItem;
+import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -43,19 +44,19 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HEVBatteryBlock extends Block {
-    private static final long CHARGE = 150_000L;
-
     public static final MapCodec<HEVBatteryBlock> CODEC = simpleCodec(HEVBatteryBlock::new);
+
+    @Override
+    protected MapCodec<? extends HEVBatteryBlock> codec() {
+        return CODEC;
+    }
+
+    private static final long CHARGE = 150_000L;
 
     private static final VoxelShape SHAPE = Shapes.box(0.375, 0.0, 0.375, 0.625, 0.375, 0.625);
 
     public HEVBatteryBlock(Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -107,8 +108,15 @@ public class HEVBatteryBlock extends Block {
                     battery.addCharge(worn, CHARGE);
                 }
             }
-            level.playSound(
-                    null, pos, ModSounds.ITEM_BATTERY.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            EntitySounds.play(
+                    player,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    ModSounds.ITEM_BATTERY.get(),
+                    SoundSource.BLOCKS,
+                    1.0F,
+                    1.0F);
             level.removeBlock(pos, false);
         }
         return InteractionResult.SUCCESS;

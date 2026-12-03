@@ -35,6 +35,7 @@ package com.hbm.compat.computercraft.machine;
 
 import com.hbm.blockentity.machine.MicrowaveBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class MicrowavePeripheral extends BlockEntityPeripheral<MicrowaveBlockEntity> {
@@ -49,12 +50,12 @@ public final class MicrowavePeripheral extends BlockEntityPeripheral<MicrowaveBl
     }
 
     @LuaFunction
-    public Object[] variableget() {
-        return new Object[] {(int) target.speed, "test of the `getter` callback function"};
+    public Object[] variableget() throws LuaException {
+        return new Object[] {(int) target().speed, "test of the `getter` callback function"};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] variableset(int speed) {
+    public Object[] variableset(int speed) throws LuaException {
         machine().setSpeed(speed);
         return new Object[] {"test of the `setter` callback function"};
     }

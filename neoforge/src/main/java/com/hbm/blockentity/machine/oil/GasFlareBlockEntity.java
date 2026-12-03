@@ -38,6 +38,8 @@ import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.environment.Environment;
 import com.hbm.api.fluidmk2.FluidTankHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.MachineSoundProvider;
@@ -75,6 +77,7 @@ import com.hbm.uninos.ConnectionPriority;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -110,7 +113,8 @@ public class GasFlareBlockEntity extends MachineBlockEntity
                 FluidSettingsHandler,
                 UpgradeInfoProvider,
                 Tiltable,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final int SLOT_BATTERY = 0;
     public static final int SLOT_FLUID_IN = 1;
@@ -136,6 +140,7 @@ public class GasFlareBlockEntity extends MachineBlockEntity
     public boolean ignition;
     public final FluidTankNTM tank = new FluidTankNTM(NTMFluids.GAS, 64_000);
     public long output;
+    private int fluidUsed;
 
     private final FluidTankNTM[] intake = {tank};
     private final UpgradeManager upgrades = new UpgradeManager(this);
@@ -155,6 +160,7 @@ public class GasFlareBlockEntity extends MachineBlockEntity
     public void tickServer() {
         tickTilt(Tiltable.Policy.CONFIGURED, false);
         output = 0L;
+        fluidUsed = 0;
         boolean changed = tank.setType(SLOT_FLUID_ID, SLOT_FLUID_ID, inventory);
         changed |= tank.loadTank(SLOT_FLUID_IN, SLOT_FLUID_OUT, inventory);
         if (changed) markChanged();
@@ -186,6 +192,7 @@ public class GasFlareBlockEntity extends MachineBlockEntity
 
     private void vent(Fluid fluid, int amount) {
         tank.setFill(tank.getFill() - amount);
+        fluidUsed = amount;
         markChanged();
         if (TickPhase.every(this, RELEASE_PERIOD)) {
             FluidReleaseType.SPILL.dispatch(
@@ -206,6 +213,7 @@ public class GasFlareBlockEntity extends MachineBlockEntity
 
     private void burn(Fluid fluid, FlammableTrait fuel, boolean gaseous, int amount, int effect) {
         tank.setFill(tank.getFill() - amount);
+        fluidUsed = amount;
         long heat = fuel.heatPerBucket() * amount / 1_000L / (gaseous ? 5L : 10L);
         output = heat + heat * effect / 3L;
         hbm$syncSet$GasFlareBlockEntity$power(Math.min(MAX_POWER, power + output));
@@ -235,6 +243,13 @@ public class GasFlareBlockEntity extends MachineBlockEntity
             FluidReleaseType.BURN.dispatch(
                     level, worldPosition, fluid, tank, RELEASE_FACTOR * amount);
         }
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(fluidUsed > 0));
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(fluidUsed)));
+        lines.accept(Readout.output(Readout.energyPerTick(output)));
     }
 
     private float soundVolume() {

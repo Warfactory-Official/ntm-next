@@ -48,10 +48,14 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WasteLeavesBlock extends Block implements SimpleWaterloggedBlock {
+    public static final MapCodec<WasteLeavesBlock> CODEC = simpleCodec(WasteLeavesBlock::new);
+
+    @Override
+    protected MapCodec<? extends WasteLeavesBlock> codec() {
+        return CODEC;
+    }
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-
-    public static final MapCodec<WasteLeavesBlock> CODEC = simpleCodec(WasteLeavesBlock::new);
 
     private static final int SHED_CHANCE = 30;
     private static final int LEAF_CHANCE = 7;
@@ -96,11 +100,6 @@ public class WasteLeavesBlock extends Block implements SimpleWaterloggedBlock {
         return state.getValue(WATERLOGGED)
                 ? Fluids.WATER.getSource(false)
                 : super.getFluidState(state);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

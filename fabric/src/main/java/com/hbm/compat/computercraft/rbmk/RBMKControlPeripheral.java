@@ -20,6 +20,7 @@
 package com.hbm.compat.computercraft.rbmk;
 
 import com.hbm.blockentity.machine.rbmk.RBMKControlBlockEntity;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public class RBMKControlPeripheral<BE extends RBMKControlBlockEntity>
@@ -45,22 +46,22 @@ public class RBMKControlPeripheral<BE extends RBMKControlBlockEntity>
     }
 
     @LuaFunction
-    public final Object[] getLevel() {
+    public final Object[] getLevel() throws LuaException {
         return read(s -> new Object[] {s.doubleAt(LEVEL) * 100});
     }
 
     @LuaFunction
-    public final Object[] getTargetLevel() {
+    public final Object[] getTargetLevel() throws LuaException {
         return read(s -> new Object[] {s.doubleAt(TARGET) * 100});
     }
 
     @LuaFunction
-    public final Object[] getHeat() {
-        return new Object[] {doubleAt(HEAT)};
+    public final Object[] getHeat() throws LuaException {
+        return new Object[] {published().doubleAt(HEAT)};
     }
 
     @LuaFunction
-    public final Object[] getInfo() {
+    public final Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -74,7 +75,7 @@ public class RBMKControlPeripheral<BE extends RBMKControlBlockEntity>
     }
 
     @LuaFunction(mainThread = true)
-    public final Object[] setLevel(double level) {
+    public final Object[] setLevel(double level) throws LuaException {
         BE machine = machine();
         machine.setTarget(level / 100.0);
         return new Object[] {};

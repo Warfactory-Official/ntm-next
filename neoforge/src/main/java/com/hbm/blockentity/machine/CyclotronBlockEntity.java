@@ -25,6 +25,8 @@ import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.UpgradeInfoProvider;
@@ -45,6 +47,7 @@ import com.hbm.items.machine.upgrade.UpgradeType;
 import com.hbm.packet.SyncUnitSchema;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -67,7 +70,8 @@ public final class CyclotronBlockEntity extends MachineBlockEntity
                 UpgradeInfoProvider,
                 CapabilityPortProvider,
                 MenuProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final int LINES = 3;
     public static final int SLOT_PARTICLE_START = 0;
@@ -140,6 +144,13 @@ public final class CyclotronBlockEntity extends MachineBlockEntity
             setChanged();
         }
         flush.provide((ServerLevel) level, this);
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(progress > 0));
+        lines.accept(
+                Readout.consumption(Readout.energyPerTick(progress > 0 ? getConsumption() : 0)));
     }
 
     public int getSpeed() {

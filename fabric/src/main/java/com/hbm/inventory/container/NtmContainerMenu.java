@@ -19,6 +19,8 @@
 
 package com.hbm.inventory.container;
 
+import com.hbm.capability.Binding;
+import com.hbm.capability.ForeignBridges;
 import com.hbm.inventory.ItemStackContainer;
 import java.util.Objects;
 import net.minecraft.world.Container;
@@ -28,16 +30,39 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
-public abstract class NtmContainerMenu extends AbstractContainerMenu {
+public abstract class NtmContainerMenu extends AbstractContainerMenu implements Binding {
 
     private final @Nullable Container container;
+    private final @Nullable BlockEntity issuer;
+    private boolean filed;
+    private boolean severed;
 
     protected NtmContainerMenu(
             MenuType<?> menuType, int containerId, @Nullable Container container) {
+        this(menuType, containerId, container, container instanceof BlockEntity be ? be : null);
+    }
+
+    protected NtmContainerMenu(
+            MenuType<?> menuType,
+            int containerId,
+            @Nullable Container container,
+            @Nullable BlockEntity issuer) {
         super(menuType, containerId);
         this.container = container;
+        this.issuer = issuer;
+        if (issuer != null && !issuer.getLevel().isClientSide()) file();
+    }
+
+    public final void shown() {
+        if (issuer != null && !filed) file();
+    }
+
+    private void file() {
+        filed = true;
+        ForeignBridges.of(issuer).bind(this);
     }
 
     protected final Container container() {
@@ -50,9 +75,29 @@ public abstract class NtmContainerMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public final boolean stillValid(Player player) {
+        return !severed && usableBy(player);
+    }
+
+    protected boolean usableBy(Player player) {
         return container == null || container.stillValid(player);
     }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (!filed) return;
+        filed = false;
+        ForeignBridges.of(issuer).unbind(this);
+    }
+
+    @Override
+    public void sever() {
+        severed = true;
+    }
+
+    @Override
+    public void rearm(BlockEntity be) {}
 
     @Override
     public void clicked(int slotId, int button, ContainerInput input, Player player) {

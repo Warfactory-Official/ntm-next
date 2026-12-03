@@ -47,9 +47,11 @@ import com.hbm.sound.AudioSystem;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.SoundHandle;
 import com.hbm.uninos.graph.LevelNodeGraph;
+import com.hbm.util.NumberFormatter;
 import io.netty.buffer.ByteBuf;
 import java.math.BigInteger;
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
@@ -249,6 +251,21 @@ public class ReddBlockEntity extends BatteryBlockEntity implements SoundEmitter,
         BigInteger view = deltaView;
         if (view == null) deltaView = view = toBig(deltaHi, deltaLo);
         return view;
+    }
+
+    @Override
+    protected Component changeReadout() {
+        var exact = getExactDelta();
+        int sign = exact.signum();
+        var colour =
+                sign > 0
+                        ? ChatFormatting.GREEN
+                        : sign < 0 ? ChatFormatting.RED : ChatFormatting.YELLOW;
+        var rate =
+                Component.translatable(
+                        "unit.energy_per_second_spaced",
+                        NumberFormatter.formatGrouped(exact.abs()));
+        return Component.literal(sign < 0 ? "-" : "+").append(rate).withStyle(colour);
     }
 
     public void setExactStock(BigInteger stock) {

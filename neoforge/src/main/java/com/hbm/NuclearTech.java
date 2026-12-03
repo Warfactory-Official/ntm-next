@@ -26,7 +26,6 @@ import com.hbm.api.fluidmk2.FluidNetwork;
 import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.foundry.FoundryChannelGraph;
 import com.hbm.api.ntl.PneumaticNetwork;
-import com.hbm.blockentity.ChunkPublication;
 import com.hbm.blockentity.StructureAssemblyBlockEntity;
 import com.hbm.blockentity.machine.RadarBlockEntity;
 import com.hbm.blockentity.prop.PedestalBlockEntity;
@@ -34,7 +33,6 @@ import com.hbm.blocks.FlammableBlocks;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.generic.DoorControls;
-import com.hbm.blocks.multiblock.AssembledMembers;
 import com.hbm.blocks.network.ChunkDuctNodes;
 import com.hbm.blocks.network.GeneratedConductors;
 import com.hbm.capability.NtmCapabilities;
@@ -211,10 +209,8 @@ public final class NuclearTech {
         PedestalBlockEntity.init();
         ArmorSuitEffects.init();
         ChunkUtil.init();
-        ChunkPublication.init();
         FalloutJournal.init();
         StructureAssemblyBlockEntity.init();
-        AssembledMembers.init();
         ResolvedCapCache.init();
         EndpointRegistry.init();
         ChunkDuctNodes.init();
@@ -282,21 +278,13 @@ public final class NuclearTech {
         final Consumer<MinecraftServer> callback17 = RailCarBaseEntity::updateTrains;
         ServerEvents.TICK_POST.add(callback17);
         final Consumer<ServerPlayer> callback18 =
-                player -> {
-                    ChunkTrackerIndex.forget(player, player.level());
-                    BeSyncTable.forget(player.getUUID());
-                };
+                player -> ChunkTrackerIndex.forget(player, player.level());
         ServerEvents.DISCONNECT.add(callback18);
-        final Consumer<ServerPlayer> callback19 = ChunkTrackerIndex::respawn;
-        ServerEvents.RESPAWN.add(callback19);
-        final PlayerLevelChange callback20 =
-                (player, origin, destination) -> {
-                    ChunkTrackerIndex.forget(player, origin);
-                    BeSyncTable.forgetIn(origin, player.getUUID());
-                };
-        ServerEvents.LEVEL_CHANGE.add(callback20);
-        final Consumer<MinecraftServer> callback21 = server -> PacketWire.flushPending();
-        ServerEvents.TICK_POST.add(callback21);
+        final PlayerLevelChange callback19 =
+                (player, origin, destination) -> ChunkTrackerIndex.forget(player, origin);
+        ServerEvents.LEVEL_CHANGE.add(callback19);
+        final Consumer<MinecraftServer> callback20 = server -> PacketWire.flushPending();
+        ServerEvents.TICK_POST.add(callback20);
     }
 
     private static void load(Class<?>... holders) {

@@ -86,7 +86,7 @@ public class PileBlock extends Block
                 owner == null
                         ? null
                         : ChunkUtil.blockEntityIfLoaded(PileCoreBlockEntity.class, level, owner);
-        if (pile != null && !pile.isRemoved()) pile.destroy();
+        if (pile != null) pile.destroy();
     }
 
     @Override

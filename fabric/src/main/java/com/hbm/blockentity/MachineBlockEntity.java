@@ -265,7 +265,6 @@ public abstract class MachineBlockEntity extends BlockEntity
 
     @Override
     public boolean stillValid(Player player) {
-        if (level.getBlockEntity(worldPosition) != this) return false;
         return player.getEyePosition().distanceToSqr(Vec3.atCenterOf(worldPosition))
                 <= interactionRangeSq();
     }
@@ -576,6 +575,7 @@ public abstract class MachineBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -804,5 +804,11 @@ public abstract class MachineBlockEntity extends BlockEntity
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

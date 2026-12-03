@@ -20,24 +20,34 @@
 package com.hbm.integration.jade;
 
 import com.hbm.api.energymk2.EnergyHandler;
+import com.hbm.api.tile.MachineReadout;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.integration.ProbeReadouts;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.util.RegistryUtil;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
 import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.IBlockComponentProvider;
+import snownee.jade.api.ITooltip;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
+import snownee.jade.api.StreamServerDataProvider;
 import snownee.jade.api.WailaPlugin;
+import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.fluid.JadeFluidObject;
 import snownee.jade.api.view.ClientViewGroup;
 import snownee.jade.api.view.EnergyView;
@@ -53,12 +63,14 @@ public final class NTMJadePlugin implements IWailaPlugin {
     public void register(IWailaCommonRegistration registration) {
         registration.registerEnergyStorage(Energy.INSTANCE, BlockEntity.class);
         registration.registerFluidStorage(Fluids.INSTANCE, BlockEntity.class);
+        registration.registerBlockDataProvider(Readout.INSTANCE, BlockEntity.class);
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerEnergyStorageClient(Energy.INSTANCE);
         registration.registerFluidStorageClient(Fluids.INSTANCE);
+        registration.registerBlockComponent(ReadoutClient.INSTANCE, Block.class);
         registration.addRayTraceCallback(
                 (hit, accessor, original) -> toCore(registration, accessor));
     }
@@ -110,6 +122,51 @@ public final class NTMJadePlugin implements IWailaPlugin {
         public List<ClientViewGroup<EnergyView>> getClientGroups(
                 Accessor<?> accessor, List<ViewGroup<EnergyView.Data>> groups) {
             return ClientViewGroup.map(groups, data -> EnergyView.read(data, "HE"), null);
+        }
+    }
+
+    private static final class Readout
+            implements StreamServerDataProvider<BlockAccessor, List<Component>> {
+        static final Readout INSTANCE = new Readout();
+
+        @Override
+        public Identifier getUid() {
+            return RegistryUtil.id("readout");
+        }
+
+        @Override
+        public boolean shouldRequestData(BlockAccessor accessor) {
+            return accessor.getBlockEntity() instanceof MachineReadout;
+        }
+
+        @Override
+        public @Nullable List<Component> streamData(BlockAccessor accessor) {
+            List<Component> lines = ProbeReadouts.of(accessor.getBlockEntity());
+            return lines.isEmpty() ? null : lines;
+        }
+
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, List<Component>> streamCodec() {
+            return ProbeReadouts.STREAM_CODEC;
+        }
+    }
+
+    private static final class ReadoutClient implements IBlockComponentProvider {
+        static final ReadoutClient INSTANCE = new ReadoutClient();
+
+        @Override
+        public Identifier getUid() {
+            return Readout.INSTANCE.getUid();
+        }
+
+        @Override
+        public int getDefaultPriority() {
+            return 1100;
+        }
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            Readout.INSTANCE.decodeFromData(accessor).ifPresent(tooltip::addAll);
         }
     }
 

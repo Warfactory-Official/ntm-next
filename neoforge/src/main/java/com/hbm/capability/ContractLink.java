@@ -19,18 +19,17 @@
 
 package com.hbm.capability;
 
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public final class ContractLink<T> {
+public final class ContractLink<T> implements TransitionWatch.Watcher {
 
     public interface Resolver<T> {
         @Nullable T at(Level level, BlockPos pos);
@@ -38,8 +37,7 @@ public final class ContractLink<T> {
 
     private final Resolver<T> resolver;
     private @Nullable T resolved;
-    private @Nullable BlockEntity residency;
-    private @Nullable LevelChunk resolvedChunk;
+    private @Nullable BlockEntity watched;
     private boolean known;
     private boolean connected;
 
@@ -48,44 +46,50 @@ public final class ContractLink<T> {
     }
 
     public boolean refresh(Level level, BlockPos pos) {
-        if (!level.isLoaded(pos)) {
-            resolved = null;
-            residency = null;
-            resolvedChunk = null;
-            known = false;
-            return false;
-        }
+        if (!(level instanceof ServerLevel server)) return false;
+        release();
+        if (!level.isLoaded(pos)) return false;
         T found = resolver.at(level, pos);
-        residency = found instanceof BlockEntity be ? be : null;
-        resolvedChunk = null;
-        if (found != null && level instanceof ServerLevel server) {
+        if (found != null) {
             BlockPos at = found instanceof BlockEntity be ? be.getBlockPos() : pos;
-            LevelChunk chunk = MultiblockCoreBlock.readableChunk(server, at.getX(), at.getZ());
-            if (chunk == null) {
-                found = null;
-                residency = null;
-            } else {
-                resolvedChunk = chunk;
+            if (MultiblockCoreBlock.readableChunk(server, at.getX(), at.getZ()) == null)
+                return false;
+            if (found instanceof BlockEntity be) {
+                watched = be;
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (server))
+                        .hbm$transitions()
+                        .watch(at.asLong(), this);
             }
         }
         resolved = found;
         boolean was = connected;
         connected = found != null;
-        known = !level.isClientSide() || found != null;
+        known = true;
         return connected != was;
     }
 
     public @Nullable T get(Level level, BlockPos pos) {
-        if (known) {
-            LevelChunk chunk = resolvedChunk;
-            if (chunk != null && !chunk.getFullStatus().isOrAfter(FullChunkStatus.FULL))
-                return null;
-            BlockEntity be = residency;
-            if (be == null || !be.isRemoved()) return resolved;
-        }
-        if (!known && !connected && !level.isClientSide()) return null;
+        if (level.isClientSide()) return level.isLoaded(pos) ? resolver.at(level, pos) : null;
+        if (known) return resolved;
+        if (!connected) return null;
         refresh(level, pos);
         return resolved;
+    }
+
+    @Override
+    public void gone(BlockEntity be, boolean expired) {
+        release();
+    }
+
+    public void release() {
+        resolved = null;
+        known = false;
+        BlockEntity be = watched;
+        if (be == null) return;
+        watched = null;
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) be.getLevel())))
+                .hbm$transitions()
+                .unwatch(be.getBlockPos().asLong(), this);
     }
 
     public void load(ValueInput input, String key) {

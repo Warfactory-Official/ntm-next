@@ -32,6 +32,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.animal.feline.Ocelot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -125,6 +126,7 @@ public final class NuclearShockwave {
 
     private static boolean exempt(Entity entity) {
         return entity instanceof Ocelot
+                || entity instanceof Cat
                 || entity instanceof B92BeamEntity
                 || entity instanceof BulletBaseMK4Entity
                 || entity instanceof GrenadeUniversalEntity

@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.machine;
 import com.hbm.blockentity.machine.reactor.ReactorControlBlockEntity;
 import com.hbm.compat.computercraft.LuaEnums;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class ResearchReactorControlPeripheral
@@ -56,12 +57,12 @@ public final class ResearchReactorControlPeripheral
     }
 
     @LuaFunction
-    public Object[] isLinked() {
-        return new Object[] {booleanAt(LINKED)};
+    public Object[] isLinked() throws LuaException {
+        return new Object[] {published().booleanAt(LINKED)};
     }
 
     @LuaFunction
-    public Object[] getReactor() {
+    public Object[] getReactor() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -77,7 +78,8 @@ public final class ResearchReactorControlPeripheral
 
     @LuaFunction(mainThread = true)
     public void setParams(
-            int curve, double maxHeat, double minHeat, double maxLevel, double minLevel) {
+            int curve, double maxHeat, double minHeat, double maxLevel, double minLevel)
+            throws LuaException {
         var function = LuaEnums.curve(Math.clamp(curve, 0, 2));
         var heatUpper = Math.clamp(maxHeat, 0D, MAX_HEAT);
         var heatLower = Math.clamp(minHeat, 0D, MAX_HEAT);
@@ -100,7 +102,7 @@ public final class ResearchReactorControlPeripheral
     }
 
     @LuaFunction
-    public Object[] getParams() {
+    public Object[] getParams() throws LuaException {
         return read(
                 s ->
                         new Object[] {

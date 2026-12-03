@@ -20,6 +20,7 @@
 package com.hbm.compat.computercraft.albion;
 
 import com.hbm.blockentity.machine.albion.RFCavityBlockEntity;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class PARFCPeripheral extends CooledPeripheral<RFCavityBlockEntity> {
@@ -29,7 +30,7 @@ public final class PARFCPeripheral extends CooledPeripheral<RFCavityBlockEntity>
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {

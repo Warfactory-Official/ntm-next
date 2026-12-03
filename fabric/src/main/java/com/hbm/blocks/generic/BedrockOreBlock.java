@@ -47,13 +47,13 @@ import org.jspecify.annotations.Nullable;
 public class BedrockOreBlock extends Block implements EntityBlock, LookOverlayProvider {
     public static final MapCodec<BedrockOreBlock> CODEC = simpleCodec(BedrockOreBlock::new);
 
-    public BedrockOreBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends BedrockOreBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public BedrockOreBlock(Properties props) {
+        super(props);
     }
 
     @Override

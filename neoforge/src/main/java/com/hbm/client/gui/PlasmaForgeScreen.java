@@ -234,15 +234,19 @@ public class PlasmaForgeScreen extends InfoContainerScreen<PlasmaForgeMenu> {
                 || !isHovering(booster.x, booster.y, 16, 16, mouseX, mouseY)) {
             return;
         }
-        GUIElements.drawCyclingStackText(
+        GUIElements.cyclingStackTooltip(
                 graphics,
                 font,
                 Component.translatable("desc.gui.plasmaForge.boosterIsotope"),
                 isotopes,
                 mouseX,
-                mouseY,
-                width,
-                height);
+                mouseY);
+    }
+
+    @Override
+    protected List<Component> slotTooltip(Slot slot) {
+        FusionPlasmaForgeBlockEntity be = menu.blockEntity();
+        return lateInputCue(slot, be, be.module, be.didProcess);
     }
 
     @Override
@@ -279,8 +283,7 @@ public class PlasmaForgeScreen extends InfoContainerScreen<PlasmaForgeMenu> {
         PlasmaForgeRecipe recipe =
                 menu.blockEntity().module.getRecipe() instanceof PlasmaForgeRecipe f ? f : null;
         if (recipe != null) {
-            GUIElements.drawHoveringTextRecipe(
-                    graphics, font, recipe.print(), mouseX, mouseY, width, height);
+            GUIElements.headedTooltip(graphics, font, recipe.print(), mouseX, mouseY);
         } else {
             graphics.setTooltipForNextFrame(
                     font,

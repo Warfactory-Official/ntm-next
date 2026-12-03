@@ -43,14 +43,14 @@ import org.jspecify.annotations.Nullable;
 public class ReactorControlBlock extends HorizontalDirectionalBlock implements TickingEntityBlock {
     public static final MapCodec<ReactorControlBlock> CODEC = simpleCodec(ReactorControlBlock::new);
 
+    @Override
+    protected MapCodec<? extends ReactorControlBlock> codec() {
+        return CODEC;
+    }
+
     public ReactorControlBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

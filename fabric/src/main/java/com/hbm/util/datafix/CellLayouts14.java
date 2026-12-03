@@ -45,11 +45,17 @@ final class CellLayouts14 {
     }
 
     static void visit(CompoundTag core, LongConsumer visitor) {
-        var layout = Tables.DATA.layouts().get(core.getStringOr("Name", ""));
-        var cells =
-                layout.facings()
-                        .get(core.getCompoundOrEmpty("Properties").getStringOr("facing", ""));
-        for (long offset : cells.keySet()) visitor.accept(offset);
+        for (long offset :
+                cells(Tables.DATA.layouts().get(core.getStringOr("Name", "")), core).keySet()) {
+            visitor.accept(offset);
+        }
+    }
+
+    private static Long2ObjectMap<Cell> cells(Layout layout, CompoundTag core) {
+        return layout.facings()
+                .getOrDefault(
+                        core.getCompoundOrEmpty("Properties").getStringOr("facing", ""),
+                        layout.facings().get("north"));
     }
 
     static boolean isMember(String blockName) {
@@ -64,15 +70,11 @@ final class CellLayouts14 {
             CompoundTag core, int dx, int dy, int dz, long flags, @Nullable CompoundTag be) {
         var layout = Tables.DATA.layouts().get(core.getStringOr("Name", ""));
         if (layout == null) return null;
-        var facing =
-                layout.facings()
-                        .get(core.getCompoundOrEmpty("Properties").getStringOr("facing", ""));
-        if (facing == null) return null;
         long offset =
                 ((long) dx & 0x3ffffffL) << 38
                         | ((long) dz & 0x3ffffffL) << 12
                         | (long) dy & 0xfffL;
-        var cell = facing.get(offset);
+        var cell = cells(layout, core).get(offset);
         if (cell == null) return null;
         var state = cell.state().copy();
         var properties = state.getCompoundOrEmpty("Properties");

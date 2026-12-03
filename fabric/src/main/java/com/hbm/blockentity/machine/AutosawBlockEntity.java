@@ -38,6 +38,7 @@ import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.BlockEntityTicks;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.GraphResident;
+import com.hbm.blockentity.Mufflable;
 import com.hbm.blockentity.SoundEmitter;
 import com.hbm.blockentity.Synced;
 import com.hbm.blocks.ModBlockEntities;
@@ -123,7 +124,8 @@ public class AutosawBlockEntity extends BlockEntity
                 AudioLoop,
                 FluidTankHandler,
                 FluidSettingsHandler,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                Mufflable {
 
     public static final double AUDIO_RANGE_SQ = 15 * 15;
     private static final int MIN_DIST = 2;
@@ -171,6 +173,7 @@ public class AutosawBlockEntity extends BlockEntity
     public float syncPitch;
     public float rotationPitch;
     public float prevRotationPitch;
+    private boolean muffled;
     public float spin, lastSpin;
     private int forceSkip;
     private int state;
@@ -558,6 +561,7 @@ public class AutosawBlockEntity extends BlockEntity
         hbm$syncSet$AutosawBlockEntity$rotationPitch(input.getFloatOr("pitch", rotationPitch));
         state = input.getIntOr("state", state);
         input.child("tank").ifPresent(tank::deserialize);
+        hbm$syncSet$AutosawBlockEntity$muffled(input.getBooleanOr("muffled", false));
     }
 
     @Override
@@ -570,11 +574,12 @@ public class AutosawBlockEntity extends BlockEntity
         output.putFloat("pitch", rotationPitch);
         output.putInt("state", state);
         tank.serialize(output.child("tank"));
+        if (muffled) output.putBoolean("muffled", true);
     }
 
     @Override
     public long syncUnitMask() {
-        return 0x1fL;
+        return 0x1fL | MUFFLE_MASK;
     }
 
     @Override
@@ -585,6 +590,7 @@ public class AutosawBlockEntity extends BlockEntity
             case 2 -> output.writeFloat(this.rotationYaw);
             case 3 -> output.writeFloat(this.rotationPitch);
             case 4 -> this.tank.packetSerialize(output);
+            case MUFFLE_UNIT -> output.writeBoolean(muffled);
             default -> throw new IllegalArgumentException();
         }
     }
@@ -597,6 +603,7 @@ public class AutosawBlockEntity extends BlockEntity
             case 2 -> readYaw(input);
             case 3 -> readPitch(input);
             case 4 -> this.tank.packetDeserialize(input);
+            case MUFFLE_UNIT -> hbm$syncSet$AutosawBlockEntity$muffled(input.readBoolean());
             default -> throw new IllegalArgumentException();
         }
     }
@@ -604,6 +611,18 @@ public class AutosawBlockEntity extends BlockEntity
     @Override
     public boolean tickSound() {
         return isOn && !isSuspended;
+    }
+
+    @Override
+    public boolean isMuffled() {
+        return muffled;
+    }
+
+    @Override
+    public void setMuffled() {
+        hbm$syncSet$AutosawBlockEntity$muffled(true);
+        setChanged();
+        syncToTracking();
     }
 
     public final void hbm$syncSet$AutosawBlockEntity$isOn(boolean next) {
@@ -635,6 +654,14 @@ public class AutosawBlockEntity extends BlockEntity
             this.rotationPitch = next;
             if ((1L << 3) == 0L) syncChanged(3);
             else syncUnitsChanged(3, 1L << 3);
+        }
+    }
+
+    public final void hbm$syncSet$AutosawBlockEntity$muffled(boolean next) {
+        if (this.muffled != next) {
+            this.muffled = next;
+            if ((MUFFLE_MASK) == 0L) syncChanged(3);
+            else syncUnitsChanged(3, MUFFLE_MASK);
         }
     }
 
@@ -820,6 +847,7 @@ public class AutosawBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -1050,6 +1078,12 @@ public class AutosawBlockEntity extends BlockEntity
         hbm$syncRemove();
 
         com$hbm$blockentity$AudioLoop$setRemoved();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 
     private SoundHandle hbm$audio;

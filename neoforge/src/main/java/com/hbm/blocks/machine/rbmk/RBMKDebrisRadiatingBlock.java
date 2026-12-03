@@ -56,10 +56,15 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.AABB;
 
 public class RBMKDebrisRadiatingBlock extends RBMKDebrisBurningBlock {
-    public static final IntegerProperty BURN = IntegerProperty.create("burn", 0, 15);
-
     public static final MapCodec<RBMKDebrisRadiatingBlock> CODEC =
             simpleCodec(RBMKDebrisRadiatingBlock::new);
+
+    @Override
+    protected MapCodec<? extends RBMKDebrisRadiatingBlock> codec() {
+        return CODEC;
+    }
+
+    public static final IntegerProperty BURN = IntegerProperty.create("burn", 0, 15);
 
     private static final double RADS = 1_000_000D;
     private static final double RANGE = 100D;
@@ -77,11 +82,6 @@ public class RBMKDebrisRadiatingBlock extends RBMKDebrisBurningBlock {
     public RBMKDebrisRadiatingBlock(BlockBehaviour.Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(BURN, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

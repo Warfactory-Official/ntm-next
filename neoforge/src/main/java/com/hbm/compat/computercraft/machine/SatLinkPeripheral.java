@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.machine;
 import com.hbm.api.redstoneoverradio.RadioCommandParser;
 import com.hbm.blockentity.machine.SatelliteLinkerBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class SatLinkPeripheral extends SnapshotPeripheral<SatelliteLinkerBlockEntity> {
@@ -44,34 +45,34 @@ public final class SatLinkPeripheral extends SnapshotPeripheral<SatelliteLinkerB
     }
 
     @LuaFunction
-    public Object[] isConnected() {
-        return new Object[] {booleanAt(CONNECTED)};
+    public Object[] isConnected() throws LuaException {
+        return new Object[] {published().booleanAt(CONNECTED)};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setFreq(int frequency) {
+    public Object[] setFreq(int frequency) throws LuaException {
         machine().setFrequency(frequency);
         return new Object[] {};
     }
 
     @LuaFunction
-    public Object[] getFreq() {
-        return new Object[] {intAt(FREQUENCY)};
+    public Object[] getFreq() throws LuaException {
+        return new Object[] {published().intAt(FREQUENCY)};
     }
 
     @LuaFunction("getType")
-    public Object[] getSatelliteType() {
-        return new Object[] {refAt(TYPE)};
+    public Object[] getSatelliteType() throws LuaException {
+        return new Object[] {published().refAt(TYPE)};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] send(String command) {
+    public Object[] send(String command) throws LuaException {
         machine().runRadioFunction(RadioCommandParser.FUN + "tx", new String[] {command});
         return new Object[] {};
     }
 
     @LuaFunction
-    public Object[] read() {
-        return new Object[] {refAt(REPLY)};
+    public Object[] read() throws LuaException {
+        return new Object[] {published().refAt(REPLY)};
     }
 }

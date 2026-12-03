@@ -130,7 +130,7 @@ public class PneumoStorageAccessMenu extends BlockEntityMenu<PneumoStorageAccess
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    protected boolean usableBy(Player player) {
         var position = blockEntity().getBlockPos();
         return player.distanceToSqr(
                         position.getX() + 0.5D, position.getY() + 0.5D, position.getZ() + 0.5D)

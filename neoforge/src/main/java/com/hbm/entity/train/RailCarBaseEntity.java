@@ -38,6 +38,7 @@ import com.hbm.blocks.rail.RailGauge;
 import com.hbm.blocks.rail.RailStep;
 import com.hbm.entity.ModEntities;
 import com.hbm.items.ModItems;
+import com.hbm.util.Frame;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -613,8 +614,8 @@ public abstract class RailCarBaseEntity extends Entity {
         private static final EntityTypeTest<Entity, RailCarBaseEntity> RAIL_CARS =
                 EntityTypeTest.forClass(RailCarBaseEntity.class);
 
-        static final List<RailCarBaseEntity> TICKED = new ArrayList<>();
-        private static final List<RailCarBaseEntity> COLLIDE_HITS = new ArrayList<>();
+        @Frame static final List<RailCarBaseEntity> TICKED = new ArrayList<>();
+        @Frame private static final List<RailCarBaseEntity> COLLIDE_HITS = new ArrayList<>();
         private static long updateStamp;
 
         private long stamp;

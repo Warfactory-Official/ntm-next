@@ -1,0 +1,12 @@
+{
+  "type": "hbm:shredder",
+  "input_items": [
+    {
+      "ingredient": "minecraft:tuff"
+    }
+  ],
+  "order": 6912,
+  "output_items": [
+    "minecraft:gravel"
+  ]
+}

@@ -54,16 +54,16 @@ import net.minecraft.world.level.block.state.BlockState;
 public class CoalGasBlock extends GasBlock {
     public static final MapCodec<CoalGasBlock> CODEC = simpleCodec(CoalGasBlock::new);
 
+    @Override
+    protected MapCodec<? extends CoalGasBlock> codec() {
+        return CODEC;
+    }
+
     private static final AshRevealParticleOptions REVEAL_TINT =
             new AshRevealParticleOptions(0.2F, 0.2F, 0.2F);
 
     public CoalGasBlock(BlockBehaviour.Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends CoalGasBlock> codec() {
-        return CODEC;
     }
 
     @Override

@@ -43,7 +43,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -58,15 +57,15 @@ public class ConveyorPressBlock extends MultiblockCoreBlock
                 CapabilityBlock {
     public static final MapCodec<ConveyorPressBlock> CODEC = simpleCodec(ConveyorPressBlock::new);
 
+    @Override
+    protected MapCodec<? extends ConveyorPressBlock> codec() {
+        return CODEC;
+    }
+
     private static final int RED = 0xFF5555;
 
     public ConveyorPressBlock(Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -147,7 +146,13 @@ public class ConveyorPressBlock extends MultiblockCoreBlock
         ItemStack stamp = held.copyWithCount(1);
         press.setItem(ConveyorStampBlockEntity.SLOT_STAMP, stamp);
         held.consume(1, player);
-        level.playSound(null, core, ModSounds.UPGRADE_PLUG.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(
+                null,
+                hit.getBlockPos(),
+                ModSounds.UPGRADE_PLUG.get(),
+                SoundSource.BLOCKS,
+                1.0F,
+                1.0F);
         press.markChanged();
         return InteractionResult.SUCCESS;
     }

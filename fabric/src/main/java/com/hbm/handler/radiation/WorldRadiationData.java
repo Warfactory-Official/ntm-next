@@ -54,7 +54,7 @@ import static com.hbm.handler.radiation.RadiationSystemNT.*;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 import static com.hbm.lib.internal.UnsafeHolder.fieldOffset;
 
-final class WorldRadiationData {
+public final class WorldRadiationData {
     final ServerLevel world;
     final long worldSalt;
 
@@ -2802,6 +2802,7 @@ final class WorldRadiationData {
         final int slot;
         final short pocketCount;
         final short @NonNull [] pocketData;
+        RadVisSnapshot.@Nullable Mask visMask;
 
         SectionRef(int secIdx, short pocketCount, short[] pocketData) {
             this.secIdx = secIdx;

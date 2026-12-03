@@ -33,15 +33,15 @@ import net.minecraft.world.level.block.Block;
 public class HadronCoilBlock extends Block {
     public static final MapCodec<HadronCoilBlock> CODEC = simpleCodec(HadronCoilBlock::new);
 
+    @Override
+    protected MapCodec<? extends HadronCoilBlock> codec() {
+        return CODEC;
+    }
+
     private static final int FACTOR = 10;
 
     public HadronCoilBlock(Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     public static class CoilItem extends BlockItem {

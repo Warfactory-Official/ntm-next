@@ -53,22 +53,21 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class PinkCloudBroadcasterBlock extends Block implements TickingEntityBlock {
+    public static final MapCodec<PinkCloudBroadcasterBlock> CODEC =
+            simpleCodec(PinkCloudBroadcasterBlock::new);
+
+    @Override
+    protected MapCodec<? extends PinkCloudBroadcasterBlock> codec() {
+        return CODEC;
+    }
 
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape SHAPE_NS = Block.box(1, 0, 4, 15, 10, 12);
     private static final VoxelShape SHAPE_WE = Block.box(4, 0, 1, 12, 10, 15);
 
-    public static final MapCodec<PinkCloudBroadcasterBlock> CODEC =
-            simpleCodec(PinkCloudBroadcasterBlock::new);
-
     public PinkCloudBroadcasterBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

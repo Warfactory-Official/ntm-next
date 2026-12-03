@@ -97,8 +97,8 @@ public abstract class LaunchPadBaseMenu<T extends LaunchPlatformBlockEntity>
     }
 
     @Override
-    public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(blockEntity(), player);
+    protected boolean usableBy(Player player) {
+        return player.isWithinBlockInteractionRange(blockEntity().getBlockPos(), 4.0);
     }
 
     @Override

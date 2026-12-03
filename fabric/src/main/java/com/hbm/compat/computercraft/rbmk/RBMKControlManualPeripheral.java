@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.rbmk;
 import com.hbm.blockentity.machine.rbmk.RBMKManualControlBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RodGroup;
 import com.hbm.compat.computercraft.OpenComputers;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class RBMKControlManualPeripheral
@@ -40,7 +41,7 @@ public final class RBMKControlManualPeripheral
     }
 
     @LuaFunction
-    public Object[] getColor() {
+    public Object[] getColor() throws LuaException {
         return read(
                 s ->
                         s.intAt(COLOR) < 0
@@ -49,7 +50,7 @@ public final class RBMKControlManualPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setColor(int color) {
+    public Object[] setColor(int color) throws LuaException {
         RBMKManualControlBlockEntity machine = machine();
         machine.setGroup(RodGroup.VALUES[Math.clamp(color, 0, 4)]);
         return new Object[] {true};

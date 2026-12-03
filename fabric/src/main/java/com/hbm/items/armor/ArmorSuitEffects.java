@@ -55,10 +55,9 @@ import com.hbm.sound.ModSounds;
 import com.hbm.util.ContaminationUtil;
 import com.hbm.util.RegistryUtil;
 import com.hbm.util.TickPhase;
-import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -86,9 +85,6 @@ import org.jspecify.annotations.Nullable;
 public final class ArmorSuitEffects {
     private static final double HARD_LANDING_RANGE = 3D;
     private static final float HARD_LANDING_THRESHOLD = 10F;
-    private static final double STEP_STRIDE = 1D / 0.6D;
-
-    private static final Map<ServerPlayer, GaitState> GAIT = new WeakHashMap<>();
 
     private ArmorSuitEffects() {}
 
@@ -100,7 +96,7 @@ public final class ArmorSuitEffects {
     private static void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.isSpectator()) {
-                GAIT.remove(player);
+                ((com.hbm.interfaces.injected.SuitGait) (player)).hbm$setGait(false, 0D);
                 continue;
             }
             PlayerState props = PlayerState.getOrCreate(player);
@@ -160,58 +156,64 @@ public final class ArmorSuitEffects {
     }
 
     private static void handleGait(ServerPlayer player, @Nullable ArmorFullSetBonus bonus) {
-        GaitState state = GAIT.computeIfAbsent(player, p -> new GaitState());
         boolean onGround = player.onGround();
-        SoundEvent step = bonus == null ? null : bonus.step();
 
         if (bonus != null) {
-            if (state.onGround && !onGround && player.getDeltaMovement().y > 0.1D) {
-                playAt(player, bonus.jump(), 0.5F);
-            }
-
-            if (!state.onGround && onGround) {
-                if (state.fallDistance > 0.5D) playAt(player, bonus.fall(), 0.5F);
-                if (bonus.hardLanding() && state.fallDistance > HARD_LANDING_THRESHOLD)
-                    hardLanding(player);
+            if (!((com.hbm.interfaces.injected.SuitGait) (player)).hbm$gaitOnGround() && onGround) {
+                SoundEvent fall = bonus.fall();
+                if (fall != null
+                        && ((com.hbm.interfaces.injected.SuitGait) (player)).hbm$gaitFallDistance()
+                                > 0.5D) {
+                    EntitySounds.play(
+                            player,
+                            player.getX(),
+                            player.getY(),
+                            player.getZ(),
+                            fall,
+                            SoundSource.PLAYERS,
+                            0.5F,
+                            1.0F);
+                }
+                if (bonus.hardLanding()
+                        && ((com.hbm.interfaces.injected.SuitGait) (player)).hbm$gaitFallDistance()
+                                > HARD_LANDING_THRESHOLD) hardLanding(player);
             }
 
             if (bonus.geigerSound()) geigerClick(player);
         }
 
-        if (onGround && step != null) {
-            double dx = player.getX() - state.prevX;
-            double dz = player.getZ() - state.prevZ;
-            state.stepAccum += Math.sqrt(dx * dx + dz * dz);
-            if (state.stepAccum > STEP_STRIDE) {
-                state.stepAccum = 0D;
-                playAt(player, step, 0.25F);
-            }
-        } else {
-            state.stepAccum = 0D;
-        }
-
-        state.onGround = onGround;
-        state.fallDistance = player.fallDistance;
-        state.prevX = player.getX();
-        state.prevZ = player.getZ();
+        ((com.hbm.interfaces.injected.SuitGait) (player))
+                .hbm$setGait(onGround, player.fallDistance);
     }
 
-    private static void playAt(ServerPlayer player, @Nullable SoundEvent sound, float volume) {
-        if (sound == null) return;
-        EntitySounds.play(
-                player,
-                player.getX(),
-                player.getY(),
-                player.getZ(),
-                sound,
-                SoundSource.PLAYERS,
-                volume,
-                1.0F);
+    public static void stepTick(Player player) {
+        if ((player.level().isClientSide() && !player.isLocalPlayer()) || !player.onGround())
+            return;
+        ArmorFullSetBonus bonus = activeBonus(player);
+        SoundEvent step = bonus == null ? null : bonus.step();
+        if (step == null) return;
+
+        float seen = ((com.hbm.interfaces.injected.SuitStepTimer) (player)).hbm$suitStepSeen();
+        if (seen == 0F) seen = player.nextStep;
+        BlockPos below = BlockPos.containing(player.getX(), player.getY() - 0.2D, player.getZ());
+        if (!player.level().getBlockState(below).isAir() && seen <= player.moveDist) {
+            player.playSound(step, 0.25F, 1.0F);
+        }
+        ((com.hbm.interfaces.injected.SuitStepTimer) (player)).hbm$setSuitStepSeen(player.nextStep);
+    }
+
+    public static void jumped(Player player) {
+        ArmorFullSetBonus bonus = activeBonus(player);
+        SoundEvent jump = bonus == null ? null : bonus.jump();
+        if (jump != null) player.playSound(jump, 0.5F, 1.0F);
     }
 
     private static void geigerClick(ServerPlayer player) {
         if (!TickPhase.every(player, 5)) return;
-        if (player.getInventory().contains(s -> s.is(ModItems.GEIGER_COUNTER.get()))) return;
+        if (player.getInventory()
+                .contains(
+                        s -> s.is(ModItems.GEIGER_COUNTER.get()) || s.is(ModItems.DOSIMETER.get())))
+            return;
 
         double rads = ContaminationUtil.getNoNeutronPlayerRads(player);
         int idx = GeigerCounterItem.pickGeiger(rads, player.level().getRandom());
@@ -251,7 +253,7 @@ public final class ArmorSuitEffects {
     }
 
     @Nullable
-    private static ArmorFullSetBonus activeBonus(ServerPlayer player) {
+    private static ArmorFullSetBonus activeBonus(Player player) {
         if (!(player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ModArmorItem plate))
             return null;
         return hasFullSet(player, plate.suit()) ? ArmorFullSetBonus.get(plate.suit()) : null;
@@ -563,13 +565,5 @@ public final class ArmorSuitEffects {
         } else {
             player.removeEffect(MobEffects.NIGHT_VISION);
         }
-    }
-
-    private static final class GaitState {
-        boolean onGround;
-        double fallDistance;
-        double prevX;
-        double prevZ;
-        double stepAccum;
     }
 }

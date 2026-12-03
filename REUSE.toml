@@ -81,6 +81,23 @@ SPDX-License-Identifier = "LGPL-3.0-only AND MIT"
 
 [[annotations]]
 path = [
+    "*/src/main/resources/assets/hbm/flywheel/torex/effects.glsl",
+    "*/src/main/resources/assets/hbm/flywheel/torex/effects_initialize.comp",
+    "*/src/main/resources/assets/hbm/flywheel/torex/effects_tick.comp",
+    "*/src/main/resources/assets/hbm/flywheel/torex/flare_frame.comp",
+    "*/src/main/resources/assets/hbm/flywheel/torex/flash_frame.comp",
+    "*/src/main/resources/assets/hbm/flywheel/torex/frame.comp",
+    "*/src/main/resources/assets/hbm/flywheel/torex/initialize.comp",
+    "*/src/main/resources/assets/hbm/flywheel/torex/math.glsl",
+    "*/src/main/resources/assets/hbm/flywheel/torex/state.glsl",
+    "*/src/main/resources/assets/hbm/flywheel/torex/tick.comp",
+]
+precedence = "override"
+SPDX-FileCopyrightText = ["2022-2025 HbmMods (The Bobcat) <hbmmods@gmail.com>", "2024 Alcater <alcater.fallout4@gmail.com>", "2026 movblock <admin@movblock.mov>"]
+SPDX-License-Identifier = "LGPL-3.0-only"
+
+[[annotations]]
+path = [
     "*/src/main/resources/assets/hbm/textures/item/raw_cobalt.png",
     "*/src/main/resources/assets/hbm/textures/item/raw_lithium.png",
     "*/src/main/resources/assets/hbm/textures/item/raw_schrabidium.png",
@@ -215,6 +232,7 @@ path = [
     "*/src/main/resources/assets/hbm/sounds/block/motor.ogg",
     "*/src/main/resources/assets/hbm/sounds/block/open_c1.ogg",
     "*/src/main/resources/assets/hbm/sounds/block/open_c2.ogg",
+    "*/src/main/resources/assets/hbm/sounds/block/opencsqueaky.ogg",
     "*/src/main/resources/assets/hbm/sounds/block/pipe_placed.ogg",
     "*/src/main/resources/assets/hbm/sounds/block/platemetal_bar1.ogg",
     "*/src/main/resources/assets/hbm/sounds/block/platemetal_bar2.ogg",
@@ -291,7 +309,6 @@ path = [
     "*/src/main/resources/assets/hbm/sounds/entity/soyuz_takeoff.ogg",
     "*/src/main/resources/assets/hbm/sounds/entity/ufo_beam_short.ogg",
     "*/src/main/resources/assets/hbm/sounds/entity/ufoblast.ogg",
-    "*/src/main/resources/assets/hbm/sounds/misc/null.ogg",
     "*/src/main/resources/assets/hbm/sounds/music/record_glass.ogg",
     "*/src/main/resources/assets/hbm/sounds/music/record_lambda_core.ogg",
     "*/src/main/resources/assets/hbm/sounds/music/record_sector_sweep.ogg",
@@ -494,6 +511,7 @@ path = [
     "*/src/main/resources/assets/hbm/sounds/weapon/grenadebounce3.ogg",
     "*/src/main/resources/assets/hbm/sounds/weapon/hk_shoot.ogg",
     "*/src/main/resources/assets/hbm/sounds/weapon/immolator_shoot.ogg",
+    "*/src/main/resources/assets/hbm/sounds/weapon/kapeng.ogg",
     "*/src/main/resources/assets/hbm/sounds/weapon/laser_bang1.ogg",
     "*/src/main/resources/assets/hbm/sounds/weapon/laser_bang2.ogg",
     "*/src/main/resources/assets/hbm/sounds/weapon/laser_bang3.ogg",
@@ -557,6 +575,7 @@ path = [
     "*/src/main/resources/assets/hbm/sounds/weapon/tesla2.ogg",
     "*/src/main/resources/assets/hbm/sounds/weapon/tesla3.ogg",
     "*/src/main/resources/assets/hbm/sounds/weapon/tesla4.ogg",
+    "*/src/main/resources/assets/hbm/sounds/weapon/teslashoot.ogg",
     "*/src/main/resources/assets/hbm/sounds/weapon/train_impact.ogg",
     "*/src/main/resources/assets/hbm/sounds/weapon/whack.ogg",
 ]
@@ -4988,7 +5007,6 @@ path = [
     "*/src/main/resources/assets/hbm/textures/item/pill_iodine.png",
     "*/src/main/resources/assets/hbm/textures/item/pill_red.png",
     "*/src/main/resources/assets/hbm/textures/item/pin.png",
-    "*/src/main/resources/assets/hbm/textures/item/pipes_steel.png",
     "*/src/main/resources/assets/hbm/textures/item/pipette.png",
     "*/src/main/resources/assets/hbm/textures/item/pipette_boron.png",
     "*/src/main/resources/assets/hbm/textures/item/pipette_empty.png",

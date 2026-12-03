@@ -43,7 +43,7 @@ public class RBMKRodBlock extends RBMKBlock implements CapabilityBlock {
     public final boolean moderated;
 
     public RBMKRodBlock(Properties properties, boolean moderated) {
-        super(properties);
+        super(properties, false);
         this.moderated = moderated;
     }
 
@@ -65,16 +65,16 @@ public class RBMKRodBlock extends RBMKBlock implements CapabilityBlock {
                 if (!level.isClientSide()) {
                     rod.takeLoad(held.copyWithCount(1));
                     if (!player.getAbilities().instabuild) held.shrink(1);
+                    level.playSound(
+                            null,
+                            pos.getX() + 0.5,
+                            pos.getY() + 0.5,
+                            pos.getZ() + 0.5,
+                            ModSounds.UPGRADE_PLUG.get(),
+                            SoundSource.BLOCKS,
+                            1.0F,
+                            1.0F);
                 }
-                level.playSound(
-                        player,
-                        pos.getX() + 0.5,
-                        pos.getY() + 0.5,
-                        pos.getZ() + 0.5,
-                        ModSounds.UPGRADE_PLUG.get(),
-                        SoundSource.BLOCKS,
-                        1.0F,
-                        1.0F);
                 return InteractionResult.SUCCESS;
             }
         }

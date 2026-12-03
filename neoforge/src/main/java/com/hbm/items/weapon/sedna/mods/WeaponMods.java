@@ -671,6 +671,7 @@ final class WeaponModPanzerschreckSawedOff extends WeaponModBase {
                                         server,
                                         ModifiedDamageSource.of(
                                                 BulletConfig.getDamage(
+                                                        server,
                                                         ctx.entity(),
                                                         ctx.entity(),
                                                         ModDamageTypes.FIRE),

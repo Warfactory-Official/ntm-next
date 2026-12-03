@@ -41,7 +41,6 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.BlendFactor;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.PoseStack;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -59,13 +58,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.joml.Quaternionfc;
-import org.jspecify.annotations.Nullable;
 
 public final class AssemblyMarkers {
-    private static final Long2ObjectOpenHashMap<Marker> MARKERS = new Long2ObjectOpenHashMap<>();
     private static final Marker[] EMPTY = new Marker[0];
     private static final State EMPTY_STATE = new State(EMPTY, Vec3.ZERO);
-    private static @Nullable ClientLevel markerLevel;
     private static final float LABEL_SCALE = 0.016666668F * 1.6F;
     static final RenderPipeline MARKER_LINES_PIPELINE =
             WorldRenderPipeline.of(
@@ -86,29 +82,30 @@ public final class AssemblyMarkers {
     private AssemblyMarkers() {}
 
     public static void clear() {
-        MARKERS.clear();
-        markerLevel = null;
-    }
-
-    private static void updateLevel() {
         ClientLevel level = Minecraft.getInstance().level;
-        if (markerLevel != level) {
-            MARKERS.clear();
-            markerLevel = level;
-        }
+        if (level != null)
+            ((com.hbm.interfaces.injected.ClientLevelExtension) (level))
+                    .hbm$assemblyMarkers()
+                    .clear();
     }
 
     public static void queue(Marker marker) {
-        updateLevel();
-        if (markerLevel != null) MARKERS.put(marker.pos.asLong(), marker);
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null)
+            ((com.hbm.interfaces.injected.ClientLevelExtension) (level))
+                    .hbm$assemblyMarkers()
+                    .put(marker.pos.asLong(), marker);
     }
 
     public static State extract(Vec3 cameraPosition, float partialTick) {
-        updateLevel();
-        if (MARKERS.isEmpty()) return EMPTY_STATE;
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return EMPTY_STATE;
+        var markers =
+                ((com.hbm.interfaces.injected.ClientLevelExtension) (level)).hbm$assemblyMarkers();
+        if (markers.isEmpty()) return EMPTY_STATE;
         long now = GameTime.now();
-        var alive = new ArrayList<Marker>(MARKERS.size());
-        var it = MARKERS.values().iterator();
+        var alive = new ArrayList<Marker>(markers.size());
+        var it = markers.values().iterator();
         while (it.hasNext()) {
             Marker marker = it.next();
             double dx = marker.pos.getX() + 0.5 - cameraPosition.x;

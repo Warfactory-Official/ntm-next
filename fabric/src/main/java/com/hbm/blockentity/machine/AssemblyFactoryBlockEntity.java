@@ -50,6 +50,7 @@ import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.port.CapabilityPortProvider;
 import com.hbm.capability.port.FluidPort;
 import com.hbm.capability.port.ItemPort;
+import com.hbm.inventory.SlotCapacity;
 import com.hbm.inventory.container.AssemblyFactoryMenu;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
@@ -98,7 +99,8 @@ public class AssemblyFactoryBlockEntity extends MachineBlockEntity
                 UpgradeInfoProvider,
                 CapabilityPortProvider,
                 RadioValueProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                SlotCapacity {
 
     public static final String[] ROR =
             new String[] {
@@ -263,13 +265,13 @@ public class AssemblyFactoryBlockEntity extends MachineBlockEntity
         int powerLevel = Math.min(upgradeManager.getLevel(UpgradeType.POWER), 3);
         int overdriveLevel = Math.min(upgradeManager.getLevel(UpgradeType.OVERDRIVE), 3);
 
-        double speed = 1D + speedLevel / 3D + overdriveLevel;
+        double speed = speed();
         double pow = 1D - powerLevel * 0.25D + speedLevel + overdriveLevel * 10D / 3D;
 
         boolean cool = canCool();
         for (int i = 0; i < MODULES; i++) {
             double prevProgress = module[i].progress;
-            module[i].update(speed * 2D, pow * 2D, cool, inventory.get(4 + i * SLOTS_PER_MODULE));
+            module[i].update(speed, pow * 2D, cool, inventory.get(4 + i * SLOTS_PER_MODULE));
             hbm$syncArraySet$AssemblyFactoryBlockEntity$didProcess(
                     didProcess, i, module[i].didProcess);
             dirtyThisTick |= module[i].markDirty;
@@ -416,6 +418,14 @@ public class AssemblyFactoryBlockEntity extends MachineBlockEntity
     }
 
     @Override
+    public int slotCapacity(int slot, ItemStack stack) {
+        int limit = Integer.MAX_VALUE;
+        for (var recipeModule : module)
+            limit = Math.min(limit, recipeModule.insertLimit(slot, stack));
+        return limit;
+    }
+
+    @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == SLOT_BATTERY) return true;
         if (slot >= SLOT_UPGRADE_START && slot <= SLOT_UPGRADE_END)
@@ -424,7 +434,15 @@ public class AssemblyFactoryBlockEntity extends MachineBlockEntity
         var index = moduleIndex(slot);
         var local = slot - index * SLOTS_PER_MODULE;
         if (local == TEMPLATE_OFFSET) return stack.getItem() instanceof BlueprintsItem;
-        return local < OUTPUT_OFFSET && module[index].isItemValid(slot, stack);
+        return local < OUTPUT_OFFSET
+                && module[index].canInsert(slot, stack, speed(), level.getGameTime());
+    }
+
+    private double speed() {
+        return (1D
+                        + Math.min(upgradeManager.getLevel(UpgradeType.SPEED), 3) / 3D
+                        + Math.min(upgradeManager.getLevel(UpgradeType.OVERDRIVE), 3))
+                * 2D;
     }
 
     @Override
@@ -448,7 +466,7 @@ public class AssemblyFactoryBlockEntity extends MachineBlockEntity
         var local = slot - index * SLOTS_PER_MODULE;
         return local >= INPUT_OFFSET
                 && local < OUTPUT_OFFSET
-                && module[index].isItemValid(slot, stack);
+                && module[index].canInsert(slot, stack, speed(), level.getGameTime());
     }
 
     private boolean canExtractSlot(int slot, ItemStack stack) {

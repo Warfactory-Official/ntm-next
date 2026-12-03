@@ -56,6 +56,7 @@ import com.hbm.packet.WireReplayServer;
 import com.hbm.uninos.graph.NodeNetwork;
 import com.hbm.uninos.networkproviders.RebarGraph;
 import com.hbm.util.ChunkUtil;
+import com.hbm.util.Frame;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -89,7 +90,7 @@ public class RebarBlockEntity extends BlockEntity
     private static final int MAX_SPEED = 50;
 
     private static final BlockPos.MutableBlockPos CURSOR = new BlockPos.MutableBlockPos();
-    private static RebarBlockEntity[] members = new RebarBlockEntity[16];
+    @Frame private static RebarBlockEntity[] members = new RebarBlockEntity[16];
 
     private @Nullable Block concrete;
     private int progress;
@@ -404,6 +405,7 @@ public class RebarBlockEntity extends BlockEntity
 
     private void hbm$syncRemove() {
         releaseSync();
+        syncWatching(false);
     }
 
     public final void releaseSync() {
@@ -632,5 +634,11 @@ public class RebarBlockEntity extends BlockEntity
     public void setRemoved() {
         super.setRemoved();
         hbm$syncRemove();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        syncWatching(true);
     }
 }

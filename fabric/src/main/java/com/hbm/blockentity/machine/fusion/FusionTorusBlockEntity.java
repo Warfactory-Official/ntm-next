@@ -39,6 +39,8 @@ import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.redstoneoverradio.RadioControlHandler;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.SoundEmitter;
 import com.hbm.blockentity.Tiltable;
@@ -66,9 +68,12 @@ import com.hbm.saveddata.satellites.SatelliteRayEvents;
 import com.hbm.sound.AudioSystem;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.SoundHandle;
+import com.hbm.util.Frame;
+import com.hbm.util.NumberFormatter;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
@@ -105,7 +110,8 @@ public class FusionTorusBlockEntity extends CooledAcceleratorBlockEntity
                 MenuProvider,
                 CapabilityPortProvider,
                 RadioValueProvider,
-                RadioControlHandler {
+                RadioControlHandler,
+                MachineReadout {
     public static final String[] ROR =
             new String[] {
                 VAL + "plasma",
@@ -129,7 +135,7 @@ public class FusionTorusBlockEntity extends CooledAcceleratorBlockEntity
     public int connections;
     private @Nullable BlockLookupCache<BlockEntity>[] klystronPeers;
     private @Nullable BlockLookupCache<BlockEntity>[] plasmaPeers;
-    private final @Nullable BlockEntity[] plasmaPeer = new BlockEntity[PORTS];
+    @Frame private final @Nullable BlockEntity[] plasmaPeer = new BlockEntity[PORTS];
     private final FusionItemAccessCache itemPorts = new FusionItemAccessCache(OUTPUT_PORT);
     public boolean didProcess;
 
@@ -146,6 +152,7 @@ public class FusionTorusBlockEntity extends CooledAcceleratorBlockEntity
     public float magnetSpeed;
     private final FluidTankNTM[] receiving;
     private final FluidTankNTM[] sending;
+    private long klystronInput;
 
     public FusionTorusBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FUSION_TORUS.get(), pos, state, SLOT_COUNT);
@@ -225,6 +232,7 @@ public class FusionTorusBlockEntity extends CooledAcceleratorBlockEntity
 
     @Override
     public void tickServer() {
+        klystronInput = klystronEnergy;
         networkPackNT(150);
         ServerLevel serverLevel = (ServerLevel) level;
 
@@ -324,6 +332,7 @@ public class FusionTorusBlockEntity extends CooledAcceleratorBlockEntity
                 }
             }
         }
+        Arrays.fill(plasmaPeer, null);
 
         hbm$syncSet$FusionTorusBlockEntity$klystronEnergy(0);
     }
@@ -436,6 +445,25 @@ public class FusionTorusBlockEntity extends CooledAcceleratorBlockEntity
         if ((VAL + "active").equals(name)) return "" + (didProcess ? 1 : 0);
         if ((VAL + "temp").equals(name)) return "" + (int) temperature;
         return null;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        FusionRecipe recipe = module.getRecipe() instanceof FusionRecipe f ? f : null;
+        lines.accept(
+                Readout.input(
+                        Component.translatable(
+                                "unit.ignition_rate",
+                                NumberFormatter.formatCompact(klystronInput),
+                                NumberFormatter.formatCompact(
+                                        recipe == null ? 0 : recipe.ignitionTemp))));
+        lines.accept(
+                Readout.output(
+                        Component.translatable(
+                                "overlay.hbm.plasma_rate",
+                                NumberFormatter.formatCompact(plasmaEnergy),
+                                NumberFormatter.formatCompact(
+                                        recipe == null ? 0 : recipe.outputTemp))));
     }
 
     @Override

@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.fusion;
 
 import com.hbm.blockentity.machine.fusion.FusionKlystronBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class FusionKlystronPeripheral
@@ -31,22 +32,25 @@ public final class FusionKlystronPeripheral
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
-        return new Object[] {(long) target.getPower(), (long) target.getMaxPower()};
+    public Object[] getEnergyInfo() throws LuaException {
+        var machine = target();
+        return new Object[] {(long) machine.getPower(), (long) machine.getMaxPower()};
     }
 
     @LuaFunction
-    public Object[] getAir() {
-        return new Object[] {(int) target.compair.getFill(), (int) target.compair.getMaxFill()};
+    public Object[] getAir() throws LuaException {
+        var machine = target();
+        return new Object[] {(int) machine.compair.getFill(), (int) machine.compair.getMaxFill()};
     }
 
     @LuaFunction
-    public Object[] getOutput() {
-        return new Object[] {(long) target.output, (long) target.outputTarget};
+    public Object[] getOutput() throws LuaException {
+        var machine = target();
+        return new Object[] {(long) machine.output, (long) machine.outputTarget};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setOutput(double output) {
+    public Object[] setOutput(double output) throws LuaException {
         FusionKlystronBlockEntity machine = machine();
         machine.hbm$syncSet$FusionKlystronBlockEntity$outputTarget(
                 (long) Math.clamp(output, 0.0, FusionKlystronBlockEntity.MAX_OUTPUT));
@@ -55,14 +59,15 @@ public final class FusionKlystronPeripheral
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (long) target.getPower(),
-            (long) target.getMaxPower(),
-            (int) target.compair.getFill(),
-            (int) target.compair.getMaxFill(),
-            (long) target.output,
-            (long) target.outputTarget
+            (long) machine.getPower(),
+            (long) machine.getMaxPower(),
+            (int) machine.compair.getFill(),
+            (int) machine.compair.getMaxFill(),
+            (long) machine.output,
+            (long) machine.outputTarget
         };
     }
 }

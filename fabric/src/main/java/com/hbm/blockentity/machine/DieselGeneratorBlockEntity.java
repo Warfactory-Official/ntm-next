@@ -26,6 +26,8 @@ import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.PollutingMachineBlockEntity;
@@ -67,7 +69,8 @@ public final class DieselGeneratorBlockEntity extends PollutingMachineBlockEntit
                 FluidSettingsHandler,
                 SyncUnitSchema,
                 MenuProvider,
-                AudioLoop {
+                AudioLoop,
+                MachineReadout {
 
     public static final int SLOT_FLUID_IN = 0;
     public static final int SLOT_CONTAINER_OUT = 1;
@@ -170,6 +173,15 @@ public final class DieselGeneratorBlockEntity extends PollutingMachineBlockEntit
                 10F,
                 1F,
                 10);
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        long yield = fuelYield(tank.getTankType());
+        boolean active = tank.getFill() > 0 && yield > 0L;
+        lines.accept(Readout.status(active));
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(active ? 1 : 0)));
+        lines.accept(Readout.output(Readout.energyPerTick(yield)));
     }
 
     @Override

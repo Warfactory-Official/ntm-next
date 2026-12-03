@@ -24,6 +24,7 @@ import com.hbm.compat.computercraft.OpenComputers;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.items.machine.ICFPelletItem;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import java.util.Locale;
 import net.minecraft.world.item.ItemStack;
@@ -82,13 +83,13 @@ public final class ICFPeripheral extends SnapshotPeripheral<ICFBlockEntity> {
     }
 
     @LuaFunction
-    public Object[] getHeat() {
-        return new Object[] {longAt(HEAT)};
+    public Object[] getHeat() throws LuaException {
+        return new Object[] {published().longAt(HEAT)};
     }
 
     @LuaFunction
-    public Object[] getHeatingRate() {
-        return new Object[] {longAt(HEATUP)};
+    public Object[] getHeatingRate() throws LuaException {
+        return new Object[] {published().longAt(HEATUP)};
     }
 
     @LuaFunction
@@ -97,12 +98,12 @@ public final class ICFPeripheral extends SnapshotPeripheral<ICFBlockEntity> {
     }
 
     @LuaFunction
-    public Object[] getPower() {
-        return new Object[] {longAt(LASER)};
+    public Object[] getPower() throws LuaException {
+        return new Object[] {published().longAt(LASER)};
     }
 
     @LuaFunction
-    public Object[] getFluid() {
+    public Object[] getFluid() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -118,7 +119,7 @@ public final class ICFPeripheral extends SnapshotPeripheral<ICFBlockEntity> {
     }
 
     @LuaFunction
-    public Object[] getPelletStats() {
+    public Object[] getPelletStats() throws LuaException {
         return read(
                 s ->
                         s.booleanAt(PELLET)

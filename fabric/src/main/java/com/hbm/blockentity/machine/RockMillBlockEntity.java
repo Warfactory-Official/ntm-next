@@ -30,6 +30,7 @@ import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.MachineSoundProvider;
 import com.hbm.blockentity.processing.SelectedProcessorSupport;
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.inventory.SlotCapacity;
 import com.hbm.inventory.container.RockMillMenu;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
@@ -63,7 +64,8 @@ public final class RockMillBlockEntity extends MachineBlockEntity
                 FluidTankAccess,
                 MachineSoundProvider,
                 MenuProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                SlotCapacity {
     public static final int SLOT_BATTERY = 0;
     public static final int SLOT_SCHEMATIC = 1;
     public static final int SLOT_INPUT_START = 2;
@@ -174,10 +176,15 @@ public final class RockMillBlockEntity extends MachineBlockEntity
     }
 
     @Override
+    public int slotCapacity(int slot, ItemStack stack) {
+        return module.insertLimit(slot, stack);
+    }
+
+    @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == SLOT_BATTERY) return EnergyItem.matches(stack);
         if (slot == SLOT_SCHEMATIC) return stack.getItem() instanceof BlueprintsItem;
-        return module.isItemValid(slot, stack);
+        return module.canInsert(slot, stack, 1D, level.getGameTime());
     }
 
     @Override
@@ -189,7 +196,7 @@ public final class RockMillBlockEntity extends MachineBlockEntity
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
         return slot >= SLOT_INPUT_START
                 && slot <= SLOT_INPUT_END
-                && module.isItemValid(slot, stack);
+                && module.canInsert(slot, stack, 1D, level.getGameTime());
     }
 
     @Override

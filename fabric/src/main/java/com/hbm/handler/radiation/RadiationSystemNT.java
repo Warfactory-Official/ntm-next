@@ -37,9 +37,8 @@ import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -83,8 +82,7 @@ public final class RadiationSystemNT {
             FACE_DY = {-1, 1, 0, 0, 0, 0},
             FACE_DZ = {0, 0, -1, 1, 0, 0};
     static final int[] FACE_PLANE = new int[6 * 256];
-    static final Map<ServerLevel, WorldRadiationData> worldMap = new HashMap<>(4);
-    private static final Map<ServerLevel, Double> disabledAmbient = new HashMap<>(4);
+    private static final WorldRadiationData[] NO_DATA = {};
     static final int[] BOUNDARY_MASKS = {0, 0, 0xF00, 0xF00, 0xFF0, 0xFF0},
             LINEAR_OFFSETS = {-256, 256, -16, 16, -1, 1};
     static final int PROFILE_WINDOW = 200;
@@ -221,10 +219,21 @@ public final class RadiationSystemNT {
         ticks++;
         if ((ticks + 17) % tickDelay != 0) return;
         awaitSimulation();
-        runWorldEffects();
-        runRebuilds();
+        runWorldEffects(server);
+        runRebuilds(server);
         RadVisServer.publish(server);
-        radiationFuture = CompletableFuture.runAsync(RadiationSystemNT::runSweeps, RAD_POOL);
+        WorldRadiationData[] all = active(server);
+        radiationFuture = CompletableFuture.runAsync(() -> runSweeps(all), RAD_POOL);
+    }
+
+    static WorldRadiationData[] active(MinecraftServer server) {
+        var all = new ArrayList<WorldRadiationData>();
+        for (ServerLevel level : server.getAllLevels()) {
+            WorldRadiationData data =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$radiation();
+            if (data != null) all.add(data);
+        }
+        return all.toArray(NO_DATA);
     }
 
     static void awaitSimulation() {
@@ -237,9 +246,11 @@ public final class RadiationSystemNT {
         radiationFuture = COMPLETED;
     }
 
-    static void runRebuilds() {
-        for (WorldRadiationData data : worldMap.values()) {
-            if (data.world.getServer() == null) continue;
+    static void runRebuilds(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            WorldRadiationData data =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$radiation();
+            if (data == null) continue;
             try {
                 data.rebuildLoadedSections();
             } catch (Throwable t) {
@@ -251,9 +262,11 @@ public final class RadiationSystemNT {
         }
     }
 
-    static void runWorldEffects() {
-        for (WorldRadiationData data : worldMap.values()) {
-            if (data.world.getServer() == null) continue;
+    static void runWorldEffects(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            WorldRadiationData data =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$radiation();
+            if (data == null) continue;
             try {
                 if (data.worldRadEffects) handleWorldDestruction(data);
                 runFog(data);
@@ -427,9 +440,12 @@ public final class RadiationSystemNT {
         }
     }
 
-    static void saveDirtySidecar(boolean flush) {
+    static void saveDirtySidecar(MinecraftServer server, boolean flush) {
         RuntimeException failure = null;
-        for (WorldRadiationData data : worldMap.values()) {
+        for (ServerLevel level : server.getAllLevels()) {
+            WorldRadiationData data =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$radiation();
+            if (data == null) continue;
             try {
                 data.saveRadiationDirty(flush);
             } catch (RuntimeException ex) {
@@ -459,7 +475,7 @@ public final class RadiationSystemNT {
     public static void onServerSave(MinecraftServer server, boolean flush) {
         if (!RadiationData.ENABLE_CHUNK_RADS.get()) return;
         awaitSimulation();
-        saveDirtySidecar(flush);
+        saveDirtySidecar(server, flush);
     }
 
     static void onServerStopping(MinecraftServer server) {
@@ -472,11 +488,16 @@ public final class RadiationSystemNT {
         }
         radiationFuture = COMPLETED;
         try {
-            saveDirtySidecar(true);
+            saveDirtySidecar(server, true);
         } finally {
-            for (WorldRadiationData data : worldMap.values()) {
+            for (ServerLevel level : server.getAllLevels()) {
+                WorldRadiationData data =
+                        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                .hbm$radiation();
+                if (data == null) continue;
                 data.logLifetimeProfiling();
                 if (data.backend != null) data.backend.close();
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$radiation(null);
             }
             try {
                 SIDE_CAR.close();
@@ -484,8 +505,6 @@ public final class RadiationSystemNT {
                 NuclearTech.LOGGER.error("Radiation sidecar close failed", ex);
             }
             sidecarEpochs.clear();
-            worldMap.clear();
-            disabledAmbient.clear();
             RadiationDiffusivity.clear();
             clearDataPackResistantStates();
         }
@@ -529,7 +548,8 @@ public final class RadiationSystemNT {
     }
 
     public static boolean jettisonData(ServerLevel world) {
-        WorldRadiationData data = worldMap.get(world);
+        WorldRadiationData data =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (world)).hbm$radiation();
         awaitSimulation();
         try {
             SIDE_CAR.deleteDimension(world);
@@ -619,8 +639,15 @@ public final class RadiationSystemNT {
 
     public static double ambientRad(ServerLevel world) {
         if (!RadiationData.ENABLE_CHUNK_RADS.get()) {
-            return disabledAmbient.computeIfAbsent(
-                    world, level -> RadiationSettings.forLevel(level).ambientRadOrDefault());
+            double ambient =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (world))
+                            .hbm$disabledAmbientRad();
+            if (Double.isNaN(ambient)) {
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (world))
+                        .hbm$disabledAmbientRad(
+                                ambient = RadiationSettings.forLevel(world).ambientRadOrDefault());
+            }
+            return ambient;
         }
         return getWorldRadData(world).ambientRad;
     }
@@ -639,7 +666,8 @@ public final class RadiationSystemNT {
         LevelChunk chunk = world.getChunkSource().getChunkNow(ChunkPos.getX(ck), ChunkPos.getZ(ck));
         if (chunk == null) return 0D;
         awaitSimulation();
-        WorldRadiationData data = worldMap.get(world);
+        WorldRadiationData data =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (world)).hbm$radiation();
         if (data == null) return 0D;
         if (isResistantAt(chunk, pos)) return 0D;
         int slot = data.slotOf(SectionPos.y(sck));
@@ -719,14 +747,12 @@ public final class RadiationSystemNT {
         }
     }
 
-    static void runSweeps() {
-        WorldRadiationData[] all = worldMap.values().toArray(new WorldRadiationData[0]);
+    static void runSweeps(WorldRadiationData[] all) {
         int n = all.length;
         if (n == 0) return;
 
         if (n == 1) {
             WorldRadiationData data = all[0];
-            if (data.world.getServer() == null) return;
             try {
                 data.runSweepPhases();
             } catch (Throwable t) {
@@ -742,7 +768,6 @@ public final class RadiationSystemNT {
                 tasks[i] =
                         ForkJoinTask.adapt(
                                 () -> {
-                                    if (data.world.getServer() == null) return;
                                     try {
                                         data.runSweepPhases();
                                     } catch (Throwable t) {
@@ -812,7 +837,8 @@ public final class RadiationSystemNT {
         if (!RadiationData.ENABLE_CHUNK_RADS.get()) return;
         int cx = chunk.getPos().x(), cz = chunk.getPos().z();
         if (((cx ^ (cx << 10) >> 10) | (cz ^ (cz << 10) >> 10)) != 0) return;
-        WorldRadiationData data = worldMap.get(server);
+        WorldRadiationData data =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (server)).hbm$radiation();
         if (data == null) return;
         if (serverStopping) return;
         awaitSimulation();
@@ -836,7 +862,12 @@ public final class RadiationSystemNT {
     }
 
     static @NonNull WorldRadiationData getWorldRadData(ServerLevel world) {
-        return worldMap.computeIfAbsent(world, WorldRadiationData::new);
+        WorldRadiationData data =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (world)).hbm$radiation();
+        if (data == null)
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (world))
+                    .hbm$radiation(data = new WorldRadiationData(world));
+        return data;
     }
 
     static boolean isResistantAt(LevelChunk chunk, BlockPos pos) {
@@ -861,7 +892,8 @@ public final class RadiationSystemNT {
 
     static void markDiffusivityDirty(ServerLevel level, BlockPos pos) {
         if (!RadiationData.ENABLE_CHUNK_RADS.get() || isOutsideWorld(level, pos)) return;
-        WorldRadiationData data = worldMap.get(level);
+        WorldRadiationData data =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$radiation();
         if (data != null && data.diffusivityTransport)
             data.diffusivityDirty.add(SectionPos.asLong(pos));
     }

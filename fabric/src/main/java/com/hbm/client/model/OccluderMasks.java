@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -159,18 +160,47 @@ public final class OccluderMasks {
     }
 
     private record MeshKey(SectionGeometry.Mesh mesh, List<TextureAtlasSprite> sprites) {
+        private static final int CUTOUT = ChunkSectionLayer.CUTOUT.ordinal();
+
         @Override
         public boolean equals(Object other) {
-            return other instanceof MeshKey key
-                    && Arrays.equals(mesh.vertices(), key.mesh.vertices())
-                    && Arrays.equals(mesh.layers(), key.mesh.layers())
-                    && sprites.equals(key.sprites);
+            if (!(other instanceof MeshKey key)) return false;
+            byte[] layers = mesh.layers();
+            if (!Arrays.equals(layers, key.mesh.layers())) return false;
+            float[] vertices = mesh.vertices(), compared = key.mesh.vertices();
+            for (int quad = 0; quad < layers.length; quad++) {
+                boolean cutout = layers[quad] == CUTOUT;
+                if (cutout && !Objects.equals(sprites.get(quad), key.sprites.get(quad)))
+                    return false;
+                int components = cutout ? 5 : 3;
+                for (int vertex = 0; vertex < 4; vertex++) {
+                    int base = (quad * 4 + vertex) * 5;
+                    for (int component = 0; component < components; component++) {
+                        if (Float.floatToIntBits(vertices[base + component])
+                                != Float.floatToIntBits(compared[base + component])) return false;
+                    }
+                }
+            }
+            return true;
         }
 
         @Override
         public int hashCode() {
-            return (Arrays.hashCode(mesh.vertices()) * 31 + Arrays.hashCode(mesh.layers())) * 31
-                    + sprites.hashCode();
+            byte[] layers = mesh.layers();
+            float[] vertices = mesh.vertices();
+            int hash = Arrays.hashCode(layers);
+            for (int quad = 0; quad < layers.length; quad++) {
+                boolean cutout = layers[quad] == CUTOUT;
+                if (cutout) hash = 31 * hash + Objects.hashCode(sprites.get(quad));
+                int components = cutout ? 5 : 3;
+                for (int vertex = 0; vertex < 4; vertex++) {
+                    int base = (quad * 4 + vertex) * 5;
+                    for (int component = 0; component < components; component++) {
+                        hash = 31 * hash + Float.floatToIntBits(vertices[base + component]);
+                    }
+                }
+            }
+            return hash;
         }
     }
 
@@ -205,20 +235,25 @@ public final class OccluderMasks {
         float[] p = new float[count * 9];
         float[] uv = new float[count * 6];
         TextureAtlasSprite[] alpha = new TextureAtlasSprite[count];
-        float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
-        float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+        float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, minZ = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
         int t = 0;
         for (int q = 0; q < layers.length; q++) {
             if (layers[q] == translucent) continue;
             for (int[] corners : SPLIT) {
                 for (int c = 0; c < 3; c++) {
                     int base = (q * 4 + corners[c]) * 5;
-                    for (int axis = 0; axis < 3; axis++) {
-                        float value = vertices[base + axis];
-                        p[t * 9 + c * 3 + axis] = value;
-                        min[axis] = Math.min(min[axis], value);
-                        max[axis] = Math.max(max[axis], value);
-                    }
+                    float x = vertices[base], y = vertices[base + 1], z = vertices[base + 2];
+                    int at = t * 9 + c * 3;
+                    p[at] = x;
+                    p[at + 1] = y;
+                    p[at + 2] = z;
+                    minX = Math.min(minX, x);
+                    maxX = Math.max(maxX, x);
+                    minY = Math.min(minY, y);
+                    maxY = Math.max(maxY, y);
+                    minZ = Math.min(minZ, z);
+                    maxZ = Math.max(maxZ, z);
                     uv[t * 6 + c * 2] = vertices[base + 3];
                     uv[t * 6 + c * 2 + 1] = vertices[base + 4];
                 }
@@ -227,6 +262,7 @@ public final class OccluderMasks {
             }
         }
 
+        float[] min = {minX, minY, minZ}, max = {maxX, maxY, maxZ};
         int[] lo = new int[3], size = new int[3];
         for (int axis = 0; axis < 3; axis++) {
             lo[axis] = (int) Math.floor(min[axis]);
@@ -241,73 +277,161 @@ public final class OccluderMasks {
         }
         byte[] role = sheets(p, count);
         int[] n = {size[0] * SAMPLES, size[1] * SAMPLES, size[2] * SAMPLES};
+        float[][] samples = new float[3][];
+        for (int axis = 0; axis < 3; axis++) {
+            samples[axis] = new float[n[axis]];
+            for (int i = 0; i < n[axis]; i++) samples[axis][i] = sample(lo, axis, i);
+        }
+        int[] stride = {n[1] * n[2], n[2], 1};
         byte[] votes = new byte[n[0] * n[1] * n[2]];
         Line line = new Line(count);
+        int[] range = new int[count * 4];
+        float[] edges = new float[count * 10];
         for (int axis = 0; axis < 3; axis++) {
             int u = (axis + 1) % 3, w = (axis + 2) % 3;
-            int[] start = new int[n[u] * n[w] + 1];
-            int[] range = new int[count * 4];
-            for (int pass = 0; pass < 2; pass++) {
-                for (int tri = 0; tri < count; tri++) {
-                    if (role[tri] == PARTNER) continue;
-                    if (pass == 0) {
-                        range[tri * 4] = first(tri, p, u, lo, n);
-                        range[tri * 4 + 1] = last(tri, p, u, lo, n);
-                        range[tri * 4 + 2] = first(tri, p, w, lo, n);
-                        range[tri * 4 + 3] = last(tri, p, w, lo, n);
-                    }
-                    for (int iu = range[tri * 4]; iu <= range[tri * 4 + 1]; iu++) {
-                        for (int iw = range[tri * 4 + 2]; iw <= range[tri * 4 + 3]; iw++) {
-                            int index = iu * n[w] + iw;
-                            if (pass == 0) start[index + 1]++;
-                            else line.members[start[index] + line.filled[index]++] = tri;
-                        }
-                    }
-                }
-                if (pass == 0) {
-                    for (int i = 0; i < n[u] * n[w]; i++) start[i + 1] += start[i];
-                    line.index(start[n[u] * n[w]], n[u] * n[w]);
-                }
-            }
-            int[] at = new int[3];
-            for (int iu = 0; iu < n[u]; iu++) {
-                float pu = sample(lo, u, iu);
-                for (int iw = 0; iw < n[w]; iw++) {
-                    int index = iu * n[w] + iw;
-                    if (start[index] == start[index + 1]) continue;
-                    line.cast(
-                            start[index],
-                            start[index + 1],
-                            p,
-                            uv,
-                            alpha,
-                            role,
-                            axis,
-                            u,
-                            w,
-                            pu,
-                            sample(lo, w, iw));
+            int columns = n[w] + 1;
+            int[] start = candidates(p, role, count, axis, u, w, lo, n, range, edges);
+            line.index(start[start.length - 1], start.length - 1);
+            rasterize(
+                    line,
+                    start,
+                    columns,
+                    range,
+                    edges,
+                    uv,
+                    alpha,
+                    role,
+                    count,
+                    samples[u],
+                    samples[w]);
+            float[] along = samples[axis];
+            boolean uInner = stride[u] < stride[w];
+            int outer = uInner ? n[w] : n[u], inner = uInner ? n[u] : n[w];
+            for (int o = 0; o < outer; o++) {
+                for (int i = 0; i < inner; i++) {
+                    int iu = uInner ? i : o, iw = uInner ? o : i;
+                    int index = iu * columns + iw;
+                    int hits = line.filled[index];
+                    if (hits == 0) continue;
+                    line.group(start[index], hits);
                     if (line.groups == 0 && line.sheets == 0) continue;
-                    at[u] = iu;
-                    at[w] = iw;
-                    int group = 0, behind = 0;
-                    for (int ia = 0; ia < n[axis]; ia++) {
-                        float pa = sample(lo, axis, ia);
-                        while (group < line.groups && line.groupDist[group] <= pa) group++;
-                        while (behind < line.sheets && line.sheetDist[behind] <= pa) behind++;
-                        int ahead =
-                                group < line.groups
-                                        ? (line.forwardExit[group] ? 1 : 0)
-                                        : (line.sheets - behind) & 1;
-                        int back = group > 0 ? (line.backwardExit[group - 1] ? 1 : 0) : behind & 1;
-                        if (ahead + back == 0) continue;
-                        at[axis] = ia;
-                        votes[(at[0] * n[1] + at[1]) * n[2] + at[2]] += (byte) (ahead + back);
-                    }
+                    line.vote(votes, along, iu * stride[u] + iw * stride[w], stride[axis]);
                 }
             }
         }
+        return new Mask(lo[0], lo[1], lo[2], size[0], size[1], size[2], solid(votes, n, size));
+    }
 
+    private static int[] candidates(
+            float[] p,
+            byte[] role,
+            int count,
+            int axis,
+            int u,
+            int w,
+            int[] lo,
+            int[] n,
+            int[] range,
+            float[] edges) {
+        int columns = n[w] + 1;
+        int[] start = new int[(n[u] + 1) * columns + 1];
+        for (int tri = 0; tri < count; tri++) {
+            range[tri * 4] = 1;
+            range[tri * 4 + 1] = 0;
+            if (role[tri] == PARTNER) continue;
+            int b = tri * 9, e = tri * 10;
+            float au = p[b + u], aw = p[b + w];
+            float e1u = p[b + 3 + u] - au, e1w = p[b + 3 + w] - aw;
+            float e2u = p[b + 6 + u] - au, e2w = p[b + 6 + w] - aw;
+            float area = e1u * e2w - e1w * e2u;
+            if (Math.abs(area) < 1.0E-12F) continue;
+            float a = p[b + axis];
+            edges[e] = au;
+            edges[e + 1] = aw;
+            edges[e + 2] = e1u;
+            edges[e + 3] = e1w;
+            edges[e + 4] = e2u;
+            edges[e + 5] = e2w;
+            edges[e + 6] = area;
+            edges[e + 7] = a;
+            edges[e + 8] = p[b + 3 + axis] - a;
+            edges[e + 9] = p[b + 6 + axis] - a;
+            int u0 = first(tri, p, u, lo, n), u1 = last(tri, p, u, lo, n);
+            int w0 = first(tri, p, w, lo, n), w1 = last(tri, p, w, lo, n);
+            range[tri * 4] = u0;
+            range[tri * 4 + 1] = u1;
+            range[tri * 4 + 2] = w0;
+            range[tri * 4 + 3] = w1;
+            if (u0 > u1 || w0 > w1) continue;
+            start[u0 * columns + w0]++;
+            start[u0 * columns + w1 + 1]--;
+            start[(u1 + 1) * columns + w0]--;
+            start[(u1 + 1) * columns + w1 + 1]++;
+        }
+        for (int iu = 0; iu <= n[u]; iu++) {
+            for (int iw = 0; iw <= n[w]; iw++) {
+                int i = iu * columns + iw;
+                if (iu > 0) start[i] += start[i - columns];
+                if (iw > 0) start[i] += start[i - 1];
+                if (iu > 0 && iw > 0) start[i] -= start[i - columns - 1];
+            }
+        }
+        int total = 0;
+        for (int i = 0; i < start.length - 1; i++) {
+            int candidates = start[i];
+            start[i] = total;
+            total += candidates;
+        }
+        start[start.length - 1] = total;
+        return start;
+    }
+
+    private static void rasterize(
+            Line line,
+            int[] start,
+            int columns,
+            int[] range,
+            float[] edges,
+            float[] uv,
+            TextureAtlasSprite[] alpha,
+            byte[] role,
+            int count,
+            float[] su,
+            float[] sw) {
+        for (int tri = 0; tri < count; tri++) {
+            int u0 = range[tri * 4], u1 = range[tri * 4 + 1];
+            if (u0 > u1) continue;
+            int w0 = range[tri * 4 + 2], w1 = range[tri * 4 + 3];
+            int e = tri * 10;
+            float au = edges[e], aw = edges[e + 1], e1u = edges[e + 2], e1w = edges[e + 3];
+            float e2u = edges[e + 4], e2w = edges[e + 5], area = edges[e + 6];
+            float a = edges[e + 7], da1 = edges[e + 8], da2 = edges[e + 9];
+            TextureAtlasSprite sprite = alpha[tri];
+            byte kind = role[tri] == SHEET ? 0 : area < 0 ? (byte) 1 : (byte) -1;
+            for (int iu = u0; iu <= u1; iu++) {
+                float du = su[iu] - au;
+                for (int iw = w0; iw <= w1; iw++) {
+                    float dw = sw[iw] - aw;
+                    float l1 = (du * e2w - dw * e2u) / area, l2 = (e1u * dw - e1w * du) / area;
+                    if (l1 < 0 || l2 < 0 || l1 + l2 > 1) continue;
+                    if (sprite != null && !opaque(sprite, uv, tri * 6, l1, l2)) continue;
+                    int index = iu * columns + iw;
+                    int slot = start[index] + line.filled[index]++;
+                    line.dist[slot] = a + l1 * da1 + l2 * da2;
+                    line.kind[slot] = kind;
+                }
+            }
+        }
+    }
+
+    private static boolean opaque(
+            TextureAtlasSprite sprite, float[] uv, int c, float l1, float l2) {
+        float tu = uv[c] + l1 * (uv[c + 2] - uv[c]) + l2 * (uv[c + 4] - uv[c]);
+        float tv = uv[c + 1] + l1 * (uv[c + 3] - uv[c + 1]) + l2 * (uv[c + 5] - uv[c + 1]);
+        return alpha(sprite, tu, tv) >= CUTOUT_ALPHA;
+    }
+
+    private static BitSet solid(byte[] votes, int[] n, int[] size) {
         BitSet solid = new BitSet(size[0] * size[1] * size[2]);
         int required = (int) Math.ceil(SOLID * 2 * SAMPLES * SAMPLES * SAMPLES);
         for (int cx = 0; cx < size[0]; cx++) {
@@ -331,7 +455,7 @@ public final class OccluderMasks {
                 }
             }
         }
-        return new Mask(lo[0], lo[1], lo[2], size[0], size[1], size[2], solid);
+        return solid;
     }
 
     private static final int[][] SPLIT = {{0, 1, 2}, {0, 2, 3}};
@@ -419,88 +543,61 @@ public final class OccluderMasks {
     }
 
     private static final class Line {
-        int[] members = new int[0];
+        float[] dist = new float[0];
+        byte[] kind = new byte[0];
         int[] filled = new int[0];
-        float[] dist;
-        byte[] kind;
         float[] groupDist;
         boolean[] forwardExit, backwardExit;
         float[] sheetDist;
         int groups, sheets;
 
         Line(int capacity) {
-            dist = new float[Math.min(capacity, 64)];
-            kind = new byte[dist.length];
-            groupDist = new float[dist.length];
-            forwardExit = new boolean[dist.length];
-            backwardExit = new boolean[dist.length];
-            sheetDist = new float[dist.length];
+            int length = Math.min(capacity, 64);
+            groupDist = new float[length];
+            forwardExit = new boolean[length];
+            backwardExit = new boolean[length];
+            sheetDist = new float[length];
         }
 
         void index(int entries, int lines) {
-            if (members.length < entries) members = new int[entries];
+            if (dist.length < entries) {
+                dist = new float[entries];
+                kind = new byte[entries];
+            }
             if (filled.length < lines) filled = new int[lines];
             else Arrays.fill(filled, 0, lines, 0);
         }
 
-        void cast(
-                int from,
-                int to,
-                float[] p,
-                float[] uv,
-                TextureAtlasSprite[] alpha,
-                byte[] role,
-                int axis,
-                int u,
-                int w,
-                float pu,
-                float pw) {
-            int hits = 0;
-            for (int i = from; i < to; i++) {
-                int tri = members[i];
-                int b = tri * 9;
-                float au = p[b + u], aw = p[b + w];
-                float e1u = p[b + 3 + u] - au, e1w = p[b + 3 + w] - aw;
-                float e2u = p[b + 6 + u] - au, e2w = p[b + 6 + w] - aw;
-                float area = e1u * e2w - e1w * e2u;
-                if (Math.abs(area) < 1.0E-12F) continue;
-                float du = pu - au, dw = pw - aw;
-                float l1 = (du * e2w - dw * e2u) / area, l2 = (e1u * dw - e1w * du) / area;
-                if (l1 < 0 || l2 < 0 || l1 + l2 > 1) continue;
-                TextureAtlasSprite sprite = alpha[tri];
-                if (sprite != null) {
-                    int c = tri * 6;
-                    float su = uv[c] + l1 * (uv[c + 2] - uv[c]) + l2 * (uv[c + 4] - uv[c]);
-                    float sv =
-                            uv[c + 1] + l1 * (uv[c + 3] - uv[c + 1]) + l2 * (uv[c + 5] - uv[c + 1]);
-                    if (alpha(sprite, su, sv) < CUTOUT_ALPHA) continue;
-                }
-                float a = p[b + axis];
-                if (hits == dist.length) grow();
-                dist[hits] = a + l1 * (p[b + 3 + axis] - a) + l2 * (p[b + 6 + axis] - a);
-                kind[hits++] = role[tri] == SHEET ? 0 : area < 0 ? (byte) 1 : (byte) -1;
-            }
-            for (int i = 1; i < hits; i++) {
+        void group(int from, int hits) {
+            int to = from + hits;
+            for (int i = from + 1; i < to; i++) {
                 float d = dist[i];
                 byte k = kind[i];
                 int j = i - 1;
-                for (; j >= 0 && dist[j] > d; j--) {
+                for (; j >= from && dist[j] > d; j--) {
                     dist[j + 1] = dist[j];
                     kind[j + 1] = kind[j];
                 }
                 dist[j + 1] = d;
                 kind[j + 1] = k;
             }
+            if (groupDist.length < hits) {
+                int length = Math.max(hits, groupDist.length * 2);
+                groupDist = new float[length];
+                forwardExit = new boolean[length];
+                backwardExit = new boolean[length];
+                sheetDist = new float[length];
+            }
             groups = 0;
             sheets = 0;
-            for (int i = 0; i < hits; ) {
+            for (int i = from; i < to; ) {
                 if (kind[i] == 0) {
                     sheetDist[sheets++] = dist[i++];
                     continue;
                 }
                 float start = dist[i];
                 boolean forward = false, backward = false;
-                for (; i < hits && dist[i] - start < TIE; i++) {
+                for (; i < to && dist[i] - start < TIE; i++) {
                     if (kind[i] == 0) sheetDist[sheets++] = dist[i];
                     else if (kind[i] < 0) forward = true;
                     else backward = true;
@@ -511,14 +608,23 @@ public final class OccluderMasks {
             }
         }
 
-        private void grow() {
-            int length = dist.length * 2;
-            dist = Arrays.copyOf(dist, length);
-            kind = Arrays.copyOf(kind, length);
-            groupDist = Arrays.copyOf(groupDist, length);
-            forwardExit = Arrays.copyOf(forwardExit, length);
-            backwardExit = Arrays.copyOf(backwardExit, length);
-            sheetDist = Arrays.copyOf(sheetDist, length);
+        void vote(byte[] votes, float[] along, int voxel, int step) {
+            int group = 0, behind = 0;
+            byte vote = 0;
+            for (int ia = 0; ia < along.length; ia++, voxel += step) {
+                float pa = along[ia];
+                if (ia == 0
+                        || group < groups && groupDist[group] <= pa
+                        || behind < sheets && sheetDist[behind] <= pa) {
+                    while (group < groups && groupDist[group] <= pa) group++;
+                    while (behind < sheets && sheetDist[behind] <= pa) behind++;
+                    int ahead =
+                            group < groups ? (forwardExit[group] ? 1 : 0) : (sheets - behind) & 1;
+                    int back = group > 0 ? (backwardExit[group - 1] ? 1 : 0) : behind & 1;
+                    vote = (byte) (ahead + back);
+                }
+                if (vote != 0) votes[voxel] += vote;
+            }
         }
     }
 

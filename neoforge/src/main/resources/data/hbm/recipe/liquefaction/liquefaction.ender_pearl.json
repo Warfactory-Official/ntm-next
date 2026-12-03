@@ -5,7 +5,7 @@
       "ingredient": "minecraft:ender_pearl"
     }
   ],
-  "order": 5120,
+  "order": 5376,
   "output_fluids": [
     {
       "type": "hbm:enderjuice",

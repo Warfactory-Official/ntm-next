@@ -152,4 +152,10 @@ public class HeaterOvenBlockEntity extends FireboxBaseBlockEntity implements Men
         super.saveAdditional(output);
         heatBelow.save(output, "heatBelow");
     }
+
+    @java.lang.Override
+    public void setRemoved() {
+        super.setRemoved();
+        heatBelow.release();
+    }
 }

@@ -35,8 +35,8 @@ package com.hbm.items.tool;
 
 import com.hbm.items.special.CustomLoreItem;
 import com.hbm.sound.EntitySounds;
+import com.hbm.sound.ModSounds;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -60,6 +60,13 @@ public class BottleOpenerItem extends CustomLoreItem {
         if (i == 2) mob.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 5 * 60 * 20, 2));
         if (i == 3) mob.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 60 * 20, 0));
         EntitySounds.play(
-                mob, mob.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 3.0F, 1.0F);
+                mob,
+                mob.getX(),
+                mob.getY(),
+                mob.getZ(),
+                ModSounds.RANDOM_ANVIL_LAND.get(),
+                SoundSource.PLAYERS,
+                3.0F,
+                1.0F);
     }
 }

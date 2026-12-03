@@ -5,7 +5,7 @@
       "ingredient": "#c:ingots/neptunium"
     }
   ],
-  "order": 81920,
+  "order": 83200,
   "output_items": [
     "hbm:powder_neptunium"
   ]

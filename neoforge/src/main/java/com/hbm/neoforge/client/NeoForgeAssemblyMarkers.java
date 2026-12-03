@@ -23,7 +23,6 @@ import com.hbm.client.render.AssemblyMarkers;
 import com.hbm.util.RegistryUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.context.ContextKey;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -53,7 +52,5 @@ final class NeoForgeAssemblyMarkers {
                                 event.getSubmitNodeCollector(),
                                 event.getLevelRenderState().cameraRenderState,
                                 Minecraft.getInstance().font));
-        NeoForge.EVENT_BUS.addListener(
-                (ClientPlayerNetworkEvent.LoggingOut event) -> AssemblyMarkers.clear());
     }
 }

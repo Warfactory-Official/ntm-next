@@ -49,9 +49,7 @@ import com.hbm.render.anim.AnimationSequence;
 import com.hbm.render.anim.BusAnimation;
 import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
-import com.hbm.sound.WorldSounds;
 import java.util.List;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -175,11 +173,20 @@ public class BoltgunItem extends Item implements ToolTypeProvider, AnimatedItem 
     public InteractionResult useOn(UseOnContext ctx) {
         if (!ToolInteractions.useOn(ctx, getToolType())) return InteractionResult.PASS;
         Level level = ctx.getLevel();
-        BlockPos pos = ctx.getClickedPos();
 
         if (!level.isClientSide()) {
-            WorldSounds.play(
-                    level, null, pos, ModSounds.BOLTGUN.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            Player player = ctx.getPlayer();
+            if (player != null) {
+                EntitySounds.play(
+                        player,
+                        player.getX(),
+                        player.getY(),
+                        player.getZ(),
+                        ModSounds.BOLTGUN.get(),
+                        SoundSource.PLAYERS,
+                        1.0F,
+                        1.0F);
+            }
             Direction side = ctx.getClickedFace();
             double off = 0.25D;
             Vec3 hit = ctx.getClickLocation();
@@ -188,7 +195,7 @@ public class BoltgunItem extends Item implements ToolTypeProvider, AnimatedItem 
                     hit.x + side.getStepX() * off,
                     hit.y + side.getStepY() * off,
                     hit.z + side.getStepZ() * off);
-            playSwing(ctx.getPlayer());
+            playSwing(player);
         }
         return InteractionResult.SUCCESS;
     }

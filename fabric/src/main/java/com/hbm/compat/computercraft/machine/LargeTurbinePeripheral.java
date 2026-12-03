@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.machine;
 import com.hbm.blockentity.machine.LargeTurbineBlockEntity;
 import com.hbm.compat.computercraft.SteamTypes;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class LargeTurbinePeripheral extends TurbinePeripheral<LargeTurbineBlockEntity> {
@@ -46,7 +47,7 @@ public final class LargeTurbinePeripheral extends TurbinePeripheral<LargeTurbine
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setType(int type) {
+    public Object[] setType(int type) throws LuaException {
         LargeTurbineBlockEntity machine = machine();
         machine.tanks[0].setTankType(SteamTypes.fromInt(type));
         machine.markChanged();
@@ -54,14 +55,15 @@ public final class LargeTurbinePeripheral extends TurbinePeripheral<LargeTurbine
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (int) input(target).getFill(),
-            (int) input(target).getMaxFill(),
-            (int) output(target).getFill(),
-            (int) output(target).getMaxFill(),
-            (int) SteamTypes.toInt(input(target).getTankType()),
-            (long) power(target)
+            (int) input(machine).getFill(),
+            (int) input(machine).getMaxFill(),
+            (int) output(machine).getFill(),
+            (int) output(machine).getMaxFill(),
+            (int) SteamTypes.toInt(input(machine).getTankType()),
+            (long) power(machine)
         };
     }
 }

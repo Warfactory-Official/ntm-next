@@ -40,6 +40,7 @@ import com.hbm.sound.ModSounds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -65,10 +66,14 @@ public final class MeseGavelItem extends SwordAbilityItem {
 
     @Override
     public void hurtEnemy(ItemStack stack, LivingEntity victim, LivingEntity attacker) {
-        if (victim.level() instanceof ServerLevel level) {
+        if (victim.level() instanceof ServerLevel
+                && attacker instanceof Player
+                && canOperate(stack)) {
             EntitySounds.play(
                     victim,
-                    victim.blockPosition(),
+                    victim.getX(),
+                    victim.getY(),
+                    victim.getZ(),
                     ModSounds.GAVEL.get(),
                     SoundSource.HOSTILE,
                     3.0F,

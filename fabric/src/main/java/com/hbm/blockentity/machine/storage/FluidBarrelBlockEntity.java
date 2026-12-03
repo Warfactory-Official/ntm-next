@@ -178,7 +178,6 @@ public class FluidBarrelBlockEntity extends MachineBlockEntity
         if (moved) setChanged();
         if (mode == TransferMode.SEND && !leaning()) flush.provide((ServerLevel) level, this);
         if (tank.getFill() > 0) checkHazards();
-        if (isRemoved()) return;
         networkPackNT(50);
     }
 
@@ -242,7 +241,7 @@ public class FluidBarrelBlockEntity extends MachineBlockEntity
     }
 
     private void declaredFluidChanged() {
-        if (!(level instanceof ServerLevel server) || isRemoved()) return;
+        if (!(level instanceof ServerLevel server)) return;
         flush.invalidate();
         refreshBufferNodes();
         refreshArms(server, Block.UPDATE_CLIENTS);
@@ -250,7 +249,7 @@ public class FluidBarrelBlockEntity extends MachineBlockEntity
     }
 
     private void refreshBufferNodes() {
-        if (!(level instanceof ServerLevel server) || isRemoved()) return;
+        if (!(level instanceof ServerLevel server)) return;
         Fluid wanted = wantedBufferFluid();
         if (wanted == bufferFluid) return;
         if (bufferFluid != null) leaveFluidGraph(server);
@@ -293,8 +292,7 @@ public class FluidBarrelBlockEntity extends MachineBlockEntity
     }
 
     public void refreshConnectors() {
-        if (level instanceof ServerLevel server && !isRemoved())
-            refreshArms(server, Block.UPDATE_CLIENTS);
+        if (level instanceof ServerLevel server) refreshArms(server, Block.UPDATE_CLIENTS);
     }
 
     private void refreshArms(ServerLevel server, int flags) {

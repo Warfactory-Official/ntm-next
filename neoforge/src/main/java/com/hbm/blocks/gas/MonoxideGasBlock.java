@@ -54,13 +54,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MonoxideGasBlock extends GasBlock {
     public static final MapCodec<MonoxideGasBlock> CODEC = simpleCodec(MonoxideGasBlock::new);
 
-    public MonoxideGasBlock(BlockBehaviour.Properties props) {
-        super(props);
-    }
-
     @Override
     protected MapCodec<? extends MonoxideGasBlock> codec() {
         return CODEC;
+    }
+
+    public MonoxideGasBlock(BlockBehaviour.Properties props) {
+        super(props);
     }
 
     @Override

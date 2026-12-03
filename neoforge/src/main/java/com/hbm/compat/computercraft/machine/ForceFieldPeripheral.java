@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.machine;
 
 import com.hbm.blockentity.machine.RepulsionFieldBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class ForceFieldPeripheral extends BlockEntityPeripheral<RepulsionFieldBlockEntity> {
@@ -30,42 +31,44 @@ public final class ForceFieldPeripheral extends BlockEntityPeripheral<RepulsionF
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
-        return new Object[] {target.getPower(), target.getMaxPower()};
+    public Object[] getEnergyInfo() throws LuaException {
+        var machine = target();
+        return new Object[] {machine.getPower(), machine.getMaxPower()};
     }
 
     @LuaFunction
-    public Object[] getHealth() {
-        return new Object[] {target.shieldHealth, target.shieldCapacity};
+    public Object[] getHealth() throws LuaException {
+        var machine = target();
+        return new Object[] {machine.shieldHealth, machine.shieldCapacity};
     }
 
     @LuaFunction
-    public double getRadius() {
-        return target.fieldRadius;
+    public double getRadius() throws LuaException {
+        return target().fieldRadius;
     }
 
     @LuaFunction
-    public int getCooldown() {
-        return target.recoveryTicks;
+    public int getCooldown() throws LuaException {
+        return target().recoveryTicks;
     }
 
     @LuaFunction
-    public int getPowerConsumption() {
-        return target.energyPerTick;
+    public int getPowerConsumption() throws LuaException {
+        return target().energyPerTick;
     }
 
     @LuaFunction
-    public boolean isOn() {
-        return target.requestedOn;
+    public boolean isOn() throws LuaException {
+        return target().requestedOn;
     }
 
     @LuaFunction
-    public boolean isActive() {
-        return target.isOperational();
+    public boolean isActive() throws LuaException {
+        return target().isOperational();
     }
 
     @LuaFunction(mainThread = true)
-    public void setOn(boolean on) {
+    public void setOn(boolean on) throws LuaException {
         machine().setRequestedOn(on);
     }
 }

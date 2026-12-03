@@ -43,6 +43,7 @@ import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.PipeData;
 import com.hbm.blockentity.MachineBlockEntity;
+import com.hbm.blockentity.PeerSlots;
 import com.hbm.blockentity.machine.rbmk.FluxRole;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.rbmk.RBMKBlock;
@@ -64,6 +65,7 @@ import com.hbm.uninos.graph.GraphSegment;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.NodeNetwork;
 import com.hbm.util.ChunkUtil;
+import com.hbm.util.Frame;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
@@ -89,14 +91,17 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
 
     public static final int maxWater = 16000;
     public static final int maxSteam = 16000;
+
+    @Frame
     public static final ReferenceOpenHashSet<RBMKBaseBlockEntity> columns =
             new ReferenceOpenHashSet<>();
+
     public static final ReferenceOpenHashSet<NodeNetwork<PipeData>> pipes =
             new ReferenceOpenHashSet<>();
     private static final Direction[] neighborDirs = {
         Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST
     };
-    protected final RBMKBaseBlockEntity[] neighborCache = new RBMKBaseBlockEntity[4];
+    protected final PeerSlots<RBMKBaseBlockEntity> neighborCache = new PeerSlots<>(4);
     public double heat;
 
     {
@@ -191,16 +196,16 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
         int steamTot = this.reasimSteam;
 
         for (int i = 0; i < 4; i++) {
-            if (neighborCache[i] != null && neighborCache[i].isRemoved()) neighborCache[i] = null;
-            if (neighborCache[i] == null) {
+            if (neighborCache.get(i) == null) {
                 BlockPos p = worldPosition.relative(neighborDirs[i]);
                 if (level.getBlockEntity(p) instanceof RBMKBaseBlockEntity base)
-                    neighborCache[i] = base;
+                    neighborCache.set(i, base);
             }
         }
 
         int members = 1;
-        for (RBMKBaseBlockEntity base : neighborCache) {
+        for (int i = 0; i < 4; i++) {
+            RBMKBaseBlockEntity base = neighborCache.get(i);
             if (base != null) {
                 members++;
                 heatTot += base.heat;
@@ -221,7 +226,8 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
             int tSteam = steamTot / members;
             int rSteam = steamTot % members;
 
-            for (RBMKBaseBlockEntity base : neighborCache) {
+            for (int i = 0; i < 4; i++) {
+                RBMKBaseBlockEntity base = neighborCache.get(i);
                 if (base == null) continue;
                 base.hbm$syncSet$RBMKBaseBlockEntity$heat(
                         (double) (base.heat + ((targetHeat - base.heat) * stepSize)));
@@ -258,13 +264,16 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
     @Override
     public void setRemoved() {
         super.setRemoved();
-        if (level instanceof ServerLevel server) RBMKLoaderBlock.refreshBelow(server, this);
+        neighborCache.clear();
+        if (level instanceof ServerLevel server)
+            RBMKLoaderBlock.refreshBelow(server, worldPosition, null);
     }
 
     @Override
     public void clearRemoved() {
         super.clearRemoved();
-        if (level instanceof ServerLevel server) RBMKLoaderBlock.refreshBelow(server, this);
+        if (level instanceof ServerLevel server)
+            RBMKLoaderBlock.refreshBelow(server, worldPosition, this);
     }
 
     public FluxRole fluxRole() {

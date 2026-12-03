@@ -19,6 +19,7 @@
 
 package com.hbm.client.render.flywheel;
 
+import com.hbm.animloader.TriangleSource;
 import com.hbm.render.loader.GroupObject;
 import com.hbm.render.loader.HFRWavefrontObject;
 import dev.engine_room.flywheel.api.model.IndexSequence;
@@ -56,6 +57,22 @@ public final class PackedQuadMesh implements Mesh {
 
     public static PackedQuadMesh of(GroupObject group, boolean smooth) {
         return new PackedQuadMesh(group.quads(smooth), null, null);
+    }
+
+    public static PackedQuadMesh of(TriangleSource source) {
+        int triangles = source.getCornerCount() / 3;
+        var vertices = new float[triangles * GroupObject.QUAD];
+        for (int triangle = 0; triangle < triangles; triangle++) {
+            for (int corner = 0; corner < 4; corner++) {
+                int sourceCorner = triangle * 3 + Math.min(corner, 2);
+                int destination = triangle * GroupObject.QUAD + corner * GroupObject.STRIDE;
+                for (int component = 0; component < GroupObject.STRIDE; component++) {
+                    vertices[destination + component] =
+                            source.getComponent(sourceCorner, component);
+                }
+            }
+        }
+        return new PackedQuadMesh(vertices, null, null);
     }
 
     public static PackedQuadMesh ofColored(GroupObject group, boolean smooth) {

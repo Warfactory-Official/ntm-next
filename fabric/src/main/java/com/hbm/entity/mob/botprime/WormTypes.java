@@ -22,19 +22,17 @@ package com.hbm.entity.mob.botprime;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
-import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
-final class WormTypes {
+public final class WormTypes {
 
-    private static final Map<ServerLevel, Int2ObjectMap<Worm>> LEVELS = new WeakHashMap<>();
-
-    private static final class Worm {
+    public static final class Worm {
         final IntArrayList heads = new IntArrayList(1);
         final Int2ObjectMap<IntArrayList> parts = new Int2ObjectOpenHashMap<>();
+
+        private Worm() {}
 
         boolean isEmpty() {
             return heads.isEmpty() && parts.isEmpty();
@@ -45,8 +43,8 @@ final class WormTypes {
 
     static void enlist(ServerLevel level, WormBaseNTEntity segment) {
         var worm =
-                LEVELS.computeIfAbsent(
-                                level, _ -> new Int2ObjectOpenHashMap<>())
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$worms()
                         .computeIfAbsent(
                                 segment.getHeadID(), _ -> new Worm());
         var ids =
@@ -59,7 +57,7 @@ final class WormTypes {
     }
 
     static void discharge(ServerLevel level, WormBaseNTEntity segment) {
-        var worms = LEVELS.get(level);
+        var worms = ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$worms();
         var worm = worms.get(segment.getHeadID());
         if (segment.getIsHead()) {
             worm.heads.rem(segment.getId());
@@ -69,22 +67,22 @@ final class WormTypes {
             if (ids.isEmpty()) worm.parts.remove(segment.getPartNumber());
         }
         if (worm.isEmpty()) worms.remove(segment.getHeadID());
-        if (worms.isEmpty()) LEVELS.remove(level);
     }
 
     static @Nullable WormBaseNTEntity head(ServerLevel level, int headId, AABB reach) {
-        var worm = worm(level, headId);
+        var worm =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$worms()
+                        .get(headId);
         return worm == null ? null : latest(level, worm.heads, reach);
     }
 
     static @Nullable WormBaseNTEntity part(ServerLevel level, int headId, int part, AABB reach) {
-        var worm = worm(level, headId);
+        var worm =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$worms()
+                        .get(headId);
         return worm == null ? null : latest(level, worm.parts.get(part), reach);
-    }
-
-    private static @Nullable Worm worm(ServerLevel level, int headId) {
-        var worms = LEVELS.get(level);
-        return worms == null ? null : worms.get(headId);
     }
 
     private static @Nullable WormBaseNTEntity latest(

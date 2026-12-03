@@ -50,8 +50,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class PacketWire {
 
-    private static final Map<ServerPlayer, OutboundBatch> PENDING = new IdentityHashMap<>();
-    private static OutboundBatch pendingHead;
     private static volatile byte[] ccpPacketIdBytes;
 
     private static final class Transport {
@@ -78,11 +76,7 @@ public final class PacketWire {
         ccpPacketIdBytes = null;
         GameProtocols.CLIENTBOUND_TEMPLATE.details().listPackets(PacketWire::recordCcpPacketId);
         assert ccpPacketIdBytes != null;
-        discardPending();
-        SyncWire.clear();
         ThreadedPayload.clearCompression();
-        ChunkTrackerIndex.clear();
-        BeSyncTable.clear();
     }
 
     private static void recordCcpPacketId(PacketType<?> type, int networkId) {
@@ -99,11 +93,7 @@ public final class PacketWire {
 
     public static void onServerStopped() {
         ccpPacketIdBytes = null;
-        discardPending();
-        SyncWire.clear();
         ThreadedPayload.clearCompression();
-        ChunkTrackerIndex.clear();
-        BeSyncTable.clear();
     }
 
     public static void sendTo(ThreadedPayload payload, ServerPlayer player) {
@@ -280,75 +270,57 @@ public final class PacketWire {
     }
 
     private static OutboundBatch batch(ServerPlayer player) {
-        OutboundBatch batch = PENDING.get(player);
-        if (batch == null) {
-            batch = OutboundBatch.take(player);
-            batch.next = pendingHead;
-            pendingHead = batch;
-            PENDING.put(player, batch);
-        }
+        OutboundBatch batch =
+                ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncBatch();
+        if (batch == null)
+            ((com.hbm.interfaces.injected.SyncRecipient) (player))
+                    .hbm$setSyncBatch(batch = OutboundBatch.take(player));
         return batch;
     }
 
     public static void forget(ServerPlayer player) {
         assert onServerThread();
-        OutboundBatch batch = PENDING.remove(player);
+        OutboundBatch batch =
+                ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncBatch();
         if (batch == null) return;
-        if (pendingHead == batch) pendingHead = batch.next;
-        else {
-            OutboundBatch previous = pendingHead;
-            while (previous.next != batch) previous = previous.next;
-            previous.next = batch.next;
-        }
+        ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$setSyncBatch(null);
         batch.discard();
     }
 
     static void dropSyncChunk(ServerLevel level, ServerPlayer player, long chunkKey) {
-        OutboundBatch batch = PENDING.get(player);
+        OutboundBatch batch =
+                ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncBatch();
         if (batch != null) batch.dropChunk(level, chunkKey);
     }
 
     public static void dropSyncPosition(ServerLevel level, BlockPos pos, BlockEntity owner) {
         var players = ChunkTrackerIndex.players(level, pos.getX() >> 4, pos.getZ() >> 4);
         for (int i = 0; i < players.size(); i++) {
-            OutboundBatch batch = PENDING.get(players.get(i));
+            OutboundBatch batch =
+                    ((com.hbm.interfaces.injected.SyncRecipient) (players.get(i))).hbm$syncBatch();
             if (batch != null) batch.dropPosition(level, pos.asLong(), owner);
         }
     }
 
     public static void flushPending() {
-        if (PENDING.isEmpty()) return;
         assert onServerThread();
-        try {
-            while (pendingHead != null) {
-                OutboundBatch batch = pendingHead;
-                pendingHead = batch.next;
-                PENDING.remove(batch.player);
-                batch.next = null;
-                Channel channel = null;
-                try {
-                    channel = batch.channel();
-                    batch.dispatch();
-                } catch (RejectedExecutionException rejected) {
-                    batch.discard();
-                    if (channel == null || channel.isOpen()) throw rejected;
-                } catch (Throwable failure) {
-                    batch.discard();
-                    throw failure;
-                }
+        for (ServerPlayer player : ServerEvents.getCurrentServer().getPlayerList().getPlayers()) {
+            OutboundBatch batch =
+                    ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$syncBatch();
+            if (batch == null) continue;
+            ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$setSyncBatch(null);
+            Channel channel = null;
+            try {
+                channel = batch.channel();
+                batch.dispatch();
+            } catch (RejectedExecutionException rejected) {
+                batch.discard();
+                if (channel == null || channel.isOpen()) throw rejected;
+            } catch (Throwable failure) {
+                batch.discard();
+                throw failure;
             }
-        } finally {
-            discardPending();
         }
-    }
-
-    private static void discardPending() {
-        while (pendingHead != null) {
-            OutboundBatch batch = pendingHead;
-            pendingHead = batch.next;
-            batch.discard();
-        }
-        PENDING.clear();
     }
 
     private static boolean onServerThread() {

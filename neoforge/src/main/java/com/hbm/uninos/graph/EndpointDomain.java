@@ -93,11 +93,13 @@ public abstract class EndpointDomain<D, H, E, C, F extends GatherFace<H, ?, E>>
         C context = context(graph, cellPos, side);
         @SuppressWarnings("unchecked")
         F fc = ef == null ? null : (F) ef.attachments[faceIndex];
-        if (fc != null && !fits(fc, context)) {
-            ef.attachments[faceIndex] = null;
-            fc = null;
+        if (fc != null) {
+            fc.disarm();
+            if (!fits(fc, context)) {
+                ef.attachments[faceIndex] = null;
+                fc = null;
+            }
         }
-        if (fc != null) fc.disarm();
         LevelChunk faceChunk =
                 self
                         ? cellChunk
@@ -178,7 +180,7 @@ public abstract class EndpointDomain<D, H, E, C, F extends GatherFace<H, ?, E>>
     }
 
     private static long absent(@Nullable EdgeFaces ef, int faceIndex) {
-        if (ef != null) ef.attachments[faceIndex] = null;
+        if (ef != null) ef.drop(faceIndex);
         return LevelNodeGraph.ABSENT;
     }
 

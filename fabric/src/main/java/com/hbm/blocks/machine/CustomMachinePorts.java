@@ -48,7 +48,7 @@ public final class CustomMachinePorts {
         LevelChunk chunk = MultiblockCoreBlock.readableChunk(server, core.getX(), core.getZ());
         if (chunk == null) return null;
         if (!(chunk.getBlockEntity(core) instanceof CustomMachineBlockEntity machine)) return null;
-        return machine.isRemoved() || !machine.ownsPort(pos) ? null : machine;
+        return machine.ownsPort(pos) ? machine : null;
     }
 
     public static void index(ServerLevel level, BlockPos core, List<BlockPos> cells) {

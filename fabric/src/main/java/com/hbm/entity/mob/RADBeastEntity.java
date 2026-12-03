@@ -220,7 +220,7 @@ public class RADBeastEntity extends Monster implements SuffocationImmune {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSounds.STEP_METAL.get();
+        return ModSounds.STEP_IRON.get();
     }
 
     @Override

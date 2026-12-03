@@ -120,8 +120,14 @@ public class CatalyticReformerScreen extends InfoContainerScreen<CatalyticReform
                 && be.getItem(CatalyticReformerBlockEntity.SLOT_CATALYST).isEmpty()
                 && isHovering(CATALYST_X, CATALYST_Y, CATALYST_W, CATALYST_H, mouseX, mouseY)) {
             ItemStack converter = new ItemStack(ModItems.CATALYTIC_CONVERTER);
-            graphics.setComponentTooltipForNextFrame(
-                    this.font, List.of(converter.getHoverName()), mouseX, mouseY);
+            GUIElements.stackTooltip(
+                    graphics,
+                    font,
+                    List.of(
+                            List.of(new StackTooltip.Stack(converter, false)),
+                            List.of(new StackTooltip.Text(converter.getHoverName()))),
+                    mouseX,
+                    mouseY);
         }
 
         super.extractLabels(graphics, mouseX, mouseY);

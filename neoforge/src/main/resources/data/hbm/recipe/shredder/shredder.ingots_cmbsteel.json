@@ -5,7 +5,7 @@
       "ingredient": "#c:ingots/cmbsteel"
     }
   ],
-  "order": 73728,
+  "order": 75008,
   "output_items": [
     "hbm:powder_combine_steel"
   ]

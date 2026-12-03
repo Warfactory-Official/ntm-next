@@ -93,7 +93,7 @@ public final class FusionPorts {
         BlockState coreState = level.getBlockState(core);
         if (!(coreState.getBlock() instanceof FusionMachineBlock machine)) return null;
         BlockEntity coreBe = level.getBlockEntity(core);
-        if (coreBe == null || coreBe.isRemoved()) return null;
+        if (coreBe == null) return null;
         Direction facing = coreState.getValue(MultiblockCoreBlock.FACING);
         return machine.exposes(core, facing, kind, pos, side) ? coreBe : null;
     }

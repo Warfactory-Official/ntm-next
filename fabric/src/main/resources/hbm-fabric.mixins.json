@@ -14,7 +14,6 @@
     "MixinLivingEntity",
     "MixinNaturalSpawner",
     "MixinPlayer",
-    "MixinServerLevel",
     "MixinServerPlayer",
     "bulk.MixinAxiomServerboundRequestChunkData",
     "bulk.MixinAxiomServerboundSetBlock",

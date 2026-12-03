@@ -275,8 +275,7 @@ public class PUREXScreen extends InfoContainerScreen<PUREXMenu> {
 
         GenericRecipe recipe = purex().module.getRecipe();
         if (recipe != null) {
-            GUIElements.drawHoveringTextRecipe(
-                    graphics, font, recipe.print(), mouseX, mouseY, width, height);
+            GUIElements.headedTooltip(graphics, font, recipe.print(), mouseX, mouseY);
         } else {
             graphics.setTooltipForNextFrame(
                     font,

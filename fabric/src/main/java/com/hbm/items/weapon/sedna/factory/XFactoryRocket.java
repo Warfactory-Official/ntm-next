@@ -125,6 +125,7 @@ public class XFactoryRocket {
                                 (ServerLevel) living.level(),
                                 ModifiedDamageSource.of(
                                         BulletConfig.getDamage(
+                                                bullet.level(),
                                                 bullet,
                                                 bullet.getThrower(),
                                                 ModDamageTypes.EXPLOSIVE),
@@ -140,6 +141,7 @@ public class XFactoryRocket {
                                         (ServerLevel) entityHit.getEntity().level(),
                                         ModifiedDamageSource.bypassingCooldown(
                                                 BulletConfig.getDamage(
+                                                        bullet.level(),
                                                         bullet,
                                                         bullet.getThrower(),
                                                         ModDamageTypes.EXPLOSIVE)),

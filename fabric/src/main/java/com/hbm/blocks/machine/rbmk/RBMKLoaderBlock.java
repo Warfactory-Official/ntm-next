@@ -72,9 +72,7 @@ public class RBMKLoaderBlock extends Block implements CapabilityBlock {
                     loading != null && loading.getBlockPos().equals(at)
                             ? loading
                             : ChunkUtil.blockEntityIfLoaded(level, at);
-            if (be instanceof RBMKBaseBlockEntity rbmk
-                    && !rbmk.isRemoved()
-                    && rbmk instanceof FluidHandler) return rbmk;
+            if (be instanceof RBMKBaseBlockEntity rbmk && rbmk instanceof FluidHandler) return rbmk;
         }
         return null;
     }
@@ -130,12 +128,13 @@ public class RBMKLoaderBlock extends Block implements CapabilityBlock {
         changed(level, pos);
     }
 
-    public static void refreshBelow(ServerLevel level, RBMKBaseBlockEntity column) {
+    public static void refreshBelow(
+            ServerLevel level, BlockPos column, @Nullable RBMKBaseBlockEntity loading) {
         for (int down = 1; down <= 2; down++) {
-            BlockPos at = column.getBlockPos().below(down);
+            BlockPos at = column.below(down);
             BlockState state = ChunkUtil.blockStateIfLoaded(level, at);
             if (state != null && state.getBlock() instanceof RBMKLoaderBlock)
-                refresh(level, at, column);
+                refresh(level, at, loading);
         }
     }
 

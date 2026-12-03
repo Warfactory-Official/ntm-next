@@ -77,6 +77,10 @@ public final class ForeignFluidItemAccess {
         FluidStackNTM content = content(stack);
         if (held == Fluids.EMPTY && content != null && content.amount() > 0) return 0L;
         if (item.machineConvertible() && !item.canStore(fluid)) return 0L;
+        if (held == Fluids.EMPTY
+                && item.fill(stack.copyWithCount(1), fluid, Integer.MAX_VALUE, PRESSURE) <= 0) {
+            return 0L;
+        }
         return item.capacity(stack);
     }
 

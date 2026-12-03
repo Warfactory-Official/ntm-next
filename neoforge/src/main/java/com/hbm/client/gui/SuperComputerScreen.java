@@ -43,8 +43,6 @@ import com.hbm.packet.PacketWire;
 import com.hbm.packet.layout.SuperComputerRecipeLayout;
 import com.hbm.util.RegistryUtil;
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -205,8 +203,6 @@ public class SuperComputerScreen extends InfoContainerScreen<SuperComputerMenu> 
                     mouseY);
             return;
         }
-        List<Component> lines = new ArrayList<>();
-        lines.addAll(recipe.print());
-        GUIElements.drawHoveringTextRecipe(graphics, font, lines, mouseX, mouseY, width, height);
+        GUIElements.headedTooltip(graphics, font, recipe.print(), mouseX, mouseY);
     }
 }

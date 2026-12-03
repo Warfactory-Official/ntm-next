@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.machine;
 import com.hbm.blockentity.machine.dfc.DfcInjectorBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
 import com.hbm.inventory.fluid.NTMFluids;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class CoreInjectorPeripheral extends BlockEntityPeripheral<DfcInjectorBlockEntity> {
@@ -31,25 +32,28 @@ public final class CoreInjectorPeripheral extends BlockEntityPeripheral<DfcInjec
     }
 
     @LuaFunction
-    public Object[] getFuel() {
-        return new Object[] {(int) target.tanks[0].getFill(), (int) target.tanks[1].getFill()};
+    public Object[] getFuel() throws LuaException {
+        var machine = target();
+        return new Object[] {(int) machine.tanks[0].getFill(), (int) machine.tanks[1].getFill()};
     }
 
     @LuaFunction
-    public Object[] getTypes() {
+    public Object[] getTypes() throws LuaException {
+        var machine = target();
         return new Object[] {
-            NTMFluids.legacyName(target.tanks[0].getTankType()),
-            NTMFluids.legacyName(target.tanks[1].getTankType())
+            NTMFluids.legacyName(machine.tanks[0].getTankType()),
+            NTMFluids.legacyName(machine.tanks[1].getTankType())
         };
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (int) target.tanks[0].getFill(),
-            NTMFluids.legacyName(target.tanks[0].getTankType()),
-            (int) target.tanks[1].getFill(),
-            NTMFluids.legacyName(target.tanks[1].getTankType())
+            (int) machine.tanks[0].getFill(),
+            NTMFluids.legacyName(machine.tanks[0].getTankType()),
+            (int) machine.tanks[1].getFill(),
+            NTMFluids.legacyName(machine.tanks[1].getTankType())
         };
     }
 }

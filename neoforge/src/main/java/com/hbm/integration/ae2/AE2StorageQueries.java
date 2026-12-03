@@ -28,7 +28,6 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import java.util.Arrays;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class AE2StorageQueries {
     private static final int LIST = 1;
@@ -79,8 +78,8 @@ public final class AE2StorageQueries {
             IActionSource source,
             boolean insertion) {
         assert amount >= 0;
-        BlockEntity owner = storage.physicalOwner();
-        if (owner.isRemoved() || amount == 0) return 0;
+        PhysicalOwner owner = storage.physicalOwner();
+        if (amount == 0) return 0;
         Frame frame = QUERIES.get().current();
         if (frame == null
                 || frame.kind != (insertion ? INSERT : EXTRACT)
@@ -107,7 +106,7 @@ public final class AE2StorageQueries {
 
     public static void add(OwnedMEStorage storage, KeyCounter out, AEKey what, long amount) {
         Frame frame = QUERIES.get().current();
-        BlockEntity owner = storage.physicalOwner();
+        PhysicalOwner owner = storage.physicalOwner();
         if (frame == null || frame.kind != LIST || frame.out != out || frame.sourceOwner != owner) {
             out.add(what, amount);
             return;
@@ -160,8 +159,11 @@ public final class AE2StorageQueries {
             addOwned(out, origins.owners[index], what, origins.amounts[index]);
     }
 
-    private static void addOwned(KeyCounter out, BlockEntity owner, AEKey what, long amount) {
-        if (owner.isRemoved() || amount == 0) return;
+    private static void addOwned(KeyCounter out, PhysicalOwner owner, AEKey what, long amount) {
+        if (amount != 0) owner.store.project(out, owner, what, amount);
+    }
+
+    static void record(KeyCounter out, PhysicalOwner owner, AEKey what, long amount) {
         var origins =
                 ((com.hbm.integration.ae2.AE2StorageQueries.CounterMetadata)
                                 (java.lang.Object) (out))
@@ -182,7 +184,7 @@ public final class AE2StorageQueries {
     public static final class Origins {
         private final Long2IntOpenHashMap ownerKeyHeads = new Long2IntOpenHashMap(4);
         private final Object2IntOpenHashMap<AEKey> keyHeads = new Object2IntOpenHashMap<>(4);
-        private BlockEntity[] owners = new BlockEntity[4];
+        private PhysicalOwner[] owners = new PhysicalOwner[4];
         private AEKey[] keys = new AEKey[4];
         private long[] amounts = new long[4];
         private int[] nextOwnerKey = new int[4];
@@ -194,7 +196,7 @@ public final class AE2StorageQueries {
             keyHeads.defaultReturnValue(-1);
         }
 
-        private long record(BlockEntity owner, AEKey what, long amount) {
+        private long record(PhysicalOwner owner, AEKey what, long amount) {
             long hash = (long) System.identityHashCode(owner) << 32 | what.hashCode() & 0xffffffffL;
             int head = ownerKeyHeads.get(hash);
             for (int index = head; index >= 0; index = nextOwnerKey[index]) {
@@ -270,21 +272,21 @@ public final class AE2StorageQueries {
         private int kind;
         private AEKey what;
         private KeyCounter out;
-        private BlockEntity[] owners;
+        private PhysicalOwner[] owners;
         private int[] ownerIndices;
         private int[] ownerMarks;
         private int[] occupiedSlots;
         private int generation = 1;
         private long[] quotas;
-        private BlockEntity sourceOwner;
+        private PhysicalOwner sourceOwner;
         private Object2LongOpenHashMap<AEKey> sourceAmounts;
         private boolean sourceOnly;
         private KeyCounter filteredSource;
         private int used;
 
-        int index(BlockEntity owner) {
+        int index(PhysicalOwner owner) {
             if (owners == null) {
-                owners = new BlockEntity[8];
+                owners = new PhysicalOwner[8];
                 ownerIndices = new int[8];
                 ownerMarks = new int[8];
                 occupiedSlots = new int[4];
@@ -309,7 +311,7 @@ public final class AE2StorageQueries {
             return index;
         }
 
-        private int slot(BlockEntity owner) {
+        private int slot(PhysicalOwner owner) {
             int mask = owners.length - 1;
             int slot = HashCommon.mix(System.identityHashCode(owner)) & mask;
             while (ownerMarks[slot] == generation && owners[slot] != owner)
@@ -318,12 +320,12 @@ public final class AE2StorageQueries {
         }
 
         private void growOwners() {
-            BlockEntity[] previous = owners;
-            owners = new BlockEntity[previous.length * 2];
+            PhysicalOwner[] previous = owners;
+            owners = new PhysicalOwner[previous.length * 2];
             ownerIndices = new int[owners.length];
             ownerMarks = new int[owners.length];
             for (int index = 0; index < used; index++) {
-                BlockEntity owner = previous[occupiedSlots[index]];
+                PhysicalOwner owner = previous[occupiedSlots[index]];
                 int slot = slot(owner);
                 owners[slot] = owner;
                 ownerMarks[slot] = generation;

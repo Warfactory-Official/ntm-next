@@ -122,7 +122,7 @@ public final class CrucibleItem extends SwordAbilityItem
                 victim.getX(),
                 victim.getY(),
                 victim.getZ(),
-                SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,
+                SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR,
                 SoundSource.PLAYERS,
                 1.0F,
                 0.75F + victim.getRandom().nextFloat() * 0.2F);

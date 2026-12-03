@@ -24,30 +24,29 @@ import com.hbm.packet.layout.SyncRequestLayout;
 import com.hbm.util.ChunkUtil;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class ClientSyncRecovery {
-    private static final Long2ObjectOpenHashMap<Pending> PENDING = new Long2ObjectOpenHashMap<>();
-    private static Level level;
     private static int tick;
 
-    private ClientSyncRecovery() {}
+    private final Long2ObjectOpenHashMap<Pending> pending = new Long2ObjectOpenHashMap<>();
 
     public static void request(Level current, BlockPos pos, int type) {
         request(current, pos, type, 1);
     }
 
     public static void request(Level current, BlockPos pos, int type, int parts) {
-        if (level != current) {
-            PENDING.clear();
-            level = current;
-        }
-        Pending pending = PENDING.get(pos.asLong());
+        var requests =
+                ((com.hbm.interfaces.injected.ClientLevelExtension) (((ClientLevel) current)))
+                        .hbm$syncRecovery()
+                        .pending;
+        Pending pending = requests.get(pos.asLong());
         if (pending == null || pending.type != type)
-            PENDING.put(pos.asLong(), new Pending(pos, type, tick, parts));
+            requests.put(pos.asLong(), new Pending(pos, type, tick, parts));
         else pending.parts |= parts;
     }
 
@@ -56,19 +55,24 @@ public final class ClientSyncRecovery {
     }
 
     public static void received(BlockPos pos, int parts) {
-        Pending pending = PENDING.get(pos.asLong());
-        if (pending != null && (pending.parts &= ~parts) == 0) PENDING.remove(pos.asLong());
+        var requests =
+                ((com.hbm.interfaces.injected.ClientLevelExtension) (Minecraft.getInstance().level))
+                        .hbm$syncRecovery()
+                        .pending;
+        Pending pending = requests.get(pos.asLong());
+        if (pending != null && (pending.parts &= ~parts) == 0) requests.remove(pos.asLong());
     }
 
     public static void tick() {
-        Level current = Minecraft.getInstance().level;
-        if (level != current) {
-            PENDING.clear();
-            level = current;
-        }
+        ClientLevel current = Minecraft.getInstance().level;
         tick++;
-        if (PENDING.isEmpty()) return;
-        var entries = PENDING.values().iterator();
+        if (current == null) return;
+        var requests =
+                ((com.hbm.interfaces.injected.ClientLevelExtension) (current))
+                        .hbm$syncRecovery()
+                        .pending;
+        if (requests.isEmpty()) return;
+        var entries = requests.values().iterator();
         while (entries.hasNext()) {
             Pending pending = entries.next();
             if (tick - pending.created > 200) {

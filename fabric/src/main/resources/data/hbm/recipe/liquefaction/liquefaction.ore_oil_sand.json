@@ -5,7 +5,7 @@
       "ingredient": "hbm:ore_oil_sand"
     }
   ],
-  "order": 5376,
+  "order": 5632,
   "output_fluids": [
     {
       "type": "hbm:bitumen",

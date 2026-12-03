@@ -66,37 +66,37 @@ public final class ZirnoxReactorPeripheral extends SnapshotPeripheral<ReactorZir
     }
 
     @LuaFunction
-    public Object[] getTemp() {
-        return new Object[] {longAt(TEMPERATURE)};
+    public Object[] getTemp() throws LuaException {
+        return new Object[] {published().longAt(TEMPERATURE)};
     }
 
     @LuaFunction
-    public Object[] getPressure() {
-        return new Object[] {longAt(PRESSURE)};
+    public Object[] getPressure() throws LuaException {
+        return new Object[] {published().longAt(PRESSURE)};
     }
 
     @LuaFunction
-    public Object[] getWater() {
-        return new Object[] {intAt(WATER)};
+    public Object[] getWater() throws LuaException {
+        return new Object[] {published().intAt(WATER)};
     }
 
     @LuaFunction
-    public Object[] getSteam() {
-        return new Object[] {intAt(STEAM)};
+    public Object[] getSteam() throws LuaException {
+        return new Object[] {published().intAt(STEAM)};
     }
 
     @LuaFunction
-    public Object[] getCarbonDioxide() {
-        return new Object[] {intAt(CARBON_DIOXIDE)};
+    public Object[] getCarbonDioxide() throws LuaException {
+        return new Object[] {published().intAt(CARBON_DIOXIDE)};
     }
 
     @LuaFunction
-    public Object[] isActive() {
-        return new Object[] {booleanAt(ON)};
+    public Object[] isActive() throws LuaException {
+        return new Object[] {published().booleanAt(ON)};
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -110,7 +110,7 @@ public final class ZirnoxReactorPeripheral extends SnapshotPeripheral<ReactorZir
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] getFuel(int slot) {
+    public Object[] getFuel(int slot) throws LuaException {
         if (slot >= 0 && slot < FUEL_SLOTS) {
             var stack = machine().getItem(slot);
             if (stack.getItem() instanceof ZirnoxRodItem rod && !rod.type.breeding) {
@@ -127,7 +127,7 @@ public final class ZirnoxReactorPeripheral extends SnapshotPeripheral<ReactorZir
     }
 
     @LuaFunction(mainThread = true)
-    public void setActive(boolean on) {
+    public void setActive(boolean on) throws LuaException {
         var machine = machine();
         if (machine.isOn == on) return;
         machine.hbm$syncSet$ReactorZirnoxBlockEntity$isOn(on);

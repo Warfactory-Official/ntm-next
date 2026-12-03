@@ -43,13 +43,17 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class WoodBarrierBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<WoodBarrierBlock> CODEC = simpleCodec(WoodBarrierBlock::new);
+
+    @Override
+    protected MapCodec<? extends WoodBarrierBlock> codec() {
+        return CODEC;
+    }
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty FRONT = BooleanProperty.create("front");
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
-
-    public static final MapCodec<WoodBarrierBlock> CODEC = simpleCodec(WoodBarrierBlock::new);
 
     private static final double OFF = 0.125;
     private static final VoxelShape[] PANEL = new VoxelShape[4];
@@ -104,11 +108,6 @@ public class WoodBarrierBlock extends HorizontalDirectionalBlock implements Simp
                                 property, level.getBlockState(pos.relative(side)).isSolidRender());
         }
         return state;
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

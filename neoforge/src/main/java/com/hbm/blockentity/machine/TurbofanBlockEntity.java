@@ -39,6 +39,8 @@ import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.PollutingMachineBlockEntity;
@@ -102,7 +104,8 @@ public final class TurbofanBlockEntity extends PollutingMachineBlockEntity
                 UpgradeInfoProvider,
                 AudioLoop,
                 SoundEmitter,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final int SLOT_FLUID_IN = 0;
     public static final int SLOT_CONTAINER_OUT = 1;
@@ -128,6 +131,8 @@ public final class TurbofanBlockEntity extends PollutingMachineBlockEntity
     public int momentum;
     public float spin;
     public float lastSpin;
+    private int fuelBurned;
+    private int powerGenerated;
 
     private final UpgradeManager upgrades = new UpgradeManager(this);
     private final FluidFlushOutputs flush = new FluidFlushOutputs();
@@ -160,14 +165,16 @@ public final class TurbofanBlockEntity extends PollutingMachineBlockEntity
         int burned = Math.min(1 + afterburner, tank.getFill());
         if (poweredConnection(server, facing, thrust)) burned = 0;
         if (burned > 0 && !breatheAir(burned)) burned = 0;
+        fuelBurned = burned;
+        powerGenerated = 0;
 
         Fluid fuel = tank.getFluid();
         long fuelValue = aviationValue(fuel);
         if (burned > 0) {
             hbm$syncSet$TurbofanBlockEntity$running(true);
             tank.setFill(tank.getFill() - burned);
-            int generated = (int) (fuelValue * burned * (1 + Math.min(afterburner / 3.0, 4)));
-            hbm$syncSet$TurbofanBlockEntity$power((long) (power + (generated)));
+            powerGenerated = (int) (fuelValue * burned * (1 + Math.min(afterburner / 3.0, 4)));
+            hbm$syncSet$TurbofanBlockEntity$power((long) (power + (powerGenerated)));
             if (TickPhase.every(this, 20)) pollute(fuel, FluidReleaseType.BURN, 5F * burned);
             setChanged();
         }
@@ -411,6 +418,13 @@ public final class TurbofanBlockEntity extends PollutingMachineBlockEntity
     @Override
     public UpgradeLimits upgradeCaps() {
         return UPGRADES;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(powerGenerated > 0));
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(fuelBurned)));
+        lines.accept(Readout.output(Readout.energyPerTick(powerGenerated)));
     }
 
     @Override

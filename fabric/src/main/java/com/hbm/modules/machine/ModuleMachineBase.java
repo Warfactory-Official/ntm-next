@@ -41,6 +41,7 @@ import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.inventory.recipes.loader.Outputs;
 import com.hbm.items.machine.BlueprintsItem;
+import com.hbm.items.special.UnstableItem;
 import com.hbm.packet.SyncBindings;
 import com.hbm.packet.SyncSource;
 import io.netty.buffer.ByteBuf;
@@ -190,6 +191,7 @@ public class ModuleMachineBase implements SyncSource {
 
         Match match = extraCondition ? canProcess(selected, power) : null;
         if (match != null) {
+            if (match.pending && progress >= 1D) return;
             process(match, speed, power);
             didProcess = true;
         } else if (progress != 0D || progressError != 0D) {
@@ -227,12 +229,19 @@ public class ModuleMachineBase implements SyncSource {
     }
 
     public void process(Match match, double speed, double power) {
-        if (restrictedMode) speed *= 0.25D;
         GenericRecipe recipe = match.recipe;
-        battery.setPower(battery.getPower() - consumption(recipe, power));
-        advanceProgress(Math.min(speed / recipe.duration, 1D));
+        if (progress < 1D) {
+            battery.setPower(battery.getPower() - consumption(recipe, power));
+            advanceProgress(step(recipe, speed));
+        }
 
         if (progress >= 1D) {
+            if (match.pending) {
+                hbm$syncSet$ModuleMachineBase$progress(1D);
+                progressError = 0D;
+                progressExpected = 1D;
+                return;
+            }
             craft(match);
             finishProgress(canProcess(recipe, power) != null);
         }
@@ -286,16 +295,19 @@ public class ModuleMachineBase implements SyncSource {
     public Match match(GenericRecipe recipe) {
         CountIngredient[] ingredients = recipe.inputItem;
         if (ingredients == null || ingredients.length == 0) {
-            return new Match(recipe, EMPTY_INT, EMPTY_INT);
+            return new Match(recipe, EMPTY_INT, EMPTY_INT, false);
         }
 
         boolean[] used = new boolean[inputSlots.length];
         int[] debitSlot = new int[ingredients.length * inputSlots.length];
         int[] debitCount = new int[debitSlot.length];
         int debits = 0;
+        boolean pending = false;
 
-        for (CountIngredient ingredient : ingredients) {
+        for (int i = 0; i < ingredients.length; i++) {
+            CountIngredient ingredient = ingredients[i];
             int needed = ingredient.count();
+            int first = debits;
             for (int s = 0; s < inputSlots.length && needed > 0; s++) {
                 if (used[s]) continue;
                 ItemStack stack = inventory.getItem(inputSlots[s]);
@@ -307,10 +319,17 @@ public class ModuleMachineBase implements SyncSource {
                 debits++;
                 needed -= take;
             }
-            if (needed > 0) return null;
+            if (needed == 0) continue;
+            if (!recipe.isLateInput(i)) return null;
+            for (int k = first; k < debits; k++) {
+                for (int s = 0; s < inputSlots.length; s++)
+                    if (inputSlots[s] == debitSlot[k]) used[s] = false;
+            }
+            debits = first;
+            pending = true;
         }
 
-        return new Match(recipe, trim(debitSlot, debits), trim(debitCount, debits));
+        return new Match(recipe, trim(debitSlot, debits), trim(debitCount, debits), pending);
     }
 
     public boolean canFitOutput(GenericRecipe recipe) {
@@ -348,17 +367,99 @@ public class ModuleMachineBase implements SyncSource {
     public boolean isItemValid(int slot, ItemStack stack) {
         GenericRecipe recipe = getRecipe();
         if (recipe == null || recipe.inputItem == null) return false;
-        for (int i = 0; i < Math.min(inputSlots.length, recipe.inputItem.length); i++) {
-            if (inputSlots[i] == slot && recipe.inputItem[i].matchesItem(stack)) return true;
-        }
+        return inputIndex(recipe, slot, stack) >= 0 || autoSwitchInput(recipe, slot, stack);
+    }
 
-        if (recipe.autoSwitchGroup != null && isFirstInputSlot(slot)) {
-            for (GenericRecipe sibling : recipeSet.autoSwitchGroup(recipe.autoSwitchGroup)) {
-                if (sibling.inputItem == null || sibling.inputItem.length == 0) continue;
-                if (sibling.inputItem[0].matchesItem(stack)) return true;
+    public boolean canInsert(int slot, ItemStack stack, double speed, long gameTime) {
+        return canInsert(slot, stack, speed, 0L, speed, gameTime);
+    }
+
+    public boolean canInsert(
+            int slot,
+            ItemStack stack,
+            double boostedSpeed,
+            long boosted,
+            double speed,
+            long gameTime) {
+        GenericRecipe recipe = getRecipe();
+        if (recipe == null || recipe.inputItem == null) return false;
+        int input = inputIndex(recipe, slot, stack);
+        if (input < 0) return autoSwitchInput(recipe, slot, stack);
+        long fuseEnd = UnstableItem.fuseEnd(stack);
+        if (!recipe.isLateInput(input) || fuseEnd == Long.MAX_VALUE) return true;
+        ItemStack held = inventory.getItem(slot);
+        if (ItemStack.isSameItemSameComponents(held, stack)
+                && held.getCount() >= recipe.inputItem[input].count()) {
+            return false;
+        }
+        return completesWithin(recipe, fuseEnd - gameTime - 1L, boostedSpeed, boosted, speed);
+    }
+
+    public int insertLimit(int slot, ItemStack stack) {
+        GenericRecipe recipe = getRecipe();
+        if (recipe == null
+                || recipe.inputItem == null
+                || UnstableItem.fuseEnd(stack) == Long.MAX_VALUE) {
+            return Integer.MAX_VALUE;
+        }
+        int input = inputIndex(recipe, slot, stack);
+        return input >= 0 && recipe.isLateInput(input)
+                ? recipe.inputItem[input].count()
+                : Integer.MAX_VALUE;
+    }
+
+    public boolean awaitsLateInput(int slot) {
+        GenericRecipe recipe = getRecipe();
+        if (progress < 1D || recipe == null || recipe.inputItem == null) return false;
+        for (int i = 0; i < Math.min(inputSlots.length, recipe.inputItem.length); i++) {
+            if (inputSlots[i] == slot) {
+                ItemStack held = inventory.getItem(slot);
+                return recipe.isLateInput(i)
+                        && (!recipe.inputItem[i].matchesItem(held)
+                                || held.getCount() < recipe.inputItem[i].count());
             }
         }
+        return false;
+    }
 
+    private boolean completesWithin(
+            GenericRecipe recipe, long updates, double boostedSpeed, long boosted, double speed) {
+        if (updates < 1L) return false;
+        if (progress >= 1D) return true;
+        double remaining = 1D - progress;
+        double normalStep = step(recipe, speed);
+        double boostedStep = boosted > 0L ? step(recipe, boostedSpeed) : normalStep;
+        if ((updates - 2D) * Math.min(boostedStep, normalStep) >= remaining) return true;
+        if ((updates + 2D) * Math.max(boostedStep, normalStep) < remaining) return false;
+        double projected = progress;
+        double error = progress != progressExpected ? 0D : progressError;
+        for (long update = 0L; update < updates; update++) {
+            double adjusted = (update < boosted ? boostedStep : normalStep) - error;
+            double sum = projected + adjusted;
+            error = (sum - projected) - adjusted;
+            projected = sum;
+            if (projected >= Math.nextDown(1D)) return true;
+        }
+        return false;
+    }
+
+    private double step(GenericRecipe recipe, double speed) {
+        return Math.min((restrictedMode ? speed * 0.25D : speed) / recipe.duration, 1D);
+    }
+
+    private int inputIndex(GenericRecipe recipe, int slot, ItemStack stack) {
+        for (int i = 0; i < Math.min(inputSlots.length, recipe.inputItem.length); i++) {
+            if (inputSlots[i] == slot && recipe.inputItem[i].matchesItem(stack)) return i;
+        }
+        return -1;
+    }
+
+    private boolean autoSwitchInput(GenericRecipe recipe, int slot, ItemStack stack) {
+        if (recipe.autoSwitchGroup == null || !isFirstInputSlot(slot)) return false;
+        for (GenericRecipe sibling : recipeSet.autoSwitchGroup(recipe.autoSwitchGroup)) {
+            if (sibling.inputItem == null || sibling.inputItem.length == 0) continue;
+            if (sibling.inputItem[0].matchesItem(stack)) return true;
+        }
         return false;
     }
 
@@ -459,11 +560,13 @@ public class ModuleMachineBase implements SyncSource {
         public final GenericRecipe recipe;
         private final int[] debitSlot;
         private final int[] debitCount;
+        private final boolean pending;
 
-        private Match(GenericRecipe recipe, int[] debitSlot, int[] debitCount) {
+        private Match(GenericRecipe recipe, int[] debitSlot, int[] debitCount, boolean pending) {
             this.recipe = recipe;
             this.debitSlot = debitSlot;
             this.debitCount = debitCount;
+            this.pending = pending;
         }
     }
 

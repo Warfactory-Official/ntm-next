@@ -29,13 +29,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class AshDigammaBlock extends FallingBlock {
     public static final MapCodec<AshDigammaBlock> CODEC = simpleCodec(AshDigammaBlock::new);
 
-    public AshDigammaBlock(BlockBehaviour.Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends AshDigammaBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<AshDigammaBlock> codec() {
-        return CODEC;
+    public AshDigammaBlock(BlockBehaviour.Properties props) {
+        super(props);
     }
 
     @Override

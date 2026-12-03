@@ -19,10 +19,14 @@
 
 package com.hbm.mixin;
 
+import com.hbm.explosion.FalloutJournal;
 import com.hbm.handler.UnstableFuseQueue;
 import com.hbm.handler.radiation.RadiationSystemNT;
+import com.hbm.interfaces.injected.FalloutWriteHost;
 import com.hbm.interfaces.injected.UnstableFuseSchedule;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,13 +34,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MinecraftServer.class)
-public abstract class MixinMinecraftServer implements UnstableFuseSchedule {
+public abstract class MixinMinecraftServer implements UnstableFuseSchedule, FalloutWriteHost {
 
     @Unique private final UnstableFuseQueue hbm$unstableFuses = new UnstableFuseQueue();
 
     @Override
     public UnstableFuseQueue hbm$unstableFuses() {
         return hbm$unstableFuses;
+    }
+
+    @Unique
+    private final ConcurrentHashMap<RegionStorageInfo, FalloutJournal.Runtime> hbm$falloutWrites =
+            new ConcurrentHashMap<>();
+
+    @Override
+    public ConcurrentHashMap<RegionStorageInfo, FalloutJournal.Runtime> hbm$falloutWrites() {
+        return hbm$falloutWrites;
     }
 
     @Inject(method = "saveEverything", at = @At("RETURN"))

@@ -54,6 +54,7 @@ import com.hbm.inventory.fluid.trait.FluidReleaseType;
 import com.hbm.inventory.recipes.BlastFurnaceRecipe;
 import com.hbm.inventory.recipes.BlastFurnaceRecipesNT;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
+import com.hbm.inventory.recipes.loader.Outputs;
 import com.hbm.modules.ModuleBurnTime;
 import com.hbm.packet.SyncUnitSchema;
 import com.hbm.sound.ModSounds;
@@ -212,14 +213,7 @@ public final class BlastFurnaceBlockEntity extends MachineBlockEntity
 
     private boolean outputsFit(WeightedList<ItemStack>[] outputs) {
         for (int lane = 0; lane < outputs.length; lane++) {
-            var held = getItem(SLOT_OUTPUT_1 + lane);
-            if (held.isEmpty()) continue;
-            var choices = outputs[lane].unwrap();
-            if (choices.size() != 1) return false;
-            var result = choices.getFirst().value();
-            if (!ItemStack.isSameItemSameComponents(held, result)
-                    || held.getCount() + result.getCount()
-                            > Math.min(getMaxStackSize(), result.getMaxStackSize())) return false;
+            if (!Outputs.fits(getItem(SLOT_OUTPUT_1 + lane), outputs[lane])) return false;
         }
         return true;
     }
@@ -228,6 +222,7 @@ public final class BlastFurnaceBlockEntity extends MachineBlockEntity
         var outputs = recipe.outputItems();
         for (int lane = 0; lane < outputs.length; lane++) {
             var result = outputs[lane].getRandomOrThrow(GenericRecipes.RNG);
+            if (result.isEmpty()) continue;
             var held = getItem(SLOT_OUTPUT_1 + lane);
             if (held.isEmpty()) inventory.set(SLOT_OUTPUT_1 + lane, result.copy());
             else held.grow(result.getCount());
@@ -288,12 +283,7 @@ public final class BlastFurnaceBlockEntity extends MachineBlockEntity
         if (slot != SLOT_INPUT_1 && slot != SLOT_INPUT_2) return false;
         if (ItemStack.isSameItemSameComponents(stack, getItem(SLOT_INPUT_1 + SLOT_INPUT_2 - slot)))
             return false;
-        var candidates = BlastFurnaceRecipesNT.INSTANCE.byInputItem().candidates(stack.getItem());
-        for (int row = 0; row < candidates.size(); row++) {
-            for (var ingredient : candidates.get(row).inputItem)
-                if (ingredient.matchesItem(stack)) return true;
-        }
-        return false;
+        return BlastFurnaceRecipesNT.INSTANCE.acceptsIngredient(stack);
     }
 
     @Override

@@ -37,6 +37,8 @@ import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidTankHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.UpgradeInfoProvider;
@@ -50,6 +52,7 @@ import com.hbm.items.machine.upgrade.UpgradeType;
 import com.hbm.packet.SyncUnitSchema;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
@@ -66,7 +69,8 @@ public abstract sealed class PhaseConverterBlockEntity extends MachineBlockEntit
                 MenuProvider,
                 FluidSettingsHandler,
                 UpgradeInfoProvider,
-                SyncUnitSchema
+                SyncUnitSchema,
+                MachineReadout
         permits LiquefactorBlockEntity, SolidifierBlockEntity {
 
     public static final int SLOT_BATTERY = 1;
@@ -134,6 +138,12 @@ public abstract sealed class PhaseConverterBlockEntity extends MachineBlockEntit
     abstract void convert();
 
     void push() {}
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(progress > 0));
+        lines.accept(Readout.consumption(Readout.energyPerTick(draw)));
+    }
 
     @Override
     public UpgradeLimits upgradeCaps() {

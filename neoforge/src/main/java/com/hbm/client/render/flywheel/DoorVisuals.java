@@ -29,5 +29,6 @@ public final class DoorVisuals {
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.NTM_DOOR.get())
                 .factory(DoorVisual::new)
                 .apply();
+        DoorFarVisuals.register();
     }
 }

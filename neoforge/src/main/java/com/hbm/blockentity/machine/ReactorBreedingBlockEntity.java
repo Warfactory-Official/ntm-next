@@ -19,6 +19,7 @@
 
 package com.hbm.blockentity.machine;
 
+import com.hbm.api.tile.MachineReadout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.machine.reactor.ResearchReactorBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
@@ -28,7 +29,9 @@ import com.hbm.inventory.container.ReactorBreedingMenu;
 import com.hbm.inventory.recipes.BreederRecipe;
 import com.hbm.inventory.recipes.BreederRecipes;
 import com.hbm.packet.SyncUnitSchema;
+import com.hbm.util.NumberFormatter;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -42,7 +45,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class ReactorBreedingBlockEntity extends MachineBlockEntity
-        implements MenuProvider, SyncUnitSchema {
+        implements MenuProvider, SyncUnitSchema, MachineReadout {
 
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_OUTPUT = 1;
@@ -103,6 +106,12 @@ public class ReactorBreedingBlockEntity extends MachineBlockEntity
                 hbm$syncSet$ReactorBreedingBlockEntity$flux((int) (flux + (reactor.totalFlux)));
             }
         }
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(
+                Component.translatable("desc.gui.pwr.flux", NumberFormatter.formatGrouped(flux)));
     }
 
     public boolean canProcess(BreederRecipe recipe) {

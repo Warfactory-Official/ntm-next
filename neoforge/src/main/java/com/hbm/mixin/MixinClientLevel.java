@@ -19,10 +19,19 @@
 
 package com.hbm.mixin;
 
+import com.hbm.api.fluidmk2.FluidPipeTintData;
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.client.ClientGameTime;
+import com.hbm.client.ClientSyncRecovery;
 import com.hbm.client.model.FoundryOutletModel;
 import com.hbm.client.model.SectionGeometryIndex;
+import com.hbm.client.particle.ContrailEffect;
+import com.hbm.client.particle.DebrisEffect;
+import com.hbm.client.particle.RadiationFogEffect;
+import com.hbm.client.particle.RocketFlameEffect;
+import com.hbm.client.render.AssemblyMarkers;
 import com.hbm.client.render.MultiblockOutline;
 import com.hbm.client.render.flywheel.FoundryTankVisual;
 import com.hbm.interfaces.injected.ClientImpactStateAccess;
@@ -31,7 +40,10 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
@@ -60,6 +72,70 @@ public abstract class MixinClientLevel implements ClientLevelExtension, ClientIm
     @Unique private float hbm$impactFire;
     @Unique private float hbm$impactDust;
     @Unique private @Nullable BlockPos hbm$coreHint;
+    @Unique private final ClientSyncRecovery hbm$syncRecovery = new ClientSyncRecovery();
+    @Unique private final Long2LongOpenHashMap hbm$no9Written = new Long2LongOpenHashMap();
+
+    @Unique
+    private final Long2ObjectOpenHashMap<AssemblyMarkers.Marker> hbm$assemblyMarkers =
+            new Long2ObjectOpenHashMap<>();
+
+    @Unique private final ClientGameTime.Floors hbm$clockFloors = new ClientGameTime.Floors();
+    @Unique private final List<RocketFlameEffect> hbm$rocketFlames = new ArrayList<>();
+    @Unique private final List<RadiationFogEffect> hbm$radFogs = new ArrayList<>();
+    @Unique private final List<ContrailEffect> hbm$contrails = new ArrayList<>();
+    @Unique private final List<DebrisEffect> hbm$debrisEffects = new ArrayList<>();
+    @Unique private final FluidPipeTintData.Cache hbm$pipeTints = new FluidPipeTintData.Cache();
+    @Unique private final TransitionWatch hbm$transitions = new TransitionWatch();
+
+    @Override
+    public ClientSyncRecovery hbm$syncRecovery() {
+        return hbm$syncRecovery;
+    }
+
+    @Override
+    public Long2LongOpenHashMap hbm$no9Written() {
+        return hbm$no9Written;
+    }
+
+    @Override
+    public Long2ObjectOpenHashMap<AssemblyMarkers.Marker> hbm$assemblyMarkers() {
+        return hbm$assemblyMarkers;
+    }
+
+    @Override
+    public ClientGameTime.Floors hbm$clockFloors() {
+        return hbm$clockFloors;
+    }
+
+    @Override
+    public List<RocketFlameEffect> hbm$rocketFlames() {
+        return hbm$rocketFlames;
+    }
+
+    @Override
+    public List<RadiationFogEffect> hbm$radFogs() {
+        return hbm$radFogs;
+    }
+
+    @Override
+    public List<ContrailEffect> hbm$contrails() {
+        return hbm$contrails;
+    }
+
+    @Override
+    public List<DebrisEffect> hbm$debrisEffects() {
+        return hbm$debrisEffects;
+    }
+
+    @Override
+    public FluidPipeTintData.Cache hbm$pipeTints() {
+        return hbm$pipeTints;
+    }
+
+    @Override
+    public TransitionWatch hbm$transitions() {
+        return hbm$transitions;
+    }
 
     @Override
     public MultiblockOutline hbm$multiblockOutline() {

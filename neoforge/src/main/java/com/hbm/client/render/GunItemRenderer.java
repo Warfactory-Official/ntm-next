@@ -244,7 +244,7 @@ public class GunItemRenderer
                             gun, set == DrawSet.AKIMBO ? akimboShotConfig : equippedShotConfig),
                     (float) GunClientState.getShotRandom(gun));
         }
-        return new Shot(WeaponItemRenderer.flashMap.getOrDefault(entity, -1L), 0F);
+        return new Shot(((com.hbm.interfaces.injected.GunShooter) (entity)).hbm$muzzleFlash(), 0F);
     }
 
     public Argument argument(

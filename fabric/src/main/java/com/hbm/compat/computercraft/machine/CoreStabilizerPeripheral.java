@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.machine;
 
 import com.hbm.blockentity.machine.dfc.DfcStabilizerBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.item.ItemStack;
 
@@ -48,23 +49,23 @@ public final class CoreStabilizerPeripheral extends SnapshotPeripheral<DfcStabil
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
+    public Object[] getEnergyInfo() throws LuaException {
         return read(s -> new Object[] {s.longAt(POWER), s.longAt(MAX_POWER)});
     }
 
     @LuaFunction
-    public Object[] getInput() {
-        return new Object[] {intAt(WATTS)};
+    public Object[] getInput() throws LuaException {
+        return new Object[] {published().intAt(WATTS)};
     }
 
     @LuaFunction
-    public Object[] getDurability() {
+    public Object[] getDurability() throws LuaException {
         return read(
                 s -> new Object[] {s.booleanAt(HAS_LENS) ? (Object) s.longAt(LENS_DAMAGE) : "N/A"});
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -76,7 +77,7 @@ public final class CoreStabilizerPeripheral extends SnapshotPeripheral<DfcStabil
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setInput(int input) {
+    public Object[] setInput(int input) throws LuaException {
         DfcStabilizerBlockEntity machine = machine();
         machine.setInputPercent(input);
         return new Object[] {};

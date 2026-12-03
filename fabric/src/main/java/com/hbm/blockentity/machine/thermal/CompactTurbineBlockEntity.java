@@ -23,6 +23,8 @@ import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidFlushOutputs;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
@@ -34,6 +36,7 @@ import com.hbm.inventory.fluid.tank.TankConversion;
 import com.hbm.inventory.fluid.trait.CoolableTrait;
 import com.hbm.packet.SyncUnitSchema;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -54,7 +57,8 @@ public class CompactTurbineBlockEntity extends MachineBlockEntity
                 FluidSettingsHandler,
                 EnergyHandler,
                 MenuProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final int SLOT_FLUID_ID_IN = 0;
     public static final int SLOT_FLUID_ID_OUT = 1;
@@ -76,6 +80,9 @@ public class CompactTurbineBlockEntity extends MachineBlockEntity
     private final FluidFlushOutputs flush = new FluidFlushOutputs();
     private @Nullable Fluid coolingType;
     private @Nullable CoolableTrait cooling;
+    private int steamConsumed;
+    private int steamProduced;
+    private long powerGenerated;
 
     public CompactTurbineBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURBINE.get(), pos, state, SLOT_COUNT);
@@ -99,7 +106,8 @@ public class CompactTurbineBlockEntity extends MachineBlockEntity
             coolingType = type;
             cooling = CoolableTrait.forMode(type, CoolableTrait.Mode.TURBINE);
         }
-        long generated = 0L;
+        steamConsumed = steamProduced = 0;
+        powerGenerated = 0L;
         CoolableTrait step = cooling;
         double efficiency =
                 step == null
@@ -120,11 +128,13 @@ public class CompactTurbineBlockEntity extends MachineBlockEntity
                             step.produced(),
                             MachineData.TURBINE_MAX_STEAM_PER_TICK.get() / step.consumed());
             double gain = (double) (operations * step.heat()) * efficiency;
-            generated = (long) gain;
+            steamConsumed = operations * step.consumed();
+            steamProduced = operations * step.produced();
+            powerGenerated = (long) gain;
             hbm$syncSet$CompactTurbineBlockEntity$power((long) (power + gain));
             if (operations > 0) markChanged();
         }
-        generationTick(generated);
+        generationTick(powerGenerated);
         hbm$syncSet$CompactTurbineBlockEntity$power(Math.min(power, getMaxPower()));
         if (power != previousPower) markChanged();
         flush.provide((ServerLevel) level, this);
@@ -152,6 +162,14 @@ public class CompactTurbineBlockEntity extends MachineBlockEntity
 
     public long getPowerScaled(long height) {
         return power * height / getMaxPower();
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(steamProduced > 0));
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(steamConsumed)));
+        lines.accept(Readout.output(Readout.millibucketsPerTick(steamProduced)));
+        lines.accept(Readout.output(Readout.energyPerTick(powerGenerated)));
     }
 
     @Override

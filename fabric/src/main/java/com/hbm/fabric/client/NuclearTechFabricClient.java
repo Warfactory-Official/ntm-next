@@ -33,6 +33,7 @@ import com.hbm.client.WikiRenderCommand;
 import com.hbm.client.ctm.CtmEngine;
 import com.hbm.client.ctm.HbmCtmLoader;
 import com.hbm.client.gui.FluidTooltipFrame;
+import com.hbm.client.gui.StackTooltip;
 import com.hbm.client.qmaw.QMAWClient;
 import com.hbm.command.ConfigCommand;
 import com.hbm.config.InteractionConfig;
@@ -50,7 +51,6 @@ import com.hbm.inventory.recipes.ModRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.inventory.recipes.loader.RecipeSource;
 import com.hbm.items.food.ConsumableTreatments;
-import com.hbm.packet.BulkTransfers;
 import com.hbm.packet.PacketWire;
 import com.hbm.packet.layout.CrateOpenHeldLayout;
 import com.hbm.particle.HbmParticleGroups;
@@ -58,6 +58,7 @@ import com.hbm.particle.HbmParticles;
 import com.hbm.registration.Reg;
 import com.hbm.render.loader.ObjMeshCache;
 import com.hbm.wiaj.CanneryClient;
+import com.hbm.world.bulk.BulkCopyRequests;
 import com.hbm.world.ore.OreGeneration;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
@@ -117,9 +118,11 @@ public final class NuclearTechFabricClient implements ClientModInitializer {
                 (dispatcher, context) -> dispatcher.register(WikiRenderCommand.build()));
         ClientTooltipComponentCallback.EVENT.register(
                 data ->
-                        data instanceof FluidTooltipFrame frame
-                                ? new FluidTooltipFrame.Renderer(frame)
-                                : null);
+                        switch (data) {
+                            case FluidTooltipFrame frame -> new FluidTooltipFrame.Renderer(frame);
+                            case StackTooltip rows -> new StackTooltip.Renderer(rows);
+                            default -> null;
+                        });
         FabricAssemblyMarkers.register();
         FabricRadVis.register();
         FabricMachineSilhouette.register();
@@ -197,7 +200,7 @@ public final class NuclearTechFabricClient implements ClientModInitializer {
                 });
         ClientPlayConnectionEvents.DISCONNECT.register(
                 (listener, client) -> {
-                    if (client.player != null) BulkTransfers.disconnected(client.player);
+                    if (client.player != null) BulkCopyRequests.disconnected();
                     ModeStatus.disconnected();
                     RadiationResistanceTooltip.disconnected();
                     if (!client.hasSingleplayerServer()) {

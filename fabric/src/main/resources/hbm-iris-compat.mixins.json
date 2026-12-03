@@ -7,8 +7,10 @@
     "iris.ProgramFallbackResolverAccessor",
     "iris.MixinChunkVertexConsumer",
     "iris.MixinVertex",
-    "iris.MixinGlDevice",
-    "iris.MixinRenderPipeline"
+    "iris.MixinRenderPipeline",
+    "iris.stable.MixinGlDevice",
+    "iris.stable.MixinIrisRenderingPipeline",
+    "iris.stable.MixinShaderCreator"
   ],
   "injectors": {
     "defaultRequire": 1

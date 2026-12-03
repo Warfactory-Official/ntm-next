@@ -341,10 +341,18 @@ public final class GenericMachinePage<T extends GenericRecipe> extends TablePage
 
     private int inputItems(PageLayout page, T recipe, int[][] inputs, int offset, int slot) {
         if (recipe.inputItem == null) return slot;
-        for (CountIngredient input : recipe.inputItem) {
-            page.input(inputs[slot][0] + offset, inputs[slot][1])
-                    .background()
-                    .items(input.displayStacks());
+        for (int i = 0; i < recipe.inputItem.length; i++) {
+            PageSlot input =
+                    page.input(inputs[slot][0] + offset, inputs[slot][1])
+                            .background()
+                            .items(recipe.inputItem[i].displayStacks());
+            if (recipe.isLateInput(i)) {
+                input.tooltip(
+                        (_, lines) ->
+                                lines.accept(
+                                        Component.translatable("jei.hbm.late_input")
+                                                .withStyle(ChatFormatting.RED)));
+            }
             slot++;
         }
         return slot;

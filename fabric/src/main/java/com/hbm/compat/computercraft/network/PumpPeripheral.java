@@ -23,6 +23,7 @@ import com.hbm.blockentity.network.FluidPumpBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
 import com.hbm.compat.computercraft.FluidKeys;
 import com.hbm.compat.computercraft.LuaEnums;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class PumpPeripheral extends BlockEntityPeripheral<FluidPumpBlockEntity> {
@@ -32,37 +33,38 @@ public final class PumpPeripheral extends BlockEntityPeripheral<FluidPumpBlockEn
     }
 
     @LuaFunction
-    public Object[] getFluid() {
-        return new Object[] {FluidKeys.of(target.type)};
+    public Object[] getFluid() throws LuaException {
+        return new Object[] {FluidKeys.of(target().type)};
     }
 
     @LuaFunction
-    public Object[] getPressure() {
-        return new Object[] {target.pressure};
+    public Object[] getPressure() throws LuaException {
+        return new Object[] {target().pressure};
     }
 
     @LuaFunction
-    public Object[] getFlow() {
-        return new Object[] {target.rate};
+    public Object[] getFlow() throws LuaException {
+        return new Object[] {target().rate};
     }
 
     @LuaFunction
-    public Object[] getPriority() {
-        return new Object[] {LuaEnums.priority(target.priority)};
+    public Object[] getPriority() throws LuaException {
+        return new Object[] {LuaEnums.priority(target().priority)};
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
         return new Object[] {
-            FluidKeys.of(target.type),
-            target.pressure,
-            target.rate,
-            LuaEnums.priority(target.priority)
+            FluidKeys.of(machine.type),
+            machine.pressure,
+            machine.rate,
+            LuaEnums.priority(machine.priority)
         };
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setPriority(int index) {
+    public Object[] setPriority(int index) throws LuaException {
         var priority = LuaEnums.priority(index);
         if (priority == null) return new Object[] {null, "Not a valid Priority."};
         var machine = machine();
@@ -74,7 +76,7 @@ public final class PumpPeripheral extends BlockEntityPeripheral<FluidPumpBlockEn
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setFlow(int rate) {
+    public Object[] setFlow(int rate) throws LuaException {
         if (rate < 0 || rate > FluidPumpBlockEntity.MAX_RATE)
             return new Object[] {null, "Number outside of bounds."};
         var machine = machine();

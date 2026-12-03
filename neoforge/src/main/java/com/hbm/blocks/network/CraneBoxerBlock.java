@@ -32,7 +32,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -41,7 +40,7 @@ public class CraneBoxerBlock extends CraneBlock implements CapabilityBlock, Conv
     public static final MapCodec<CraneBoxerBlock> CODEC = simpleCodec(CraneBoxerBlock::new);
 
     @Override
-    protected MapCodec<? extends Block> codec() {
+    protected MapCodec<? extends CraneBoxerBlock> codec() {
         return CODEC;
     }
 

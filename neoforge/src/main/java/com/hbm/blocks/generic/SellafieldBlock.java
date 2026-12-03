@@ -61,10 +61,15 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootParams;
 
 public class SellafieldBlock extends Block {
+    public static final MapCodec<SellafieldBlock> CODEC = simpleCodec(SellafieldBlock::new);
+
+    @Override
+    protected MapCodec<? extends SellafieldBlock> codec() {
+        return CODEC;
+    }
 
     public static final int LEVELS = 6;
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, LEVELS - 1);
-    public static final MapCodec<SellafieldBlock> CODEC = simpleCodec(SellafieldBlock::new);
 
     public SellafieldBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -104,11 +109,6 @@ public class SellafieldBlock extends Block {
                 stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
         var value = properties.get(LEVEL);
         return value == null ? 0 : value;
-    }
-
-    @Override
-    protected MapCodec<SellafieldBlock> codec() {
-        return CODEC;
     }
 
     @Override

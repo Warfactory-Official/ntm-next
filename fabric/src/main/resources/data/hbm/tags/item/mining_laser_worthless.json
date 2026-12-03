@@ -1,15 +1,30 @@
 {
   "values": [
     "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
     "minecraft:stone",
     "minecraft:cobblestone",
     "minecraft:sand",
+    "minecraft:red_sand",
     "minecraft:sandstone",
+    "minecraft:chiseled_sandstone",
+    "minecraft:cut_sandstone",
     "minecraft:gravel",
     "minecraft:flint",
     "minecraft:snowball",
     "minecraft:wheat_seeds",
     "hbm:basalt",
-    "hbm:stone_gneiss"
+    "hbm:stone_gneiss",
+    "minecraft:deepslate",
+    "minecraft:cobbled_deepslate",
+    "minecraft:tuff",
+    "minecraft:granite",
+    "minecraft:diorite",
+    "minecraft:andesite",
+    "minecraft:calcite",
+    "minecraft:red_sandstone",
+    "minecraft:chiseled_red_sandstone",
+    "minecraft:cut_red_sandstone"
   ]
 }

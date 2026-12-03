@@ -124,11 +124,12 @@ public final class SectionGeometry {
             List<BlockStateModelPart> parts,
             BlockState state,
             @Nullable List<TextureAtlasSprite> sprites) {
-        var vertices = new FloatArrayList();
-        var normals = new FloatArrayList();
-        var layers = new ByteArrayList();
-        var surface = new ByteArrayList();
         boolean[] ownBlock = {true};
+        float[] data;
+        float[] normals;
+        byte[] layers;
+        byte[] surface;
+        List<BakedQuad> quads = new ArrayList<>();
         for (var part : parts) {
             for (int face = -1; face < Direction.VALUES.length; face++) {
                 for (var quad : part.getQuads(face == -1 ? null : Direction.VALUES[face])) {
@@ -136,23 +137,32 @@ public final class SectionGeometry {
                             QuadLighting.usesOwnBlock(quad.materialInfo())
                                     && quad.materialInfo().tintIndex() == -1
                                     && face == -1;
-                    surface.add(surface(quad));
-                    appendNormals(normals, quad);
-                    for (int v = 0; v < 4; v++) {
-                        var pos = quad.position(v);
-                        long uv = quad.packedUV(v);
-                        vertices.add(pos.x());
-                        vertices.add(pos.y());
-                        vertices.add(pos.z());
-                        vertices.add(UVPair.unpackU(uv));
-                        vertices.add(UVPair.unpackV(uv));
-                    }
-                    layers.add((byte) quad.materialInfo().layer().ordinal());
-                    if (sprites != null) sprites.add(quad.materialInfo().sprite());
+                    quads.add(quad);
                 }
             }
         }
-        float[] data = vertices.toFloatArray();
+        int count = quads.size();
+        data = new float[count * 20];
+        normals = new float[count * 12];
+        layers = new byte[count];
+        surface = new byte[count];
+        for (int q = 0; q < count; q++) {
+            var quad = quads.get(q);
+            surface[q] = surface(quad);
+            writeNormals(normals, q * 12, quad);
+            for (int v = 0; v < 4; v++) {
+                var pos = quad.position(v);
+                long uv = quad.packedUV(v);
+                int at = q * 20 + v * 5;
+                data[at] = pos.x();
+                data[at + 1] = pos.y();
+                data[at + 2] = pos.z();
+                data[at + 3] = UVPair.unpackU(uv);
+                data[at + 4] = UVPair.unpackV(uv);
+            }
+            layers[q] = (byte) quad.materialInfo().layer().ordinal();
+            if (sprites != null) sprites.add(quad.materialInfo().sprite());
+        }
         boolean contained = true;
         for (int i = 0; i < data.length; i += 5) {
             for (int axis = 0; axis < 3; axis++) {
@@ -162,13 +172,7 @@ public final class SectionGeometry {
                 contained &= value >= 0 && value <= 1;
             }
         }
-        return new Mesh(
-                data,
-                normals.toFloatArray(),
-                layers.toByteArray(),
-                surface.toByteArray(),
-                contained,
-                ownBlock[0]);
+        return new Mesh(data, normals, layers, surface, contained, ownBlock[0]);
     }
 
     public record Mesh(
@@ -202,6 +206,26 @@ public final class SectionGeometry {
             normals.add(BakedNormals.unpackX(normal));
             normals.add(BakedNormals.unpackY(normal));
             normals.add(BakedNormals.unpackZ(normal));
+        }
+    }
+
+    private static void writeNormals(float[] normals, int at, BakedQuad quad) {
+        int faceNormal = 0;
+        for (int v = 0; v < 4; v++) {
+            int normal = quad.bakedNormals().normal(v);
+            if (BakedNormals.isUnspecified(normal)) {
+                if (faceNormal == 0)
+                    faceNormal =
+                            BakedNormals.computeQuadNormal(
+                                    quad.position0(),
+                                    quad.position1(),
+                                    quad.position2(),
+                                    quad.position3());
+                normal = faceNormal;
+            }
+            normals[at + v * 3] = BakedNormals.unpackX(normal);
+            normals[at + v * 3 + 1] = BakedNormals.unpackY(normal);
+            normals[at + v * 3 + 2] = BakedNormals.unpackZ(normal);
         }
     }
 

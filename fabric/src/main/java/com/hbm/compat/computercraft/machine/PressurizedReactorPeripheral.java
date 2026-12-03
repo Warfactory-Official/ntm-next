@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.machine;
 
 import com.hbm.blockentity.machine.PWRControllerBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class PressurizedReactorPeripheral
@@ -62,7 +63,7 @@ public final class PressurizedReactorPeripheral
     }
 
     @LuaFunction
-    public Object[] getHeat() {
+    public Object[] getHeat() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -74,17 +75,17 @@ public final class PressurizedReactorPeripheral
     }
 
     @LuaFunction
-    public Object[] getFlux() {
-        return new Object[] {doubleAt(FLUX)};
+    public Object[] getFlux() throws LuaException {
+        return new Object[] {published().doubleAt(FLUX)};
     }
 
     @LuaFunction
-    public Object[] getLevel() {
+    public Object[] getLevel() throws LuaException {
         return read(s -> new Object[] {s.doubleAt(ROD_TARGET), s.doubleAt(ROD_LEVEL)});
     }
 
     @LuaFunction
-    public Object[] getCoolantInfo() {
+    public Object[] getCoolantInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -93,7 +94,7 @@ public final class PressurizedReactorPeripheral
     }
 
     @LuaFunction
-    public Object[] getFuelInfo() {
+    public Object[] getFuelInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -102,7 +103,7 @@ public final class PressurizedReactorPeripheral
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -124,7 +125,7 @@ public final class PressurizedReactorPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setLevel(double level) {
+    public Object[] setLevel(double level) throws LuaException {
         var inserted = Math.clamp(level, 0D, 100D);
         var machine = machine();
         if (machine.rodTarget != inserted) {

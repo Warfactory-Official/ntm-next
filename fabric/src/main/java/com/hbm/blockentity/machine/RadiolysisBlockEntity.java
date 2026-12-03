@@ -25,6 +25,8 @@ import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
@@ -41,6 +43,7 @@ import com.hbm.util.ContagionUtil;
 import com.hbm.util.InventoryUtil;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -62,7 +65,8 @@ public final class RadiolysisBlockEntity extends MachineBlockEntity
                 FluidTankHandler,
                 FluidSettingsHandler,
                 MenuProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
     public static final int INVENTORY_SIZE = 15;
     public static final int IDENTIFIER_INPUT = 10;
     public static final int IDENTIFIER_OUTPUT = 11;
@@ -160,6 +164,11 @@ public final class RadiolysisBlockEntity extends MachineBlockEntity
         if (energy == amount) return;
         hbm$syncSet$RadiolysisBlockEntity$energy(amount);
         setChanged();
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.output(Readout.energyPerTick((long) heat * ENERGY_PER_HEAT)));
     }
 
     @Override

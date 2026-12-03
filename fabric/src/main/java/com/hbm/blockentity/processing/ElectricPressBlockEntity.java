@@ -35,6 +35,8 @@ package com.hbm.blockentity.processing;
 
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.UpgradeInfoProvider;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.container.EPressMenu;
@@ -46,6 +48,7 @@ import com.hbm.sound.ModSounds;
 import com.hbm.sound.WorldSounds;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,7 +63,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public final class ElectricPressBlockEntity extends StampingMachineBlockEntity
-        implements EnergyHandler, UpgradeInfoProvider {
+        implements EnergyHandler, UpgradeInfoProvider, MachineReadout {
     public static final int SLOT_BATTERY = 0;
     public static final int SLOT_UPGRADE = 4;
     public static final int SLOT_COUNT = 5;
@@ -116,6 +119,13 @@ public final class ElectricPressBlockEntity extends StampingMachineBlockEntity
             }
         }
         if (changed) setChanged();
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(
+                Readout.progress(
+                        Readout.percent(Math.clamp(progress * 100D / MAX_PROGRESS, 0D, 100D))));
     }
 
     @Override

@@ -22,7 +22,6 @@ package com.hbm.blocks.generic;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -38,7 +37,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -55,16 +53,6 @@ import org.jspecify.annotations.Nullable;
 public class SteelGrateBlock extends Block implements SimpleWaterloggedBlock {
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-
-    public static final SoundType SOUND =
-            new SoundType(
-                    0.5F,
-                    1.0F,
-                    SoundEvents.STONE_BREAK,
-                    SoundEvents.METAL_STEP,
-                    SoundEvents.STONE_PLACE,
-                    SoundEvents.STONE_HIT,
-                    SoundEvents.STONE_FALL);
 
     public static final MapCodec<SteelGrateBlock> CODEC =
             simpleCodec(props -> new SteelGrateBlock(props, false));

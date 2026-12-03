@@ -47,7 +47,6 @@ import com.hbm.platform.ServerEvents;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -73,7 +72,6 @@ import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 
 public final class UnstableFuses {
@@ -84,14 +82,12 @@ public final class UnstableFuses {
     public static void init() {
         final Consumer<MinecraftServer> callback = UnstableFuses::tick;
         ServerEvents.TICK_POST.add(callback);
-        final BiConsumer<ServerLevel, LevelChunk> callback2 = UnstableFuses::onChunkLoad;
-        ServerEvents.CHUNK_LOAD.add(callback2);
+        final Consumer<ServerPlayer> callback2 = UnstableFuses::onEntityLoad;
+        ServerEvents.JOIN.add(callback2);
         final Consumer<ServerPlayer> callback3 = UnstableFuses::onEntityLoad;
-        ServerEvents.JOIN.add(callback3);
-        final Consumer<ServerPlayer> callback4 = UnstableFuses::onEntityLoad;
-        ServerEvents.RESPAWN.add(callback4);
-        final PlayerLevelChange callback5 = (player, origin, destination) -> onEntityLoad(player);
-        ServerEvents.LEVEL_CHANGE.add(callback5);
+        ServerEvents.RESPAWN.add(callback3);
+        final PlayerLevelChange callback4 = (player, origin, destination) -> onEntityLoad(player);
+        ServerEvents.LEVEL_CHANGE.add(callback4);
     }
 
     public static long nextDeadline(MinecraftServer server) {
@@ -140,13 +136,11 @@ public final class UnstableFuses {
     }
 
     public static void arm(Entity owner, long deadline) {
-        if (!isStorageOwner(owner)) return;
-        if (!(owner.level() instanceof ServerLevel level)
-                || level.getEntity(owner.getId()) != owner) return;
+        if (!(owner.level() instanceof ServerLevel level)) return;
         UnstableFuseQueue queue =
                 ((com.hbm.interfaces.injected.UnstableFuseSchedule) (level.getServer()))
                         .hbm$unstableFuses();
-        if (deadline < queue.deadline(owner)) queue.put(owner, deadline);
+        if (queue.resident(owner) && deadline < queue.deadline(owner)) queue.put(owner, deadline);
     }
 
     public static void storedStackChanged(Entity owner, ItemStack stack) {
@@ -156,12 +150,12 @@ public final class UnstableFuses {
                 || !isStorageOwner(owner)) return;
         if (!(owner.level() instanceof ServerLevel level)) return;
         InventorySlotBinding.bind(stack, owner, 0);
+        UnstableFuseQueue queue =
+                ((com.hbm.interfaces.injected.UnstableFuseSchedule) (level.getServer()))
+                        .hbm$unstableFuses();
+        if (!queue.resident(owner)) return;
         ItemInteriors.publish(owner, owner, 0, stack);
-        if (deadline(stack) == Long.MAX_VALUE
-                && ((com.hbm.interfaces.injected.UnstableFuseSchedule) (level.getServer()))
-                                .hbm$unstableFuses()
-                                .deadline(owner)
-                        == Long.MAX_VALUE) return;
+        if (deadline(stack) == Long.MAX_VALUE && queue.deadline(owner) == Long.MAX_VALUE) return;
         slotChanged(owner, owner, 0);
     }
 
@@ -174,41 +168,47 @@ public final class UnstableFuses {
             changed(owner);
             return;
         }
-        ServerLevel level = kind.level(owner);
-        if (level == null) return;
-        ((com.hbm.interfaces.injected.UnstableFuseSchedule) (level.getServer()))
-                .hbm$unstableFuses()
-                .slotChanged(source, slot);
+        MinecraftServer server = kind.server(owner);
+        if (server == null) return;
+        UnstableFuseQueue queue =
+                ((com.hbm.interfaces.injected.UnstableFuseSchedule) (server)).hbm$unstableFuses();
+        if (kind == InventoryOwnerAccess.ENTITY && !queue.resident((Entity) owner)) return;
+        queue.slotChanged(source, slot);
     }
 
     public static void changed(Object owner) {
-        ServerLevel level;
+        MinecraftServer server;
         if (owner instanceof BlockEntity blockEntity) {
             if (isStorageOwner(blockEntity)) InventoryChanges.blockChanged(blockEntity);
             return;
         } else if (owner instanceof Entity entity) {
-            if (!(entity.level() instanceof ServerLevel server)
-                    || server.getEntity(entity.getId()) != entity
-                    || !isStorageOwner(entity)) return;
-            level = server;
+            if (!(entity.level() instanceof ServerLevel level)) return;
+            server = level.getServer();
+            if (!((com.hbm.interfaces.injected.UnstableFuseSchedule) (server))
+                    .hbm$unstableFuses()
+                    .resident(entity)) return;
         } else if (owner instanceof InventoryLocation) {
-            level = InventoryOwnerAccess.of(owner).level(owner);
-            if (level == null) return;
+            server = InventoryOwnerAccess.LOCATION.server(owner);
+            if (server == null) return;
         } else {
             throw new IllegalArgumentException();
         }
-        ((com.hbm.interfaces.injected.UnstableFuseSchedule) (level.getServer()))
+        ((com.hbm.interfaces.injected.UnstableFuseSchedule) (server))
                 .hbm$unstableFuses()
                 .changed(owner);
     }
 
     public static void removed(ServerLevel level, Object owner) {
-        ItemInteriors.retire(level.getServer(), owner);
-        ((com.hbm.interfaces.injected.UnstableFuseSchedule) (level.getServer()))
-                .hbm$unstableFuses()
-                .remove(owner);
+        UnstableFuseQueue queue =
+                ((com.hbm.interfaces.injected.UnstableFuseSchedule) (level.getServer()))
+                        .hbm$unstableFuses();
+        ItemInteriors.removed(level.getServer(), owner);
+        queue.remove(owner);
         if (owner instanceof BlockEntity block) InventoryChanges.unbindBlock(block);
-        if (owner instanceof Entity entity) bindContainers(entity, null);
+        if (owner instanceof Entity entity) {
+            queue.leave(entity);
+            bindContainers(entity, null);
+        }
     }
 
     private static void inspect(UnstableFuseQueue queue, Sweep sweep, Object owner) {
@@ -224,13 +224,14 @@ public final class UnstableFuses {
         }
         if (owner instanceof BlockEntity)
             throw new IllegalStateException("Block storage requires a slot index");
+        if (!queue.resident((Entity) owner)) return;
         ItemInteriors.retire(((ServerLevel) ((Entity) owner).level()).getServer(), owner);
         sweep.indexOwner = InventoryEntityAccess.of((Entity) owner).indexed ? owner : null;
         sweep.index = null;
         {
             Entity entity = (Entity) owner;
             sweep.level = (ServerLevel) entity.level();
-            if (sweep.level.getEntity(entity.getId()) == entity) sweep.entity(entity);
+            sweep.entity(entity);
         }
         queue.slots(owner, sweep.index);
         queue.wholeOwner(owner, sweep.indexOwner == null && sweep.nextDeadline != Long.MAX_VALUE);
@@ -238,10 +239,9 @@ public final class UnstableFuses {
     }
 
     public static void rebuildBlock(BlockEntity owner) {
-        InventoryOwnerAccess kind = InventoryOwnerAccess.BLOCK;
-        if (!kind.live(owner)) return;
         UnstableFuseQueue queue =
-                ((com.hbm.interfaces.injected.UnstableFuseSchedule) (kind.level(owner).getServer()))
+                ((com.hbm.interfaces.injected.UnstableFuseSchedule)
+                                (((ServerLevel) owner.getLevel()).getServer()))
                         .hbm$unstableFuses();
         queue.remove(owner);
         Object sources = InventoryChanges.sources(owner);
@@ -257,10 +257,10 @@ public final class UnstableFuses {
         InventorySlotAccess access = InventorySlotAccess.of(source);
         FuseSlots index = queue.slots(owner);
         if (index != null) index.removeSource(source);
-        ServerLevel level = InventoryOwnerAccess.of(owner).level(owner);
-        if (level != null) {
-            SlotSource canonical = ItemInteriors.canonicalSource(level.getServer(), source);
-            ItemInteriors.suppressSource(level.getServer(), source);
+        MinecraftServer server = InventoryOwnerAccess.of(owner).server(owner);
+        if (server != null) {
+            SlotSource canonical = ItemInteriors.canonicalSource(server, source);
+            ItemInteriors.suppressSource(server, source);
             if (canonical != null && canonical != source) {
                 queue.slots(owner, index);
                 return;
@@ -294,9 +294,8 @@ public final class UnstableFuses {
     }
 
     public static void removeSource(Object owner, Object source) {
-        ServerLevel level = InventoryOwnerAccess.of(owner).level(owner);
-        if (level == null) return;
-        var server = level.getServer();
+        var server = InventoryOwnerAccess.of(owner).server(owner);
+        if (server == null) return;
         var queue =
                 ((com.hbm.interfaces.injected.UnstableFuseSchedule) (server)).hbm$unstableFuses();
         FuseSlots index = queue.slots(owner);
@@ -425,27 +424,19 @@ public final class UnstableFuses {
                 && ((RuntimeConfig) HbmConfig.RUNTIME).unstableRecoverySweep();
     }
 
-    public static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
-        if (chunk.getBlockEntities().isEmpty()) return;
-        for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
-            onBlockLoad(level, blockEntity);
-        }
-    }
-
     public static void onBlockLoad(ServerLevel level, BlockEntity owner) {
         if (!isStorageOwner(owner) || InventoryChanges.sources(owner) != null) return;
         InventoryChanges.bindBlock(owner);
     }
 
     public static void onEntityLoad(Entity entity) {
-        if (!isStorageOwner(entity)) return;
+        if (!isStorageOwner(entity) || !(entity.level() instanceof ServerLevel level)) return;
+        UnstableFuseQueue queue =
+                ((com.hbm.interfaces.injected.UnstableFuseSchedule) (level.getServer()))
+                        .hbm$unstableFuses();
+        queue.enter(entity);
         if (InventoryEntityAccess.of(entity).cargo) bindContainers(entity, entity);
-        if (entity.level() instanceof ServerLevel level)
-            inspect(
-                    ((com.hbm.interfaces.injected.UnstableFuseSchedule) (level.getServer()))
-                            .hbm$unstableFuses(),
-                    new Sweep(level.getGameTime(), false),
-                    entity);
+        inspect(queue, new Sweep(level.getGameTime(), false), entity);
     }
 
     private static boolean physicalSourceSlot(Object source, int slot) {
@@ -518,8 +509,6 @@ public final class UnstableFuses {
                 container = compound.container2;
             }
         }
-        if (container instanceof BlockEntity blockEntity && blockEntity.isRemoved()) return false;
-        if (container instanceof Entity entity && entity.isRemoved()) return false;
         if (container instanceof ResultContainer) return false;
         if (container instanceof GhostFilters filter && filter.filterWindow().contains(slot))
             return false;
@@ -645,17 +634,10 @@ public final class UnstableFuses {
 
         private boolean ownerPresent() {
             if (scheduledOwner instanceof InventoryLocation
-                    && !InventoryOwnerAccess.of(scheduledOwner).live(scheduledOwner)) return false;
-            if (carrier != null) return !carrier.isRemoved() && carrier.level() == level;
-            if (blockOwner == null) return true;
-            LevelChunk chunk =
-                    level.getChunkSource()
-                            .getChunkNow(
-                                    blockOwner.getBlockPos().getX() >> 4,
-                                    blockOwner.getBlockPos().getZ() >> 4);
-            return !blockOwner.isRemoved()
-                    && chunk != null
-                    && chunk.getBlockEntities().get(blockOwner.getBlockPos()) == blockOwner;
+                    && !InventoryOwnerAccess.LOCATION.live(scheduledOwner)) return false;
+            if (carrier != null)
+                return InventoryOwnerAccess.ENTITY.live(carrier) && carrier.level() == level;
+            return blockOwner == null || InventoryOwnerAccess.BLOCK.live(blockOwner);
         }
 
         @Override
@@ -778,7 +760,6 @@ public final class UnstableFuses {
         }
 
         private void entity(Entity entity) {
-            if (entity.isRemoved()) return;
             scheduledOwner = entity;
             carrier = entity;
             blockOwner = null;

@@ -20,6 +20,7 @@
 package com.hbm.compat.computercraft.turret;
 
 import com.hbm.blockentity.turret.TurretHIMARSBlockEntity;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,7 +31,7 @@ public final class HimarsPeripheral extends ArtilleryPeripheral<TurretHIMARSBloc
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] addCoords(double x, double y, double z) {
+    public Object[] addCoords(double x, double y, double z) throws LuaException {
         TurretHIMARSBlockEntity machine = machine();
         machine.enterManualMode();
         machine.addQueuedTarget(new Vec3(x, y, z));

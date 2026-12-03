@@ -71,6 +71,7 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
     public String autoSwitchGroup;
     public int order = Integer.MAX_VALUE;
     public List<String> conditions = List.of();
+    public int lateInputs;
 
     protected String nameWrapper;
     protected WeightedList<Optional<ItemStackTemplate>>[] outputTemplate;
@@ -97,6 +98,22 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
                                     ? DataResult.error(() -> "Recipe name must not be empty")
                                     : DataResult.success(value));
 
+    private static final Codec<Integer> LATE_INPUTS_CODEC =
+            Codec.intRange(0, Integer.SIZE - 1)
+                    .listOf()
+                    .xmap(
+                            indices -> {
+                                int mask = 0;
+                                for (int index : indices) mask |= 1 << index;
+                                return mask;
+                            },
+                            mask -> {
+                                var indices = new ArrayList<Integer>(Integer.bitCount(mask));
+                                for (int bits = mask; bits != 0; bits &= bits - 1)
+                                    indices.add(Integer.numberOfTrailingZeros(bits));
+                                return indices;
+                            });
+
     protected GenericRecipe(@Nullable String name) {
         internalName = name;
     }
@@ -104,7 +121,17 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
     public abstract GenericRecipes<?, ?> table();
 
     public static <T extends GenericRecipe> MapCodec<T> mapCodec(Function<String, T> factory) {
-        return DataCodecs.recipe(baseCodec(factory, false));
+        return DataCodecs.recipe(lateChecked(baseCodec(factory, false)));
+    }
+
+    private static <T extends GenericRecipe> MapCodec<T> lateChecked(MapCodec<T> codec) {
+        return codec.validate(
+                row -> {
+                    int inputs = row.inputItem == null ? 0 : row.inputItem.length;
+                    return inputs >= Integer.SIZE || row.lateInputs >>> inputs == 0
+                            ? DataResult.success(row)
+                            : DataResult.error(() -> "late_inputs names a missing input item");
+                });
     }
 
     private static <T extends GenericRecipe> MapCodec<T> baseCodec(
@@ -186,7 +213,10 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
                                                                         row.autoSwitchGroup)),
                                         Codec.INT
                                                 .optionalFieldOf("order", Integer.MAX_VALUE)
-                                                .forGetter(row -> row.order))
+                                                .forGetter(row -> row.order),
+                                        LATE_INPUTS_CODEC
+                                                .optionalFieldOf("late_inputs", 0)
+                                                .forGetter(row -> row.lateInputs))
                                 .apply(
                                         instance,
                                         (name,
@@ -203,7 +233,8 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
                                                 pools,
                                                 specialPools,
                                                 group,
-                                                order) -> {
+                                                order,
+                                                late) -> {
                                             T row = factory.apply(name.orElse(null));
                                             row.inputItem =
                                                     inputItems.toArray(CountIngredient[]::new);
@@ -237,6 +268,7 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
                                                             RecipeConditions.test("enable_528"));
                                             row.autoSwitchGroup = group.orElse(null);
                                             row.order = order;
+                                            row.lateInputs = late;
                                             return row;
                                         }));
     }
@@ -247,14 +279,15 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
             BiConsumer<T, E> readExtras,
             Function<T, E> writeExtras) {
         return DataCodecs.recipe(
-                Codec.mapPair(baseCodec(factory, false), extras)
-                        .xmap(
-                                pair -> {
-                                    T row = pair.getFirst();
-                                    readExtras.accept(row, pair.getSecond());
-                                    return row;
-                                },
-                                row -> Pair.of(row, writeExtras.apply(row))));
+                lateChecked(
+                        Codec.mapPair(baseCodec(factory, false), extras)
+                                .xmap(
+                                        pair -> {
+                                            T row = pair.getFirst();
+                                            readExtras.accept(row, pair.getSecond());
+                                            return row;
+                                        },
+                                        row -> Pair.of(row, writeExtras.apply(row)))));
     }
 
     private static <T extends GenericRecipe> MapCodec<T> gridBaseCodec(
@@ -276,7 +309,7 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
             Function<String, T> factory,
             BiConsumer<T, int[]> readCells,
             Function<T, int[]> writeCells) {
-        return DataCodecs.recipe(gridBaseCodec(factory, readCells, writeCells));
+        return DataCodecs.recipe(lateChecked(gridBaseCodec(factory, readCells, writeCells)));
     }
 
     public static <T extends GenericRecipe, E> MapCodec<T> gridCodec(
@@ -287,14 +320,15 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
             BiConsumer<T, E> readExtras,
             Function<T, E> writeExtras) {
         return DataCodecs.recipe(
-                Codec.mapPair(gridBaseCodec(factory, readCells, writeCells), extras)
-                        .xmap(
-                                pair -> {
-                                    T row = pair.getFirst();
-                                    readExtras.accept(row, pair.getSecond());
-                                    return row;
-                                },
-                                row -> Pair.of(row, writeExtras.apply(row))));
+                lateChecked(
+                        Codec.mapPair(gridBaseCodec(factory, readCells, writeCells), extras)
+                                .xmap(
+                                        pair -> {
+                                            T row = pair.getFirst();
+                                            readExtras.accept(row, pair.getSecond());
+                                            return row;
+                                        },
+                                        row -> Pair.of(row, writeExtras.apply(row)))));
     }
 
     private Optional<String> authoredName() {
@@ -370,6 +404,7 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
                                 row.authoredPools, row.blueprintPools528, buffer.readBoolean());
                 row.autoSwitchGroup = readOptionalString(buffer);
                 row.order = buffer.readVarInt();
+                row.lateInputs = buffer.readVarInt();
                 readExtras.accept(row, extras.decode(buffer));
                 return row;
             }
@@ -399,6 +434,7 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
                                 && row.blueprintPools == row.blueprintPools528);
                 writeOptionalString(buffer, row.autoSwitchGroup);
                 buffer.writeVarInt(row.order);
+                buffer.writeVarInt(row.lateInputs);
                 extras.encode(buffer, writeExtras.apply(row));
             }
         };
@@ -497,6 +533,19 @@ public abstract class GenericRecipe implements Recipe<NtmRecipeInput>, NamedReci
     public GenericRecipe setGroup(String group) {
         autoSwitchGroup = group;
         return this;
+    }
+
+    public GenericRecipe setLateInputs(CountIngredient... late) {
+        for (CountIngredient ingredient : late) {
+            int index = 0;
+            while (inputItem[index] != ingredient) index++;
+            lateInputs |= 1 << index;
+        }
+        return this;
+    }
+
+    public boolean isLateInput(int index) {
+        return index < Integer.SIZE && (lateInputs >>> index & 1) != 0;
     }
 
     public GenericRecipe inputItems(CountIngredient... values) {

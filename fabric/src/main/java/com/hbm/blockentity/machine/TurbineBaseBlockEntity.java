@@ -41,6 +41,8 @@ import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.fluidmk2.PlainFluidProvider;
 import com.hbm.api.fluidmk2.PlainFluidReceiver;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
@@ -54,6 +56,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,7 +72,8 @@ public abstract class TurbineBaseBlockEntity extends MachineBlockEntity
                 PlainFluidReceiver,
                 FluidSettingsHandler,
                 RadioValueProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
     public final FluidTankNTM[] tanks = new FluidTankNTM[2];
     protected final double[] info = new double[3];
     public long powerBuffer;
@@ -206,6 +210,18 @@ public abstract class TurbineBaseBlockEntity extends MachineBlockEntity
 
     protected Direction facing() {
         return MultiblockCoreBlock.coreFacing(getBlockState());
+    }
+
+    protected long readoutPower() {
+        return (long) info[2];
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(info[1] > 0));
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(info[0])));
+        lines.accept(Readout.output(Readout.millibucketsPerTick(info[1])));
+        lines.accept(Readout.output(Readout.energyPerTick(readoutPower())));
     }
 
     @Override

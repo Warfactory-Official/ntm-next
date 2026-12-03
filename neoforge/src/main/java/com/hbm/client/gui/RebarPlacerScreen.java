@@ -80,7 +80,6 @@ public class RebarPlacerScreen extends InfoContainerScreen<RebarPlacerMenu> {
         Slot pattern = menu.pattern();
         if (!isHovering(pattern.x, pattern.y, 16, 16, mouseX, mouseY) || pattern.hasItem()) return;
 
-        GUIElements.drawCyclingStackText(
-                graphics, font, null, concrete, mouseX, mouseY, width, height);
+        GUIElements.cyclingStackTooltip(graphics, font, null, concrete, mouseX, mouseY);
     }
 }

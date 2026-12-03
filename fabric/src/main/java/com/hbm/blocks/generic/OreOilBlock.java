@@ -30,13 +30,13 @@ import org.jspecify.annotations.Nullable;
 public class OreOilBlock extends Block {
     public static final MapCodec<OreOilBlock> CODEC = simpleCodec(OreOilBlock::new);
 
-    public OreOilBlock(Properties properties) {
-        super(properties);
-    }
-
     @Override
     protected MapCodec<? extends OreOilBlock> codec() {
         return CODEC;
+    }
+
+    public OreOilBlock(Properties properties) {
+        super(properties);
     }
 
     @Override

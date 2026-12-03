@@ -23,6 +23,7 @@ import com.hbm.api.entity.RadarEntry;
 import com.hbm.api.entity.RadarTargetType;
 import com.hbm.blockentity.machine.RadarBlockEntity;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import java.util.List;
 
@@ -112,7 +113,7 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
     }
 
     @LuaFunction
-    public Object[] getSettings() {
+    public Object[] getSettings() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -124,12 +125,13 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
     }
 
     @LuaFunction
-    public Object[] getRange() {
-        return new Object[] {intAt(RANGE)};
+    public Object[] getRange() throws LuaException {
+        return new Object[] {published().intAt(RANGE)};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setSettings(boolean missiles, boolean shells, boolean players, boolean smart) {
+    public Object[] setSettings(boolean missiles, boolean shells, boolean players, boolean smart)
+            throws LuaException {
         RadarBlockEntity machine = machine();
         machine.hbm$syncSet$RadarBlockEntity$scanMissiles(missiles);
         machine.hbm$syncSet$RadarBlockEntity$scanShells(shells);
@@ -140,18 +142,18 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
+    public Object[] getEnergyInfo() throws LuaException {
         return read(s -> new Object[] {s.longAt(POWER), s.longAt(MAX_POWER)});
     }
 
     @LuaFunction
-    public Object[] isJammed() {
-        return new Object[] {booleanAt(JAMMED)};
+    public Object[] isJammed() throws LuaException {
+        return new Object[] {published().booleanAt(JAMMED)};
     }
 
     @LuaFunction
-    public Object[] getAmount() {
-        return new Object[] {intAt(AMOUNT)};
+    public Object[] getAmount() throws LuaException {
+        return new Object[] {published().intAt(AMOUNT)};
     }
 
     private static Object[] noEntity() {
@@ -163,7 +165,7 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
     }
 
     @LuaFunction
-    public Object[] isIndexPlayer(int index) {
+    public Object[] isIndexPlayer(int index) throws LuaException {
         return read(
                 s -> {
                     Contacts contacts = (Contacts) s.refAt(CONTACTS);
@@ -175,7 +177,7 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
     }
 
     @LuaFunction
-    public Object[] getIndexType(int index) {
+    public Object[] getIndexType(int index) throws LuaException {
         return read(
                 s -> {
                     Contacts contacts = (Contacts) s.refAt(CONTACTS);
@@ -185,7 +187,7 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
     }
 
     @LuaFunction
-    public Object[] getEntityAtIndex(int index) {
+    public Object[] getEntityAtIndex(int index) throws LuaException {
         return read(
                 s -> {
                     Contacts view = (Contacts) s.refAt(CONTACTS);
@@ -214,7 +216,7 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
     }
 
     @LuaFunction
-    public Object[] getPos() {
+    public Object[] getPos() throws LuaException {
         return read(s -> new Object[] {s.intAt(X), s.intAt(Y), s.intAt(Z)});
     }
 }

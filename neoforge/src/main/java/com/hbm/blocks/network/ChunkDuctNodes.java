@@ -32,9 +32,6 @@ import com.hbm.uninos.graph.NodeNetwork;
 import com.hbm.util.ChunkUtil;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -58,9 +55,6 @@ public final class ChunkDuctNodes {
             state ->
                     state.getBlock() instanceof FluidDuctBlock
                             || state.getBlock() instanceof PneumoTubeBlock;
-    private static final Map<ServerLevel, LongLinkedOpenHashSet> REDRAW = new HashMap<>();
-    private static final Map<ServerLevel, ReferenceOpenHashSet<BlockEntity>> OWNERS =
-            new HashMap<>();
 
     private ChunkDuctNodes() {}
 
@@ -69,12 +63,6 @@ public final class ChunkDuctNodes {
         ServerEvents.CHUNK_LOAD.add(callback);
         final Consumer<MinecraftServer> callback2 = ChunkDuctNodes::redraw;
         ServerEvents.TICK_POST.add(callback2);
-        final Consumer<MinecraftServer> callback3 =
-                server -> {
-                    REDRAW.clear();
-                    OWNERS.clear();
-                };
-        ServerEvents.STOPPING.add(callback3);
     }
 
     public static void schedule(ServerLevel level, BlockPos pos) {
@@ -85,14 +73,23 @@ public final class ChunkDuctNodes {
     private static void scheduleKnown(ServerLevel level, BlockPos pos, BlockState state) {
         if (state.getBlock() instanceof FluidPipeBlock
                 || state.getBlock() instanceof PneumoTubeBlock) {
-            REDRAW.computeIfAbsent(level, ignored -> new LongLinkedOpenHashSet()).add(pos.asLong());
+            LongLinkedOpenHashSet pending =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$ductRedraw();
+            if (pending == null)
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$ductRedraw(pending = new LongLinkedOpenHashSet());
+            pending.add(pos.asLong());
         }
     }
 
     public static void schedule(BlockEntity owner) {
-        if (owner.getLevel() instanceof ServerLevel level && !owner.isRemoved()) {
-            OWNERS.computeIfAbsent(level, ignored -> new ReferenceOpenHashSet<>()).add(owner);
-        }
+        if (!(owner.getLevel() instanceof ServerLevel level)) return;
+        LongLinkedOpenHashSet owners =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$ductOwners();
+        if (owners == null)
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$ductOwners(owners = new LongLinkedOpenHashSet());
+        owners.add(owner.getBlockPos().asLong());
     }
 
     private static void scheduleAround(ServerLevel level, BlockPos pos, BlockState state) {
@@ -177,14 +174,20 @@ public final class ChunkDuctNodes {
     }
 
     private static void redraw(MinecraftServer server) {
-        if (OWNERS.isEmpty() && REDRAW.isEmpty()) return;
         for (ServerLevel level : server.getAllLevels()) {
-            ReferenceOpenHashSet<BlockEntity> owners = OWNERS.remove(level);
+            LongLinkedOpenHashSet owners =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$ductOwners();
             if (owners != null) {
-                for (BlockEntity owner : owners) FluidPipeBlock.queueConnections(owner);
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$ductOwners(null);
+                for (long key : owners) {
+                    BlockEntity owner = ChunkUtil.blockEntityIfLoaded(level, BlockPos.of(key));
+                    if (owner != null) FluidPipeBlock.queueConnections(owner);
+                }
             }
-            LongLinkedOpenHashSet pending = REDRAW.remove(level);
+            LongLinkedOpenHashSet pending =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$ductRedraw();
             if (pending == null) continue;
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$ductRedraw(null);
             for (long key : pending) {
                 BlockPos pos = BlockPos.of(key);
                 BlockState state = ChunkUtil.blockStateIfLoaded(level, pos);

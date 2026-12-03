@@ -61,7 +61,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ForkJoinPool;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -113,8 +112,6 @@ public final class FalloutJournal {
     private static final Identifier JOURNAL_ID = RegistryUtil.id("fallout_journal");
     private static final SavedDataType<Journal> TYPE =
             new SavedDataType<>(JOURNAL_ID, Journal::new, Journal.CODEC, null);
-    private static final Map<ServerLevel, Runtime> RUNTIMES = new ConcurrentHashMap<>();
-    private static final Map<RegionStorageInfo, Runtime> WRITES = new ConcurrentHashMap<>();
     private static final ThreadLocal<FalloutRainEntity.WorkerScratch> SCRATCH =
             ThreadLocal.withInitial(FalloutRainEntity.WorkerScratch::new);
     private static final VarHandle WORDS = MethodHandles.arrayElementVarHandle(long[].class);
@@ -137,26 +134,43 @@ public final class FalloutJournal {
         ServerEvents.CHUNK_LOAD.add(callback2);
         final BiConsumer<ServerLevel, LevelChunk> callback3 =
                 (level, chunk) -> {
-                    Runtime runtime = RUNTIMES.get(level);
+                    Runtime runtime =
+                            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                    .hbm$falloutRuntime();
                     if (runtime != null) runtime.unloaded(chunk.getPos().pack());
                 };
         ServerEvents.CHUNK_UNLOAD.add(callback3);
         final Consumer<MinecraftServer> callback4 =
-                _ -> {
-                    for (Runtime runtime : RUNTIMES.values()) runtime.tick();
+                server -> {
+                    for (ServerLevel level : server.getAllLevels()) {
+                        Runtime runtime =
+                                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                        .hbm$falloutRuntime();
+                        if (runtime != null) runtime.tick();
+                    }
                 };
         ServerEvents.TICK_PRE.add(callback4);
         final Consumer<MinecraftServer> callback5 =
-                _ -> {
-                    for (Runtime runtime : RUNTIMES.values()) runtime.cancelJob();
-                    RUNTIMES.clear();
-                    WRITES.clear();
+                server -> {
+                    for (ServerLevel level : server.getAllLevels()) {
+                        Runtime runtime =
+                                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                        .hbm$falloutRuntime();
+                        if (runtime == null) continue;
+                        runtime.cancelJob();
+                        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                .hbm$falloutRuntime(null);
+                    }
+                    ((com.hbm.interfaces.injected.FalloutWriteHost) (server))
+                            .hbm$falloutWrites()
+                            .clear();
                 };
         ServerEvents.STOPPING.add(callback5);
     }
 
     public static void chunkReadable(ServerLevel level, LevelChunk chunk) {
-        Runtime runtime = RUNTIMES.get(level);
+        Runtime runtime =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$falloutRuntime();
         if (runtime != null) runtime.loaded(chunk);
     }
 
@@ -179,7 +193,8 @@ public final class FalloutJournal {
         if (op.remaining == 0) return id;
         journal.operations.put(id, op);
         CompletableFuture<?> fence = level.getDataStorage().scheduleSave();
-        Runtime runtime = RUNTIMES.get(level);
+        Runtime runtime =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$falloutRuntime();
         Runtime owner = runtime != null ? runtime : startRuntime(level, journal);
         fence.thenRunAsync(() -> owner.publish(op), level.getServer());
         return id;
@@ -225,7 +240,8 @@ public final class FalloutJournal {
 
     public static long persistedMarker(ServerLevel level, ChunkPos pos, long marker) {
         if (marker == 0) return 0;
-        Runtime runtime = RUNTIMES.get(level);
+        Runtime runtime =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$falloutRuntime();
         if (runtime == null) return 0;
         for (Op op : runtime.published) {
             if (op.id > marker) break;
@@ -236,7 +252,13 @@ public final class FalloutJournal {
 
     public static void written(RegionStorageInfo info, ChunkPos pos, ByteBuffer bytes)
             throws IOException {
-        Runtime runtime = WRITES.get(info);
+        var server = ServerEvents.getCurrentServer();
+        Runtime runtime =
+                server == null
+                        ? null
+                        : ((com.hbm.interfaces.injected.FalloutWriteHost) (server))
+                                .hbm$falloutWrites()
+                                .get(info);
         if (runtime == null || !runtime.pendingAt(pos.x(), pos.z())) return;
         ByteBuffer payload = bytes.duplicate();
         payload.position(5);
@@ -278,14 +300,17 @@ public final class FalloutJournal {
         if (appliedThrough == 0) return;
         write.thenRunAsync(
                 () -> {
-                    Runtime runtime = RUNTIMES.get(level);
+                    Runtime runtime =
+                            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                    .hbm$falloutRuntime();
                     if (runtime != null) runtime.acknowledge(pos.x(), pos.z(), appliedThrough);
                 },
                 level.getServer());
     }
 
     public static void applyParsed(ServerLevel level, SerializableChunkData record) {
-        Runtime runtime = RUNTIMES.get(level);
+        Runtime runtime =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$falloutRuntime();
         if (runtime == null) return;
         var data = (ChunkExtension) (Object) record;
         int chunkX = record.chunkPos().x();
@@ -373,7 +398,8 @@ public final class FalloutJournal {
             return null;
         }
         if (!(chunk instanceof ProtoChunk proto)) return null;
-        Runtime runtime = RUNTIMES.get(level);
+        Runtime runtime =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$falloutRuntime();
         if (runtime == null) return null;
         List<Op> ops =
                 applicable(
@@ -483,7 +509,8 @@ public final class FalloutJournal {
         FalloutReplay replay =
                 ((com.hbm.interfaces.injected.ChunkExtension) (chunk)).hbm$falloutReplay();
         if (replay == null || replay.cores.isEmpty()) return;
-        Runtime runtime = RUNTIMES.get(level);
+        Runtime runtime =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$falloutRuntime();
         var pos = new BlockPos.MutableBlockPos();
         for (var iterator = replay.cores.iterator(); iterator.hasNext(); ) {
             long core = iterator.nextLong();
@@ -617,8 +644,10 @@ public final class FalloutJournal {
 
     private static Runtime startRuntime(ServerLevel level, Journal journal) {
         Runtime runtime = new Runtime(level, journal);
-        RUNTIMES.put(level, runtime);
-        WRITES.put(level.getChunkSource().chunkMap.storageInfo(), runtime);
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$falloutRuntime(runtime);
+        ((com.hbm.interfaces.injected.FalloutWriteHost) (level.getServer()))
+                .hbm$falloutWrites()
+                .put(level.getChunkSource().chunkMap.storageInfo(), runtime);
         return runtime;
     }
 
@@ -807,7 +836,7 @@ public final class FalloutJournal {
         }
     }
 
-    private static final class Runtime implements BombForkJoinPool.IJobCancellable {
+    public static final class Runtime implements BombForkJoinPool.IJobCancellable {
         private final ServerLevel level;
         private final Journal journal;
         private volatile Op[] published = NONE;
@@ -968,8 +997,11 @@ public final class FalloutJournal {
             if (retired) republish();
             if (journal.operations.isEmpty()) {
                 cancelJob();
-                RUNTIMES.remove(level, this);
-                WRITES.remove(level.getChunkSource().chunkMap.storageInfo(), this);
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$falloutRuntime(null);
+                ((com.hbm.interfaces.injected.FalloutWriteHost) (level.getServer()))
+                        .hbm$falloutWrites()
+                        .remove(level.getChunkSource().chunkMap.storageInfo(), this);
             }
         }
 

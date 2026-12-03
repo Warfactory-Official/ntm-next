@@ -29,7 +29,6 @@ import com.hbm.inventory.container.ShredderMenu;
 import com.hbm.inventory.recipes.ShredderRecipe;
 import com.hbm.inventory.recipes.ShredderRecipes;
 import com.hbm.items.machine.BladesItem;
-import com.hbm.util.TickPhase;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -83,11 +82,11 @@ public class ShredderBlockEntity extends MachineBlockEntity
     @Override
     public void tickServer() {
         if (power > 0 && canProcess()) {
-            if (progress == 0 || TickPhase.every(this, 50)) {
+            if (progress % 50 == 0) {
                 level.playSound(
                         null,
                         worldPosition,
-                        SoundEvents.MINECART_INSIDE,
+                        SoundEvents.MINECART_RIDING,
                         SoundSource.BLOCKS,
                         getVolume(1),
                         0.75F);

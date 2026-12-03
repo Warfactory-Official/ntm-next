@@ -64,12 +64,9 @@ public record FluidTooltipFrame(int top, int bottom) implements TooltipComponent
 
         @Override
         public void extractImage(
-                Font font, int x, int localY, int w, int h, GuiGraphicsExtractor graphics) {
-            int y = localY - 12;
-            graphics.fillGradient(x - 3, y - 2, x - 2, y + h + 2, frame.top, frame.bottom);
-            graphics.fillGradient(x + w + 2, y - 2, x + w + 3, y + h + 2, frame.top, frame.bottom);
-            graphics.fill(x - 3, y - 3, x + w + 3, y - 2, frame.top);
-            graphics.fill(x - 3, y + h + 2, x + w + 3, y + h + 3, frame.bottom);
+                Font font, int x, int y, int w, int h, GuiGraphicsExtractor graphics) {
+            graphics.fill(x, y + 1, x + w, y + 2, frame.top);
+            graphics.fill(x, y + 2, x + w, y + 3, frame.bottom);
         }
     }
 }

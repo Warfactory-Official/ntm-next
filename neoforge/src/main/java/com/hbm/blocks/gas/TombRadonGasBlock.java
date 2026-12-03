@@ -59,16 +59,16 @@ import net.minecraft.world.level.block.state.BlockState;
 public class TombRadonGasBlock extends GasBlock {
     public static final MapCodec<TombRadonGasBlock> CODEC = simpleCodec(TombRadonGasBlock::new);
 
+    @Override
+    protected MapCodec<? extends TombRadonGasBlock> codec() {
+        return CODEC;
+    }
+
     private static final AshRevealParticleOptions REVEAL_TINT =
             new AshRevealParticleOptions(0.1F, 0.3F, 0.1F);
 
     public TombRadonGasBlock(BlockBehaviour.Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends TombRadonGasBlock> codec() {
-        return CODEC;
     }
 
     @Override

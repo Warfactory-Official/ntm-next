@@ -23,8 +23,6 @@ import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import java.util.Arrays;
 import java.util.BitSet;
-import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -37,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 import static com.hbm.handler.radiation.RadiationSystemNT.*;
 
 public final class RadVisSnapshot {
-    private static final Map<WorldRadiationData.SectionRef, Mask> MASKS = new WeakHashMap<>();
+
     private static int nextRevision = 1;
 
     final ResourceKey<Level> dimension;
@@ -89,7 +87,8 @@ public final class RadVisSnapshot {
     public static @Nullable RadVisSnapshot capture(
             ServerLevel level, int centerCx, int centerCz, int radius) {
         awaitSimulation();
-        WorldRadiationData data = worldMap.get(level);
+        WorldRadiationData data =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$radiation();
         if (data == null) return null;
         int width = radius * 2 + 1;
         int n = data.sectionsPerChunk;
@@ -131,8 +130,8 @@ public final class RadVisSnapshot {
         WorldRadiationData.SectionRef ref = data.complexSecs[secIdx];
         int pocketCount = ref == null ? 0 : Math.min(ref.pocketCount & 0xFFFF, MAX_POCKETS);
         if (pocketCount <= 0) return null;
-        Mask mask =
-                MASKS.computeIfAbsent(ref, r -> Mask.of(r.pocketData, pocketCount, nextRevision++));
+        Mask mask = ref.visMask;
+        if (mask == null) ref.visMask = mask = Mask.of(ref.pocketData, pocketCount, nextRevision++);
         double[] rad = new double[pocketCount];
         for (int pi = 0; pi < pocketCount; pi++) {
             if (backend != null) {
@@ -326,7 +325,7 @@ public final class RadVisSnapshot {
 
     record Layout(int revision, short[] cells) {}
 
-    private record Mask(short[] cells, int[] firstCell, int revision) {
+    record Mask(short[] cells, int[] firstCell, int revision) {
         static Mask of(short[] live, int pocketCount, int revision) {
             short[] cells = live.clone();
             int[] first = new int[pocketCount];

@@ -52,8 +52,11 @@ public abstract class MixinPlayerChunkSender {
             LevelChunk chunk,
             Operation<Void> original) {
         ChunkTrackerIndex.beginInitial(connection.player, chunk.getPos().pack());
-        original.call(connection, level, chunk);
-        ChunkTrackerIndex.endInitial();
+        try {
+            original.call(connection, level, chunk);
+        } finally {
+            ChunkTrackerIndex.endInitial();
+        }
         ChunkTrackerIndex.onChunkSent(level, connection.player, chunk.getPos().pack());
         PendingFallers.promote(level, chunk);
     }

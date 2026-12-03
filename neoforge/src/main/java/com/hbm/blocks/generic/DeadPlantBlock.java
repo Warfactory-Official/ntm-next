@@ -22,9 +22,9 @@ package com.hbm.blocks.generic;
 import com.hbm.blocks.ModBlocks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,15 +33,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class DeadPlantBlock extends VegetationBlock {
     public static final MapCodec<DeadPlantBlock> CODEC = simpleCodec(DeadPlantBlock::new);
-    private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 13.0);
-
-    public DeadPlantBlock(BlockBehaviour.Properties props) {
-        super(props);
-    }
 
     @Override
     protected MapCodec<? extends DeadPlantBlock> codec() {
         return CODEC;
+    }
+
+    private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 13.0);
+
+    public DeadPlantBlock(BlockBehaviour.Properties props) {
+        super(props);
     }
 
     @Override
@@ -52,8 +53,7 @@ public class DeadPlantBlock extends VegetationBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(Blocks.GRASS_BLOCK)
-                || state.is(Blocks.DIRT)
+        return state.is(BlockTags.SUBSTRATE_OVERWORLD)
                 || state.is(ModBlocks.WASTE_EARTH.get())
                 || state.is(ModBlocks.DIRT_OILY.get())
                 || state.is(ModBlocks.DIRT_DEAD.get());

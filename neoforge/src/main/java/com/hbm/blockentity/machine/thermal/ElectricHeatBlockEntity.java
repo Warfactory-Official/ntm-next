@@ -239,6 +239,14 @@ public class ElectricHeatBlockEntity extends MachineBlockEntity
         heatBelow.refresh(level, worldPosition.below());
     }
 
+    @java.lang.Override
+    public void setRemoved() {
+        super.setRemoved();
+        heatBelow.release();
+
+        com$hbm$blockentity$AudioLoop$setRemoved();
+    }
+
     public final void hbm$syncSet$ElectricHeatBlockEntity$setting(int next) {
         if (this.setting != next) {
             this.setting = next;
@@ -277,9 +285,7 @@ public class ElectricHeatBlockEntity extends MachineBlockEntity
         audioLoop(false, 0F);
     }
 
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
+    private void com$hbm$blockentity$AudioLoop$setRemoved() {
         hbm$audioRemove();
     }
 

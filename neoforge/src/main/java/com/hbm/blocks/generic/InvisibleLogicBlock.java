@@ -31,13 +31,13 @@ import org.jspecify.annotations.Nullable;
 public class InvisibleLogicBlock extends Block implements TickingEntityBlock {
     public static final MapCodec<InvisibleLogicBlock> CODEC = simpleCodec(InvisibleLogicBlock::new);
 
-    public InvisibleLogicBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends InvisibleLogicBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public InvisibleLogicBlock(Properties props) {
+        super(props);
     }
 
     @Override

@@ -109,7 +109,7 @@ public class MaskmanLasergunGoal extends Goal {
                 if (orb == null) return;
                 orb.setDeltaMovement(orb.getDeltaMovement().add(0D, 0.5D, 0D));
                 this.owner.level().addFreshEntity(orb);
-                play(ModSounds.GUN_TESLA_FIRE.get());
+                play(ModSounds.TESLA_SHOOT.get());
             }
 
             case MISSILE -> {

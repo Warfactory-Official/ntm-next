@@ -5,7 +5,7 @@
       "ingredient": "minecraft:chiseled_sulfur"
     }
   ],
-  "order": 16384,
+  "order": 17408,
   "output_items": [
     "hbm:sulfur"
   ]

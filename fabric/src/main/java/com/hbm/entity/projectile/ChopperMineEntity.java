@@ -20,6 +20,7 @@
 package com.hbm.entity.projectile;
 
 import com.hbm.entity.ModEntities;
+import com.hbm.sound.EntityAudioLoop;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.WorldSounds;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +35,8 @@ import net.minecraft.world.phys.HitResult;
 
 public class ChopperMineEntity extends ProjectileEntity {
     public int timer;
+    private final EntityAudioLoop hum =
+            new EntityAudioLoop(this, ModSounds.CHOPPER_MINE_LOOP, SoundSource.HOSTILE, 10F, 160F);
 
     public ChopperMineEntity(EntityType<? extends ChopperMineEntity> type, Level level) {
         super(type, level);
@@ -86,20 +89,18 @@ public class ChopperMineEntity extends ProjectileEntity {
                 detonate(server);
                 return;
             }
-            WorldSounds.play(
-                    server,
-                    null,
-                    getX(),
-                    getY(),
-                    getZ(),
-                    ModSounds.NULL_MINE.get(),
-                    SoundSource.PLAYERS,
-                    10,
-                    1);
+            WorldSounds.entityLoop(this, tickCount == 1);
         }
         setDeltaMovement(getDeltaMovement().multiply(0.9, 1, 0.9));
         super.tick();
         if (!isRemoved()) ++timer;
+        if (level().isClientSide()) hum.tick(true);
+    }
+
+    @Override
+    public void onClientRemoval() {
+        super.onClientRemoval();
+        hum.stop();
     }
 
     @Override

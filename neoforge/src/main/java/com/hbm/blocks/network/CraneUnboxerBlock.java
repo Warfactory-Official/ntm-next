@@ -34,7 +34,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -42,13 +41,13 @@ import org.jspecify.annotations.Nullable;
 public class CraneUnboxerBlock extends CraneBlock implements ConveyorInputHandler, CapabilityBlock {
     public static final MapCodec<CraneUnboxerBlock> CODEC = simpleCodec(CraneUnboxerBlock::new);
 
-    public CraneUnboxerBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends CraneUnboxerBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public CraneUnboxerBlock(Properties props) {
+        super(props);
     }
 
     @Override

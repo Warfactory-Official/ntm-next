@@ -29,51 +29,82 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class MassStorageMEInventory implements OwnedMEStorage {
-    private final MassStorageBlockEntity owner;
+    private final PhysicalOwner owner;
 
-    public MassStorageMEInventory(MassStorageBlockEntity owner) {
-        this.owner = owner;
+    public MassStorageMEInventory(MassStorageBlockEntity machine) {
+        this.owner = PhysicalOwner.of(machine, Live::new);
     }
 
     @Override
-    public BlockEntity physicalOwner() {
+    public PhysicalOwner physicalOwner() {
         return owner;
     }
 
     @Override
     public boolean isPreferredStorageFor(AEKey what, IActionSource source) {
-        return !owner.isRemoved()
-                && AEItemKey.matches(what, owner.getItem(MassStorageBlockEntity.SLOT_TYPE));
+        return owner.store.preferred(what);
     }
 
     @Override
     public long insertPhysical(AEKey what, long amount, Actionable mode, IActionSource source) {
         assert amount >= 0;
-        if (!isPreferredStorageFor(what, source)) return 0;
-        return amount - owner.addStock(amount, mode == Actionable.MODULATE);
+        return owner.store.insert(what, amount, mode == Actionable.MODULATE);
     }
 
     @Override
     public long extractPhysical(AEKey what, long amount, Actionable mode, IActionSource source) {
         assert amount >= 0;
-        if (!isPreferredStorageFor(what, source)) return 0;
-        return amount - owner.removeStock(amount, mode == Actionable.MODULATE);
+        return owner.store.extract(what, amount, mode == Actionable.MODULATE);
     }
 
     @Override
     public void listPhysical(KeyCounter out) {
-        if (owner.isRemoved()) return;
-        long amount = owner.getTotalStock();
-        if (amount > 0)
-            AE2StorageQueries.add(
-                    this,
-                    out,
-                    AEItemKey.of(owner.getItem(MassStorageBlockEntity.SLOT_TYPE)),
-                    amount);
+        owner.store.list(this, out);
     }
 
     @Override
     public Component getDescription() {
-        return owner.getDisplayName();
+        return owner.store.description();
+    }
+
+    private static final class Live extends PhysicalOwner.Store {
+        private final MassStorageBlockEntity machine;
+
+        Live(BlockEntity be) {
+            machine = (MassStorageBlockEntity) be;
+        }
+
+        @Override
+        boolean preferred(AEKey what) {
+            return AEItemKey.matches(what, machine.getItem(MassStorageBlockEntity.SLOT_TYPE));
+        }
+
+        @Override
+        long insert(AEKey what, long amount, boolean modulate) {
+            if (!preferred(what)) return 0;
+            return amount - machine.addStock(amount, modulate);
+        }
+
+        @Override
+        long extract(AEKey what, long amount, boolean modulate) {
+            if (!preferred(what)) return 0;
+            return amount - machine.removeStock(amount, modulate);
+        }
+
+        @Override
+        void list(OwnedMEStorage view, KeyCounter out) {
+            long amount = machine.getTotalStock();
+            if (amount > 0)
+                AE2StorageQueries.add(
+                        view,
+                        out,
+                        AEItemKey.of(machine.getItem(MassStorageBlockEntity.SLOT_TYPE)),
+                        amount);
+        }
+
+        @Override
+        Component description() {
+            return machine.getDisplayName();
+        }
     }
 }

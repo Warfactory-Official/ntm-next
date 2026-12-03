@@ -37,6 +37,7 @@ import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.entity.RadarProvider;
 import com.hbm.api.redstoneoverradio.RadioControlHandler;
+import com.hbm.blockentity.CapChangeListener;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.entity.logic.BomberEntity;
@@ -54,7 +55,6 @@ import com.hbm.packet.SyncUnitSchema;
 import com.hbm.packet.layout.MuzzleBlastLayout;
 import com.hbm.particle.casing.Casing;
 import com.hbm.particle.helper.CasingCreator;
-import com.hbm.platform.Caps;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.WorldSounds;
 import com.hbm.uninos.graph.PhysicalGraph;
@@ -146,8 +146,7 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
     public int connectorMask;
     private boolean connectorsDirty = true;
     private @Nullable Fluid connectorFluidSeen;
-    private boolean plugCapsWatched;
-    private @Nullable Object plugCapListener;
+    private @Nullable CapChangeListener plugCapListener;
     private int beats;
 
     protected TurretBaseNTBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -201,6 +200,14 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
                                         this, SLOT_BATTERY, getMaxPower() - power, false))));
         if (power != powerBefore || stattrak != killsBefore) markChanged();
         if (level instanceof ServerLevel server) refreshConnectors(server);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (plugCapListener == null) return;
+        plugCapListener.expire();
+        plugCapListener = null;
     }
 
     private boolean dropDeadTarget() {
@@ -755,16 +762,10 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
 
     private void refreshConnectors(ServerLevel world) {
         if (!hasConnectorPlugs()) return;
-        if (!plugCapsWatched) {
-            plugCapsWatched = true;
+        if (plugCapListener == null) {
             plugCapListener =
-                    Caps.listenForCapChanges(
-                            world,
-                            List.of(plugCells()),
-                            () -> {
-                                connectorsDirty = true;
-                                return !isRemoved();
-                            });
+                    CapChangeListener.listen(
+                            world, List.of(plugCells()), this::markConnectorsDirty);
         }
         Fluid fluid = connectorFluid();
         if (!connectorsDirty && fluid == connectorFluidSeen) return;

@@ -22,6 +22,7 @@ package com.hbm.compat.computercraft.fusion;
 import com.hbm.blockentity.machine.fusion.FusionNeutronBlockEntity;
 import com.hbm.compat.computercraft.FluidKeys;
 import com.hbm.compat.computercraft.SnapshotPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.world.item.ItemStack;
 
@@ -63,17 +64,17 @@ public final class FusionBreederPeripheral extends SnapshotPeripheral<FusionNeut
     }
 
     @LuaFunction
-    public Object[] getNeutronEnergy() {
-        return new Object[] {doubleAt(NEUTRON)};
+    public Object[] getNeutronEnergy() throws LuaException {
+        return new Object[] {published().doubleAt(NEUTRON)};
     }
 
     @LuaFunction
-    public Object[] getProgress() {
-        return new Object[] {doubleAt(PROGRESS)};
+    public Object[] getProgress() throws LuaException {
+        return new Object[] {published().doubleAt(PROGRESS)};
     }
 
     @LuaFunction
-    public Object[] getFluid() {
+    public Object[] getFluid() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -87,7 +88,7 @@ public final class FusionBreederPeripheral extends SnapshotPeripheral<FusionNeut
     }
 
     @LuaFunction
-    public Object[] getCrafting() {
+    public Object[] getCrafting() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -99,7 +100,7 @@ public final class FusionBreederPeripheral extends SnapshotPeripheral<FusionNeut
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {

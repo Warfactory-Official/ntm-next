@@ -110,32 +110,51 @@ public class WeaponSpecialItem extends CustomLoreItem {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (effect != Effect.LAUNCH) return super.useOn(context);
-
-        Player player = context.getPlayer();
-        if (player != null && context.getLevel() instanceof ServerLevel level) {
-            BlockPos pos = context.getClickedPos();
-            BlockState state = level.getBlockState(pos);
-            if (!state.isAir() && state.getBlock().getExplosionResistance() < 6000F) {
-                RubbleEntity rubble =
-                        new RubbleEntity(level, pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F);
-                rubble.setBlockState(state);
-                rubble.setDeltaMovement(player.getLookAngle().scale(5));
-                WorldSounds.play(
-                        level,
-                        null,
-                        rubble.getX(),
-                        rubble.getY(),
-                        rubble.getZ(),
-                        ModSounds.BANG.get(),
-                        SoundSource.PLAYERS,
-                        3.0F,
-                        1.0F);
-                level.addFreshEntity(rubble);
-                level.destroyBlock(pos, false);
+        switch (effect) {
+            case LAUNCH -> launch(context);
+            case HALVE -> cleave(context);
+            default -> {
+                return super.useOn(context);
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private static void launch(UseOnContext context) {
+        Player player = context.getPlayer();
+        if (player == null || !(context.getLevel() instanceof ServerLevel level)) return;
+        BlockPos pos = context.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        if (!breakable(state)) return;
+        RubbleEntity rubble =
+                new RubbleEntity(level, pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F);
+        rubble.setBlockState(state);
+        rubble.setDeltaMovement(player.getLookAngle().scale(5));
+        WorldSounds.play(
+                level,
+                null,
+                rubble.getX(),
+                rubble.getY(),
+                rubble.getZ(),
+                ModSounds.BANG.get(),
+                SoundSource.PLAYERS,
+                3.0F,
+                1.0F);
+        level.addFreshEntity(rubble);
+        level.destroyBlock(pos, false);
+    }
+
+    private static void cleave(UseOnContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return;
+        BlockPos pos = context.getClickedPos();
+        WorldSounds.play(level, null, pos, ModSounds.KAPENG.get(), SoundSource.PLAYERS, 3.0F, 1.0F);
+        for (BlockPos cell : new BlockPos[] {pos, pos.above(), pos.below()}) {
+            if (breakable(level.getBlockState(cell))) level.destroyBlock(cell, false);
+        }
+    }
+
+    private static boolean breakable(BlockState state) {
+        return !state.isAir() && state.getBlock().getExplosionResistance() < 6000F;
     }
 
     public enum Effect {

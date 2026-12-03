@@ -20,6 +20,8 @@
 package com.hbm.blockentity.generator;
 
 import com.hbm.api.energymk2.EnergyHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.container.RTGMenu;
@@ -27,6 +29,7 @@ import com.hbm.items.machine.RTGPelletItem;
 import com.hbm.items.machine.RtgFuelHandler;
 import com.hbm.packet.SyncUnitSchema;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -40,7 +43,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public final class IsotopeGeneratorBlockEntity extends MachineBlockEntity
-        implements EnergyHandler, MenuProvider, SyncUnitSchema {
+        implements EnergyHandler, MenuProvider, SyncUnitSchema, MachineReadout {
 
     public static final int SLOT_COUNT = 15;
     public static final int[] SLOT_IO = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
@@ -72,6 +75,12 @@ public final class IsotopeGeneratorBlockEntity extends MachineBlockEntity
                 Math.min(MAX_POWER, power + (long) POWER_PER_HEAT * heat));
         if (heat != previousHeat || power != previousPower) setChanged();
         networkPackNT(50);
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(heat > 0));
+        lines.accept(Readout.output(Readout.energyPerTick((long) POWER_PER_HEAT * heat)));
     }
 
     @Override

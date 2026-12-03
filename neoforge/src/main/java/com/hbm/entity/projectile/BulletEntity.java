@@ -41,7 +41,6 @@ import com.hbm.handler.ArmorUtil;
 import com.hbm.items.ModItems;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.lib.ModifiedDamageSource;
-import com.hbm.sound.WorldSounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -71,6 +70,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.level.block.StainedGlassPaneBlock;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
@@ -216,29 +216,35 @@ public class BulletEntity extends ProjectileEntity {
 
     @Override
     protected void onImpact(HitResult result) {
-        if (!(level() instanceof ServerLevel server)) return;
         if (result instanceof EntityHitResult entityHit) {
-            hitEntity(server, entityHit.getEntity());
+            if (level() instanceof ServerLevel server) hitEntity(server, entityHit.getEntity());
         } else if (result instanceof BlockHitResult blockHit) {
             var pos = blockHit.getBlockPos();
-            var state = server.getBlockState(pos);
-            if (state.getBlock() instanceof ProjectileHitHandler detonatable)
-                detonatable.onShot(server, pos);
-            if (state.is(Blocks.GLASS)
-                    || state.getBlock() instanceof StainedGlassBlock
-                    || state.is(Blocks.GLASS_PANE)
-                    || state.getBlock() instanceof StainedGlassPaneBlock) {
-                server.removeBlock(pos, false);
-                WorldSounds.play(
-                        server,
-                        null,
-                        pos.getX(),
-                        pos.getY(),
-                        pos.getZ(),
-                        SoundEvents.GLASS_BREAK,
-                        SoundSource.BLOCKS,
-                        1,
-                        1);
+            var state = level().getBlockState(pos);
+            var glass =
+                    state.is(Blocks.GLASS)
+                            || state.is(Blocks.TINTED_GLASS)
+                            || state.getBlock() instanceof StainedGlassBlock
+                            || state.is(Blocks.GLASS_PANE)
+                            || state.getBlock() instanceof StainedGlassPaneBlock;
+            if (level() instanceof ServerLevel server) {
+                if (state.getBlock() instanceof ProjectileHitHandler detonatable)
+                    detonatable.onShot(server, pos);
+                if (glass) {
+                    server.removeBlock(pos, false);
+                    server.gameEvent(
+                            GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(this, state));
+                }
+            } else if (glass) {
+                level().playLocalSound(
+                                pos.getX(),
+                                pos.getY(),
+                                pos.getZ(),
+                                SoundEvents.GLASS_BREAK,
+                                SoundSource.BLOCKS,
+                                1,
+                                1,
+                                true);
             }
             discard();
         }

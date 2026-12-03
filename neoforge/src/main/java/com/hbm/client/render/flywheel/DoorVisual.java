@@ -219,6 +219,12 @@ public final class DoorVisual extends AbstractDynamicExtentBlockEntityVisual<Doo
         return blended ? new SingleMeshModel(mesh, built) : MeshPart.create(mesh, built).model();
     }
 
+    static Material farMaterial(Identifier texture, boolean cull, boolean blended) {
+        return SimpleMaterial.builderOf(doorMaterial(texture, NONE, cull, blended))
+                .light(LightShaders.FLAT)
+                .build();
+    }
+
     private static Material doorMaterial(
             Identifier texture, int clip, boolean cull, boolean blended) {
         var material =

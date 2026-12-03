@@ -66,12 +66,12 @@ public final class MissileLauncherPeripheral extends SnapshotPeripheral<LaunchPl
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
+    public Object[] getEnergyInfo() throws LuaException {
         return read(s -> new Object[] {s.longAt(POWER), s.longAt(MAX_POWER)});
     }
 
     @LuaFunction
-    public Object[] getFluid() {
+    public Object[] getFluid() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -85,13 +85,13 @@ public final class MissileLauncherPeripheral extends SnapshotPeripheral<LaunchPl
     }
 
     @LuaFunction
-    public Object[] canLaunch() {
-        return new Object[] {booleanAt(READY)};
+    public Object[] canLaunch() throws LuaException {
+        return new Object[] {published().booleanAt(READY)};
     }
 
     @LuaFunction
-    public Object[] getTier() {
-        var tier = intAt(TIER);
+    public Object[] getTier() throws LuaException {
+        var tier = published().intAt(TIER);
         return tier < 0 ? new Object[0] : new Object[] {tier};
     }
 
@@ -105,8 +105,8 @@ public final class MissileLauncherPeripheral extends SnapshotPeripheral<LaunchPl
     }
 
     @LuaFunction
-    public Object[] getPos() {
-        var pos = target.getBlockPos();
+    public Object[] getPos() throws LuaException {
+        var pos = target().getBlockPos();
         return new Object[] {pos.getX(), pos.getY(), pos.getZ()};
     }
 }

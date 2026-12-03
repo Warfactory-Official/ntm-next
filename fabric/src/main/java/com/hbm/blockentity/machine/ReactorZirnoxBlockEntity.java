@@ -43,6 +43,8 @@ import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.redstoneoverradio.RadioControlHandler;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.Tiltable;
 import com.hbm.blocks.ModBlockEntities;
@@ -69,6 +71,7 @@ import com.hbm.sound.ModSounds;
 import com.hbm.sound.WorldSounds;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -104,7 +107,8 @@ public class ReactorZirnoxBlockEntity extends MachineBlockEntity
                 RadioValueProvider,
                 RadioControlHandler,
                 SyncUnitSchema,
-                Tiltable {
+                Tiltable,
+                MachineReadout {
 
     public static final int maxHeat = 100000;
     public static final int maxPressure = 100000;
@@ -410,6 +414,31 @@ public class ReactorZirnoxBlockEntity extends MachineBlockEntity
         level.addFreshEntity(debris);
     }
 
+    private static long celsius(int heat) {
+        return Math.round(heat * 1.0E-5D * 780.0D + 20.0D);
+    }
+
+    private static long bar(int pressure) {
+        return Math.round(pressure * 1.0E-5D * 30.0D);
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(
+                Readout.temperature(
+                        Component.translatable(
+                                "unit.celsius_of",
+                                Long.toString(celsius(heat)),
+                                Long.toString(celsius(maxHeat)))));
+        lines.accept(
+                Component.translatable(
+                        "readout.hbm.pressure",
+                        Component.translatable("unit.bar", Long.toString(bar(pressure)))));
+        var steamRate = Readout.millibucketsPerTick(output);
+        lines.accept(Readout.consumption(steamRate));
+        lines.accept(Readout.output(steamRate));
+    }
+
     public int getGaugeScaled(int i, int type) {
         return switch (type) {
             case 0 -> (steam.getFill() * i) / steam.getMaxFill();
@@ -504,10 +533,8 @@ public class ReactorZirnoxBlockEntity extends MachineBlockEntity
 
     @Override
     public @Nullable String getRadioValue(String name) {
-        if ((VAL + "heat").equals(name))
-            return "" + (int) Math.round(heat * 1.0E-5D * 780.0D + 20.0D);
-        if ((VAL + "pressure").equals(name))
-            return "" + (int) Math.round(pressure * 1.0E-5D * 30.0D);
+        if ((VAL + "heat").equals(name)) return "" + celsius(heat);
+        if ((VAL + "pressure").equals(name)) return "" + bar(pressure);
         if ((VAL + "water").equals(name)) return "" + water.getFill();
         if ((VAL + "steam").equals(name)) return "" + steam.getFill();
         if ((VAL + "co2").equals(name)) return "" + carbonDioxide.getFill();

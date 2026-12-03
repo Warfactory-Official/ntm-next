@@ -117,8 +117,16 @@ public class MudBlock extends ClassicFluidBlock {
         if (state.isAir()) return;
 
         if (state.is(Blocks.STONE)
-                || state.is(Blocks.STONE_BRICKS)
+                || state.is(BlockTags.STONE_BRICKS)
                 || state.is(Blocks.STONE_BRICK_STAIRS)
+                || state.is(Blocks.SMOOTH_STONE_SLAB)
+                || state.is(Blocks.SANDSTONE_SLAB)
+                || state.is(Blocks.PETRIFIED_OAK_SLAB)
+                || state.is(Blocks.COBBLESTONE_SLAB)
+                || state.is(Blocks.BRICK_SLAB)
+                || state.is(Blocks.STONE_BRICK_SLAB)
+                || state.is(Blocks.NETHER_BRICK_SLAB)
+                || state.is(Blocks.QUARTZ_SLAB)
                 || state.is(Blocks.STONE_SLAB)) {
             if (rand.nextInt(20) == 0)
                 level.setBlockAndUpdate(pos, Blocks.COBBLESTONE.defaultBlockState());
@@ -129,8 +137,27 @@ public class MudBlock extends ClassicFluidBlock {
                 level.setBlockAndUpdate(pos, Blocks.GRAVEL.defaultBlockState());
             return;
         }
-        if (state.is(Blocks.SANDSTONE)) {
+        if (state.is(Blocks.SANDSTONE)
+                || state.is(Blocks.CHISELED_SANDSTONE)
+                || state.is(Blocks.CUT_SANDSTONE)) {
             if (rand.nextInt(5) == 0) level.setBlockAndUpdate(pos, Blocks.SAND.defaultBlockState());
+            return;
+        }
+        if (state.is(Blocks.DEEPSLATE)) {
+            if (rand.nextInt(20) == 0)
+                level.setBlockAndUpdate(pos, Blocks.COBBLED_DEEPSLATE.defaultBlockState());
+            return;
+        }
+        if (state.is(Blocks.COBBLED_DEEPSLATE)) {
+            if (rand.nextInt(15) == 0)
+                level.setBlockAndUpdate(pos, Blocks.GRAVEL.defaultBlockState());
+            return;
+        }
+        if (state.is(Blocks.RED_SANDSTONE)
+                || state.is(Blocks.CHISELED_RED_SANDSTONE)
+                || state.is(Blocks.CUT_RED_SANDSTONE)) {
+            if (rand.nextInt(5) == 0)
+                level.setBlockAndUpdate(pos, Blocks.RED_SAND.defaultBlockState());
             return;
         }
         if (state.is(BlockTags.TERRACOTTA)) {

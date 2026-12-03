@@ -102,6 +102,9 @@ public final class ModSounds {
     public static RegistryHandle<SoundEvent> UPGRADE_PLUG;
     public static RegistryHandle<SoundEvent> SLICER;
     public static RegistryHandle<SoundEvent> DOOR_OPEN;
+    public static RegistryHandle<SoundEvent> RANDOM_DOOR;
+    public static RegistryHandle<SoundEvent> RANDOM_ANVIL_LAND;
+    public static RegistryHandle<SoundEvent> MOB_CHICKEN_STEP;
     public static RegistryHandle<SoundEvent> DOOR_WGH_BIG_START;
     public static RegistryHandle<SoundEvent> DOOR_WGH_BIG_STOP;
     public static RegistryHandle<SoundEvent> DOOR_TRANSITION_SEAL_OPEN;
@@ -160,6 +163,8 @@ public final class ModSounds {
     public static RegistryHandle<SoundEvent> STEP_IRON_JUMP;
     public static RegistryHandle<SoundEvent> STEP_IRON_LAND;
     public static RegistryHandle<SoundEvent> STEP_POWERED;
+    public static RegistryHandle<SoundEvent> STEP_IRON;
+    public static RegistryHandle<SoundEvent> STEP_METAL_BLOCK;
     public static RegistryHandle<SoundEvent> JETPACK_THRUST;
 
     public static RegistryHandle<SoundEvent> WEAPON_RICOCHET;
@@ -222,6 +227,8 @@ public final class ModSounds {
     public static RegistryHandle<SoundEvent> GUN_VALVE;
     public static RegistryHandle<SoundEvent> GUN_FLAMER_LOOP;
     public static RegistryHandle<SoundEvent> GUN_TESLA_FIRE;
+    public static RegistryHandle<SoundEvent> TESLA_SHOOT;
+    public static RegistryHandle<SoundEvent> KAPENG;
     public static RegistryHandle<SoundEvent> TESLA_ZAP;
     public static RegistryHandle<SoundEvent> SAW_SHOOT;
     public static RegistryHandle<SoundEvent> ENTITY_CYBERCRAB;
@@ -256,7 +263,7 @@ public final class ModSounds {
     public static RegistryHandle<SoundEvent> SOYUZ_TAKEOFF;
     public static RegistryHandle<SoundEvent> ROBIN_EXPLOSION;
     public static RegistryHandle<SoundEvent> MORTAR_WHISTLE;
-    public static RegistryHandle<SoundEvent> NULL_MINE;
+    public static RegistryHandle<SoundEvent> CHOPPER_MINE_LOOP;
     public static RegistryHandle<SoundEvent> CHOPPER_CHARGE;
     public static RegistryHandle<SoundEvent> CHOPPER_DROP;
     public static RegistryHandle<SoundEvent> CHOPPER_DAMAGE;
@@ -385,6 +392,9 @@ public final class ModSounds {
         UPGRADE_PLUG = Registrar.registerSound("upgrade_plug");
         SLICER = Registrar.registerSound("slicer");
         DOOR_OPEN = Registrar.registerSound("door_open");
+        RANDOM_DOOR = Registrar.registerSound("random.door");
+        RANDOM_ANVIL_LAND = Registrar.registerSound("random.anvil_land");
+        MOB_CHICKEN_STEP = Registrar.registerSound("mob.chicken.step");
         DOOR_WGH_BIG_START = Registrar.registerSound("door.wgh_big_start");
         DOOR_WGH_BIG_STOP = Registrar.registerSound("door.wgh_big_stop");
         DOOR_TRANSITION_SEAL_OPEN = Registrar.registerSound("door.transition_seal_open");
@@ -443,6 +453,8 @@ public final class ModSounds {
         STEP_IRON_JUMP = Registrar.registerSound("step.iron_jump");
         STEP_IRON_LAND = Registrar.registerSound("step.iron_land");
         STEP_POWERED = Registrar.registerSound("step.powered");
+        STEP_IRON = Registrar.registerSound("step.iron");
+        STEP_METAL_BLOCK = Registrar.registerSound("step.metal_block");
         JETPACK_THRUST = Registrar.registerSound("weapon.immolator_shoot");
 
         WEAPON_RICOCHET = Registrar.registerSound("weapon.ricochet");
@@ -504,6 +516,8 @@ public final class ModSounds {
         GUN_VALVE = Registrar.registerSound("weapon.reload.pressure_valve");
         GUN_FLAMER_LOOP = Registrar.registerSound("weapon.fire.flame_loop");
         GUN_TESLA_FIRE = Registrar.registerSound("weapon.fire.tesla");
+        TESLA_SHOOT = Registrar.registerSound("weapon.tesla_shoot");
+        KAPENG = Registrar.registerSound("weapon.kapeng");
         TESLA_ZAP = Registrar.registerSound("weapon.tesla");
         SAW_SHOOT = Registrar.registerSound("weapon.saw_shoot");
         ENTITY_CYBERCRAB = Registrar.registerSound("entity.cybercrab");
@@ -533,7 +547,7 @@ public final class ModSounds {
         SOYUZ_TAKEOFF = Registrar.registerSound("entity.soyuz_takeoff");
         ROBIN_EXPLOSION = Registrar.registerSound("weapon.robin_explosion");
         MORTAR_WHISTLE = Registrar.registerSound("turret.mortar_whistle");
-        NULL_MINE = Registrar.registerSound("misc.null_mine");
+        CHOPPER_MINE_LOOP = Registrar.registerSound("entity.chopper_mine_loop");
         CHOPPER_CHARGE = Registrar.registerSound("entity.chopper_charge");
         CHOPPER_DROP = Registrar.registerSound("entity.chopper_drop");
         CHOPPER_DAMAGE = Registrar.registerSound("entity.chopper_damage");

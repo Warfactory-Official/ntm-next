@@ -30,39 +30,32 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class ArcFurnaceMEInventory implements OwnedMEStorage {
-    private final ArcFurnaceBlockEntity owner;
+    private final PhysicalOwner owner;
 
-    public ArcFurnaceMEInventory(ArcFurnaceBlockEntity owner) {
-        this.owner = owner;
+    public ArcFurnaceMEInventory(ArcFurnaceBlockEntity machine) {
+        this.owner = PhysicalOwner.of(machine, Live::new);
     }
 
     @Override
-    public BlockEntity physicalOwner() {
+    public PhysicalOwner physicalOwner() {
         return owner;
     }
 
     @Override
     public long insertPhysical(AEKey what, long amount, Actionable mode, IActionSource source) {
         assert amount >= 0;
-        if (owner.isRemoved() || !(what instanceof AEItemKey item)) return 0;
-        return owner.distributeInput(item.getReadOnlyStack(), amount, mode == Actionable.MODULATE);
+        return owner.store.insert(what, amount, mode == Actionable.MODULATE);
     }
 
     @Override
     public long extractPhysical(AEKey what, long amount, Actionable mode, IActionSource source) {
         assert amount >= 0;
-        if (owner.isRemoved() || !(what instanceof AEItemKey item)) return 0;
-        return owner.collectRequested(item.getReadOnlyStack(), amount, mode == Actionable.MODULATE);
+        return owner.store.extract(what, amount, mode == Actionable.MODULATE);
     }
 
     @Override
     public void listPhysical(KeyCounter out) {
-        if (owner.isRemoved()) return;
-        for (int slot = 0; slot <= ArcFurnaceBlockEntity.SLOT_GRID_END; slot++) {
-            ItemStack stack = owner.getAvailableItemFromSlot(slot);
-            if (!stack.isEmpty())
-                AE2StorageQueries.add(this, out, AEItemKey.of(stack), stack.getCount());
-        }
+        owner.store.list(this, out);
     }
 
     @Override
@@ -72,6 +65,40 @@ public final class ArcFurnaceMEInventory implements OwnedMEStorage {
 
     @Override
     public Component getDescription() {
-        return owner.getDisplayName();
+        return owner.store.description();
+    }
+
+    private static final class Live extends PhysicalOwner.Store {
+        private final ArcFurnaceBlockEntity machine;
+
+        Live(BlockEntity be) {
+            machine = (ArcFurnaceBlockEntity) be;
+        }
+
+        @Override
+        long insert(AEKey what, long amount, boolean modulate) {
+            if (!(what instanceof AEItemKey item)) return 0;
+            return machine.distributeInput(item.getReadOnlyStack(), amount, modulate);
+        }
+
+        @Override
+        long extract(AEKey what, long amount, boolean modulate) {
+            if (!(what instanceof AEItemKey item)) return 0;
+            return machine.collectRequested(item.getReadOnlyStack(), amount, modulate);
+        }
+
+        @Override
+        void list(OwnedMEStorage view, KeyCounter out) {
+            for (int slot = 0; slot <= ArcFurnaceBlockEntity.SLOT_GRID_END; slot++) {
+                ItemStack stack = machine.getAvailableItemFromSlot(slot);
+                if (!stack.isEmpty())
+                    AE2StorageQueries.add(view, out, AEItemKey.of(stack), stack.getCount());
+            }
+        }
+
+        @Override
+        Component description() {
+            return machine.getDisplayName();
+        }
     }
 }

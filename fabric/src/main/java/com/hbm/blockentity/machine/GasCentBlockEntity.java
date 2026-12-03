@@ -36,11 +36,15 @@ package com.hbm.blockentity.machine;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidTankHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.SoundEmitter;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
+import com.hbm.blocks.network.FluidPipeBlock;
+import com.hbm.capability.NtmCapabilities;
 import com.hbm.inventory.container.GasCentMenu;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.NTMFluids;
@@ -61,6 +65,7 @@ import com.hbm.sound.AudioSystem;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.SoundHandle;
 import com.hbm.util.InventoryUtil;
+import com.hbm.util.NumberFormatter;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
@@ -92,7 +97,8 @@ public class GasCentBlockEntity extends MachineBlockEntity
                 EnergyHandler,
                 FluidTankHandler,
                 MenuProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final int SLOT_OUTPUT_START = 0;
     public static final int SLOT_OUTPUT_END = 3;
@@ -227,6 +233,24 @@ public class GasCentBlockEntity extends MachineBlockEntity
         return hasSpeedUpgrade() ? base + UPGRADE_EXTRA_DRAIN : base;
     }
 
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(progress > 0));
+        var recipe = GasCentrifugeRecipes.INSTANCE.byStage(inputTank.getStage());
+        if (recipe != null)
+            lines.accept(Readout.progress(Readout.percent(progress * 100D / processTime(recipe))));
+        lines.accept(stageLine(inputTank));
+        lines.accept(stageLine(outputTank));
+    }
+
+    private static Component stageLine(StageTank stage) {
+        return Component.translatable(
+                "overlay.hbm.tank_spaced_unit",
+                GasCentrifugeRecipe.stageName(stage.getStage()),
+                NumberFormatter.formatGrouped(stage.getFill()),
+                NumberFormatter.formatGrouped(stage.getMaxFill()));
+    }
+
     public boolean hasSpeedUpgrade() {
         return inventory.get(SLOT_UPGRADE).getItem() == ModItems.UPGRADE_GC_SPEED.get();
     }
@@ -291,9 +315,11 @@ public class GasCentBlockEntity extends MachineBlockEntity
             String product = outputTank.getStage();
             if (!Objects.equals(cent.inputTank.getStage(), product) && product != null) {
                 GasCentrifugeRecipe recipe = GasCentrifugeRecipes.INSTANCE.byStage(product);
+                boolean fed = cent.acceptsFeed();
                 cent.inputTank.setStage(product);
                 cent.outputTank.setStage(recipe == null ? null : recipe.next);
                 cent.markChanged();
+                if (fed != cent.acceptsFeed()) cent.feedGateChanged();
             }
 
             if (cent.inputTank.getFill() < cent.inputTank.getMaxFill()
@@ -370,6 +396,11 @@ public class GasCentBlockEntity extends MachineBlockEntity
 
     public boolean acceptsFeed() {
         return GasCentrifugeRecipes.INSTANCE.isFeedstock(inputTank.getStage());
+    }
+
+    private void feedGateChanged() {
+        NtmCapabilities.exposureChanged(this);
+        FluidPipeBlock.scheduleConnections(this);
     }
 
     @Override

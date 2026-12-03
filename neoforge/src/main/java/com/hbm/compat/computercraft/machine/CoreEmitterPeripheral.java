@@ -21,6 +21,7 @@ package com.hbm.compat.computercraft.machine;
 
 import com.hbm.blockentity.machine.dfc.DfcEmitterBlockEntity;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class CoreEmitterPeripheral extends BlockEntityPeripheral<DfcEmitterBlockEntity> {
@@ -30,45 +31,47 @@ public final class CoreEmitterPeripheral extends BlockEntityPeripheral<DfcEmitte
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
-        return new Object[] {(long) target.getPower(), (long) target.getMaxPower()};
+    public Object[] getEnergyInfo() throws LuaException {
+        var machine = target();
+        return new Object[] {(long) machine.getPower(), (long) machine.getMaxPower()};
     }
 
     @LuaFunction
-    public Object[] getCryogel() {
-        return new Object[] {(int) target.tank.getFill()};
+    public Object[] getCryogel() throws LuaException {
+        return new Object[] {(int) target().tank.getFill()};
     }
 
     @LuaFunction
-    public Object[] getInput() {
-        return new Object[] {(int) target.watts};
+    public Object[] getInput() throws LuaException {
+        return new Object[] {(int) target().watts};
     }
 
     @LuaFunction
-    public Object[] getInfo() {
+    public Object[] getInfo() throws LuaException {
+        var machine = target();
         return new Object[] {
-            (long) target.getPower(),
-            (long) target.getMaxPower(),
-            (int) target.tank.getFill(),
-            (int) target.watts,
-            target.isOn
+            (long) machine.getPower(),
+            (long) machine.getMaxPower(),
+            (int) machine.tank.getFill(),
+            (int) machine.watts,
+            machine.isOn
         };
     }
 
     @LuaFunction
-    public Object[] isActive() {
-        return new Object[] {target.isOn};
+    public Object[] isActive() throws LuaException {
+        return new Object[] {target().isOn};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setActive(boolean active) {
+    public Object[] setActive(boolean active) throws LuaException {
         DfcEmitterBlockEntity machine = machine();
         machine.setActive(active);
         return new Object[] {};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] setInput(int input) {
+    public Object[] setInput(int input) throws LuaException {
         DfcEmitterBlockEntity machine = machine();
         machine.setInputPercent(input);
         return new Object[] {};

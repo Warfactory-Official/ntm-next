@@ -23,6 +23,7 @@ import com.hbm.blocks.multiblock.MultiblockCoreIndex;
 import com.hbm.blocks.network.FluidDuctBlock;
 import com.hbm.blocks.network.FluidPipeBlock;
 import com.hbm.handler.threading.TargetPoint;
+import com.hbm.interfaces.injected.ClientLevelExtension;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.NTMFluidProperty;
 import com.hbm.packet.PacketWire;
@@ -72,16 +73,11 @@ public final class FluidPipeTintData {
     private static final long VALUE_MASK = (1L << MultiblockCoreIndex.KEY_SHIFT) - 1;
     private static final long[] EMPTY = new long[0];
     private static final ThreadLocal<LastMiss> LAST_MISS = ThreadLocal.withInitial(LastMiss::new);
-    private static final VarHandle ACTIVE;
     private static final VarHandle CACHE_IDS;
-    private static volatile Cache active;
     private static volatile long nextCacheId = 1;
 
     static {
         try {
-            ACTIVE =
-                    MethodHandles.lookup()
-                            .findStaticVarHandle(FluidPipeTintData.class, "active", Cache.class);
             CACHE_IDS =
                     MethodHandles.lookup()
                             .findStaticVarHandle(
@@ -91,17 +87,12 @@ public final class FluidPipeTintData {
         }
     }
 
-    private static final class Cache {
+    public static final class Cache {
         final long id = (long) CACHE_IDS.getAndAdd(1L);
-        final Level level;
         volatile Long2ObjectOpenHashMap<Chunk> chunks = new Long2ObjectOpenHashMap<>();
         final ConcurrentLinkedQueue<Long> pending = new ConcurrentLinkedQueue<>();
         final LongOpenHashSet requested = new LongOpenHashSet();
         volatile int requestEpoch;
-
-        Cache(Level level) {
-            this.level = level;
-        }
     }
 
     private static final class Chunk {
@@ -121,12 +112,11 @@ public final class FluidPipeTintData {
     }
 
     private static Cache select(Level level) {
-        for (; ; ) {
-            Cache current = active;
-            if (current != null && current.level == level) return current;
-            Cache replacement = new Cache(level);
-            if (ACTIVE.compareAndSet(current, replacement)) return replacement;
-        }
+        return ((ClientLevelExtension) level).hbm$pipeTints();
+    }
+
+    private static @Nullable Cache viewed(Level level) {
+        return level instanceof ClientLevelExtension client ? client.hbm$pipeTints() : null;
     }
 
     private static Chunk chunkForWrite(Cache cache, long chunkKey) {
@@ -145,7 +135,6 @@ public final class FluidPipeTintData {
     }
 
     private static boolean accepts(Level level, long posKey) {
-        if (!level.isClientSide()) return true;
         int x = BlockPos.getX(posKey), z = BlockPos.getZ(posKey);
         if (!level.hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z)))
             return false;
@@ -182,7 +171,8 @@ public final class FluidPipeTintData {
     }
 
     public static @Nullable Fluid fluidAtIfKnown(Level level, BlockPos pos) {
-        Cache cache = select(level);
+        Cache cache = viewed(level);
+        if (cache == null) return null;
         long posKey = pos.asLong();
         long chunkKey = chunkOf(posKey);
         Chunk chunk = cache.chunks.get(chunkKey);
@@ -203,10 +193,7 @@ public final class FluidPipeTintData {
     }
 
     public static void flushRequests(@Nullable Level level) {
-        if (level == null) {
-            active = null;
-            return;
-        }
+        if (level == null) return;
         Cache cache = select(level);
         cache.requestEpoch++;
         if (cache.pending.isEmpty()) return;
@@ -227,7 +214,8 @@ public final class FluidPipeTintData {
     }
 
     public static void set(Level level, long posKey, Fluid fluid) {
-        Cache cache = select(level);
+        Cache cache = viewed(level);
+        if (cache == null) return;
         cache.requested.remove(posKey);
         if (!accepts(level, posKey)) return;
         Chunk chunk = chunkForWrite(cache, chunkOf(posKey));
@@ -315,8 +303,7 @@ public final class FluidPipeTintData {
     }
 
     public static void evictChunk(Level level, long chunkKey) {
-        Cache cache = active;
-        if (cache == null || cache.level != level) return;
+        Cache cache = select(level);
         if (cache.chunks.containsKey(chunkKey)) {
             Long2ObjectOpenHashMap<Chunk> next = cache.chunks.clone();
             next.remove(chunkKey);

@@ -33,13 +33,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class JungleOozeBlock extends Block {
     public static final MapCodec<JungleOozeBlock> CODEC = simpleCodec(JungleOozeBlock::new);
 
-    public JungleOozeBlock(BlockBehaviour.Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends JungleOozeBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<JungleOozeBlock> codec() {
-        return CODEC;
+    public JungleOozeBlock(BlockBehaviour.Properties props) {
+        super(props);
     }
 
     @Override

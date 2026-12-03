@@ -265,15 +265,8 @@ public class TurretBaseScreen extends InfoContainerScreen<TurretBaseMenu> {
             if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY) && slot.hasItem()) return;
         }
 
-        GUIElements.drawCyclingStackText(
-                graphics,
-                font,
-                null,
-                menu.blockEntity().getAmmoTypesForDisplay(),
-                mouseX,
-                mouseY,
-                width,
-                height);
+        GUIElements.cyclingStackTooltip(
+                graphics, font, null, menu.blockEntity().getAmmoTypesForDisplay(), mouseX, mouseY);
     }
 
     private void drawListing(GuiGraphicsExtractor graphics, TurretBaseNTBlockEntity turret) {

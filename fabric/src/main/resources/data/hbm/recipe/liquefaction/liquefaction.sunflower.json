@@ -5,7 +5,7 @@
       "ingredient": "minecraft:sunflower"
     }
   ],
-  "order": 7424,
+  "order": 7680,
   "output_fluids": [
     {
       "type": "hbm:sunfloweroil",

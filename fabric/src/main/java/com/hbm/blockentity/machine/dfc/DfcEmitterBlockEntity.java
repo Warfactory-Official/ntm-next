@@ -38,6 +38,8 @@ import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.redstoneoverradio.RadioCommandParser;
 import com.hbm.api.redstoneoverradio.RadioControlHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.machine.CoreComponentBlock;
@@ -46,7 +48,9 @@ import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.packet.SyncUnitSchema;
+import com.hbm.util.NumberFormatter;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -73,9 +77,11 @@ public class DfcEmitterBlockEntity extends MachineBlockEntity
                 LaserHandler,
                 MenuProvider,
                 SyncUnitSchema,
-                RadioControlHandler {
+                RadioControlHandler,
+                MachineReadout {
     public static final long MAX_POWER = 1_000_000_000L;
     public static final int RANGE = 50;
+    private static final int CRYOGEL_PER_TICK = 20;
     private static final String[] RADIO = {
         "FUN:setpower!percent", "FUN:toggle", "FUN:switch!on/off"
     };
@@ -104,15 +110,15 @@ public class DfcEmitterBlockEntity extends MachineBlockEntity
         setWatts(watts);
         hbm$syncSet$DfcEmitterBlockEntity$beam(0);
         if (joules > 0 || prev > 0) {
-            if (tank.getFill() < 20) {
+            if (tank.getFill() < CRYOGEL_PER_TICK) {
                 level.setBlockAndUpdate(worldPosition, Blocks.LAVA.defaultBlockState());
                 return;
             }
-            tank.setFill(tank.getFill() - 20);
+            tank.setFill(tank.getFill() - CRYOGEL_PER_TICK);
             setChanged();
         }
         if (isOn) {
-            long demand = MAX_POWER * watts / 2000;
+            long demand = demand();
             if (power >= demand) {
                 hbm$syncSet$DfcEmitterBlockEntity$power((long) (power - (demand)));
                 joules += watts * 100L;
@@ -216,6 +222,22 @@ public class DfcEmitterBlockEntity extends MachineBlockEntity
 
     public void toggle() {
         setActive(!isOn);
+    }
+
+    private long demand() {
+        return MAX_POWER * watts / 2000;
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(
+                Component.translatable(
+                        "desc.gui.coreEmitter.output", NumberFormatter.formatCompact(prev)));
+        lines.accept(
+                Readout.consumption(
+                        Readout.millibucketsPerTick(
+                                joules > 0 || prev > 0 ? CRYOGEL_PER_TICK : 0)));
+        lines.accept(Readout.consumption(Readout.energyPerTick(demand())));
     }
 
     public long getPowerScaled(long scale) {

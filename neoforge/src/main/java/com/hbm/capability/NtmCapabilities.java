@@ -209,6 +209,23 @@ public final class NtmCapabilities {
         declaring.declareExtraCaps(handle);
     }
 
+    public static void exposureChanged(BlockEntity owner) {
+        if (!(owner.getLevel() instanceof ServerLevel level)) return;
+        BlockPos pos = owner.getBlockPos();
+        BlockState state = owner.getBlockState();
+        Caps.invalidateCaps(level, pos);
+        if (state.getBlock() instanceof MultiblockCoreBlock core) {
+            core.invalidateCellCaps(level, pos, MultiblockCoreBlock.coreFacing(state));
+        }
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$endpoints()
+                .forEachRemoteCell(
+                        pos.asLong(),
+                        -1,
+                        (cell, _) ->
+                                Caps.invalidateCaps(level, BlockPos.of(cell)));
+    }
+
     public static @Nullable BlockEntity itemOwnerAt(
             Level level, BlockPos pos, BlockState state, Direction side) {
         if (state.getBlock() instanceof CMPortBlock)
@@ -297,7 +314,7 @@ public final class NtmCapabilities {
             CapRole role) {
         int plane = role == CapRole.POWER_IN ? FE_INSERT_PLANE : FE_EXTRACT_PLANE;
         BlockEntity core = MultiblockSurface.resolveOwner(level, pos, state, side, plane, role);
-        if (core == null || core.isRemoved() || !type.isInstance(core)) return null;
+        if (core == null || !type.isInstance(core)) return null;
         if ((MachineCaps.declaredDomains(core) & role.bit) == 0) return null;
         if (!MultiblockSurface.ownerDeclares(core, MachineCaps.FE)) return null;
         if (!MachineCaps.accepts(core, side, role)) return null;

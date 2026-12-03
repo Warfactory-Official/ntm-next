@@ -86,12 +86,12 @@ public final class CustomMissileLauncherPeripheral
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
+    public Object[] getEnergyInfo() throws LuaException {
         return read(s -> new Object[] {s.longAt(POWER), s.longAt(MAX_POWER)});
     }
 
     @LuaFunction
-    public Object[] getContents() {
+    public Object[] getContents() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -107,7 +107,7 @@ public final class CustomMissileLauncherPeripheral
     }
 
     @LuaFunction
-    public Object[] getLaunchInfo() {
+    public Object[] getLaunchInfo() throws LuaException {
         return read(
                 s ->
                         new Object[] {
@@ -119,7 +119,7 @@ public final class CustomMissileLauncherPeripheral
     }
 
     @LuaFunction
-    public Object[] getCoords() {
+    public Object[] getCoords() throws LuaException {
         return read(
                 s ->
                         switch (s.intAt(DESIGNATOR)) {
@@ -146,7 +146,7 @@ public final class CustomMissileLauncherPeripheral
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] launch() {
+    public Object[] launch() throws LuaException {
         var machine = machine();
         if (!machine.launchReady()) return new Object[] {false};
         machine.launchDesignated();

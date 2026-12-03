@@ -86,7 +86,7 @@ public abstract class PneumaticStorageBankBlockEntity extends PneumaticMachineBa
     }
 
     public boolean hasAir() {
-        return !isRemoved() && airTank.getFill() > 0;
+        return airTank.getFill() > 0;
     }
 
     public boolean reaches(BlockPos viewer) {

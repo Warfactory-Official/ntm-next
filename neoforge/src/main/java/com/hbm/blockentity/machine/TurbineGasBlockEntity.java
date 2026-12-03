@@ -43,6 +43,8 @@ import com.hbm.api.fluidmk2.PlainFluidProvider;
 import com.hbm.api.fluidmk2.PlainFluidReceiver;
 import com.hbm.api.redstoneoverradio.RadioControlHandler;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
@@ -103,7 +105,8 @@ public class TurbineGasBlockEntity extends MachineBlockEntity
                 FluidSettingsHandler,
                 RadioValueProvider,
                 RadioControlHandler,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                MachineReadout {
 
     public static final String[] ROR =
             new String[] {
@@ -456,6 +459,22 @@ public class TurbineGasBlockEntity extends MachineBlockEntity
         }
         if (statePresent) this.hbm$syncSet$TurbineGasBlockEntity$state(state);
         if (sliderPresent || autoModePresent || statePresent) setChanged();
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.status(state == 1));
+        lines.accept(Readout.temperature(Readout.celsius(Math.max(20, temp))));
+        lines.accept(
+                Component.translatable(
+                        "readout.hbm.throttle", Readout.percent(powerSliderPos * 100D / 60D)));
+        lines.accept(
+                Component.translatable(
+                        "desc.shared.speed",
+                        Component.translatable("unit.rpm", Integer.toString(rpm))));
+        lines.accept(Readout.output(Readout.energyPerTick(instantPowerOutput)));
+        lines.accept(Readout.consumption(Readout.millibucketsPerTick(waterToBoil)));
+        lines.accept(Readout.output(Readout.millibucketsPerTick(waterToBoil * 10)));
     }
 
     @Override

@@ -19,6 +19,7 @@
 
 package com.hbm.fabric.mixin.replay;
 
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.packet.SyncWire;
 import com.hbm.packet.WireReplayServer;
 import com.moulberry.flashback.playback.ReplayServer;
@@ -26,6 +27,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,7 +37,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = ReplayServer.class, remap = false)
-public abstract class MixinReplayServer implements WireReplayServer {
+public abstract class MixinReplayServer implements WireReplayServer, TransitionWatch.Watcher {
     @Shadow public volatile boolean fastForwarding;
 
     @Unique
@@ -48,13 +50,29 @@ public abstract class MixinReplayServer implements WireReplayServer {
 
     @Override
     public void resendWhenCaughtUp(BlockEntity entity) {
-        hbm$resend.add(entity);
+        if (hbm$resend.add(entity))
+            hbm$transitions(entity).watch(entity.getBlockPos().asLong(), this);
+    }
+
+    @Override
+    public void gone(BlockEntity be, boolean expired) {
+        if (hbm$resend.remove(be)) hbm$transitions(be).unwatch(be.getBlockPos().asLong(), this);
     }
 
     @Inject(method = "tickServer", at = @At("TAIL"))
     private void hbm$resendAfterSeek(BooleanSupplier haveTime, CallbackInfo ci) {
         if (hbm$resend.isEmpty() || fastForwarding) return;
-        for (BlockEntity entity : hbm$resend) SyncWire.resendToTracking(entity);
+        for (BlockEntity entity : hbm$resend) {
+            hbm$transitions(entity).unwatch(entity.getBlockPos().asLong(), this);
+            SyncWire.resendToTracking(entity);
+        }
         hbm$resend.clear();
+    }
+
+    @Unique
+    private static TransitionWatch hbm$transitions(BlockEntity entity) {
+        return ((com.hbm.interfaces.injected.ServerLevelExtension)
+                        (((ServerLevel) entity.getLevel())))
+                .hbm$transitions();
     }
 }

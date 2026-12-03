@@ -47,14 +47,14 @@ public class PlasticExplosiveBlock extends DirectionalBlock
     public static final MapCodec<PlasticExplosiveBlock> CODEC =
             simpleCodec(PlasticExplosiveBlock::new);
 
+    @Override
+    protected MapCodec<? extends PlasticExplosiveBlock> codec() {
+        return CODEC;
+    }
+
     public PlasticExplosiveBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.DOWN));
-    }
-
-    @Override
-    protected MapCodec<? extends net.minecraft.world.level.block.DirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

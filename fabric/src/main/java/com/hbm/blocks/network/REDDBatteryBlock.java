@@ -44,7 +44,6 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -53,6 +52,11 @@ import org.jspecify.annotations.Nullable;
 public class REDDBatteryBlock extends MultiblockCoreBlock
         implements TickingEntityBlock, CapabilityBlock, PersistentItemTooltipProvider {
     public static final MapCodec<REDDBatteryBlock> CODEC = simpleCodec(REDDBatteryBlock::new);
+
+    @Override
+    protected MapCodec<? extends REDDBatteryBlock> codec() {
+        return CODEC;
+    }
 
     public REDDBatteryBlock(Properties props) {
         super(props);
@@ -77,11 +81,6 @@ public class REDDBatteryBlock extends MultiblockCoreBlock
         return new Direction[] {
             facing, facing, facing.getOpposite(), facing.getOpposite(), across, across.getOpposite()
         };
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
