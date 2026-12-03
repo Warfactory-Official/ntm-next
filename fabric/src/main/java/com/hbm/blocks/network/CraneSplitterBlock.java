@@ -30,7 +30,6 @@ import com.hbm.interfaces.LookOverlay;
 import com.hbm.interfaces.LookOverlayProvider;
 import com.hbm.interfaces.ToolInteractionHandler;
 import com.hbm.interfaces.ToolType;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -48,13 +47,6 @@ public class CraneSplitterBlock extends MultiblockCoreBlock
                 ConveyorInputHandler,
                 ToolInteractionHandler,
                 LookOverlayProvider {
-    public static final MapCodec<CraneSplitterBlock> CODEC = simpleCodec(CraneSplitterBlock::new);
-
-    @Override
-    protected MapCodec<? extends CraneSplitterBlock> codec() {
-        return CODEC;
-    }
-
     public CraneSplitterBlock(Properties properties) {
         super(properties);
     }

@@ -46,7 +46,6 @@ import com.hbm.interfaces.LookOverlay;
 import com.hbm.interfaces.LookOverlayProvider;
 import com.hbm.items.ModDataComponents;
 import com.hbm.util.NumberFormatter;
-import com.mojang.serialization.MapCodec;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -67,13 +66,6 @@ public class FENSUBlock extends MultiblockCoreBlock
                 CapabilityBlock,
                 LookOverlayProvider,
                 PersistentItemTooltipProvider {
-    public static final MapCodec<FENSUBlock> CODEC = simpleCodec(FENSUBlock::new);
-
-    @Override
-    protected MapCodec<? extends FENSUBlock> codec() {
-        return CODEC;
-    }
-
     public FENSUBlock(Properties props) {
         super(props);
     }

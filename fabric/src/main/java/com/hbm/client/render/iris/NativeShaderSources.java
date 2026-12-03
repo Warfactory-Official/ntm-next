@@ -20,19 +20,48 @@
 package com.hbm.client.render.iris;
 
 import com.hbm.client.render.WorldRenderPipeline;
-import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
-import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
+import dev.engine_room.flywheel.backend.compile.NativeShaderPreprocessor;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.resources.Identifier;
 
 public record NativeShaderSources(String vertex, String fragment) {
     public static NativeShaderSources of(String name, WorldRenderPipeline pipeline) {
-        var shaders = Minecraft.getInstance().getShaderManager();
+        var defines =
+                pipeline.getShaderDefines()
+                        .withOverrides(
+                                ShaderDefines.builder()
+                                        .define("gl_VertexIndex", "gl_VertexID")
+                                        .build());
         return new NativeShaderSources(
-                GlslPreprocessor.injectDefines(
-                        shaders.getShader(pipeline.getVertexShader(), ShaderType.VERTEX),
-                        pipeline.getShaderDefines()),
-                GlslPreprocessor.injectDefines(
-                        shaders.getShader(pipeline.getFragmentShader(), ShaderType.FRAGMENT),
-                        pipeline.getShaderDefines()));
+                NativeShaderPreprocessor.preprocess(
+                        source(
+                                ((RenderPipeline) pipeline).getShaders().get(ShaderType.VERTEX),
+                                ShaderType.VERTEX),
+                        name + ".vsh",
+                        ShaderType.VERTEX,
+                        defines),
+                NativeShaderPreprocessor.preprocess(
+                        source(
+                                ((RenderPipeline) pipeline).getShaders().get(ShaderType.FRAGMENT),
+                                ShaderType.FRAGMENT),
+                        name + ".fsh",
+                        ShaderType.FRAGMENT,
+                        defines));
+    }
+
+    private static String source(Identifier id, ShaderType type) {
+        try {
+            return Minecraft.getInstance()
+                    .getResourceManager()
+                    .getResourceOrThrow(type.idConverter().idToFile(id))
+                    .readAllAsString();
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
     }
 }

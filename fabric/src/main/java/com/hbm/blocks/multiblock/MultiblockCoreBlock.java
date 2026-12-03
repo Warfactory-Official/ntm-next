@@ -168,6 +168,7 @@ public abstract class MultiblockCoreBlock extends Block
                 .isViewBlocking(
                         (_,
                                 _,
+                                _,
                                 _) -> false);
     }
 

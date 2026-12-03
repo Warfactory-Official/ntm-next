@@ -35,7 +35,6 @@ package com.hbm.blocks.generic;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.potion.HbmPotion;
-import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -61,13 +60,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootParams;
 
 public class SellafieldBlock extends Block {
-    public static final MapCodec<SellafieldBlock> CODEC = simpleCodec(SellafieldBlock::new);
-
-    @Override
-    protected MapCodec<? extends SellafieldBlock> codec() {
-        return CODEC;
-    }
-
     public static final int LEVELS = 6;
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, LEVELS - 1);
 

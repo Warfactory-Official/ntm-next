@@ -20,7 +20,6 @@
 package com.hbm.blocks.machine;
 
 import com.hbm.entity.logic.NukeExplosionMK3Entity;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -29,13 +28,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class FieldDisturberBlock extends Block {
-    public static final MapCodec<FieldDisturberBlock> CODEC = simpleCodec(FieldDisturberBlock::new);
-
-    @Override
-    protected MapCodec<? extends FieldDisturberBlock> codec() {
-        return CODEC;
-    }
-
     public static final int TICK_RATE = 10;
     public static final int CLAIM_TICKS = 100;
 

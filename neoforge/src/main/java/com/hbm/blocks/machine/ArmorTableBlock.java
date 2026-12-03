@@ -20,7 +20,6 @@
 package com.hbm.blocks.machine;
 
 import com.hbm.inventory.container.ArmorTableMenu;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -34,13 +33,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public class ArmorTableBlock extends Block {
-    public static final MapCodec<ArmorTableBlock> CODEC = simpleCodec(ArmorTableBlock::new);
-
-    @Override
-    protected MapCodec<? extends ArmorTableBlock> codec() {
-        return CODEC;
-    }
-
     public ArmorTableBlock(Properties properties) {
         super(properties);
     }

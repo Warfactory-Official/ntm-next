@@ -21,7 +21,6 @@ package com.hbm.blocks.generic;
 
 import com.hbm.blockentity.ChlorineSealBlockEntity;
 import com.hbm.blocks.TickingEntityBlock;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -37,13 +36,6 @@ import net.minecraft.world.level.redstone.Orientation;
 import org.jspecify.annotations.Nullable;
 
 public class ChlorineSealBlock extends Block implements TickingEntityBlock {
-    public static final MapCodec<ChlorineSealBlock> CODEC = simpleCodec(ChlorineSealBlock::new);
-
-    @Override
-    protected MapCodec<? extends ChlorineSealBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public ChlorineSealBlock(Properties props) {

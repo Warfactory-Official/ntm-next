@@ -19,7 +19,6 @@
 
 package com.hbm.blocks.generic;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -42,13 +41,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class SteelRoofBlock extends Block implements SimpleWaterloggedBlock {
-    public static final MapCodec<SteelRoofBlock> CODEC = simpleCodec(SteelRoofBlock::new);
-
-    @Override
-    protected MapCodec<? extends SteelRoofBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     private static final VoxelShape SHAPE = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, 1.0D / 16.0D, 1.0D);

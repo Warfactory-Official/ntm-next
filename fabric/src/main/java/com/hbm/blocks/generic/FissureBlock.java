@@ -25,7 +25,6 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -38,13 +37,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jspecify.annotations.Nullable;
 
 public class FissureBlock extends Block implements TickingEntityBlock, CapabilityBlock {
-    public static final MapCodec<FissureBlock> CODEC = simpleCodec(FissureBlock::new);
-
-    @Override
-    protected MapCodec<? extends FissureBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty CRATER = BooleanProperty.create("crater");
 
     public FissureBlock(Properties props) {

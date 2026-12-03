@@ -26,7 +26,6 @@ import com.hbm.blocks.ModBlockEntities;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import com.hbm.util.InventoryUtil;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
@@ -39,13 +38,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class CraneUnboxerBlock extends CraneBlock implements ConveyorInputHandler, CapabilityBlock {
-    public static final MapCodec<CraneUnboxerBlock> CODEC = simpleCodec(CraneUnboxerBlock::new);
-
-    @Override
-    protected MapCodec<? extends CraneUnboxerBlock> codec() {
-        return CODEC;
-    }
-
     public CraneUnboxerBlock(Properties props) {
         super(props);
     }

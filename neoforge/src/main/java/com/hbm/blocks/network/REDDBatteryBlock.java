@@ -31,7 +31,6 @@ import com.hbm.capability.MachineCaps;
 import com.hbm.items.ModDataComponents;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.util.NumberFormatter;
-import com.mojang.serialization.MapCodec;
 import java.math.BigInteger;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -51,13 +50,6 @@ import org.jspecify.annotations.Nullable;
 
 public class REDDBatteryBlock extends MultiblockCoreBlock
         implements TickingEntityBlock, CapabilityBlock, PersistentItemTooltipProvider {
-    public static final MapCodec<REDDBatteryBlock> CODEC = simpleCodec(REDDBatteryBlock::new);
-
-    @Override
-    protected MapCodec<? extends REDDBatteryBlock> codec() {
-        return CODEC;
-    }
-
     public REDDBatteryBlock(Properties props) {
         super(props);
     }

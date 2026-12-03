@@ -19,17 +19,9 @@
 
 package com.hbm.blocks.generic;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.Block;
 
 public class PoleTopBlock extends Block {
-    public static final MapCodec<PoleTopBlock> CODEC = simpleCodec(PoleTopBlock::new);
-
-    @Override
-    protected MapCodec<? extends PoleTopBlock> codec() {
-        return CODEC;
-    }
-
     public PoleTopBlock(Properties props) {
         super(props);
     }

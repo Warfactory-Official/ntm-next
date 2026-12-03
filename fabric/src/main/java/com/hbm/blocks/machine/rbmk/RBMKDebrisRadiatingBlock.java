@@ -38,7 +38,6 @@ import com.hbm.items.ModDataComponents;
 import com.hbm.items.ModItems;
 import com.hbm.items.food.MarshmallowItem;
 import com.hbm.util.ContaminationUtil;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -56,14 +55,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.AABB;
 
 public class RBMKDebrisRadiatingBlock extends RBMKDebrisBurningBlock {
-    public static final MapCodec<RBMKDebrisRadiatingBlock> CODEC =
-            simpleCodec(RBMKDebrisRadiatingBlock::new);
-
-    @Override
-    protected MapCodec<? extends RBMKDebrisRadiatingBlock> codec() {
-        return CODEC;
-    }
-
     public static final IntegerProperty BURN = IntegerProperty.create("burn", 0, 15);
 
     private static final double RADS = 1_000_000D;

@@ -41,7 +41,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(SoundEngine.class)
 public abstract class MixinSoundEngine {
-    private static final String PLAY = "play";
+    private static final String PLAY = "playWithoutEvent";
 
     @WrapOperation(
             method = PLAY,

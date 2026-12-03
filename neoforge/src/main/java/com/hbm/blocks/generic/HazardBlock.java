@@ -35,7 +35,6 @@ package com.hbm.blocks.generic;
 
 import com.hbm.hazard.HazardSystem;
 import com.hbm.particle.HbmParticles;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -50,13 +49,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class HazardBlock extends Block {
-    public static final MapCodec<HazardBlock> CODEC = simpleCodec(HazardBlock::new);
-
-    @Override
-    protected MapCodec<? extends HazardBlock> codec() {
-        return CODEC;
-    }
-
     private @Nullable ExtDisplayEffect displayEffect;
 
     public HazardBlock(BlockBehaviour.Properties properties) {

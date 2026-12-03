@@ -22,7 +22,6 @@ package com.hbm.blocks.generic;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.client.ClientEffects;
 import com.hbm.particle.HbmEffectNT;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -48,13 +47,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WasteLeavesBlock extends Block implements SimpleWaterloggedBlock {
-    public static final MapCodec<WasteLeavesBlock> CODEC = simpleCodec(WasteLeavesBlock::new);
-
-    @Override
-    protected MapCodec<? extends WasteLeavesBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     private static final int SHED_CHANCE = 30;

@@ -22,7 +22,6 @@ package com.hbm.blocks.generic;
 import com.hbm.blockentity.effect.GeyserBlockEntity;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.TickingEntityBlock;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
@@ -35,13 +34,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jspecify.annotations.Nullable;
 
 public class GeysirBlock extends Block implements TickingEntityBlock {
-    public static final MapCodec<GeysirBlock> CODEC = simpleCodec(GeysirBlock::new);
-
-    @Override
-    protected MapCodec<? extends GeysirBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     public GeysirBlock(Properties props) {

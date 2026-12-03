@@ -35,7 +35,6 @@ package com.hbm.blocks.machine;
 
 import com.hbm.blockentity.machine.BroadcasterBlockEntity;
 import com.hbm.blocks.TickingEntityBlock;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -53,14 +52,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class PinkCloudBroadcasterBlock extends Block implements TickingEntityBlock {
-    public static final MapCodec<PinkCloudBroadcasterBlock> CODEC =
-            simpleCodec(PinkCloudBroadcasterBlock::new);
-
-    @Override
-    protected MapCodec<? extends PinkCloudBroadcasterBlock> codec() {
-        return CODEC;
-    }
-
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape SHAPE_NS = Block.box(1, 0, 4, 15, 10, 12);
     private static final VoxelShape SHAPE_WE = Block.box(4, 0, 1, 12, 10, 15);

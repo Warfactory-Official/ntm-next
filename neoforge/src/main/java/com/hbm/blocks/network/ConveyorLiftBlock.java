@@ -20,7 +20,6 @@
 package com.hbm.blocks.network;
 
 import com.hbm.blocks.ModBlocks;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -39,13 +38,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ConveyorLiftBlock extends BaseConveyorBlock {
-    public static final MapCodec<ConveyorLiftBlock> CODEC = simpleCodec(ConveyorLiftBlock::new);
-
-    @Override
-    protected MapCodec<? extends ConveyorLiftBlock> codec() {
-        return CODEC;
-    }
-
     public static final EnumProperty<ConveyorLiftPart> PART =
             EnumProperty.create("part", ConveyorLiftPart.class);
 

@@ -21,7 +21,6 @@ package com.hbm.blocks.network;
 
 import com.hbm.blockentity.network.PylonLargeBlockEntity;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -36,13 +35,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public class PylonLargeBlock extends MultiblockCoreBlock implements EntityBlock {
-    public static final MapCodec<PylonLargeBlock> CODEC = simpleCodec(PylonLargeBlock::new);
-
-    @Override
-    protected MapCodec<? extends PylonLargeBlock> codec() {
-        return CODEC;
-    }
-
     public PylonLargeBlock(Properties props) {
         super(props);
     }

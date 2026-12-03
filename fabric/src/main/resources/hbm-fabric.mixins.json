@@ -13,7 +13,6 @@
     "MixinItemEntity",
     "MixinLivingEntity",
     "MixinNaturalSpawner",
-    "MixinPlayer",
     "MixinServerPlayer",
     "bulk.MixinAxiomServerboundRequestChunkData",
     "bulk.MixinAxiomServerboundSetBlock",

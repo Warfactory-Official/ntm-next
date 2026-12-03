@@ -23,7 +23,6 @@ import com.hbm.blockentity.turret.TurretSentryBlockEntity;
 import com.hbm.blockentity.turret.TurretSentryDamagedBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.capability.MachineCaps;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -35,14 +34,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public class TurretSentryDamagedBlock extends TurretSentryBlock {
-    public static final MapCodec<TurretSentryDamagedBlock> CODEC =
-            simpleCodec(TurretSentryDamagedBlock::new);
-
-    @Override
-    protected MapCodec<? extends TurretSentryDamagedBlock> codec() {
-        return CODEC;
-    }
-
     public TurretSentryDamagedBlock(Properties props) {
         super(props);
     }

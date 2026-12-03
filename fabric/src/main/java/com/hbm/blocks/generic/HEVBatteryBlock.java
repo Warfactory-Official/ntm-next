@@ -25,7 +25,6 @@ import com.hbm.items.armor.ArmorSuitEffects;
 import com.hbm.items.armor.ModArmorItem;
 import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -44,13 +43,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HEVBatteryBlock extends Block {
-    public static final MapCodec<HEVBatteryBlock> CODEC = simpleCodec(HEVBatteryBlock::new);
-
-    @Override
-    protected MapCodec<? extends HEVBatteryBlock> codec() {
-        return CODEC;
-    }
-
     private static final long CHARGE = 150_000L;
 
     private static final VoxelShape SHAPE = Shapes.box(0.375, 0.0, 0.375, 0.625, 0.375, 0.625);

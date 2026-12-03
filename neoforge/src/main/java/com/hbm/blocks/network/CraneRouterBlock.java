@@ -43,7 +43,6 @@ import com.hbm.entity.item.MovingItemEntity;
 import com.hbm.entity.item.MovingPackageEntity;
 import com.hbm.inventory.BlockMenus;
 import com.hbm.items.tool.ConveyorWandItem;
-import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -62,13 +61,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class CraneRouterBlock extends Block implements TickingEntityBlock, ConveyorInputHandler {
-    public static final MapCodec<CraneRouterBlock> CODEC = simpleCodec(CraneRouterBlock::new);
-
-    @Override
-    protected MapCodec<? extends CraneRouterBlock> codec() {
-        return CODEC;
-    }
-
     public static final int[] FACE_COLOURS = TransportBlockData.ROUTER_FACE_COLOURS;
 
     public CraneRouterBlock(Properties properties) {

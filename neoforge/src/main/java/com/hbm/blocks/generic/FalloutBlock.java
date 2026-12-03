@@ -24,7 +24,6 @@ import com.hbm.extprop.LivingHazards;
 import com.hbm.items.ModItems;
 import com.hbm.potion.HbmPotion;
 import com.hbm.potion.UncurableEffectInstance;
-import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -56,13 +55,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class FalloutBlock extends Block {
-    public static final MapCodec<FalloutBlock> CODEC = simpleCodec(FalloutBlock::new);
-
-    @Override
-    protected MapCodec<? extends FalloutBlock> codec() {
-        return CODEC;
-    }
-
     public static final IntegerProperty LAYERS = BlockStateProperties.LAYERS;
 
     private static final VoxelShape[] LAYER_SHAPES =

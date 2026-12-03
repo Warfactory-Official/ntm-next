@@ -24,7 +24,6 @@ import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.interfaces.ToolInteractionHandler;
 import com.hbm.interfaces.ToolType;
 import com.hbm.util.ColorUtil;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -46,13 +45,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class EmitterBlock extends Block implements TickingEntityBlock, ToolInteractionHandler {
-    public static final MapCodec<EmitterBlock> CODEC = simpleCodec(EmitterBlock::new);
-
-    @Override
-    protected MapCodec<? extends EmitterBlock> codec() {
-        return CODEC;
-    }
-
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     private static final float GIRTH_STEP = 0.125F;
 

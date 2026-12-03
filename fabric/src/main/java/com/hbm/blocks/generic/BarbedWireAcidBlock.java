@@ -20,19 +20,11 @@
 package com.hbm.blocks.generic;
 
 import com.hbm.handler.ArmorUtil;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public class BarbedWireAcidBlock extends BarbedWireBlock {
-    public static final MapCodec<BarbedWireAcidBlock> CODEC = simpleCodec(BarbedWireAcidBlock::new);
-
-    @Override
-    protected MapCodec<? extends BarbedWireAcidBlock> codec() {
-        return CODEC;
-    }
-
     private static final int SUIT_DAMAGE = 1;
 
     public BarbedWireAcidBlock(Properties props) {

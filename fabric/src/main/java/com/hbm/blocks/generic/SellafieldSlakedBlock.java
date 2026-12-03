@@ -20,7 +20,6 @@
 package com.hbm.blocks.generic;
 
 import com.hbm.blocks.ModBlocks;
-import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -33,14 +32,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootParams;
 
 public class SellafieldSlakedBlock extends Block {
-    public static final MapCodec<SellafieldSlakedBlock> CODEC =
-            simpleCodec(SellafieldSlakedBlock::new);
-
-    @Override
-    protected MapCodec<? extends SellafieldSlakedBlock> codec() {
-        return CODEC;
-    }
-
     public static int tint(int shade) {
         int brightness = Math.round((1F - shade / 15F) * 255);
         return 0xFF000000 | brightness << 16 | brightness << 8 | brightness;
