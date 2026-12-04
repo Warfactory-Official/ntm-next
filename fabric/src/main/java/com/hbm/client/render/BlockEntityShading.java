@@ -51,6 +51,8 @@ public final class BlockEntityShading {
 
     private static final Set<String> NAMESPACES = ConcurrentHashMap.newKeySet();
     private static boolean submitting;
+    /** One report per launch. Iris can hand this method a render type that no longer has Sampler0. */
+    private static boolean reportedMissingSampler;
 
     static {
         List<RenderPipeline> pipelines = new ArrayList<>();
@@ -101,6 +103,15 @@ public final class BlockEntityShading {
 
     private static RenderType variant(RenderType source, RenderPipeline pipeline) {
         var texture = source.state.textures.get("Sampler0");
+        // Iris rewrites some render types before they get here, and the rewritten type has no Sampler0.
+        // Reading it killed the render thread. The draw is fine without the chunk-shading pass.
+        if (texture == null) {
+            if (!reportedMissingSampler) {
+                reportedMissingSampler = true;
+                NuclearTech.LOGGER.info("Skipped NTM chunk shading for a render type with no Sampler0");
+            }
+            return source;
+        }
         var setup =
                 RenderSetup.builder(pipeline)
                         .withTexture("Sampler0", texture.location(), texture.sampler())
