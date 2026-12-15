@@ -46,7 +46,8 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
     private static final int CONTACT_X = 1;
     private static final int CONTACT_Y = 2;
     private static final int CONTACT_Z = 3;
-    private static final int STRIDE = 4;
+    private static final int ENTITY_ID = 4;
+    private static final int STRIDE = 5;
     private static final Contacts NO_CONTACTS = new Contacts(new int[0], new String[0]);
 
     private record Contacts(int[] data, String[] names) {}
@@ -91,6 +92,7 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
             contacts[b + CONTACT_X] = entry.posX;
             contacts[b + CONTACT_Y] = entry.posY;
             contacts[b + CONTACT_Z] = entry.posZ;
+            contacts[b + ENTITY_ID] = entry.entityID;
             names[i] = entry.getRadarName;
         }
         putRef(CONTACTS, new Contacts(contacts, names));
@@ -107,6 +109,7 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
                     || contacts[b + CONTACT_X] != entry.posX
                     || contacts[b + CONTACT_Y] != entry.posY
                     || contacts[b + CONTACT_Z] != entry.posZ
+                    || contacts[b + ENTITY_ID] != entry.entityID
                     || !names[i].equals(entry.getRadarName)) return false;
         }
         return true;
@@ -202,7 +205,8 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
                             contacts[b + CONTACT_Y],
                             contacts[b + CONTACT_Z],
                             type,
-                            view.names[index - 1]
+                            view.names[index - 1],
+                            contacts[b + ENTITY_ID]
                         };
                     }
                     return new Object[] {
@@ -210,7 +214,8 @@ public final class RadarPeripheral extends SnapshotPeripheral<RadarBlockEntity> 
                         contacts[b + CONTACT_X],
                         contacts[b + CONTACT_Y],
                         contacts[b + CONTACT_Z],
-                        type
+                        type,
+                        contacts[b + ENTITY_ID]
                     };
                 });
     }

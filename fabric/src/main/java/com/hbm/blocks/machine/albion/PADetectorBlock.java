@@ -55,6 +55,7 @@ public class PADetectorBlock extends PACooledBlock implements CapabilityBlock {
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.PA_DETECTOR)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

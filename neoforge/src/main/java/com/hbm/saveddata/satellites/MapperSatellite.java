@@ -55,6 +55,24 @@ public final class MapperSatellite extends Satellite {
                 }
             }
             case "spotplayers" -> reply(spotPlayers(level));
+            case "findplayer" -> {
+                if (tokens.length != 2) return;
+                reply("NOT FOUND");
+                for (var player : level.players()) {
+                    if (player.isSpectator()) continue;
+                    int x = player.getBlockX();
+                    int z = player.getBlockZ();
+                    long dx = (long) x - targetX();
+                    long dz = (long) z - targetZ();
+                    if (dx * dx + dz * dz <= SPOTTING_RANGE_SQ
+                            && player.getGameProfile().name().equalsIgnoreCase(tokens[1])
+                            && WorldgenHeight.lightBlocking(level.getChunk(x >> 4, z >> 4), x, z)
+                                    < player.getY() + 2D) {
+                        reply(x + ";" + z);
+                        return;
+                    }
+                }
+            }
             default -> {}
         }
     }

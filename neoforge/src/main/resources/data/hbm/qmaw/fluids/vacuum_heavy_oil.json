@@ -1,6 +1,7 @@
 {
   "content": {
-    "en_us": "Vacuum heavy oil can be obtained by [[vacuum refinining|Vacuum Refinery]] [[pressurized|Compressor]] [[crude oil|Crude Oil]]. It is primarily [[fractioned|Fractioning Tower]] for [[heavy heating oil|Heavy Heating Oil]] and [[industrial oil|Industrial Oil]].<br><br>{{hbm:fluids/template_oil3}}"
+    "en_us": "Vacuum heavy oil can be obtained by [[vacuum refinining|Vacuum Refinery]] [[pressurized|Compressor]] [[crude oil|Crude Oil]]. It is primarily [[fractioned|Fractioning Tower]] for [[heavy heating oil|Heavy Heating Oil]] and [[industrial oil|Industrial Oil]].<br><br>{{hbm:fluids/template_oil3}}",
+    "ru_ru": "Вакуумную тяжёлую нефть можно получить путем [[вакуумной переработки|Vacuum Refinery]] [[сжатой|Compressor]] [[сырой нефти|Crude Oil]]. В основном она подвергается [[ректификации|Fractioning Tower]] на [[тяжёлый мазут|Heavy Heating Oil]] и [[промышленное масло|Industrial Oil]]."
   },
   "icon": {
     "components": {
@@ -18,7 +19,8 @@
   },
   "name": "Vacuum Heavy Oil",
   "title": {
-    "en_us": "Vacuum Heavy Oil"
+    "en_us": "Vacuum Heavy Oil",
+    "ru_ru": "Вакуумная тяжёлая нефть"
   },
   "trigger": {
     "items": "hbm:fluid_icon",

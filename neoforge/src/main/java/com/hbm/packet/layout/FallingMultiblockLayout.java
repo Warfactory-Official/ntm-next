@@ -33,8 +33,8 @@ import static com.hbm.lib.internal.UnsafeHolder.JA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class FallingMultiblockLayout {
-    public static final int VARIANT = 26;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 27;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 15;
     public static final int MAX_BODY_BYTES = 1048576;
 
@@ -77,8 +77,8 @@ public final class FallingMultiblockLayout {
                 U.putLong(
                         storageBase,
                         storageAddress,
-                        26L | ((entityIdBits & 0xFFFFFFFFL) << 5) | (corePosBits << 37));
-                U.putLong(storageBase, storageAddress + 5L, (corePosBits >>> 3));
+                        27L | ((entityIdBits & 0xFFFFFFFFL) << 6) | (corePosBits << 38));
+                U.putLong(storageBase, storageAddress + 5L, (corePosBits >>> 2));
             }
             long membersAddress =
                     PacketValues.putVarInt(storageBase, storageAddress + 13L, membersCount);
@@ -111,9 +111,9 @@ public final class FallingMultiblockLayout {
         long bodyLimit = storageAddress + bodyBytes;
         long entityIdToCorePosWord = U.getLong(storageBase, storageAddress);
         long corePosWord = U.getLong(storageBase, storageAddress + 5L);
-        int entityId = (int) (entityIdToCorePosWord >>> 5);
-        long corePos = ((entityIdToCorePosWord >>> 37) | ((corePosWord >>> 24) << 27));
-        if ((corePosWord >>> 61) != 0) throw new DecoderException("Nonzero packet padding");
+        int entityId = (int) (entityIdToCorePosWord >>> 6);
+        long corePos = ((entityIdToCorePosWord >>> 38) | ((corePosWord >>> 24) << 26));
+        if ((corePosWord >>> 62) != 0) throw new DecoderException("Nonzero packet padding");
         int membersCount = PacketValues.getVarInt(storageBase, storageAddress + 13L, bodyLimit);
         if ((membersCount & 0xFFFFFFFFL) > 2097151L)
             throw new DecoderException("Invalid collection count");

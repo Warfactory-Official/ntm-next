@@ -45,6 +45,13 @@ public sealed interface RadioSignal {
         }
     }
 
+    record Value(Object value) implements RadioSignal {
+        @Override
+        public String text() {
+            return String.valueOf(value);
+        }
+    }
+
     record Decimal(double value) implements RadioSignal {
         @Override
         public String text() {

@@ -51,6 +51,7 @@ public class TapeDriveBlockEntity extends MachineBlockEntity
     public static final int VISUAL_BROKEN = 1;
     public static final int VISUAL_BLANK = 2;
     public static final int VISUAL_FILLED = 3;
+    private static final int[] ACCESSIBLE_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
 
     private final byte[] categories = new byte[SLOT_COUNT];
 
@@ -71,6 +72,17 @@ public class TapeDriveBlockEntity extends MachineBlockEntity
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return stack.getItem() instanceof DriveItem;
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return ACCESSIBLE_SLOTS;
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        DriveType type = DriveItem.typeOf(stack);
+        return type != DriveType.DISK_EMPTY && type != DriveType.FLASH_EMPTY;
     }
 
     public static int visualCategory(ItemStack stack) {

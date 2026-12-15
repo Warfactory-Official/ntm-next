@@ -12,7 +12,7 @@
       "ingredient": "#c:dusts/saltpeter"
     }
   ],
-  "order": 15360,
+  "order": 16128,
   "output_fluids": [
     {
       "type": "hbm:nitric_acid",

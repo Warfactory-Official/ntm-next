@@ -51,6 +51,7 @@ public final class ArmorFullSetBonus {
     private final int dashCount;
     private final boolean geigerHUD;
     private final int stepSize;
+    private final boolean reinforcedChest;
 
     private ArmorFullSetBonus(Builder b) {
         this.effects = List.copyOf(b.effects);
@@ -70,6 +71,7 @@ public final class ArmorFullSetBonus {
         this.dashCount = b.dashCount;
         this.geigerHUD = b.geigerHUD;
         this.stepSize = b.stepSize;
+        this.reinforcedChest = b.reinforcedChest;
     }
 
     public static Builder builder() {
@@ -152,6 +154,10 @@ public final class ArmorFullSetBonus {
         return stepSize;
     }
 
+    public boolean reinforcedChest() {
+        return reinforcedChest;
+    }
+
     public record EffectBonus(Holder<MobEffect> effect, int amplifier) {}
 
     public static final class Builder {
@@ -172,6 +178,7 @@ public final class ArmorFullSetBonus {
         private int dashCount;
         private boolean geigerHUD;
         private int stepSize;
+        private boolean reinforcedChest;
 
         private Builder() {}
 
@@ -212,6 +219,11 @@ public final class ArmorFullSetBonus {
 
         public Builder stepSize(int stepSize) {
             this.stepSize = stepSize;
+            return this;
+        }
+
+        public Builder reinforcedChest() {
+            this.reinforcedChest = true;
             return this;
         }
 

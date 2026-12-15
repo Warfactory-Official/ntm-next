@@ -34,6 +34,7 @@ import com.hbm.client.particle.RocketFlameEffect;
 import com.hbm.client.render.AssemblyMarkers;
 import com.hbm.client.render.MultiblockOutline;
 import com.hbm.client.render.flywheel.FoundryTankVisual;
+import com.hbm.client.render.sky.SkyEffect;
 import com.hbm.interfaces.injected.ClientImpactStateAccess;
 import com.hbm.interfaces.injected.ClientLevelExtension;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -84,6 +85,7 @@ public abstract class MixinClientLevel implements ClientLevelExtension, ClientIm
     @Unique private final List<RadiationFogEffect> hbm$radFogs = new ArrayList<>();
     @Unique private final List<ContrailEffect> hbm$contrails = new ArrayList<>();
     @Unique private final List<DebrisEffect> hbm$debrisEffects = new ArrayList<>();
+    @Unique private final List<SkyEffect> hbm$skyEffects = new ArrayList<>();
     @Unique private final FluidPipeTintData.Cache hbm$pipeTints = new FluidPipeTintData.Cache();
     @Unique private final TransitionWatch hbm$transitions = new TransitionWatch();
 
@@ -125,6 +127,11 @@ public abstract class MixinClientLevel implements ClientLevelExtension, ClientIm
     @Override
     public List<DebrisEffect> hbm$debrisEffects() {
         return hbm$debrisEffects;
+    }
+
+    @Override
+    public List<SkyEffect> hbm$skyEffects() {
+        return hbm$skyEffects;
     }
 
     @Override

@@ -49,6 +49,7 @@ public class AssemblyFactoryBlock extends MultiblockCoreBlock
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
+
         return RenderShape.MODEL;
     }
 
@@ -95,6 +96,12 @@ public class AssemblyFactoryBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed().powerIn().fluidIn().fluidOut().itemsAtCells().fe();
+        return MachineCaps.blockKeyed()
+                .fluidPassthrough()
+                .powerIn()
+                .fluidIn()
+                .fluidOut()
+                .itemsAtCells()
+                .fe();
     }
 }

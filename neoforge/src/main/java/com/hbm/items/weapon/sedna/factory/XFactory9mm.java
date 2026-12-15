@@ -34,6 +34,7 @@
 package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.client.ClientPlayerAccess;
+import com.hbm.data.GunDamageData;
 import com.hbm.items.ModItems;
 import com.hbm.items.variant.CasingType;
 import com.hbm.items.weapon.sedna.*;
@@ -101,6 +102,7 @@ public class XFactory9mm {
                 GunBaseNTItem.setupRecoil(
                         5, (float) (ctx.getPlayer().getRandom().nextGaussian() * 1.5));
             };
+
     public static BiConsumer<ItemStack, LambdaContext> LAMBDA_FIRE_LAG =
             (stack, ctx) -> {
                 GunAnimation type = GunBaseNTItem.getLastAnim(stack, ctx.configIndex());
@@ -111,6 +113,7 @@ public class XFactory9mm {
                     Receiver primary = ctx.config().getReceivers(stack).get(0);
                     Magazine mag = primary.getMagazine(stack);
                     BulletConfig config = (BulletConfig) mag.getType(stack, ctx.inventory());
+
                     player.awardStat(ModStats.BULLETS.get());
                     mag.consumeAmmo(stack, ctx.inventory(), 1);
                     GunBaseNTItem.setWear(
@@ -541,7 +544,9 @@ public class XFactory9mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(3F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_GREASEGUN_DAMAGE)
                                                                         .delay(4)
                                                                         .dry(40)
                                                                         .auto(true)
@@ -593,7 +598,9 @@ public class XFactory9mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(25F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_LONG_PISTOL_DAMAGE)
                                                                         .delay(4)
                                                                         .dry(10)
                                                                         .spread(0.005F)
@@ -643,7 +650,9 @@ public class XFactory9mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(3F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_UZI_DAMAGE)
                                                                         .delay(2)
                                                                         .dry(25)
                                                                         .auto(true)
@@ -694,7 +703,9 @@ public class XFactory9mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(3F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_UZI_AKIMBO_LEFT_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(2)
                                                                         .dry(25)
@@ -739,7 +750,9 @@ public class XFactory9mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(3F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_UZI_AKIMBO_RIGHT_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(2)
                                                                         .dry(25)

@@ -6,7 +6,7 @@
       "ingredient": "hbm:oil_tar_coal"
     }
   ],
-  "order": 4352,
+  "order": 4608,
   "output_fluids": [
     {
       "type": "hbm:coaloil",

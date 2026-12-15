@@ -33,6 +33,8 @@
 
 package com.hbm.blockentity.machine.rbmk;
 
+import com.hbm.api.redstoneoverradio.RadioCommandException;
+import com.hbm.api.redstoneoverradio.RadioCommandParser;
 import com.hbm.blockentity.BlockEntityTicks;
 import com.hbm.blockentity.GraphResident;
 import com.hbm.blockentity.Synced;
@@ -225,8 +227,8 @@ public class RBMKGaugeBlockEntity extends BlockEntity
 
             if (chan != null) {
                 try {
-                    sigVal = Integer.parseInt(chan.text());
-                } catch (Exception ex) {
+                    sigVal = RadioCommandParser.intParam(chan.text());
+                } catch (RadioCommandException ex) {
                 }
                 this.hbm$syncSet$GaugeUnit$value(sigVal);
             } else {

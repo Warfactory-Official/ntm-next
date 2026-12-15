@@ -21,7 +21,6 @@ package com.hbm.blockentity.machine;
 
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
@@ -48,7 +47,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -90,7 +88,6 @@ public final class RadiolysisBlockEntity extends MachineBlockEntity
     };
     private final FluidTankNTM[] intake = {reservoirs[0]};
     private final FluidTankNTM[] products = {reservoirs[1], reservoirs[2]};
-    private final FluidFlushOutputs delivery = new FluidFlushOutputs();
 
     public RadiolysisBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RADIOLYSIS.get(), pos, state, INVENTORY_SIZE);
@@ -135,7 +132,6 @@ public final class RadiolysisBlockEntity extends MachineBlockEntity
             }
         }
         if (heat >= TREATMENT_HEAT && TickPhase.every(this, TREATMENT_PERIOD)) treatItem();
-        delivery.provide((ServerLevel) level, this);
         networkPackNT(50);
     }
 

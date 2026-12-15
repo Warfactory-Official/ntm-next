@@ -1,0 +1,34 @@
+{
+  "type": "hbm:plasma_forge",
+  "duration": 80,
+  "ignition_temp": 1000000,
+  "input_fluids": [
+    {
+      "type": "hbm:lubricant",
+      "amount": 1000
+    }
+  ],
+  "input_items": [
+    {
+      "count": 2,
+      "ingredient": "hbm:item_expensive_steel_plating"
+    },
+    {
+      "count": 8,
+      "ingredient": "#hbm:plates_cast/lead"
+    },
+    {
+      "count": 2,
+      "ingredient": "#c:ingots/boron"
+    },
+    {
+      "count": 32,
+      "ingredient": "#c:bolts/tungsten"
+    }
+  ],
+  "order": 2048,
+  "output_items": [
+    "hbm:item_expensive_lead_plating"
+  ],
+  "power": 100000
+}

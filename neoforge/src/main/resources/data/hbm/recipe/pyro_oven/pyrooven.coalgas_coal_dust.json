@@ -12,7 +12,7 @@
       "ingredient": "#c:dusts/coal"
     }
   ],
-  "order": 16896,
+  "order": 16640,
   "output_fluids": [
     {
       "type": "hbm:coalgas",

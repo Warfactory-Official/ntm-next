@@ -1,0 +1,56 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "sift_backport"
+      ]
+    }
+  ],
+  "type": "hbm:rock_mill",
+  "auto_switch_group": "autoswitch.crushing",
+  "duration": 200,
+  "icon_from_input": true,
+  "input_fluids": [
+    {
+      "type": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "input_items": [
+    {
+      "ingredient": "sift:light_sculk_grass_block"
+    }
+  ],
+  "name_wrapper": "rock.crushing",
+  "order": 5376,
+  "output_fluids": [
+    {
+      "type": "hbm:slop",
+      "amount": 250
+    }
+  ],
+  "output_items": [
+    [
+      {
+        "data": {
+          "id": "minecraft:dirt"
+        },
+        "weight": 50
+      },
+      {
+        "data": {
+          "id": "hbm:scrap_nuclear"
+        },
+        "weight": 25
+      },
+      {
+        "data": {
+          "id": "hbm:scrap_oil"
+        },
+        "weight": 25
+      }
+    ]
+  ],
+  "power": 25
+}

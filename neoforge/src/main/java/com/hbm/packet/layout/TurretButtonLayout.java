@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class TurretButtonLayout {
-    public static final int VARIANT = 127;
+    public static final int VARIANT = 134;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 3;
@@ -61,7 +61,7 @@ public final class TurretButtonLayout {
             }
             long containerIdBits = ((long) containerId - 1L);
             long metaBits = (long) meta;
-            U.putByte(storageBase, storageAddress, (byte) (127L));
+            U.putByte(storageBase, storageAddress, (byte) (134L));
             U.putShort(
                     storageBase, storageAddress + 1L, (short) (containerIdBits | (metaBits << 7)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);

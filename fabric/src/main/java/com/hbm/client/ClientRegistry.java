@@ -65,12 +65,14 @@ import com.hbm.client.render.flywheel.MachineVisuals;
 import com.hbm.client.render.flywheel.MultiblockCrumblingVisuals;
 import com.hbm.client.render.flywheel.TorexVisuals;
 import com.hbm.client.render.flywheel.TurretVisuals;
+import com.hbm.client.render.sky.SkyEffects;
 import com.hbm.client.sound.ClientAudioFactory;
 import com.hbm.client.sound.MachineSoundInstance;
 import com.hbm.client.weapon.GunClientProperties;
 import com.hbm.client.weapon.GunClientState;
 import com.hbm.config.HudConfig;
 import com.hbm.entity.ModEntities;
+import com.hbm.entity.missile.EntityRocketLambda;
 import com.hbm.entity.particle.ChlorineFXEntity;
 import com.hbm.entity.particle.CloudFXEntity;
 import com.hbm.entity.particle.OrangeFXEntity;
@@ -204,6 +206,9 @@ public final class ClientRegistry {
         RefuelerBlockEntity.CLIENT_PARTICLE = RefuelerRenderer::spawnFluidFill;
         CentrifugeBlockEntity.CLIENT_SOUND = CentrifugeSound::tick;
         SoyuzLauncherBlockEntity.CLIENT_SOUND = SoyuzLauncherSound::tick;
+        BlockEntityLaunchpadLambda.CLIENT_EFFECTS = LaunchpadLambdaEffects::tick;
+        LaunchpadSoyuzBlockEntity.CLIENT_EFFECTS = LaunchpadSoyuzEffects::tick;
+        EntityRocketLambda.CLIENT_EFFECTS = LambdaRocketEffects::tick;
         GasCentBlockEntity.CLIENT_SOUND = GasCentSound::tick;
         ArcFurnaceBlockEntity.CLIENT_SOUND = ArcFurnaceSound::tick;
         AssemblyMachineBlockEntity.CLIENT_SOUND = AssemblerSound::tick;
@@ -295,6 +300,7 @@ public final class ClientRegistry {
             ArmorModHandler.clientTick(Minecraft.getInstance().player);
         No9Flashlight.clientTick();
         NTMSkybox.clientTick();
+        SkyEffects.tick();
         SootFog.clientTick();
         WiringReadout.clientTick();
         RebarPlacerPreview.clientTick();
@@ -476,6 +482,7 @@ public final class ClientRegistry {
         reg.register("radar", RadarItemRenderer.Unbaked.MAP_CODEC);
         reg.register("compressor", CompressorItemRenderer.Unbaked.MAP_CODEC);
         reg.register("fluid_tank", FluidTankItemRenderer.Unbaked.MAP_CODEC);
+        reg.register("jetpack_modular", JetpackModularItemRenderer.Unbaked.MAP_CODEC);
         reg.register("hot", HotItemRenderer.Unbaked.MAP_CODEC);
         reg.register("tinted_glint", TintedGlintItemModel.Unbaked.MAP_CODEC);
         reg.register("broken_item_source", BrokenItemSourceModel.Unbaked.MAP_CODEC);
@@ -832,6 +839,7 @@ public final class ClientRegistry {
         reg.accept(ModEntities.BURNING_FOEQ.get(), FOEQRenderer::new);
         reg.accept(ModEntities.BOBMAZON_DELIVERY.get(), MinerRocketRenderer::bobmazon);
         reg.accept(ModEntities.SOYUZ.get(), SoyuzRenderer::new);
+        reg.accept(ModEntities.LAMBDA_ROCKET.get(), RenderLambdaRocket::new);
         reg.accept(ModEntities.SOYUZ_CAPSULE.get(), SoyuzCapsuleRenderer::new);
         reg.accept(ModEntities.SATELLITE_POD.get(), DropshipRenderer::new);
         reg.accept(ModEntities.TOM_THE_MOONSTONE.get(), TomRenderer::new);
@@ -860,6 +868,7 @@ public final class ClientRegistry {
         reg.accept(ModEntities.UFO.get(), UFORenderer::new);
         reg.accept(ModEntities.BALLS_O_TRON.get(), BOTPrimeRenderer::head);
         reg.accept(ModEntities.BALLS_O_TRON_SEG.get(), BOTPrimeRenderer::body);
+        reg.accept(ModEntities.MASS.get(), MassRenderer::new);
 
         reg.accept(ModEntities.CARGO_TRAM.get(), ctx -> new TrainCargoTramRenderer<>(ctx));
         reg.accept(ModEntities.CARGO_TRAM_TRAILER.get(), TrainCargoTramTrailerRenderer::new);
@@ -991,8 +1000,6 @@ public final class ClientRegistry {
         reg.accept(ModMenus.MACHINE_RADAR.get(), RadarScreen::new);
         reg.accept(ModMenus.MACHINE_RADAR_SLOTS.get(), RadarSlotsScreen::new);
         reg.accept(ModMenus.MACHINE_REACTOR_BREEDING.get(), ReactorBreedingScreen::new);
-        reg.accept(ModMenus.REACTOR_RESEARCH.get(), ReactorResearchScreen::new);
-        reg.accept(ModMenus.REACTOR_CONTROL.get(), ReactorControlScreen::new);
         reg.accept(ModMenus.MACHINE_ROTARY_FURNACE.get(), RotaryFurnaceScreen::new);
         reg.accept(ModMenus.MACHINE_ARC_FURNACE.get(), ArcFurnaceScreen::new);
         reg.accept(ModMenus.HEATER_FIREBOX.get(), FireboxScreen::new);
@@ -1019,7 +1026,6 @@ public final class ClientRegistry {
         reg.accept(ModMenus.MACHINE_WOOD_BURNER.get(), WoodBurnerScreen::new);
         reg.accept(ModMenus.MACHINE_DIESEL.get(), DieselScreen::new);
         reg.accept(ModMenus.MACHINE_RTG.get(), RTGScreen::new);
-        reg.accept(ModMenus.MACHINE_TURBINE.get(), TurbineScreen::new);
         reg.accept(ModMenus.MACHINE_LARGE_TURBINE.get(), LargeTurbineScreen::new);
         reg.accept(ModMenus.MACHINE_COMBUSTION_ENGINE.get(), CombustionEngineScreen::new);
         reg.accept(ModMenus.MACHINE_TURBINEGAS.get(), TurbineGasScreen::new);
@@ -1053,10 +1059,12 @@ public final class ClientRegistry {
         reg.accept(ModMenus.SOYUZ_CAPSULE.get(), SoyuzCapsuleScreen::new);
         reg.accept(ModMenus.SOYUZ_LAUNCHER.get(), SoyuzLauncherScreen::new);
         reg.accept(ModMenus.LAUNCHPAD_SOYUZ.get(), LaunchpadSoyuzScreen::new);
+        reg.accept(ModMenus.LAUNCHPAD_LAMBDA.get(), ScreenLaunchpadLambda::new);
         reg.accept(ModMenus.SAT_DOCK.get(), SatDockScreen::new);
         reg.accept(ModMenus.RADIO_TORCH_COUNTER.get(), RadioTorchCounterScreen::new);
         reg.accept(ModMenus.CABLE_DIODE.get(), CableDiodeScreen::new);
-        reg.accept(ModMenus.FLUID_PUMP.get(), FluidPumpScreen::new);
+        reg.accept(ModMenus.FLOW_CONTROL_PUMP.get(), ScreenFlowControlPump::new);
+        reg.accept(ModMenus.NETWORK_SEPARATOR.get(), ScreenNetworkSeparator::new);
         reg.accept(ModMenus.RADIO_REC.get(), RadioRecScreen::new);
         reg.accept(ModMenus.RADIO_TELEX.get(), RadioTelexScreen::new);
         reg.accept(ModMenus.RADIO_AUTOCAL.get(), RadioAUTOCALScreen::new);
@@ -1072,6 +1080,7 @@ public final class ClientRegistry {
         reg.accept(ModMenus.FLUID_IDENTIFIER.get(), FluidIdentifierScreen::new);
         reg.accept(ModMenus.DESIGNATOR_MANUAL.get(), ManualDesignatorScreen::new);
         reg.accept(ModMenus.RTTY_PAGER.get(), PagerScreen::new);
+        reg.accept(ModMenus.RTTY_DESIGNATOR.get(), PagerScreen::new);
         reg.accept(ModMenus.SATELLITE_INTERFACE.get(), SatCoordScreen::new);
         reg.accept(ModMenus.TOOL_PRESETS.get(), ToolAbilityScreen::new);
         reg.accept(ModMenus.DRONE_CRATE.get(), DroneCrateScreen::new);
@@ -1112,6 +1121,7 @@ public final class ClientRegistry {
         reg.accept(ModMenus.MACHINE_SATLINKER.get(), SatLinkerScreen::new);
         reg.accept(ModMenus.MACHINE_SUPERCOMPUTER.get(), SuperComputerScreen::new);
         reg.accept(ModMenus.MACHINE_TAPE_DRIVE.get(), TapeDriveScreen::new);
+        reg.accept(ModMenus.MACHINE_TRACKING_RADAR.get(), TrackingRadarScreen::new);
         reg.accept(ModMenus.MACHINE_KEYFORGE.get(), KeyForgeScreen::new);
         reg.accept(ModMenus.MACHINE_AMMO_PRESS.get(), AmmoPressScreen::new);
         for (int tier : ModBlocks.ANVIL_TIERS)
@@ -1192,6 +1202,7 @@ public final class ClientRegistry {
         reg.accept(ModBlockEntities.RADAR.get(), context -> new RadarRenderer());
         reg.accept(ModBlockEntities.RADAR_LARGE.get(), context -> new RadarLargeRenderer());
         reg.accept(ModBlockEntities.SATLINK.get(), context -> new SatLinkRenderer());
+        reg.accept(ModBlockEntities.TRACKING_RADAR.get(), context -> new TrackingRadarRenderer());
         reg.accept(ModBlockEntities.RADAR_SCREEN.get(), context -> new RadarScreenRenderer());
         reg.accept(
                 ModBlockEntities.MACHINE_REACTOR_BREEDING.get(), context -> new BreederRenderer());
@@ -1207,7 +1218,6 @@ public final class ClientRegistry {
         reg.accept(ModBlockEntities.CHUNGUS.get(), context -> new ChungusRenderer());
         reg.accept(ModBlockEntities.HEAT_BOILER.get(), context -> new HeatBoilerRenderer());
         reg.accept(ModBlockEntities.STEAM_ENGINE.get(), context -> new SteamEngineRenderer());
-        reg.accept(ModBlockEntities.FENSU.get(), context -> new FENSURenderer());
         reg.accept(ModBlockEntities.BATTERY_REDD.get(), context -> new BatteryREDDRenderer());
         reg.accept(
                 ModBlockEntities.COMBUSTION_ENGINE.get(),
@@ -1215,9 +1225,6 @@ public final class ClientRegistry {
         reg.accept(ModBlockEntities.STEAM_PUMP.get(), context -> new PumpRenderer());
         reg.accept(ModBlockEntities.SOLARMIRROR.get(), context -> new SolarMirrorRenderer());
         reg.accept(ModBlockEntities.SOLARBOILER.get(), context -> new SolarBoilerRenderer(context));
-        reg.accept(
-                ModBlockEntities.COMPRESSOR_COMPACT.get(),
-                context -> new CompressorCompactRenderer());
         reg.accept(ModBlockEntities.FLUID_TANK.get(), context -> new FluidTankRenderer());
         reg.accept(ModBlockEntities.FLUID_BARREL.get(), context -> new BarrelRenderer());
         reg.accept(ModBlockEntities.MASS_STORAGE.get(), MassStorageRenderer::new);
@@ -1272,6 +1279,9 @@ public final class ClientRegistry {
                 ModBlockEntities.SOYUZ_STRUCT.get(), context -> new StructurePreviewRenderer<>());
         reg.accept(ModBlockEntities.SOYUZ_LAUNCHER.get(), context -> new SoyuzLauncherRenderer());
         reg.accept(ModBlockEntities.LAUNCHPAD_SOYUZ.get(), context -> new LaunchpadSoyuzRenderer());
+        reg.accept(ModBlockEntities.LAUNCHPAD_LAMBDA.get(), context -> new RenderLaunchpadLambda());
+        reg.accept(
+                ModBlockEntities.FLOW_CONTROL_PUMP.get(), context -> new RenderFlowControlPump());
         reg.accept(
                 ModBlockEntities.LAUNCHPAD_SOYUZ_ANCHOR.get(),
                 context -> new LaunchpadSoyuzRenderer());

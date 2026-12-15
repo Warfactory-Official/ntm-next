@@ -22,6 +22,7 @@ package com.hbm.explosion.vanillant.standard;
 import com.hbm.entity.grenade.GrenadeUniversalEntity;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.explosion.vanillant.ComposableExplosion;
+import com.hbm.items.weapon.sedna.CorruptedWeapons;
 import com.hbm.util.LineOfSight;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -64,6 +65,7 @@ public abstract sealed class ExplosionEntityProcessor
                                 x + range + 1,
                                 y + range + 1,
                                 z + range + 1));
+        CorruptedWeapons.detonate(level, entities);
         final List<BlockPos> blocks = blast.getBlockSnapshot();
         return entities;
     }

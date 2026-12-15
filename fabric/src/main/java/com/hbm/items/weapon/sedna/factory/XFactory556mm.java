@@ -35,6 +35,7 @@ package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.client.ClientPlayerAccess;
 import com.hbm.config.GunVisualConfig;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.extprop.LivingHazards;
 import com.hbm.items.ModItems;
@@ -546,7 +547,9 @@ public class XFactory556mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(5F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_ASSAULT_RIFLE_DAMAGE)
                                                                         .delay(2)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -597,7 +600,9 @@ public class XFactory556mm {
                                                         .scopeTexture(scope)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(7.5F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_ZEBRA_DAMAGE)
                                                                         .delay(2)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -651,7 +656,9 @@ public class XFactory556mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(10F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_STG77_DAMAGE)
                                                                         .delay(2)
                                                                         .dry(15)
                                                                         .auto(true)

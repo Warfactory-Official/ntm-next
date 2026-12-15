@@ -19,6 +19,7 @@
 
 package com.hbm.interfaces.injected;
 
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.uninos.graph.EndpointRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -34,6 +35,7 @@ public interface BlockEntityLifecycle extends BulkParticipant {
 
     default void hbm$declareEndpoint(ServerLevel level, BlockEntity be) {
         EndpointRegistry.declareSelfIfEndpoint(level, be);
+        FluidPassthrough.refresh(be);
     }
 
     default void hbm$blockEntityLoaded(ServerLevel level, BlockEntity be) {}

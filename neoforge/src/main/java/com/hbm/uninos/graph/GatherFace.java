@@ -73,6 +73,13 @@ public abstract class GatherFace<H, V, E> implements TransitionWatch.Watcher {
         return anchor != null;
     }
 
+    protected final void anchor(ServerLevel level, BlockEntity owner) {
+        anchor = owner;
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$transitions()
+                .watch(owner.getBlockPos().asLong(), this);
+    }
+
     public void disarm() {
         BlockEntity be = anchor;
         if (be == null) return;

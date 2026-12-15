@@ -6,7 +6,7 @@
       "ingredient": "hbm:fluid_duct_exhaust_0"
     }
   ],
-  "order": 28160,
+  "order": 28672,
   "output_items": [
     "hbm:plate_iron",
     "hbm:plate_polymer"

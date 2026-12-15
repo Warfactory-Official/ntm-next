@@ -1,0 +1,31 @@
+{
+  "content": {
+    "en_us": "Fish oil can be made by mixing or [[liquifying|Liquification Machine]] any type of fish. It is primarily used to produce a variety of fluids such as [[nitroglycerin|Nitroglycerin]], [[engine lubricant|Engine Lubricant]], or [[biofuel|Biofuel]] through mixing.",
+    "ru_ru": "Рыбий жир можно получить путем смешивания или [[сжижения|Liquification Machine]] любого вида рыбы. В основном он используется для производства различных жидкостей, таких как [[нитроглицерин|Nitroglycerin]], [[моторное масло|Engine Lubricant]] или [[биотопливо|Biofuel]], путем смешивания."
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:fishoil",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -11843003
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Fish Oil",
+  "title": {
+    "en_us": "Fish Oil",
+    "ru_ru": "Рыбий жир"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:fishoil"
+    }
+  }
+}

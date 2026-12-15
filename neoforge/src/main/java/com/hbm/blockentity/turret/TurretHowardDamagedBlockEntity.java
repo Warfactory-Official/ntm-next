@@ -36,6 +36,7 @@ package com.hbm.blockentity.turret;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.config.HbmConfig;
 import com.hbm.config.RuntimeConfig;
+import com.hbm.data.GunDamageData;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.lib.ModifiedDamageSource;
 import com.hbm.sound.ModSounds;
@@ -54,6 +55,11 @@ public class TurretHowardDamagedBlockEntity extends TurretHowardBlockEntity {
 
     public TurretHowardDamagedBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_HOWARD_DAMAGED.get(), pos, state);
+    }
+
+    @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_METHUSALEM_DAMAGE.get();
     }
 
     @Override
@@ -105,7 +111,7 @@ public class TurretHowardDamagedBlockEntity extends TurretHowardBlockEntity {
             target.hurtServer(
                     (ServerLevel) level,
                     ModifiedDamageSource.bypassingCooldown(shrapnel),
-                    2F + random.nextInt(2));
+                    getBaseDamage() + random.nextInt(2));
         }
 
         muzzleFlash(barrelTip().add(alongBarrel(0, 0.25, 0)), 1.5F, 1);

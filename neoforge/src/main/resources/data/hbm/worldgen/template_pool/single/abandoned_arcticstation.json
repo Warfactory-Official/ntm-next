@@ -1,0 +1,17 @@
+{
+  "elements": [
+    {
+      "element": {
+        "conductors": [
+          6322191863813
+        ],
+        "element_type": "hbm:conductor_template",
+        "location": "hbm:abandoned_arcticstation",
+        "processors": "hbm:no_rules",
+        "projection": "rigid"
+      },
+      "weight": 1
+    }
+  ],
+  "fallback": "minecraft:empty"
+}

@@ -49,6 +49,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
@@ -98,6 +99,15 @@ public class TomBlastEntity extends ExplosionChunkloadingEntity
                             () -> {
                                 if (!isRemoved()) discard();
                             });
+    }
+
+    @Override
+    protected @Nullable BoundingBox rewrittenBounds() {
+        if (exp == null) return null;
+        int reach = ExplosionTom.reach(destructionRange);
+        int x = (int) getX(), z = (int) getZ();
+        return new BoundingBox(
+                x - reach, level().getMinY(), z - reach, x + reach, level().getMaxY(), z + reach);
     }
 
     @Override

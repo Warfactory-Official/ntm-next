@@ -55,6 +55,10 @@ public interface RuntimeConfig {
         return store().get(ConfigSchema.ENABLE_EXTENDED_LOGGING);
     }
 
+    default boolean debugPorts() {
+        return store().get(ConfigSchema.DEBUG_PORT_VIEW);
+    }
+
     default boolean enableBomberShortMode() {
         return store().get(ConfigSchema.ENABLE_BOMBER_SHORT_MODE);
     }

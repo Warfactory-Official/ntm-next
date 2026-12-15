@@ -29,6 +29,7 @@ import com.hbm.client.particle.RadiationFogEffect;
 import com.hbm.client.particle.RocketFlameEffect;
 import com.hbm.client.render.AssemblyMarkers;
 import com.hbm.client.render.MultiblockOutline;
+import com.hbm.client.render.sky.SkyEffect;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
@@ -58,6 +59,8 @@ public interface ClientLevelExtension extends ClientCoreHintAccess, TransitionHo
     List<ContrailEffect> hbm$contrails();
 
     List<DebrisEffect> hbm$debrisEffects();
+
+    List<SkyEffect> hbm$skyEffects();
 
     FluidPipeTintData.Cache hbm$pipeTints();
 }

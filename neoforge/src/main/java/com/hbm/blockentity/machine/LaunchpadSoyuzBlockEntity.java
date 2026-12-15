@@ -34,16 +34,19 @@
 package com.hbm.blockentity.machine;
 
 import com.hbm.api.energymk2.EnergyHandler;
+import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.PlainFluidReceiver;
 import com.hbm.api.item.TargetDesignator;
+import com.hbm.api.redstoneoverradio.RadioCommandParser;
+import com.hbm.api.redstoneoverradio.RadioControlHandler;
+import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.machine.SoyuzRenderAnchorBlockEntity;
 import com.hbm.blockentity.machine.SoyuzRenderSource;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.machine.LaunchpadSoyuzBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
-import com.hbm.client.ClientEffects;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.missile.SoyuzEntity;
 import com.hbm.inventory.container.LaunchpadSoyuzMenu;
@@ -54,10 +57,10 @@ import com.hbm.items.ModItems;
 import com.hbm.items.SatelliteFrequencyProvider;
 import com.hbm.items.special.SoyuzItem;
 import com.hbm.packet.SyncUnitSchema;
-import com.hbm.particle.CoolingTowerParticleOptions;
 import com.hbm.saveddata.SoyuzRenderSavedData;
 import com.hbm.saveddata.satellites.SatelliteType;
 import com.hbm.sound.ModSounds;
+import com.hbm.sound.SoundHandle;
 import com.hbm.sound.WorldSounds;
 import com.hbm.util.SyncInterpolation;
 import com.mojang.serialization.Codec;
@@ -80,7 +83,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
         implements FluidTankAccess,
@@ -88,7 +91,9 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
                 PlainFluidReceiver,
                 MenuProvider,
                 SyncUnitSchema,
-                SoyuzRenderSource {
+                SoyuzRenderSource,
+                RadioValueProvider,
+                RadioControlHandler {
 
     public static final int SLOT_COUNT = 27;
     public static final int INDEX_STRUT1 = 0;
@@ -105,6 +110,8 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
     public static final int LAUNCH_FUEL = 100_000;
     public static final int FUEL_DURATION = 15 * 20;
     public static final int COUNTDOWN_DURATION = 600;
+    public static @Nullable Consumer<LaunchpadSoyuzBlockEntity> CLIENT_EFFECTS;
+    public final SoundHandle[] audio = new SoundHandle[3];
 
     private static final int[] ACCESSIBLE = {
         0, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
@@ -140,6 +147,9 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
 
     public int fuelCountdown;
     public int countdown;
+    private int targetX;
+    private int targetZ;
+    private boolean hasCargoTarget;
 
     public LaunchpadSoyuzBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.LAUNCHPAD_SOYUZ.get(), pos, state, SLOT_COUNT);
@@ -179,6 +189,27 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
             move();
             hbm$syncSet$LaunchpadSoyuzBlockEntity$power((long) (power - (CONSUMPTION)));
             filled = true;
+            Direction facing = getBlockState().getValue(MultiblockCoreBlock.FACING);
+            Direction lateral = facing.getClockWise();
+            for (int i = 0; i <= INDEX_STRUT5; i++) {
+                if (finishedMoving(i) && wasMoving(i)) {
+                    level.playSound(
+                            null,
+                            worldPosition.getX()
+                                    + 0.5D
+                                    - facing.getStepX() * 4D
+                                    + lateral.getStepX() * 2D,
+                            worldPosition.getY() + 25D,
+                            worldPosition.getZ()
+                                    + 0.5D
+                                    - facing.getStepZ() * 4D
+                                    + lateral.getStepZ() * 2D,
+                            ModSounds.DOOR_SLIDING_SEAL_STOP.get(),
+                            SoundSource.BLOCKS,
+                            35F,
+                            0.75F);
+                }
+            }
         }
         if (filled
                 || power != priorPower
@@ -221,49 +252,7 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
         }
         ease.tick();
 
-        Direction dir = getBlockState().getValue(MultiblockCoreBlock.FACING);
-        Direction rot = dir.getClockWise();
-        double x = worldPosition.getX() + 0.5D - dir.getStepX() * 4D - rot.getStepX();
-        double z = worldPosition.getZ() + 0.5D - dir.getStepZ() * 4D - rot.getStepZ() * 4D;
-        if ((soyuzStatus == SoyuzStatus.FUELING || soyuzStatus == SoyuzStatus.LAUNCHING)
-                && hasOxidizer()) {
-            for (int i = 0; i < 3; i++) {
-                CoolingTowerParticleOptions smoke =
-                        new CoolingTowerParticleOptions.Builder()
-                                .setLift(0F)
-                                .setBaseScale(0.5F)
-                                .setMaxScale(2F)
-                                .setLife(70 + level.getRandom().nextInt(30))
-                                .noWind()
-                                .setStrafe(0.075F)
-                                .build();
-                level.addParticle(
-                        smoke,
-                        x + level.getRandom().nextGaussian() * 0.75D,
-                        worldPosition.getY() + 4D,
-                        z + level.getRandom().nextGaussian() * 0.75D,
-                        0D,
-                        0D,
-                        0D);
-            }
-        }
-        AABB plume =
-                new AABB(
-                        x - 1D,
-                        worldPosition.getY() + 4D,
-                        z - 1D,
-                        x + 1D,
-                        worldPosition.getY() + 14D,
-                        z + 1D);
-        if (!level.getEntitiesOfClass(SoyuzEntity.class, plume).isEmpty()) {
-            ClientEffects.spawnSmokeShockRand(
-                    level,
-                    x,
-                    worldPosition.getY() + 1D,
-                    z,
-                    50,
-                    level.getRandom().nextGaussian() * 3D + 6D);
-        }
+        if (CLIENT_EFFECTS != null) CLIENT_EFFECTS.accept(this);
     }
 
     private void updateStates() {
@@ -353,10 +342,6 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
             }
             if (target[INDEX_TILT] > 0 && finishedMoving(INDEX_TILT))
                 setTarget(INDEX_TILT, false, 3);
-            if (countdown == 80) {
-                for (int i = 0; i <= INDEX_STRUT5; i++)
-                    setTarget(i, false, 60 + level.getRandom().nextInt(21));
-            }
             if (countdown > 0) {
                 hbm$syncSet$LaunchpadSoyuzBlockEntity$countdown((int) (countdown - 1));
                 if (countdown % 100 == 0 && countdown > 0)
@@ -368,11 +353,24 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
                             SoundSource.BLOCKS,
                             100F,
                             1.1F);
-            } else if (canLaunch()) {
-                hbm$syncSet$LaunchpadSoyuzBlockEntity$soyuzStatus(SoyuzStatus.ABSENT);
-                liftOff();
+                if (countdown == 20)
+                    WorldSounds.machine(
+                            level,
+                            null,
+                            worldPosition,
+                            ModSounds.SOYUZ_TAKEOFF.get(),
+                            SoundSource.BLOCKS,
+                            100F,
+                            1.1F);
             } else {
-                hbm$syncSet$LaunchpadSoyuzBlockEntity$soyuzStatus(SoyuzStatus.READY);
+                if (canLaunch()) {
+                    hbm$syncSet$LaunchpadSoyuzBlockEntity$soyuzStatus(SoyuzStatus.ABSENT);
+                    liftOff();
+                } else {
+                    hbm$syncSet$LaunchpadSoyuzBlockEntity$soyuzStatus(SoyuzStatus.READY);
+                }
+                for (int i = 0; i <= INDEX_STRUT5; i++)
+                    setTarget(i, false, 18 + level.getRandom().nextInt(8));
             }
         }
     }
@@ -447,26 +445,44 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
     public boolean canLaunch() {
         if (loadedType < 0 || !hasAllFuel() || power < CONSUMPTION) return false;
         if (cargoMode) {
-            if (!hasValidCargoDesignator()) return false;
+            if (!confirmTarget()) return false;
             for (int i = 9; i < SLOT_COUNT; i++) if (!getItem(i).isEmpty()) return true;
             return false;
         }
         return orbital() != 1 && !getItem(2).isEmpty();
     }
 
-    private boolean hasValidCargoDesignator() {
+    private boolean confirmTarget() {
         ItemStack stack = getItem(1);
-        return stack.getItem() instanceof TargetDesignator designator && designator.isReady(stack);
+        return stack.getItem() instanceof TargetDesignator designator && designator.isReady(stack)
+                || hasCargoTarget;
+    }
+
+    private void setCargoTarget(int x, int z) {
+        if (hasCargoTarget && targetX == x && targetZ == z) return;
+        targetX = x;
+        targetZ = z;
+        hasCargoTarget = true;
+        markChanged();
+    }
+
+    private void captureCargoTarget() {
+        ItemStack stack = getItem(1);
+        if (stack.getItem() instanceof TargetDesignator designator && designator.isReady(stack))
+            setCargoTarget(designator.getTargetX(stack), designator.getTargetZ(stack));
     }
 
     public int orbital() {
         if (cargoMode) return 0;
-        ItemStack satellite = getItem(2);
-        if (satellite.is(ModItems.SAT_GERALD.get())
-                || SatelliteType.fromStack(satellite) == SatelliteType.LUNAR_MINER) {
+        if (needsOrbiter(getItem(2))) {
             return getItem(3).is(ModItems.MISSILE_SOYUZ_LANDER.get()) ? 2 : 1;
         }
         return 0;
+    }
+
+    public static boolean needsOrbiter(ItemStack stack) {
+        return stack.is(ModItems.SAT_GERALD.get())
+                || SatelliteType.fromStack(stack) == SatelliteType.LUNAR_MINER;
     }
 
     private void liftOff() {
@@ -481,14 +497,6 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
         soyuz.mode = cargoMode ? 1 : 0;
         soyuz.snapTo(x, y, z, 0F, 0F);
         level.addFreshEntity(soyuz);
-        WorldSounds.machine(
-                level,
-                null,
-                worldPosition,
-                ModSounds.SOYUZ_TAKEOFF.get(),
-                SoundSource.BLOCKS,
-                100F,
-                1.1F);
 
         fuelTank.setFill(fuelTank.getFill() - LAUNCH_FUEL);
         oxidizerTank.setFill(oxidizerTank.getFill() - LAUNCH_FUEL);
@@ -502,10 +510,10 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
                 payload.add(getItem(i).copy());
                 setItem(i, ItemStack.EMPTY);
             }
-            ItemStack stack = getItem(1);
-            TargetDesignator designator = (TargetDesignator) stack.getItem();
-            soyuz.targetX = designator.getTargetX(stack);
-            soyuz.targetZ = designator.getTargetZ(stack);
+            captureCargoTarget();
+            soyuz.targetX = targetX;
+            soyuz.targetZ = targetZ;
+            hasCargoTarget = false;
             soyuz.setPayload(payload);
         }
         setItem(0, ItemStack.EMPTY);
@@ -523,6 +531,10 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
         if (slot == 1) return stack.getItem() instanceof TargetDesignator;
         if (slot == 2) return stack.getItem() instanceof SatelliteFrequencyProvider && !cargoMode;
         if (slot == 3) return stack.is(ModItems.MISSILE_SOYUZ_LANDER.get()) && !cargoMode;
+        if (slot == 4) return BlockEntityLaunchpadLambda.fluidContainer(stack, fuelTank);
+        if (slot == 5 || slot == 7) return false;
+        if (slot == 6) return BlockEntityLaunchpadLambda.fluidContainer(stack, oxidizerTank);
+        if (slot == 8) return EnergyItem.matches(stack);
         if (slot > 8) {
             if (!cargoMode) return false;
             for (int i = 0; i <= 3; i++) if (canPlaceItem(i, stack)) return false;
@@ -541,10 +553,66 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
     }
 
     public void launchFromControl() {
-        if (soyuzStatus != SoyuzStatus.READY || cargoMode && !hasValidCargoDesignator()) return;
+        if (soyuzStatus != SoyuzStatus.READY || !canLaunch()) return;
+        if (cargoMode) captureCargoTarget();
         hbm$syncSet$LaunchpadSoyuzBlockEntity$soyuzStatus(SoyuzStatus.LAUNCHING);
         hbm$syncSet$LaunchpadSoyuzBlockEntity$countdown(COUNTDOWN_DURATION);
         setChanged();
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return new String[] {
+            "VAL:state",
+            "VAL:countdown",
+            "VAL:power",
+            "VAL:fuel",
+            "VAL:oxidizer",
+            "VAL:canlaunch",
+            "VAL:cargomode",
+            "FUN:launch",
+            "FUN:launch!x:z",
+            "FUN:setcargomode!on/off"
+        };
+    }
+
+    @Override
+    public String getRadioValue(String name) {
+        return switch (name) {
+            case "VAL:state" -> soyuzStatus.toString();
+            case "VAL:countdown" -> Integer.toString(countdown);
+            case "VAL:power" -> Long.toString(power);
+            case "VAL:fuel" -> Integer.toString(fuelTank.getFill());
+            case "VAL:oxidizer" -> Integer.toString(oxidizerTank.getFill());
+            case "VAL:canlaunch" -> canLaunch() ? "1" : "0";
+            case "VAL:cargomode" -> cargoMode ? "1" : "0";
+            default -> null;
+        };
+    }
+
+    @Override
+    public void runRadioFunction(String name, String[] params) {
+        if ("FUN:launch".equals(name)) {
+            if (params.length == 2) {
+                setCargoTarget(
+                        RadioCommandParser.intParam(params[0]),
+                        RadioCommandParser.intParam(params[1]));
+            } else if (params.length != 0) return;
+            launchFromControl();
+        } else if ("FUN:setcargomode".equals(name) && params.length == 1) {
+            setCargoMode(RadioCommandParser.boolParam(params[0]));
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        for (int i = 0; i < audio.length; i++) {
+            if (audio[i] != null) {
+                audio[i].stop();
+                audio[i] = null;
+            }
+        }
     }
 
     @Override
@@ -650,7 +718,7 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
                     float value = input.readFloat();
                     if (syncPositions[i] != value) {
                         syncPositions[i] = value;
-                        ease.restart(2);
+                        ease.restart(3);
                     }
                 }
             }
@@ -676,6 +744,14 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
                 ComponentStatus.valueOf(
                         input.getStringOr("rotorStatus", ComponentStatus.RETRACT.name()));
         hbm$syncSet$LaunchpadSoyuzBlockEntity$cargoMode(input.getBooleanOr("cargoMode", false));
+        hasCargoTarget = false;
+        input.child("cargoTarget")
+                .ifPresent(
+                        target -> {
+                            targetX = target.getInt("x").orElseThrow();
+                            targetZ = target.getInt("z").orElseThrow();
+                            hasCargoTarget = true;
+                        });
         hbm$syncSet$LaunchpadSoyuzBlockEntity$loadedType(input.getIntOr("loadedType", -1));
         fuelCountdown = input.getIntOr("fuelCountdown", 0);
         hbm$syncSet$LaunchpadSoyuzBlockEntity$countdown(input.getIntOr("countdown", 0));
@@ -696,6 +772,11 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
         output.putString("carriageStatus", carriageStatus.name());
         output.putString("rotorStatus", rotorStatus.name());
         output.putBoolean("cargoMode", cargoMode);
+        if (hasCargoTarget) {
+            ValueOutput target = output.child("cargoTarget");
+            target.putInt("x", targetX);
+            target.putInt("z", targetZ);
+        }
         output.putInt("loadedType", loadedType);
         output.putInt("fuelCountdown", fuelCountdown);
         output.putInt("countdown", countdown);
@@ -723,7 +804,7 @@ public class LaunchpadSoyuzBlockEntity extends MachineBlockEntity
 
     @Override
     protected Component getDefaultName() {
-        return Component.translatable(getBlockState().getBlock().getDescriptionId());
+        return Component.translatable("container.launchpadSoyuz");
     }
 
     @Override

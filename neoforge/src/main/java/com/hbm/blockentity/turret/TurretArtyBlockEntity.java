@@ -60,6 +60,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import static com.hbm.api.redstoneoverradio.RadioCommandParser.*;
+
 public class TurretArtyBlockEntity extends TurretBaseArtilleryBlockEntity {
 
     public static final short MODE_ARTILLERY = 0;
@@ -318,15 +320,30 @@ public class TurretArtyBlockEntity extends TurretBaseArtilleryBlockEntity {
     }
 
     @Override
-    public void handleButtonPacket(int meta) {
-        if (meta == 5) {
-            hbm$syncSet$TurretArtyBlockEntity$mode((short) (mode + 1));
-            if (mode > 2) hbm$syncSet$TurretArtyBlockEntity$mode((short) (0));
+    public String[] getFunctionInfo() {
+        List<String> commands = new ArrayList<>(List.of(super.getFunctionInfo()));
+        commands.add(commands.size() - 1, FUN + "setmode" + NAME_SEP + "mode");
+        return commands.toArray(String[]::new);
+    }
 
-            abandonEngagement();
-        } else {
-            super.handleButtonPacket(meta);
-        }
+    @Override
+    public void runRadioFunction(String name, String[] params) {
+        super.runRadioFunction(name, params);
+        if ((FUN + "setmode").equals(name) && params.length == 1)
+            setMode((short) intParam(params[0], 0, 2));
+    }
+
+    private void setMode(short requested) {
+        if (mode == requested) return;
+        abandonEngagement();
+        hbm$syncSet$TurretArtyBlockEntity$mode(requested);
+        markChanged();
+    }
+
+    @Override
+    public void handleButtonPacket(int meta) {
+        if (meta == 5) setMode((short) ((mode + 1) % 3));
+        else super.handleButtonPacket(meta);
     }
 
     @Override

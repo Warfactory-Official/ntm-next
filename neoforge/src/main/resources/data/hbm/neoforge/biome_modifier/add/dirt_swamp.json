@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#c:is_swamp",
+  "features": "hbm:dirt_swamp",
+  "step": "underground_ores"
+}

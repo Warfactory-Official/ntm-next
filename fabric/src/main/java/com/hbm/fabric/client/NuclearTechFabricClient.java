@@ -23,6 +23,7 @@ import com.hbm.NuclearTech;
 import com.hbm.api.fluidmk2.FluidPipeTintData;
 import com.hbm.blocks.fluid.ClassicFluid;
 import com.hbm.client.ArmorBarHudRenderer;
+import com.hbm.client.ClientDebugCommand;
 import com.hbm.client.ClientRegistry;
 import com.hbm.client.FarView;
 import com.hbm.client.ItemTooltipEvents;
@@ -116,6 +117,8 @@ public final class NuclearTechFabricClient implements ClientModInitializer {
                                         source.sendFeedback(message.get())));
         ClientCommandRegistrationCallback.EVENT.register(
                 (dispatcher, context) -> dispatcher.register(WikiRenderCommand.build()));
+        ClientCommandRegistrationCallback.EVENT.register(
+                (dispatcher, context) -> dispatcher.register(ClientDebugCommand.build()));
         ClientTooltipComponentCallback.EVENT.register(
                 data ->
                         switch (data) {

@@ -1,6 +1,7 @@
 {
   "content": {
-    "en_us": "High-cetane cracked diesel is made by mixing [[reformate|Reformate]] and [[cracked diesel|Cracked Diesel]]. It is used as a combustible [[fuel|Fuels]] source. It may also be [[hydrotreated|Hydrotreater]] to obtain [[high-cetane diesel|High-Cetane Diesel]].<br><br>{{hbm:fluids/template_oil3}}"
+    "en_us": "High-cetane cracked diesel is made by mixing [[reformate|Reformate]] and [[cracked diesel|Cracked Diesel]]. It is used as a combustible [[fuel|Fuels]] source. It may also be [[hydrotreated|Hydrotreater]] to obtain [[high-cetane diesel|High-Cetane Diesel]].<br><br>{{hbm:fluids/template_oil3}}",
+    "ru_ru": "Высокоцетановый крекированный дизель получают путем смешивания [[реформированного топлива|Reformate]] и [[крекированного дизеля|Cracked Diesel]]. Он используется в качестве горючего источника [[топлива|Fuels]]. Его также можно подвергнуть [[гидроочистке|Hydrotreater]] для получения [[высокоцетанового дизеля|High-Cetane Diesel]].<br><br>{{hbm:fluids/template_oil3}}"
   },
   "icon": {
     "components": {
@@ -18,7 +19,8 @@
   },
   "name": "High-Cetane Cracked Diesel",
   "title": {
-    "en_us": "High-Cetane Cracked Diesel"
+    "en_us": "High-Cetane Cracked Diesel",
+    "ru_ru": "Высокоцетановый крекированный дизель"
   },
   "trigger": {
     "items": "hbm:fluid_icon",

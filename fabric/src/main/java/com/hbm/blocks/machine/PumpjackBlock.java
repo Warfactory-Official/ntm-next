@@ -52,7 +52,12 @@ public class PumpjackBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.MACHINE_PUMPJACK).powerIn().fluidOut().items().fe();
+        return MachineCaps.of(ModBlockEntities.MACHINE_PUMPJACK)
+                .fluidPassthrough()
+                .powerIn()
+                .fluidOut()
+                .items()
+                .fe();
     }
 
     @Override

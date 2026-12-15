@@ -8,7 +8,7 @@
   "key": {
     "D": "hbm:plate_dineutronium",
     "P": "hbm:powder_spark_mix",
-    "S": "hbm:singularity"
+    "S": "hbm:singularity_standard"
   },
   "pattern": [
     "DPD",

@@ -27,7 +27,7 @@
       "ingredient": "#hbm:wires_dense/magnetized_tungsten"
     }
   ],
-  "order": 4352,
+  "order": 7424,
   "output_items": [
     "hbm:icf_emitter"
   ],

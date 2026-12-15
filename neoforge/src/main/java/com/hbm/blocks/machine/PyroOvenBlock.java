@@ -73,6 +73,7 @@ public class PyroOvenBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.PYROOVEN)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

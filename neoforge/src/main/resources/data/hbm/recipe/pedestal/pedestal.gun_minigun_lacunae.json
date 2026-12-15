@@ -25,7 +25,7 @@
       "ingredient": "hbm:powder_magic"
     }
   },
-  "order": 2048,
+  "order": 2304,
   "output_items": [
     "hbm:gun_minigun_lacunae"
   ],

@@ -37,7 +37,6 @@ import com.hbm.blockentity.machine.albion.PADipoleBlockEntity;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -55,16 +54,12 @@ public class PADipoleBlock extends PACooledBlock implements CapabilityBlock {
     @Override
     public MachineCaps caps() {
         return MachineCaps.blockKeyed()
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()
                 .fe()
-                .faces(
-                        PADipoleBlockEntity.class,
-                        (be, side) -> side == Direction.UP || side == Direction.DOWN)
-                .fluidFaces(
-                        PADipoleBlockEntity.class,
-                        (be, face) -> face.side() == Direction.UP || face.side() == Direction.DOWN);
+                .fluidFaces(PADipoleBlockEntity.class, (be, face) -> face.side() != null);
     }
 
     @java.lang.Override

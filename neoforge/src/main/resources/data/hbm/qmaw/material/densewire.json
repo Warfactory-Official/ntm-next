@@ -25,7 +25,8 @@
       "hbm:wire_dense_tungsten",
       "hbm:wire_dense_gold",
       "hbm:wire_dense_schrabidate",
-      "hbm:wire_dense_schrabidium"
+      "hbm:wire_dense_schrabidium",
+      "hbm:wire_dense_demomat"
     ]
   }
 }

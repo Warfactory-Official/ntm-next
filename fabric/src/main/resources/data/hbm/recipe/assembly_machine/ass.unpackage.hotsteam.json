@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 114688,
+  "order": 117760,
   "output_fluids": [
     {
       "type": "hbm:hotsteam",

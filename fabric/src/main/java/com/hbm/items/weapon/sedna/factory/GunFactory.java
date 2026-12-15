@@ -348,6 +348,8 @@ public class GunFactory {
         CT_MORTAR_CHARGE,
         NUKE_BALEFIRE,
         BMG50_SM,
+        ROCKET_MICRO,
+        G12_ANTHRAX,
         ;
 
         public static EnumAmmo[] order =
@@ -410,6 +412,7 @@ public class GunFactory {
                     G12_MAGNUM,
                     G12_EXPLOSIVE,
                     G12_PHOSPHORUS,
+                    G12_ANTHRAX,
                     G10,
                     G10_SHRAPNEL,
                     G10_DU,
@@ -423,6 +426,7 @@ public class GunFactory {
                     G40_DEMO,
                     G40_INC,
                     G40_PHOSPHORUS,
+                    ROCKET_MICRO,
                     ROCKET_HE,
                     ROCKET_HEAT,
                     ROCKET_DEMO,

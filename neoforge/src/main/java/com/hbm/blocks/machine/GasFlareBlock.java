@@ -48,6 +48,11 @@ public class GasFlareBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.GASFLARE).powerOut().fluidIn().items().fe();
+        return MachineCaps.of(ModBlockEntities.GASFLARE)
+                .fluidPassthrough()
+                .powerOut()
+                .fluidIn()
+                .items()
+                .fe();
     }
 }

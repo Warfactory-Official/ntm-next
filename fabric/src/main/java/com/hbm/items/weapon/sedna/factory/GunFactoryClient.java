@@ -60,6 +60,7 @@ import com.hbm.render.item.weapon.sedna.EOTTItemRenderer;
 import com.hbm.render.item.weapon.sedna.FatManItemRenderer;
 import com.hbm.render.item.weapon.sedna.FlamerItemRenderer;
 import com.hbm.render.item.weapon.sedna.FlaregunItemRenderer;
+import com.hbm.render.item.weapon.sedna.FliegerfaustItemRenderer;
 import com.hbm.render.item.weapon.sedna.FollyItemRenderer;
 import com.hbm.render.item.weapon.sedna.G3ItemRenderer;
 import com.hbm.render.item.weapon.sedna.GreasegunItemRenderer;
@@ -114,6 +115,9 @@ public class GunFactoryClient {
                 ModItems.GUN_HENRY_LINCOLN::get,
                 new HenryItemRenderer(ResourceManager.henry_lincoln_tex));
         WeaponItemRenderer.register(
+                ModItems.GUN_HENRY_COUNTER::get,
+                new HenryItemRenderer(ResourceManager.henry_counter_tex));
+        WeaponItemRenderer.register(
                 ModItems.GUN_HEAVY_REVOLVER::get,
                 new HeavyRevolverItemRenderer(ResourceManager.heavy_revolver_tex));
         WeaponItemRenderer.register(
@@ -153,13 +157,21 @@ public class GunFactoryClient {
                 ModItems.GUN_MINIGUN_LACUNAE::get,
                 new MinigunItemRenderer(ResourceManager.minigun_lacunae_tex));
         WeaponItemRenderer.register(ModItems.GUN_MINIGUN_DUAL::get, new MinigunDualItemRenderer());
+        WeaponItemRenderer.register(
+                ModItems.GUN_MINIGUN_HELL::get,
+                new MinigunItemRenderer(ResourceManager.minigun_hell_tex));
         WeaponItemRenderer.register(ModItems.GUN_MAS36::get, new MAS36ItemRenderer());
         WeaponItemRenderer.register(
                 ModItems.GUN_PANZERSCHRECK::get, new PanzerschreckItemRenderer());
         WeaponItemRenderer.register(ModItems.GUN_STINGER::get, new StingerItemRenderer());
         WeaponItemRenderer.register(ModItems.GUN_QUADRO::get, new QuadroItemRenderer());
+        WeaponItemRenderer.register(ModItems.GUN_FLIEGERFAUST::get, new FliegerfaustItemRenderer());
         WeaponItemRenderer.register(
-                ModItems.GUN_MISSILE_LAUNCHER::get, new MissileLauncherItemRenderer());
+                ModItems.GUN_MISSILE_LAUNCHER::get,
+                new MissileLauncherItemRenderer(ResourceManager.missile_launcher_tex));
+        WeaponItemRenderer.register(
+                ModItems.GUN_MISSILE_LAUNCHER_LASER::get,
+                new MissileLauncherItemRenderer(ResourceManager.missile_launcher_laser_tex));
         WeaponItemRenderer.register(ModItems.GUN_TAU::get, new TauItemRenderer());
         WeaponItemRenderer.register(ModItems.GUN_COILGUN::get, new CoilgunItemRenderer());
         WeaponItemRenderer.register(ModItems.GUN_PEPPERBOX::get, new PepperboxItemRenderer());
@@ -238,6 +250,7 @@ public class GunFactoryClient {
                         ModItems.GUN_LIGHT_REVOLVER_ATLAS,
                         ModItems.GUN_HENRY,
                         ModItems.GUN_HENRY_LINCOLN,
+                        ModItems.GUN_HENRY_COUNTER,
                         ModItems.GUN_HEAVY_REVOLVER,
                         ModItems.GUN_HEAVY_REVOLVER_LILMAC,
                         ModItems.GUN_HEAVY_REVOLVER_PROTEGE,
@@ -253,11 +266,14 @@ public class GunFactoryClient {
                         ModItems.GUN_CARBINE,
                         ModItems.GUN_MINIGUN,
                         ModItems.GUN_MINIGUN_LACUNAE,
+                        ModItems.GUN_MINIGUN_HELL,
                         ModItems.GUN_MAS36,
                         ModItems.GUN_PANZERSCHRECK,
                         ModItems.GUN_STINGER,
                         ModItems.GUN_QUADRO,
+                        ModItems.GUN_FLIEGERFAUST,
                         ModItems.GUN_MISSILE_LAUNCHER,
+                        ModItems.GUN_MISSILE_LAUNCHER_LASER,
                         ModItems.GUN_TAU,
                         ModItems.GUN_COILGUN,
                         ModItems.GUN_PEPPERBOX,
@@ -367,6 +383,7 @@ public class GunFactoryClient {
                 XFactory44.m44_equestrian_pip, LegoClient.RENDER_LEGENDARY_BULLET);
         BulletMK4Renderer.setRenderer(
                 XFactory44.m44_equestrian_mn7, LegoClient.RENDER_LEGENDARY_BULLET);
+        BulletMK4Renderer.setRenderer(XFactory44.rebar, LegoClient.RENDER_AP_BULLET);
         BulletMK4Renderer.setRenderer(XFactory9mm.p9_sp, LegoClient.RENDER_STANDARD_BULLET);
         BulletMK4Renderer.setRenderer(XFactory9mm.p9_fmj, LegoClient.RENDER_STANDARD_BULLET);
         BulletMK4Renderer.setRenderer(XFactory9mm.p9_jhp, LegoClient.RENDER_STANDARD_BULLET);
@@ -382,6 +399,7 @@ public class GunFactoryClient {
         BulletMK4Renderer.setRenderer(XFactory12ga.g12_magnum, LegoClient.RENDER_STANDARD_BULLET);
         BulletMK4Renderer.setRenderer(XFactory12ga.g12_explosive, LegoClient.RENDER_EXPRESS_BULLET);
         BulletMK4Renderer.setRenderer(XFactory12ga.g12_phosphorus, LegoClient.RENDER_AP_BULLET);
+        BulletMK4Renderer.setRenderer(XFactory12ga.g12_anthrax, LegoClient.RENDER_DU_BULLET);
         BulletMK4Renderer.setRenderer(
                 XFactory12ga.g12_equestrian_bj, LegoClient.RENDER_LEGENDARY_BULLET);
         BulletMK4Renderer.setRenderer(
@@ -395,6 +413,7 @@ public class GunFactoryClient {
         BulletMK4Renderer.setRenderer(
                 XFactory12ga.g12_sub_explosive, LegoClient.RENDER_EXPRESS_BULLET);
         BulletMK4Renderer.setRenderer(XFactory12ga.g12_sub_phosphorus, LegoClient.RENDER_AP_BULLET);
+        BulletMK4Renderer.setRenderer(XFactory12ga.g12_sub_anthrax, LegoClient.RENDER_DU_BULLET);
         for (BulletConfig rocket : XFactoryRocket.rocket_rpzb)
             BulletMK4Renderer.setRenderer(rocket, LegoClient.RENDER_RPZB);
         for (BulletConfig rocket : XFactoryRocket.rocket_qd)
@@ -405,6 +424,7 @@ public class GunFactoryClient {
             BulletMK4Renderer.setRenderer(rocket, LegoClient.RENDER_RPZB);
         for (BulletConfig rocket : XFactoryRocket.rocket_ncrpa)
             BulletMK4Renderer.setRenderer(rocket, LegoClient.RENDER_RPZB);
+        BulletMK4Renderer.setRenderer(XFactoryRocket.rocket_ff, LegoClient.RENDER_FLIEGERFAUST);
         BeamRenderer.setRenderer(XFactoryAccelerator.ni4ni_arc, LegoClient.RENDER_NI4NI_BOLT);
         BeamRenderer.setRenderer(XFactoryAccelerator.tau_uranium, LegoClient.RENDER_TAU);
         BeamRenderer.setRenderer(
@@ -464,6 +484,7 @@ public class GunFactoryClient {
         BulletMK4Renderer.setRenderer(XFactory762mm.r762_ap, LegoClient.RENDER_AP_BULLET);
         BulletMK4Renderer.setRenderer(XFactory762mm.r762_du, LegoClient.RENDER_DU_BULLET);
         BulletMK4Renderer.setRenderer(XFactory762mm.r762_he, LegoClient.RENDER_HE_BULLET);
+        BulletMK4Renderer.setRenderer(XFactory762mm.hell_pellet, LegoClient.RENDER_GRENADE);
 
         BeamRenderer.setRenderer(XFactoryEnergy.energy_tesla, LegoClient.RENDER_LIGHTNING);
         BeamRenderer.setRenderer(
@@ -482,6 +503,7 @@ public class GunFactoryClient {
         BeamRenderer.setRenderer(
                 XFactory762mm.energy_lacunae_overcharge, LegoClient.RENDER_LASER_PURPLE);
         BeamRenderer.setRenderer(XFactory762mm.energy_lacunae_ir, LegoClient.RENDER_LASER_PURPLE);
+        BeamRenderer.setRenderer(XFactoryRocket.laser, LegoClient.RENDER_LASER_ORANGE);
         BeamRenderer.setRenderer(XFactory12ga.g12_shredder, LegoClient.RENDER_LASER_CYAN);
         BeamRenderer.setRenderer(XFactory12ga.g12_shredder_slug, LegoClient.RENDER_LASER_CYAN);
         BeamRenderer.setRenderer(XFactory12ga.g12_shredder_flechette, LegoClient.RENDER_LASER_CYAN);
@@ -489,5 +511,8 @@ public class GunFactoryClient {
         BeamRenderer.setRenderer(XFactory12ga.g12_shredder_explosive, LegoClient.RENDER_LASER_CYAN);
         BeamRenderer.setRenderer(
                 XFactory12ga.g12_shredder_phosphorus, LegoClient.RENDER_LASER_CYAN);
+        BeamRenderer.setRenderer(XFactory12ga.g12_shredder_anthrax, LegoClient.RENDER_LASER_CYAN);
+        BulletMK4Renderer.setRenderer(
+                XFactoryTurret.bullet_config_swordbeam, LegoClient.RENDER_SWORD_BEAM);
     }
 }

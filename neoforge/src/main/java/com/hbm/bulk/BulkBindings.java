@@ -46,6 +46,7 @@ import com.hbm.blockentity.machine.AnnihilatorBlockEntity;
 import com.hbm.blockentity.machine.AshpitBlockEntity;
 import com.hbm.blockentity.machine.AssemblyFactoryBlockEntity;
 import com.hbm.blockentity.machine.BlastFurnaceBlockEntity;
+import com.hbm.blockentity.machine.BlockEntityLaunchpadLambda;
 import com.hbm.blockentity.machine.CatalyticReformerBlockEntity;
 import com.hbm.blockentity.machine.CombustionEngineBlockEntity;
 import com.hbm.blockentity.machine.CompactPneumaticCompressor;
@@ -120,6 +121,7 @@ import com.hbm.blockentity.machine.TemplateCrafterBlockEntity;
 import com.hbm.blockentity.machine.TeslaCoilBlockEntity;
 import com.hbm.blockentity.machine.TowerLargeBlockEntity;
 import com.hbm.blockentity.machine.TowerSmallBlockEntity;
+import com.hbm.blockentity.machine.TrackingRadarBlockEntity;
 import com.hbm.blockentity.machine.TurbineBaseBlockEntity;
 import com.hbm.blockentity.machine.TurbineGasBlockEntity;
 import com.hbm.blockentity.machine.TurbofanBlockEntity;
@@ -179,8 +181,6 @@ import com.hbm.blockentity.machine.rbmk.RBMKPassiveBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RBMKRodBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RBMKRodReaSimBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RBMKStorageBlockEntity;
-import com.hbm.blockentity.machine.reactor.ReactorControlBlockEntity;
-import com.hbm.blockentity.machine.reactor.ResearchReactorBlockEntity;
 import com.hbm.blockentity.machine.storage.BatteryBlockEntity;
 import com.hbm.blockentity.machine.storage.BigAssTankBlockEntity;
 import com.hbm.blockentity.machine.storage.CargoCapsuleBlockEntity;
@@ -188,7 +188,6 @@ import com.hbm.blockentity.machine.storage.CrateBlockEntity;
 import com.hbm.blockentity.machine.storage.CrateSupplyBlockEntity;
 import com.hbm.blockentity.machine.storage.CrateTungstenBlockEntity;
 import com.hbm.blockentity.machine.storage.EnergyStoreBlockEntity;
-import com.hbm.blockentity.machine.storage.FensuBlockEntity;
 import com.hbm.blockentity.machine.storage.FileCabinetBlockEntity;
 import com.hbm.blockentity.machine.storage.FluidBarrelBlockEntity;
 import com.hbm.blockentity.machine.storage.FluidTankBlockEntity;
@@ -198,7 +197,6 @@ import com.hbm.blockentity.machine.storage.ReddBlockEntity;
 import com.hbm.blockentity.machine.storage.SocketBlockEntity;
 import com.hbm.blockentity.machine.thermal.BrickFurnaceBlockEntity;
 import com.hbm.blockentity.machine.thermal.CombinationFurnaceBlockEntity;
-import com.hbm.blockentity.machine.thermal.CompactTurbineBlockEntity;
 import com.hbm.blockentity.machine.thermal.CoolingHeatBlockEntity;
 import com.hbm.blockentity.machine.thermal.ElectricHeatBlockEntity;
 import com.hbm.blockentity.machine.thermal.FluidBoilerBlockEntity;
@@ -258,6 +256,7 @@ import com.hbm.blockentity.processing.SolderingBenchBlockEntity;
 import com.hbm.blockentity.processing.StampingMachineBlockEntity;
 import com.hbm.blockentity.prop.PedestalBlockEntity;
 import com.hbm.blockentity.security.LockableBlockEntity;
+import com.hbm.blockentity.turret.BlockEntityTurretRadarCommandBase;
 import com.hbm.blockentity.turret.TurretArtyBlockEntity;
 import com.hbm.blockentity.turret.TurretBaseArtilleryBlockEntity;
 import com.hbm.blockentity.turret.TurretBaseNTBlockEntity;
@@ -404,6 +403,7 @@ import com.hbm.blocks.machine.KeyForgeBlock;
 import com.hbm.blocks.machine.LPW2Block;
 import com.hbm.blocks.machine.LargeTowerBlock;
 import com.hbm.blocks.machine.LargeTurbineBlock;
+import com.hbm.blocks.machine.LaunchpadLambda;
 import com.hbm.blocks.machine.LaunchpadSoyuzAnchorCellBlock;
 import com.hbm.blocks.machine.LaunchpadSoyuzBlock;
 import com.hbm.blocks.machine.LiquefactorBlock;
@@ -436,7 +436,6 @@ import com.hbm.blocks.machine.RadioRecBlock;
 import com.hbm.blocks.machine.RadioboxBlock;
 import com.hbm.blocks.machine.RadiolysisBlock;
 import com.hbm.blocks.machine.ReactorBreedingBlock;
-import com.hbm.blocks.machine.ReactorControlBlock;
 import com.hbm.blocks.machine.ReactorResearchBlock;
 import com.hbm.blocks.machine.ReactorZirnoxBlock;
 import com.hbm.blocks.machine.RefineryBlock;
@@ -470,7 +469,7 @@ import com.hbm.blocks.machine.TapeDriveBlock;
 import com.hbm.blocks.machine.TeleporterBlock;
 import com.hbm.blocks.machine.TeslaBlock;
 import com.hbm.blocks.machine.ThresherBlock;
-import com.hbm.blocks.machine.TurbineBlock;
+import com.hbm.blocks.machine.TrackingRadarBlock;
 import com.hbm.blocks.machine.TurbofanBlock;
 import com.hbm.blocks.machine.VacuumDistillationBlock;
 import com.hbm.blocks.machine.VendingMachineBlock;
@@ -536,9 +535,8 @@ import com.hbm.blocks.machine.rbmk.RBMKStorageBlock;
 import com.hbm.blocks.machine.rbmk.RBMKTerminalBlock;
 import com.hbm.blocks.machine.storage.BatteryBlock;
 import com.hbm.blocks.machine.storage.BigAssTankBlock;
-import com.hbm.blocks.machine.storage.CapacitorBlock;
 import com.hbm.blocks.machine.storage.CrateBlock;
-import com.hbm.blocks.machine.storage.FENSUBlock;
+import com.hbm.blocks.machine.storage.FluidBarrelBlock.Corroded;
 import com.hbm.blocks.machine.storage.FluidBarrelBlock.Functional;
 import com.hbm.blocks.machine.storage.FluidTankBlock;
 import com.hbm.blocks.machine.storage.MassStorageBlock;
@@ -572,6 +570,7 @@ import com.hbm.blocks.network.CraneUnboxerBlock;
 import com.hbm.blocks.network.DroneCrateBlock;
 import com.hbm.blocks.network.DroneDockBlock;
 import com.hbm.blocks.network.DroneWaypointBlock;
+import com.hbm.blocks.network.FlowControlPumpBlock;
 import com.hbm.blocks.network.FluidCounterValveBlock;
 import com.hbm.blocks.network.FluidDuctBlock;
 import com.hbm.blocks.network.FluidDuctBoxBlock;
@@ -584,6 +583,7 @@ import com.hbm.blocks.network.FluidPipeBlock;
 import com.hbm.blocks.network.FluidPumpBlock;
 import com.hbm.blocks.network.FluidSwitchBlock;
 import com.hbm.blocks.network.FluidValveBlock;
+import com.hbm.blocks.network.NetworkSeparatorBlock;
 import com.hbm.blocks.network.PylonBlock;
 import com.hbm.blocks.network.PylonLargeBlock;
 import com.hbm.blocks.network.PylonMediumBlock;
@@ -662,6 +662,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             AshpitBlockEntity.class,
             AssemblyFactoryBlockEntity.class,
             BlastFurnaceBlockEntity.class,
+            BlockEntityLaunchpadLambda.class,
             CatalyticReformerBlockEntity.class,
             CombustionEngineBlockEntity.class,
             CompactPneumaticCompressor.class,
@@ -736,6 +737,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             TeslaCoilBlockEntity.class,
             TowerLargeBlockEntity.class,
             TowerSmallBlockEntity.class,
+            TrackingRadarBlockEntity.class,
             TurbineBaseBlockEntity.class,
             TurbineGasBlockEntity.class,
             TurbofanBlockEntity.class,
@@ -795,8 +797,6 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             RBMKRodBlockEntity.class,
             RBMKRodReaSimBlockEntity.class,
             RBMKStorageBlockEntity.class,
-            ReactorControlBlockEntity.class,
-            ResearchReactorBlockEntity.class,
             BatteryBlockEntity.class,
             BigAssTankBlockEntity.class,
             CargoCapsuleBlockEntity.class,
@@ -804,7 +804,6 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             CrateSupplyBlockEntity.class,
             CrateTungstenBlockEntity.class,
             EnergyStoreBlockEntity.class,
-            FensuBlockEntity.class,
             FileCabinetBlockEntity.class,
             FluidBarrelBlockEntity.class,
             FluidTankBlockEntity.class,
@@ -814,7 +813,6 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             SocketBlockEntity.class,
             BrickFurnaceBlockEntity.class,
             CombinationFurnaceBlockEntity.class,
-            CompactTurbineBlockEntity.class,
             CoolingHeatBlockEntity.class,
             ElectricHeatBlockEntity.class,
             FluidBoilerBlockEntity.class,
@@ -874,6 +872,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             StampingMachineBlockEntity.class,
             PedestalBlockEntity.class,
             LockableBlockEntity.class,
+            BlockEntityTurretRadarCommandBase.class,
             TurretArtyBlockEntity.class,
             TurretBaseArtilleryBlockEntity.class,
             TurretBaseNTBlockEntity.class,
@@ -1020,6 +1019,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             LPW2Block.class,
             LargeTowerBlock.class,
             LargeTurbineBlock.class,
+            LaunchpadLambda.class,
             LaunchpadSoyuzAnchorCellBlock.class,
             LaunchpadSoyuzBlock.class,
             LiquefactorBlock.class,
@@ -1052,7 +1052,6 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             RadioboxBlock.class,
             RadiolysisBlock.class,
             ReactorBreedingBlock.class,
-            ReactorControlBlock.class,
             ReactorResearchBlock.class,
             ReactorZirnoxBlock.class,
             RefineryBlock.class,
@@ -1086,7 +1085,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             TeleporterBlock.class,
             TeslaBlock.class,
             ThresherBlock.class,
-            TurbineBlock.class,
+            TrackingRadarBlock.class,
             TurbofanBlock.class,
             VacuumDistillationBlock.class,
             VendingMachineBlock.class,
@@ -1152,9 +1151,8 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             RBMKTerminalBlock.class,
             BatteryBlock.class,
             BigAssTankBlock.class,
-            CapacitorBlock.class,
             CrateBlock.class,
-            FENSUBlock.class,
+            Corroded.class,
             Functional.class,
             FluidTankBlock.class,
             MassStorageBlock.class,
@@ -1188,6 +1186,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             DroneCrateBlock.class,
             DroneDockBlock.class,
             DroneWaypointBlock.class,
+            FlowControlPumpBlock.class,
             FluidCounterValveBlock.class,
             FluidDuctBlock.class,
             FluidDuctBoxBlock.class,
@@ -1200,6 +1199,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             FluidPumpBlock.class,
             FluidSwitchBlock.class,
             FluidValveBlock.class,
+            NetworkSeparatorBlock.class,
             PylonBlock.class,
             PylonLargeBlock.class,
             PylonMediumBlock.class,
@@ -1245,97 +1245,96 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
 
     public boolean relevant(int kind, BlockState state) {
         switch (kind) {
-            case 254,
+            case 253,
+                    528,
+                    529,
                     530,
                     531,
                     532,
-                    533,
-                    534,
+                    535,
+                    536,
                     537,
                     538,
-                    539,
-                    540,
+                    553,
                     554,
                     555,
-                    556,
+                    557,
                     558,
-                    559,
-                    561,
+                    560,
+                    562,
                     563,
-                    564,
                     604 -> {
                 boolean result = false;
                 result |= ((PhysicalConnector) state.getBlock()).bulkPhysicalRelevant(state);
                 return result;
             }
-            case 255,
+            case 254,
+                    255,
                     256,
-                    257,
+                    258,
                     259,
                     260,
                     261,
                     262,
-                    263,
+                    266,
                     267,
-                    268,
+                    269,
                     270,
                     271,
-                    272,
+                    273,
                     274,
                     275,
-                    276,
+                    278,
                     279,
                     280,
-                    281,
+                    283,
                     284,
                     285,
                     286,
-                    287,
+                    288,
                     289,
                     290,
-                    291,
-                    327,
+                    326,
+                    328,
                     329,
-                    330,
-                    342,
+                    341,
+                    345,
                     346,
-                    347,
+                    348,
                     349,
                     350,
-                    351,
-                    363,
-                    371,
-                    377,
-                    381,
+                    362,
+                    370,
+                    376,
+                    380,
                     388,
                     398,
                     413,
-                    417,
-                    435,
-                    440,
-                    445,
-                    447,
-                    455,
-                    458,
+                    434,
+                    439,
+                    444,
+                    446,
+                    454,
+                    457,
+                    476,
                     477,
                     478,
                     479,
                     480,
                     481,
-                    482,
-                    486,
+                    485,
+                    496,
                     497,
                     498,
-                    499,
-                    501,
+                    500,
+                    502,
                     503,
-                    504,
-                    507,
-                    514,
-                    522,
-                    541,
-                    547,
-                    552,
+                    506,
+                    513,
+                    520,
+                    539,
+                    545,
+                    550,
                     571,
                     573,
                     574 -> {
@@ -1343,21 +1342,22 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                 result |= ((TickingEntityBlock) state.getBlock()).bulkTickingRelevant(state);
                 return result;
             }
-            case 258,
+            case 257,
+                    263,
                     264,
                     265,
-                    266,
+                    291,
                     292,
                     293,
                     294,
                     295,
                     296,
                     297,
-                    298,
-                    301,
-                    303,
+                    300,
+                    302,
+                    305,
                     306,
-                    307,
+                    308,
                     309,
                     310,
                     311,
@@ -1367,39 +1367,39 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     315,
                     316,
                     317,
-                    318,
-                    320,
+                    319,
+                    322,
                     323,
                     324,
-                    325,
-                    328,
-                    333,
+                    327,
+                    332,
+                    334,
                     335,
-                    336,
+                    337,
                     338,
                     339,
                     340,
-                    341,
-                    352,
-                    354,
+                    351,
+                    353,
+                    356,
                     357,
                     358,
                     359,
                     360,
                     361,
-                    362,
+                    363,
                     364,
                     365,
                     366,
                     367,
                     368,
                     369,
-                    370,
-                    372,
-                    375,
+                    371,
+                    374,
+                    377,
                     378,
                     379,
-                    380,
+                    382,
                     383,
                     384,
                     386,
@@ -1420,25 +1420,26 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     416,
                     418,
                     419,
-                    420,
+                    421,
                     422,
                     423,
                     424,
-                    425,
-                    428,
+                    427,
+                    432,
                     433,
-                    434,
+                    435,
                     436,
-                    437,
-                    439,
+                    438,
+                    440,
                     441,
-                    442,
-                    444,
-                    446,
+                    443,
+                    445,
+                    450,
+                    451,
                     452,
-                    453,
-                    456,
-                    459,
+                    455,
+                    458,
+                    461,
                     462,
                     463,
                     464,
@@ -1450,23 +1451,23 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     470,
                     471,
                     472,
-                    473,
+                    474,
                     475,
-                    476,
-                    488,
-                    491,
+                    487,
+                    490,
+                    492,
                     493,
                     494,
-                    495,
-                    500,
-                    508,
+                    499,
+                    507,
+                    510,
                     511,
                     512,
-                    513,
-                    516,
+                    515,
                     519,
                     521,
-                    523,
+                    551,
+                    564,
                     568,
                     588,
                     589,
@@ -1487,26 +1488,26 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                 result |= ((CapabilityBlock) state.getBlock()).bulkCapabilityRelevant(state);
                 return result;
             }
-            case 269,
-                    278,
+            case 268,
+                    277,
+                    281,
                     282,
-                    283,
-                    302,
-                    305,
-                    331,
+                    301,
+                    304,
+                    330,
                     403,
                     412,
-                    426,
-                    461,
-                    474,
-                    487,
+                    425,
+                    460,
+                    473,
+                    486,
+                    488,
                     489,
-                    490,
-                    492,
-                    496,
-                    506,
-                    510,
-                    548,
+                    491,
+                    495,
+                    505,
+                    509,
+                    546,
                     569,
                     570 -> {
                 boolean result = false;
@@ -1514,30 +1515,46 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                 result |= ((TickingEntityBlock) state.getBlock()).bulkTickingRelevant(state);
                 return result;
             }
-            case 273, 353, 382, 454, 457, 460, 528, 566, 572, 581, 582, 583, 584, 585, 586, 587 -> {
+            case 272,
+                    352,
+                    381,
+                    417,
+                    453,
+                    456,
+                    459,
+                    526,
+                    566,
+                    572,
+                    581,
+                    582,
+                    583,
+                    584,
+                    585,
+                    586,
+                    587 -> {
                 boolean result = false;
                 result |= ((MultiblockCoreBlock) state.getBlock()).bulkCoreRelevant(state);
                 return result;
             }
-            case 277,
+            case 276,
+                    298,
                     299,
-                    300,
-                    308,
-                    319,
+                    307,
+                    318,
+                    320,
                     321,
-                    322,
-                    326,
-                    332,
-                    334,
-                    337,
+                    325,
+                    331,
+                    333,
+                    336,
+                    342,
                     343,
                     344,
-                    345,
-                    348,
+                    347,
+                    354,
                     355,
-                    356,
-                    374,
-                    376,
+                    373,
+                    375,
                     389,
                     391,
                     397,
@@ -1546,35 +1563,34 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     407,
                     409,
                     414,
-                    421,
+                    420,
+                    430,
                     431,
-                    432,
-                    438,
-                    443,
+                    437,
+                    442,
+                    447,
                     448,
                     449,
-                    450,
-                    451,
+                    483,
                     484,
-                    485,
-                    502,
-                    509,
-                    515,
+                    501,
+                    508,
+                    514,
+                    516,
                     517,
                     518,
-                    520,
-                    524,
-                    525,
-                    535,
+                    522,
+                    523,
+                    533,
+                    540,
+                    541,
                     542,
                     543,
                     544,
-                    545,
-                    546,
+                    547,
+                    548,
                     549,
-                    550,
-                    551,
-                    562,
+                    561,
                     575,
                     576,
                     577,
@@ -1588,17 +1604,17 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                 result |= ((CapabilityBlock) state.getBlock()).bulkCapabilityRelevant(state);
                 return result;
             }
-            case 288, 427, 505, 603 -> {
+            case 287, 426, 504, 603 -> {
                 boolean result = false;
                 result |= ((CapabilityBlock) state.getBlock()).bulkCapabilityRelevant(state);
                 return result;
             }
-            case 304 -> {
+            case 303 -> {
                 boolean result = false;
                 result |= ((CMPortBlock) state.getBlock()).bulkPortRelevant(state);
                 return result;
             }
-            case 373, 396 -> {
+            case 372, 396 -> {
                 boolean result = false;
                 result |= ((CapabilityBlock) state.getBlock()).bulkCapabilityRelevant(state);
                 result |= ((Member) state.getBlock()).bulkMemberRelevant(state);
@@ -1610,28 +1626,28 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                 result |= ((TickingEntityBlock) state.getBlock()).bulkTickingRelevant(state);
                 return result;
             }
-            case 411, 527, 529 -> {
+            case 411, 525, 527 -> {
                 boolean result = false;
                 result |= ((MultiblockCellBlock) state.getBlock()).bulkCellRelevant(state);
                 return result;
             }
-            case 429 -> {
+            case 428 -> {
                 boolean result = false;
                 result |= ((SealBlock) state.getBlock()).bulkSealRelevant(state);
                 return result;
             }
-            case 430, 526 -> {
+            case 429, 524 -> {
                 boolean result = false;
                 result |= ((Member) state.getBlock()).bulkMemberRelevant(state);
                 return result;
             }
-            case 483 -> {
+            case 482 -> {
                 boolean result = false;
                 result |= ((TickingEntityBlock) state.getBlock()).bulkTickingRelevant(state);
                 result |= ((Member) state.getBlock()).bulkMemberRelevant(state);
                 return result;
             }
-            case 536, 553, 557, 560 -> {
+            case 534, 552, 556, 559 -> {
                 boolean result = false;
                 result |= ((PhysicalConnector) state.getBlock()).bulkPhysicalRelevant(state);
                 result |= ((TickingEntityBlock) state.getBlock()).bulkTickingRelevant(state);
@@ -1651,28 +1667,29 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
 
     public boolean cell(int kind, BlockState state) {
         switch (kind) {
-            case 258,
+            case 257,
+                    263,
                     264,
                     265,
-                    266,
-                    269,
-                    273,
-                    278,
+                    268,
+                    272,
+                    277,
+                    281,
                     282,
-                    283,
+                    291,
                     292,
                     293,
                     294,
                     295,
                     296,
                     297,
-                    298,
+                    300,
                     301,
                     302,
-                    303,
+                    304,
                     305,
                     306,
-                    307,
+                    308,
                     309,
                     310,
                     311,
@@ -1682,41 +1699,41 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     315,
                     316,
                     317,
-                    318,
-                    320,
+                    319,
+                    322,
                     323,
                     324,
-                    325,
-                    328,
-                    331,
-                    333,
+                    327,
+                    330,
+                    332,
+                    334,
                     335,
-                    336,
+                    337,
                     338,
                     339,
                     340,
-                    341,
+                    351,
                     352,
                     353,
-                    354,
+                    356,
                     357,
                     358,
                     359,
                     360,
                     361,
-                    362,
+                    363,
                     364,
                     365,
                     366,
                     367,
                     368,
                     369,
-                    370,
-                    372,
-                    375,
+                    371,
+                    374,
+                    377,
                     378,
                     379,
-                    380,
+                    381,
                     382,
                     383,
                     384,
@@ -1738,29 +1755,31 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     412,
                     415,
                     416,
+                    417,
                     418,
                     419,
-                    420,
+                    421,
                     422,
                     423,
                     424,
                     425,
-                    426,
-                    428,
+                    427,
+                    432,
                     433,
-                    434,
+                    435,
                     436,
-                    437,
-                    439,
+                    438,
+                    440,
                     441,
-                    442,
-                    444,
-                    446,
+                    443,
+                    445,
+                    450,
+                    451,
                     452,
                     453,
-                    454,
+                    455,
                     456,
-                    457,
+                    458,
                     459,
                     460,
                     461,
@@ -1778,7 +1797,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     473,
                     474,
                     475,
-                    476,
+                    486,
                     487,
                     488,
                     489,
@@ -1788,20 +1807,20 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     493,
                     494,
                     495,
-                    496,
-                    500,
-                    506,
-                    508,
+                    499,
+                    505,
+                    507,
+                    509,
                     510,
                     511,
                     512,
-                    513,
-                    516,
+                    515,
                     519,
                     521,
-                    523,
-                    528,
-                    548,
+                    526,
+                    546,
+                    551,
+                    564,
                     565,
                     566,
                     567,
@@ -1833,17 +1852,17 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                 result |= ((MultiblockCoreBlock) state.getBlock()).bulkSnapshotCell(state);
                 return result;
             }
-            case 304 -> {
+            case 303 -> {
                 boolean result = false;
                 result |= ((CMPortBlock) state.getBlock()).bulkSnapshotCell(state);
                 return result;
             }
-            case 373, 396, 430, 483, 526 -> {
+            case 372, 396, 429, 482, 524 -> {
                 boolean result = false;
                 result |= ((Member) state.getBlock()).bulkMemberCell(state);
                 return result;
             }
-            case 385, 411, 527, 529 -> {
+            case 385, 411, 525, 527 -> {
                 boolean result = false;
                 result |= ((MultiblockCellBlock) state.getBlock()).bulkSnapshotCell(state);
                 return result;
@@ -1862,28 +1881,29 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             CompoundTag data,
             Consumer<BlockPos> cells) {
         switch (kind) {
-            case 258,
+            case 257,
+                    263,
                     264,
                     265,
-                    266,
-                    269,
-                    273,
-                    278,
+                    268,
+                    272,
+                    277,
+                    281,
                     282,
-                    283,
+                    291,
                     292,
                     293,
                     294,
                     295,
                     296,
                     297,
-                    298,
+                    300,
                     301,
                     302,
-                    303,
+                    304,
                     305,
                     306,
-                    307,
+                    308,
                     309,
                     310,
                     311,
@@ -1893,41 +1913,41 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     315,
                     316,
                     317,
-                    318,
-                    320,
+                    319,
+                    322,
                     323,
                     324,
-                    325,
-                    328,
-                    331,
-                    333,
+                    327,
+                    330,
+                    332,
+                    334,
                     335,
-                    336,
+                    337,
                     338,
                     339,
                     340,
-                    341,
+                    351,
                     352,
                     353,
-                    354,
+                    356,
                     357,
                     358,
                     359,
                     360,
                     361,
-                    362,
+                    363,
                     364,
                     365,
                     366,
                     367,
                     368,
                     369,
-                    370,
-                    372,
-                    375,
+                    371,
+                    374,
+                    377,
                     378,
                     379,
-                    380,
+                    381,
                     382,
                     383,
                     384,
@@ -1949,29 +1969,31 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     412,
                     415,
                     416,
+                    417,
                     418,
                     419,
-                    420,
+                    421,
                     422,
                     423,
                     424,
                     425,
-                    426,
-                    428,
+                    427,
+                    432,
                     433,
-                    434,
+                    435,
                     436,
-                    437,
-                    439,
+                    438,
+                    440,
                     441,
-                    442,
-                    444,
-                    446,
+                    443,
+                    445,
+                    450,
+                    451,
                     452,
                     453,
-                    454,
+                    455,
                     456,
-                    457,
+                    458,
                     459,
                     460,
                     461,
@@ -1989,7 +2011,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     473,
                     474,
                     475,
-                    476,
+                    486,
                     487,
                     488,
                     489,
@@ -1999,20 +2021,20 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     493,
                     494,
                     495,
-                    496,
-                    500,
-                    506,
-                    508,
+                    499,
+                    505,
+                    507,
+                    509,
                     510,
                     511,
                     512,
-                    513,
-                    516,
+                    515,
                     519,
                     521,
-                    523,
-                    528,
-                    548,
+                    526,
+                    546,
+                    551,
+                    564,
                     565,
                     566,
                     567,
@@ -2046,14 +2068,14 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                                 .captureBulkCells(level, pos, state, data, cells);
                 return result;
             }
-            case 429 -> {
+            case 428 -> {
                 boolean result = false;
                 result |=
                         ((SealBlock) state.getBlock())
                                 .captureBulkLids(level, pos, state, data, cells);
                 return result;
             }
-            case 555, 556, 561 -> {
+            case 554, 555, 560 -> {
                 boolean result = false;
                 result |=
                         ((FluidPipeBlock) state.getBlock())
@@ -2069,7 +2091,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
 
     public void relocate(int kind, CompoundTag tag, BulkTransform transform) {
         switch (kind) {
-            case 374 -> {
+            case 373 -> {
                 ICFControllerBlock.relocateBulkData(tag, transform);
                 return;
             }
@@ -2077,7 +2099,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                 PWRControllerBlock.relocateBulkData(tag, transform);
                 return;
             }
-            case 483 -> {
+            case 482 -> {
                 PileBlock.relocateBulkData(tag, transform);
                 return;
             }
@@ -2089,7 +2111,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
 
     public void transform(int kind, CompoundTag tag, BulkTransform transform) {
         switch (kind) {
-            case 483 -> {
+            case 482 -> {
                 PileBlock.transformBulkData(tag, transform);
                 return;
             }
@@ -2101,13 +2123,13 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
 
     public CompoundTag publicData(int kind, CompoundTag tag) {
         switch (kind) {
-            case 374 -> {
+            case 373 -> {
                 return ICFControllerBlock.publicBulkData(tag);
             }
             case 397 -> {
                 return PWRControllerBlock.publicBulkData(tag);
             }
-            case 483 -> {
+            case 482 -> {
                 return PileBlock.publicBulkData(tag);
             }
             default -> {
@@ -2119,28 +2141,29 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
     public void blockPublished(
             int kind, ServerLevel level, BlockPos pos, BlockState state, CompoundTag data) {
         switch (kind) {
-            case 258,
+            case 257,
+                    263,
                     264,
                     265,
-                    266,
-                    269,
-                    273,
-                    278,
+                    268,
+                    272,
+                    277,
+                    281,
                     282,
-                    283,
+                    291,
                     292,
                     293,
                     294,
                     295,
                     296,
                     297,
-                    298,
+                    300,
                     301,
                     302,
-                    303,
+                    304,
                     305,
                     306,
-                    307,
+                    308,
                     309,
                     310,
                     311,
@@ -2150,41 +2173,41 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     315,
                     316,
                     317,
-                    318,
-                    320,
+                    319,
+                    322,
                     323,
                     324,
-                    325,
-                    328,
-                    331,
-                    333,
+                    327,
+                    330,
+                    332,
+                    334,
                     335,
-                    336,
+                    337,
                     338,
                     339,
                     340,
-                    341,
+                    351,
                     352,
                     353,
-                    354,
+                    356,
                     357,
                     358,
                     359,
                     360,
                     361,
-                    362,
+                    363,
                     364,
                     365,
                     366,
                     367,
                     368,
                     369,
-                    370,
-                    372,
-                    375,
+                    371,
+                    374,
+                    377,
                     378,
                     379,
-                    380,
+                    381,
                     382,
                     383,
                     384,
@@ -2206,29 +2229,31 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     412,
                     415,
                     416,
+                    417,
                     418,
                     419,
-                    420,
+                    421,
                     422,
                     423,
                     424,
                     425,
-                    426,
-                    428,
+                    427,
+                    432,
                     433,
-                    434,
+                    435,
                     436,
-                    437,
-                    439,
+                    438,
+                    440,
                     441,
-                    442,
-                    444,
-                    446,
+                    443,
+                    445,
+                    450,
+                    451,
                     452,
                     453,
-                    454,
+                    455,
                     456,
-                    457,
+                    458,
                     459,
                     460,
                     461,
@@ -2246,7 +2271,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     473,
                     474,
                     475,
-                    476,
+                    486,
                     487,
                     488,
                     489,
@@ -2256,20 +2281,20 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     493,
                     494,
                     495,
-                    496,
-                    500,
-                    506,
-                    508,
+                    499,
+                    505,
+                    507,
+                    509,
                     510,
                     511,
                     512,
-                    513,
-                    516,
+                    515,
                     519,
                     521,
-                    523,
-                    528,
-                    548,
+                    526,
+                    546,
+                    551,
+                    564,
                     565,
                     566,
                     567,
@@ -2300,7 +2325,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                 ((MultiblockCoreBlock) state.getBlock()).publishBulkCells(level, pos, state, data);
                 return;
             }
-            case 555, 556, 561 -> {
+            case 554, 555, 560 -> {
                 ((FluidPipeBlock) state.getBlock()).publishBulkFluid(level, pos, state, data);
                 return;
             }
@@ -2313,22 +2338,22 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
     public boolean entityCells(
             int kind, BlockEntity be, ServerLevel level, Consumer<BlockPos> cells) {
         switch (kind) {
-            case 32 -> {
+            case 33 -> {
                 boolean result = false;
                 result |= ((CustomMachineBlockEntity) be).capturePortCells(level, cells);
                 return result;
             }
-            case 58 -> {
+            case 59 -> {
                 boolean result = false;
                 result |= ((ICFControllerBlockEntity) be).captureBulkCells(level, cells);
                 return result;
             }
-            case 69 -> {
+            case 70 -> {
                 boolean result = false;
                 result |= ((PWRControllerBlockEntity) be).captureBulkCells(level, cells);
                 return result;
             }
-            case 137 -> {
+            case 139 -> {
                 boolean result = false;
                 result |= ((PileCoreBlockEntity) be).captureBulkCells(level, cells);
                 return result;
@@ -2370,7 +2395,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     27,
                     28,
                     29,
-                    31,
+                    30,
                     32,
                     33,
                     34,
@@ -2380,7 +2405,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     38,
                     39,
                     40,
-                    48,
+                    41,
                     49,
                     50,
                     51,
@@ -2390,7 +2415,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     55,
                     56,
                     57,
-                    59,
+                    58,
                     60,
                     61,
                     62,
@@ -2419,7 +2444,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     85,
                     86,
                     87,
-                    89,
+                    88,
                     90,
                     91,
                     92,
@@ -2467,8 +2492,8 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     134,
                     135,
                     136,
+                    137,
                     138,
-                    139,
                     140,
                     141,
                     142,
@@ -2564,8 +2589,8 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     232,
                     233,
                     234,
-                    235,
                     236,
+                    237,
                     238,
                     239,
                     240,
@@ -2580,8 +2605,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     249,
                     250,
                     251,
-                    252,
-                    253 -> {
+                    252 -> {
                 ((MachineBlockEntity) be).clearBulkInventory();
                 return;
             }
@@ -2589,15 +2613,15 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                 ((SkeletonHolderBlockEntity) be).clearBulkInventory();
                 return;
             }
-            case 30, 41, 42, 43, 44, 45, 46, 47, 88 -> {
+            case 31, 42, 43, 44, 45, 46, 47, 48, 89 -> {
                 ((FoundryBaseBlockEntity) be).clearBulkInventory();
                 return;
             }
-            case 137 -> {
+            case 139 -> {
                 ((PileCoreBlockEntity) be).clearBulkInventory();
                 return;
             }
-            case 237 -> {
+            case 235 -> {
                 ((PedestalBlockEntity) be).clearDisplay();
                 return;
             }
@@ -2638,7 +2662,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     27,
                     28,
                     29,
-                    31,
+                    30,
                     32,
                     33,
                     34,
@@ -2648,7 +2672,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     38,
                     39,
                     40,
-                    48,
+                    41,
                     49,
                     50,
                     51,
@@ -2658,7 +2682,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     55,
                     56,
                     57,
-                    59,
+                    58,
                     60,
                     61,
                     62,
@@ -2687,7 +2711,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     85,
                     86,
                     87,
-                    89,
+                    88,
                     90,
                     91,
                     92,
@@ -2735,8 +2759,8 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     134,
                     135,
                     136,
+                    137,
                     138,
-                    139,
                     140,
                     141,
                     142,
@@ -2832,8 +2856,8 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     232,
                     233,
                     234,
-                    235,
                     236,
+                    237,
                     238,
                     239,
                     240,
@@ -2848,12 +2872,11 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     249,
                     250,
                     251,
-                    252,
-                    253 -> {
+                    252 -> {
                 ((MachineBlockEntity) be).forgetBulkDrops();
                 return;
             }
-            case 30, 41, 42, 43, 44, 45, 46, 47, 88 -> {
+            case 31, 42, 43, 44, 45, 46, 47, 48, 89 -> {
                 ((FoundryBaseBlockEntity) be).forgetBulkDrops();
                 return;
             }
@@ -2865,7 +2888,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
 
     public void entityPublished(int kind, BlockEntity be) {
         switch (kind) {
-            case 32 -> {
+            case 33 -> {
                 ((CustomMachineBlockEntity) be).publishPortCells();
                 return;
             }

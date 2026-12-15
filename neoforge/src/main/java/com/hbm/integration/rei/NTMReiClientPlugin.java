@@ -19,10 +19,9 @@
 
 package com.hbm.integration.rei;
 
-import com.hbm.blockentity.machine.TemplateCrafterBlockEntity;
 import com.hbm.client.gui.AnvilScreen;
-import com.hbm.client.gui.AutocrafterScreen;
 import com.hbm.client.gui.CustomScreen;
+import com.hbm.client.gui.InfoContainerScreen;
 import com.hbm.client.qmaw.QMAWClient;
 import com.hbm.integration.recipeviewer.CraftingRows;
 import com.hbm.integration.recipeviewer.CustomMachinePage;
@@ -35,7 +34,6 @@ import dev.architectury.event.EventResult;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import me.shedaniel.math.Rectangle;
 import me.shedaniel.rei.api.client.entry.filtering.base.BasicFilteringRule;
@@ -64,6 +62,7 @@ import me.shedaniel.rei.plugin.common.displays.crafting.DefaultCustomShapelessDi
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -237,7 +236,7 @@ public class NTMReiClientPlugin implements REIClientPlugin {
                     CustomScreen.class,
                     CategoryIdentifier.of(page.id()));
         }
-        registry.registerDraggableStackVisitor(new AutocrafterPatterns());
+        registry.registerDraggableStackVisitor(new GhostFilterSlots());
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -264,29 +263,24 @@ public class NTMReiClientPlugin implements REIClientPlugin {
                 });
     }
 
-    private static final class AutocrafterPatterns
-            implements DraggableStackVisitor<AutocrafterScreen> {
+    private static final class GhostFilterSlots
+            implements DraggableStackVisitor<InfoContainerScreen<?>> {
 
         @Override
         public <R extends Screen> boolean isHandingScreen(R screen) {
-            return screen instanceof AutocrafterScreen;
-        }
-
-        private static Stream<Rect2i> areas(AutocrafterScreen screen) {
-            return IntStream.range(0, TemplateCrafterBlockEntity.TEMPLATE_COUNT)
-                    .mapToObj(slot -> screen.patternArea(slot));
+            return screen instanceof InfoContainerScreen<?>;
         }
 
         @Override
         public DraggedAcceptorResult acceptDraggedStack(
-                DraggingContext<AutocrafterScreen> context, DraggableStack stack) {
+                DraggingContext<InfoContainerScreen<?>> context, DraggableStack stack) {
             if (!(stack.getStack().getValue() instanceof ItemStack dropped))
                 return DraggedAcceptorResult.PASS;
-            AutocrafterScreen screen = context.getScreen();
+            InfoContainerScreen<?> screen = context.getScreen();
             var at = context.getCurrentPosition();
-            for (int i = 0; i < TemplateCrafterBlockEntity.TEMPLATE_COUNT; i++) {
-                if (screen.patternArea(i).contains(at.x, at.y)) {
-                    screen.sendPattern(i, dropped);
+            for (Slot slot : screen.ghostFilterSlots()) {
+                if (screen.slotArea(slot).contains(at.x, at.y)) {
+                    screen.sendGhostFilter(slot, dropped);
                     return DraggedAcceptorResult.ACCEPTED;
                 }
             }
@@ -295,17 +289,20 @@ public class NTMReiClientPlugin implements REIClientPlugin {
 
         @Override
         public Stream<BoundsProvider> getDraggableAcceptingBounds(
-                DraggingContext<AutocrafterScreen> context, DraggableStack stack) {
+                DraggingContext<InfoContainerScreen<?>> context, DraggableStack stack) {
             if (!(stack.getStack().getValue() instanceof ItemStack)) return Stream.empty();
-            return areas(context.getScreen())
+            InfoContainerScreen<?> screen = context.getScreen();
+            return screen.ghostFilterSlots().stream()
                     .map(
-                            area ->
-                                    BoundsProvider.ofRectangle(
-                                            new Rectangle(
-                                                    area.getX(),
-                                                    area.getY(),
-                                                    area.getWidth(),
-                                                    area.getHeight())));
+                            slot -> {
+                                Rect2i area = screen.slotArea(slot);
+                                return BoundsProvider.ofRectangle(
+                                        new Rectangle(
+                                                area.getX(),
+                                                area.getY(),
+                                                area.getWidth(),
+                                                area.getHeight()));
+                            });
         }
     }
 }

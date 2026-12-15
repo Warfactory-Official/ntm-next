@@ -19,21 +19,30 @@
 
 package com.hbm.blocks.machine;
 
+import com.hbm.api.fluidmk2.FluidPipeGraph;
+import com.hbm.blockentity.machine.FireboxBaseBlockEntity;
 import com.hbm.blockentity.machine.HeaterFireboxBlockEntity;
+import com.hbm.blocks.MachineTag;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class HeaterFireboxBlock extends MultiblockCoreBlock
-        implements TickingEntityBlock, CapabilityBlock {
+        implements TickingEntityBlock, CapabilityBlock, MachineTag.Tagged {
     public HeaterFireboxBlock(Properties props) {
         super(props);
+    }
+
+    @Override
+    public List<MachineTag> machineTags() {
+        return List.of(MachineTag.HEAT_SOURCE, MachineTag.POLLUTING, MachineTag.EXHAUST_COMPATIBLE);
     }
 
     @Override
@@ -43,6 +52,13 @@ public class HeaterFireboxBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.FIREBOX).fluidOut().items().itemsAtCells();
+        return MachineCaps.of(ModBlockEntities.FIREBOX)
+                .fluidPassthrough()
+                .fluidOut()
+                .items()
+                .itemsAtCells()
+                .fluidFaces(
+                        FireboxBaseBlockEntity.class,
+                        (be, face) -> face.fluid() == null || FluidPipeGraph.isSmoke(face.fluid()));
     }
 }

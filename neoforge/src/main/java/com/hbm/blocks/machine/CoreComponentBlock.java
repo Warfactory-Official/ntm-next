@@ -84,6 +84,7 @@ public class CoreComponentBlock extends Block implements TickingEntityBlock, Cap
             BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof MenuProvider provider))
             return InteractionResult.PASS;
+
         if (player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (!level.isClientSide()) BlockMenus.open(player, provider);
         return InteractionResult.SUCCESS;

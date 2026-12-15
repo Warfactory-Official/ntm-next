@@ -20,7 +20,7 @@
     }
   ],
   "name": "chem.bakelitePressurized",
-  "order": 10496,
+  "order": 10752,
   "output_items": [
     "hbm:ingot_bakelite"
   ],

@@ -24,7 +24,7 @@
       "ingredient": "minecraft:apple"
     }
   },
-  "order": 512,
+  "order": 768,
   "output_items": [
     "hbm:gun_heavy_revolver_lilmac"
   ],

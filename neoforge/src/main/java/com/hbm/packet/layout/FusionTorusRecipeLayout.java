@@ -34,7 +34,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class FusionTorusRecipeLayout {
-    public static final int VARIANT = 29;
+    public static final int VARIANT = 27;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 32767;
@@ -65,7 +65,7 @@ public final class FusionTorusRecipeLayout {
             }
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (29L | (containerIdBits << 8)));
+                U.putShort(storageBase, storageAddress, (short) (27L | (containerIdBits << 8)));
             }
             PacketValues.putUtf8(storageBase, storageAddress + 2L, selection, selectionBytes);
             encodedBuffer.writerIndex(bufferStart + bodyBytes);

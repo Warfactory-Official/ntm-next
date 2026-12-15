@@ -15,7 +15,7 @@
     }
   ],
   "name_wrapper": "rock.crushing",
-  "order": 4096,
+  "order": 4608,
   "output_fluids": [
     {
       "type": "minecraft:lava",

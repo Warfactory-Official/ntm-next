@@ -26,7 +26,6 @@ import com.hbm.api.fluidmk2.FluidCaps;
 import com.hbm.api.fluidmk2.FluidFace;
 import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.fluidmk2.FluidPipeGraphProvider;
-import com.hbm.api.fluidmk2.PipeData;
 import com.hbm.blocks.CapabilityDependentShape;
 import com.hbm.capability.NtmCapabilities;
 import com.hbm.capability.PhysicalConnector;
@@ -71,15 +70,13 @@ public final class PhysicalGraph {
         if (state != null && state.getBlock() instanceof PhysicalConnector connector) {
             return connector.hasFluidContact(world, pos, state, side, fluid);
         }
+        if (state != null && NtmCapabilities.ownsFluidExposure(state)) {
+            return fluidEndpoint(world, pos, state, side, fluid);
+        }
         if (world instanceof ServerLevel server) {
-            for (LevelNodeGraph.Kind<PipeData> kind : FluidPipeGraph.KINDS) {
-                var graph = kind.loaded(server);
-                if (graph == null || !(graph.dataAt(pos.asLong()) instanceof PipeData data))
-                    continue;
-                if (data.fluid() == fluid) return graph.isOpenAt(pos.asLong(), side);
-                if (!FluidPipeGraph.isSmoke(data.fluid()) && !FluidPipeGraph.isSmoke(fluid))
-                    return false;
-            }
+            var graph = FluidPipeGraph.existing(server, fluid);
+            if (graph != null && graph.containsCell(pos.asLong()))
+                return graph.isOpenAt(pos.asLong(), side);
         }
         return fluidEndpoint(world, pos, state, side, fluid);
     }
@@ -139,8 +136,8 @@ public final class PhysicalGraph {
     }
 
     static void conductorChanged(ServerLevel level, long key, GraphProvider<?> provider) {
-        if (provider != PowerGraphProvider.INSTANCE && provider != FluidPipeGraphProvider.INSTANCE)
-            return;
+        if (provider != PowerGraphProvider.INSTANCE
+                && !(provider instanceof FluidPipeGraphProvider)) return;
         BlockPos changed = BlockPos.of(key);
         BlockState source = ChunkUtil.blockStateIfLoaded(level, changed);
         if (source == null) return;

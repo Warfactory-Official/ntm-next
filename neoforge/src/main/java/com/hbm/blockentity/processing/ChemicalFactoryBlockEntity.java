@@ -21,10 +21,7 @@ package com.hbm.blockentity.processing;
 
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
-import com.hbm.api.fluidmk2.FlushFaces;
-import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.FluidSettingsHandler;
@@ -58,7 +55,6 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -136,11 +132,6 @@ public class ChemicalFactoryBlockEntity extends MachineBlockEntity
     public boolean frame;
     private final ItemPort[] itemPorts = new ItemPort[MODULES];
     private final FluidPort coolantPort;
-    private final FluidFlushOutputs flush = new FluidFlushOutputs();
-    private final FlushFaces recipeFaces =
-            FlushFaces.activePlane((cell, _) -> !isCoolantCell(cell));
-    private final FlushFaces coolantFaces =
-            FlushFaces.activePlane((cell, _) -> isCoolantCell(cell));
 
     public ChemicalFactoryBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CHEMICALFACTORY.get(), pos, state, SLOT_COUNT);
@@ -227,7 +218,6 @@ public class ChemicalFactoryBlockEntity extends MachineBlockEntity
         upgradeManager.scan(this, SLOT_UPGRADE_START, SLOT_UPGRADE_END);
         double speed = speed();
         double consumption = 2D * SelectedProcessorSupport.power(upgradeManager);
-        flush.provide((ServerLevel) level, this);
         boolean changed = false;
         for (int m = 0; m < MODULES; m++) {
             var engine = module[m];
@@ -362,6 +352,10 @@ public class ChemicalFactoryBlockEntity extends MachineBlockEntity
         for (var tank : coolantTanks) visitor.accept(tank);
     }
 
+    public static boolean isCoolantCell(int forward, int lateral) {
+        return Math.abs(forward) == 2 && Math.abs(lateral) == 1;
+    }
+
     private boolean isCoolantCell(BlockPos cell) {
         if (cell.getY() != worldPosition.getY()) return false;
         var facing = getBlockState().getValue(MultiblockCoreBlock.FACING);
@@ -370,7 +364,7 @@ public class ChemicalFactoryBlockEntity extends MachineBlockEntity
         int z = cell.getZ() - worldPosition.getZ();
         int forward = x * facing.getStepX() + z * facing.getStepZ();
         int lateral = x * clockwise.getStepX() + z * clockwise.getStepZ();
-        return Math.abs(forward) == 2 && Math.abs(lateral) == 1;
+        return isCoolantCell(forward, lateral);
     }
 
     @Override
@@ -389,12 +383,6 @@ public class ChemicalFactoryBlockEntity extends MachineBlockEntity
         int lateral = x * clockwise.getStepX() + z * clockwise.getStepZ();
         if (Math.abs(forward) != 1 || Math.abs(lateral) != 2) return null;
         return itemPorts[(lateral > 0 ? 0 : 2) + (forward > 0 ? 0 : 1)];
-    }
-
-    @Override
-    public void declareFlush(FlushLanes out) {
-        for (var tank : outputTanks) out.add(tank, recipeFaces);
-        out.add(coolantPort, lps(), coolantFaces);
     }
 
     @Override

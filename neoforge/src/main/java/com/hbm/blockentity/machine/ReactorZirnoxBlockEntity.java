@@ -362,6 +362,7 @@ public class ReactorZirnoxBlockEntity extends MachineBlockEntity
                     Level.ExplosionInteraction.BLOCK);
             zirnoxDebris();
             BlockConversionTable.FALLOUT.sphere(level, worldPosition, 35, serverLevel.getRandom());
+
             AwardRegions.within(
                     serverLevel,
                     cx,
@@ -492,7 +493,12 @@ public class ReactorZirnoxBlockEntity extends MachineBlockEntity
 
     @Override
     public long getProviderSpeed(Fluid type, int pressure) {
-        return isTilted() ? 0L : FluidTankHandler.super.getProviderSpeed(type, pressure);
+        return isTilted() ? 0L : 1_000_000L;
+    }
+
+    @Override
+    public long getReceiverSpeed(Fluid type, int pressure) {
+        return isTilted() ? 0L : 1_000_000L;
     }
 
     @Override

@@ -48,6 +48,7 @@ import com.hbm.inventory.material.MaterialShape;
 import com.hbm.inventory.material.Materials;
 import com.hbm.items.ModItems;
 import com.hbm.items.special.Autogen;
+import com.hbm.items.special.SingularityItem;
 import com.hbm.items.weapon.sedna.factory.GunFactory;
 import java.util.ArrayList;
 import java.util.List;
@@ -228,7 +229,7 @@ public abstract class MissileTier0Entity extends Missile {
 
         @Override
         public ItemStack rareDebris() {
-            return new ItemStack(ModItems.BLACK_HOLE.get());
+            return ModItems.SINGULARITY.stack(SingularityItem.EnumSingularityType.BHOLE);
         }
 
         @Override

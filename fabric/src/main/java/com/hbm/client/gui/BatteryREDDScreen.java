@@ -124,6 +124,15 @@ public class BatteryREDDScreen extends InfoContainerScreen<BatteryREDDMenu> {
                         : sign < 0 ? ChatFormatting.RED : ChatFormatting.YELLOW;
         drawHalfScaleRight(
                 graphics, Component.literal(sign < 0 ? rate : "+" + rate).withStyle(colour), 65);
+        drawCustomInfoStat(
+                graphics,
+                mouseX,
+                mouseY,
+                PRIO_X,
+                PRIO_Y,
+                PRIO_W,
+                PRIO_H,
+                priorityInfo(menu.getPriorityOrdinal()));
 
         super.extractLabels(graphics, mouseX, mouseY);
     }

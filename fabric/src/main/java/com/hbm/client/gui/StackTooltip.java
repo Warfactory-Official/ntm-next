@@ -1,34 +1,20 @@
 /*
  * SPDX-FileCopyrightText: 2026 movblock <admin@movblock.mov>
- * SPDX-FileCopyrightText: Contributors to Hbm's Nuclear Tech Mod
- * SPDX-License-Identifier: LGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Copyright (C) 2026 movblock. All rights reserved.
- * Copyright (C) Contributors to Hbm's Nuclear Tech Mod. All rights reserved.
- * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
- * This code is free software; you can redistribute it and/or modify it
- * under the terms of the GNU Lesser General Public License version 3 only,
- * as published by the Free Software Foundation.
- * This code is distributed in the hope that it will be useful, but WITHOUT
- * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public
- * License for more details.
- * 
- * You should have received a copy of the GNU Lesser General Public License
- * along with this code. If not, see <https://www.gnu.org/licenses/>.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * You may not use this file under the Apache License except in
+ * compliance with that License. You may obtain a copy at
  *
- * Under GPLv3 §7(c) and §7(e), these additional terms apply to LGPL-covered
- * material authored by movblock:
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * - the license grants no rights to the name "NTM NEXT";
- * - a modified version must not be named NTM NEXT or presented as the
- *   official release, and must be marked as different from it.
- *
- * Accurately identifying a work as derived from NTM NEXT does not violate
- * these additional terms, provided it is clearly distinguished from the
- * official release and does not imply endorsement. Ports are encouraged to
- * acknowledge NTM NEXT as their upstream project and provide a link to it.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the Apache License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the Apache License for the specific language governing permissions
+ * and limitations under the License.
  */
 
 package com.hbm.client.gui;

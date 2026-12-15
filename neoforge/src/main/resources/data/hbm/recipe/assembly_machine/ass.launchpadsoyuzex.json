@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "hbm:flag",
+      "name": "expensive_mode"
+    }
+  ],
+  "type": "hbm:assembly_machine",
+  "duration": 1200,
+  "input_items": [
+    {
+      "count": 64,
+      "ingredient": "hbm:concrete_rebar"
+    },
+    {
+      "count": 32,
+      "ingredient": "hbm:item_expensive_ferro_plating"
+    },
+    {
+      "count": 64,
+      "ingredient": "#hbm:ingots/any_hard_plastic"
+    },
+    {
+      "count": 32,
+      "ingredient": "hbm:motor"
+    },
+    {
+      "ingredient": "hbm:circuit_controller_advanced"
+    }
+  ],
+  "name": "ass.launchpadsoyuzEx",
+  "order": 106240,
+  "output_items": [
+    "hbm:launchpad_soyuz"
+  ],
+  "power": 5000
+}

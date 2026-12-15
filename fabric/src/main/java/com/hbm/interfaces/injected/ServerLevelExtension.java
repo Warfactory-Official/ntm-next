@@ -19,6 +19,7 @@
 
 package com.hbm.interfaces.injected;
 
+import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.fluidmk2.FlushIndex;
 import com.hbm.blockentity.ChunkPublication;
 import com.hbm.blockentity.StructureAssemblyBlockEntity;
@@ -64,6 +65,12 @@ public interface ServerLevelExtension extends TransitionHost {
     LevelNodeGraph<?>[] hbm$graphs();
 
     void hbm$graphs(LevelNodeGraph<?>[] graphs);
+
+    FluidPipeGraph.State hbm$fluidGraphs();
+
+    long hbm$exposureEpoch();
+
+    void hbm$exposureChanged();
 
     CapListeners hbm$capListeners();
 

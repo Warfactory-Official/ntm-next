@@ -33,6 +33,7 @@
 
 package com.hbm.items.weapon.sedna.factory;
 
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.effect.FireLingeringEntity;
 import com.hbm.entity.projectile.BulletBeamBaseEntity;
 import com.hbm.extprop.LivingHazards;
@@ -296,7 +297,9 @@ public class XFactory35800 {
                                                 .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                 .rec(
                                                         Receiver.builder()
-                                                                .dmg(100F)
+                                                                .dmg(
+                                                                        GunDamageData
+                                                                                .GUN_ABERRATOR_DAMAGE)
                                                                 .delay(13)
                                                                 .dry(21)
                                                                 .reload(51)
@@ -341,7 +344,9 @@ public class XFactory35800 {
                                                 .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                 .rec(
                                                         Receiver.builder()
-                                                                .dmg(100F)
+                                                                .dmg(
+                                                                        GunDamageData
+                                                                                .GUN_EOTT_LEFT_DAMAGE)
                                                                 .spreadHipfire(0F)
                                                                 .delay(13)
                                                                 .dry(21)
@@ -377,7 +382,9 @@ public class XFactory35800 {
                                                 .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                 .rec(
                                                         Receiver.builder()
-                                                                .dmg(100F)
+                                                                .dmg(
+                                                                        GunDamageData
+                                                                                .GUN_EOTT_RIGHT_DAMAGE)
                                                                 .spreadHipfire(0F)
                                                                 .delay(13)
                                                                 .dry(21)

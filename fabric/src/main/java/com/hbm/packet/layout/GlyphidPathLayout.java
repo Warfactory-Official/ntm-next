@@ -34,8 +34,8 @@ import static java.lang.Float.floatToRawIntBits;
 import static java.lang.Float.intBitsToFloat;
 
 public final class GlyphidPathLayout {
-    public static final int VARIANT = 5;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 6;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 22;
     public static final int MAX_BODY_BYTES = 2072;
 
@@ -79,17 +79,17 @@ public final class GlyphidPathLayout {
                 U.putLong(
                         storageBase,
                         storageAddress,
-                        5L | ((entityIdBits & 0xFFFFFFFFL) << 5) | (nextIndexBits << 37));
+                        6L | ((entityIdBits & 0xFFFFFFFFL) << 6) | (nextIndexBits << 38));
                 U.putLong(
                         storageBase,
                         storageAddress + 8L,
-                        ((nextIndexBits >>> 27) & 31L)
-                                | ((targetXBits & 0xFFFFFFFFL) << 5)
-                                | (targetYBits << 37));
+                        ((nextIndexBits >>> 26) & 63L)
+                                | ((targetXBits & 0xFFFFFFFFL) << 6)
+                                | (targetYBits << 38));
                 U.putLong(
                         storageBase,
                         storageAddress + 13L,
-                        ((targetYBits >>> 3) & 0x1FFFFFFFL) | ((targetZBits & 0xFFFFFFFFL) << 29));
+                        ((targetYBits >>> 2) & 0x3FFFFFFFL) | ((targetZBits & 0xFFFFFFFFL) << 30));
             }
             long nodesAddress =
                     PacketValues.putVarInt(storageBase, storageAddress + 21L, nodesCount);
@@ -130,13 +130,13 @@ public final class GlyphidPathLayout {
         long entityIdToNextIndexWord = U.getLong(storageBase, storageAddress);
         long nextIndexToTargetYWord = U.getLong(storageBase, storageAddress + 8L);
         long targetYToTargetZWord = U.getLong(storageBase, storageAddress + 13L);
-        int entityId = (int) (entityIdToNextIndexWord >>> 5);
-        int nextIndex = (int) ((entityIdToNextIndexWord >>> 37) | (nextIndexToTargetYWord << 27));
-        int targetX = (int) (nextIndexToTargetYWord >>> 5);
+        int entityId = (int) (entityIdToNextIndexWord >>> 6);
+        int nextIndex = (int) ((entityIdToNextIndexWord >>> 38) | (nextIndexToTargetYWord << 26));
+        int targetX = (int) (nextIndexToTargetYWord >>> 6);
         int targetY =
-                (int) ((nextIndexToTargetYWord >>> 37) | ((targetYToTargetZWord >>> 24) << 27));
-        int targetZ = (int) (targetYToTargetZWord >>> 29);
-        if ((targetYToTargetZWord >>> 61) != 0)
+                (int) ((nextIndexToTargetYWord >>> 38) | ((targetYToTargetZWord >>> 24) << 26));
+        int targetZ = (int) (targetYToTargetZWord >>> 30);
+        if ((targetYToTargetZWord >>> 62) != 0)
             throw new DecoderException("Nonzero packet padding");
         int nodesCount = PacketValues.getVarInt(storageBase, storageAddress + 21L, bodyLimit);
         if ((nodesCount & 0xFFFFFFFFL) > 128L)

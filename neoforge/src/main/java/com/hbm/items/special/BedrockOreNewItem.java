@@ -176,7 +176,7 @@ public class BedrockOreNewItem extends Item {
                 "light",
                 o(Materials.IRON, 9),
                 o(Materials.COPPER, 9),
-                o(Materials.TITANIUM, 6),
+                o(Materials.ILMENITE, 6),
                 o(Materials.BAUXITE, 9),
                 o(Materials.CRYOLITE, 3),
                 o(Materials.CHLOROCALCITE, 5),

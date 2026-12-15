@@ -66,11 +66,13 @@ public final class ResolvedCapCache {
         }
     }
 
-    public <T> @Nullable T serve(
+    public static final Object REFUSED = new Object();
+
+    public @Nullable Object serve(
             BlockPos pos,
             BlockState state,
+            @Nullable Object context,
             Direction side,
-            Class<T> type,
             NtmCapabilities.CapRole role,
             int passivePlane) {
         int slot = slot(side, role, passivePlane);
@@ -80,7 +82,7 @@ public final class ResolvedCapCache {
         Entry entry = bucket.find(slot);
         if (entry == null) return null;
         if (state == entry.queriedState && entry.anchor.getBlockState() == entry.coreState) {
-            return type.cast(entry.value);
+            return MachineCaps.accepts(entry.anchor, context, role) ? entry.value : REFUSED;
         }
         evict(entry);
         return null;

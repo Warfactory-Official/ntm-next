@@ -49,6 +49,7 @@ public class BlastFurnaceBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.BLAST_FURNACE)
+                .fluidPassthrough()
                 .fluidIn()
                 .fluidOut()
                 .items()

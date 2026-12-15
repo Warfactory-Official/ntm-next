@@ -58,6 +58,7 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -742,9 +743,9 @@ public final class ClientEffects {
         if (ContrailVisuals.trySpawnInstanced(level, x, y, z, type.r, type.g, type.b, type.scale))
             return;
         if (!(level instanceof ClientLevel client)) return;
-        Minecraft.getInstance()
-                .particleEngine
-                .add(new ContrailParticle(client, x, y, z, type.r, type.g, type.b, type.scale));
+        var puff = new ContrailParticle(client, x, y, z, type.r, type.g, type.b, type.scale);
+        ParticleEngine engine = Minecraft.getInstance().particleEngine;
+        engine.particles.computeIfAbsent(puff.getGroup(), engine::createParticleGroup).add(puff);
     }
 
     public enum Contrail {

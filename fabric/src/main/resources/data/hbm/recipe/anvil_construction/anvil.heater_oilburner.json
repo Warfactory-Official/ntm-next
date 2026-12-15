@@ -18,7 +18,7 @@
       "ingredient": "#c:ingots/copper"
     }
   ],
-  "order": 16640,
+  "order": 17152,
   "output_items": [
     "hbm:heater_oilburner"
   ],

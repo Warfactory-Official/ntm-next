@@ -1,6 +1,7 @@
 {
   "content": {
-    "en_us": "Coal gasoline is first obtained by [[fractioning|Fractioning Tower]] [[coal oil|Coal Oil]]. It is primarily used as a [[fuel|Fuels]] although it can be converted into [[leaded coal gasoline|Leaded Coal Gasoline]] for additional power output. It can also be obtained by performing [[pyrolysis|Pyrolysis Oven]] on [[heavy oil|Heavy Oil]] and coal.<br><br>See also:<br>[[Basic Oil Processing]]"
+    "en_us": "Coal gasoline is first obtained by [[fractioning|Fractioning Tower]] [[coal oil|Coal Oil]]. It is primarily used as a [[fuel|Fuels]] although it can be converted into [[leaded coal gasoline|Leaded Coal Gasoline]] for additional power output. It can also be obtained by performing [[pyrolysis|Pyrolysis Oven]] on [[heavy oil|Heavy Oil]] and coal.<br><br>See also:<br>[[Basic Oil Processing]]",
+    "ru_ru": "Угольный газ в первую очередь получают путем [[ректификации|Fractioning Tower]] [[каменноугольного масла|Coal Oil]]. В основном он используется в качестве [[топлива|Fuels]], хотя его можно переработать в [[этилированный угольный газ|Leaded Coal Gasoline]] для получения дополнительной энергии. Его также можно получить путем проведения [[пиролиза|Pyrolysis Oven]] [[тяжёлого мазута|Heavy Oil]] и угля.<br><br>См. также:<br>[[Базовая переработка нефти|Basic Oil Processing]]"
   },
   "icon": {
     "components": {
@@ -18,7 +19,8 @@
   },
   "name": "Coal Gasoline",
   "title": {
-    "en_us": "Coal Gasoline"
+    "en_us": "Coal Gasoline",
+    "ru_ru": "Угольный газ"
   },
   "trigger": {
     "items": "hbm:fluid_icon",

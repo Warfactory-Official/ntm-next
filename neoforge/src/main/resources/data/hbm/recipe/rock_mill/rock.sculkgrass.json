@@ -1,0 +1,54 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "sift_backport"
+    }
+  ],
+  "type": "hbm:rock_mill",
+  "auto_switch_group": "autoswitch.crushing",
+  "duration": 200,
+  "icon_from_input": true,
+  "input_fluids": [
+    {
+      "type": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "input_items": [
+    {
+      "ingredient": "sift:sculk_grass_block"
+    }
+  ],
+  "name_wrapper": "rock.crushing",
+  "order": 5120,
+  "output_fluids": [
+    {
+      "type": "hbm:slop",
+      "amount": 250
+    }
+  ],
+  "output_items": [
+    [
+      {
+        "data": {
+          "id": "minecraft:dirt"
+        },
+        "weight": 50
+      },
+      {
+        "data": {
+          "id": "hbm:powder_lead"
+        },
+        "weight": 25
+      },
+      {
+        "data": {
+          "id": "hbm:powder_asbestos"
+        },
+        "weight": 25
+      }
+    ]
+  ],
+  "power": 25
+}

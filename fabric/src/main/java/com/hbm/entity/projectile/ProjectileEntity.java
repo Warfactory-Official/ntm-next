@@ -147,6 +147,16 @@ public abstract class ProjectileEntity extends ThrowableProjectile {
         return false;
     }
 
+    protected BlockHitResult traceBlocks(Vec3 from, Vec3 to) {
+        return level().clipIncludingBorder(
+                        new ClipContext(
+                                from,
+                                to,
+                                ClipContext.Block.COLLIDER,
+                                ClipContext.Fluid.NONE,
+                                this));
+    }
+
     public int selfDamageDelay() {
         return 0;
     }
@@ -160,9 +170,6 @@ public abstract class ProjectileEntity extends ThrowableProjectile {
     }
 
     public final HitResult traceFlight(Predicate<Entity> matching) {
-        if (!isSpectral() && !doesPenetrate()) {
-            return ProjectileUtil.getHitResultOnMoveVector(this, matching);
-        }
         var from = position();
         var movement = getDeltaMovement();
         flightEnd = from.add(movement);
@@ -170,13 +177,7 @@ public abstract class ProjectileEntity extends ThrowableProjectile {
                 isSpectral()
                         ? BlockHitResult.miss(
                                 flightEnd, Direction.UP, BlockPos.containing(flightEnd))
-                        : level().clipIncludingBorder(
-                                        new ClipContext(
-                                                from,
-                                                flightEnd,
-                                                ClipContext.Block.COLLIDER,
-                                                ClipContext.Fluid.NONE,
-                                                this));
+                        : traceBlocks(from, flightEnd);
         var to = blockHit.getType() == HitResult.Type.MISS ? flightEnd : blockHit.getLocation();
         var area = getBoundingBox().expandTowards(movement).inflate(1);
         if (!doesPenetrate()) {

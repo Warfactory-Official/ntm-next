@@ -29,8 +29,8 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class PlayerAppearanceLayout {
-    public static final int VARIANT = 24;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 25;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 6;
     public static final int MAX_BODY_BYTES = 6;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
@@ -61,11 +61,11 @@ public final class PlayerAppearanceLayout {
             }
             long entityIdBits = entityId;
             long flagsBits = flags;
-            U.putInt(storageBase, storageAddress, (int) (24L | (entityIdBits << 5)));
+            U.putInt(storageBase, storageAddress, (int) (25L | (entityIdBits << 6)));
             U.putShort(
                     storageBase,
                     storageAddress + 4L,
-                    (short) (((entityIdBits >>> 27) & 31L) | ((flagsBits & 255L) << 5)));
+                    (short) (((entityIdBits >>> 26) & 63L) | ((flagsBits & 255L) << 6)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -84,9 +84,9 @@ public final class PlayerAppearanceLayout {
         if (bodyBytes != BODY_BYTES) throw new DecoderException("Invalid packet length");
         long entityIdWord = (U.getInt(storageBase, storageAddress) & 0xFFFFFFFFL);
         long entityIdToFlagsWord = (U.getShort(storageBase, storageAddress + 4L) & 65535L);
-        int entityId = (int) ((entityIdWord >>> 5) | (entityIdToFlagsWord << 27));
-        int flags = (byte) (entityIdToFlagsWord >>> 5);
-        if ((entityIdToFlagsWord >>> 13) != 0) throw new DecoderException("Nonzero packet padding");
+        int entityId = (int) ((entityIdWord >>> 6) | (entityIdToFlagsWord << 26));
+        int flags = (byte) (entityIdToFlagsWord >>> 6);
+        if ((entityIdToFlagsWord >>> 14) != 0) throw new DecoderException("Nonzero packet padding");
         var player = context.playerOrNull();
         if (player == null) return;
         ClientPacketEvents.playerAppearance(player, entityId, flags);

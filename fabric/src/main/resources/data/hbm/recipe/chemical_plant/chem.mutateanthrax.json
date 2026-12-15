@@ -1,0 +1,47 @@
+{
+  "type": "hbm:chemical_plant",
+  "custom_localization": true,
+  "duration": 600,
+  "input_fluids": [
+    {
+      "type": "minecraft:water",
+      "amount": 4000
+    }
+  ],
+  "input_items": [
+    {
+      "ingredient": "hbm:bacteria_anthrax_inert"
+    },
+    {
+      "ingredient": "hbm:bacteria_agar"
+    },
+    {
+      "ingredient": "#c:nuggets/cobalt_60"
+    }
+  ],
+  "order": 23808,
+  "output_items": [
+    [
+      {
+        "data": {
+          "id": "hbm:bacteria_anthrax_mutated"
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "hbm:bacteria_anthrax_dead"
+        },
+        "weight": 79
+      },
+      {
+        "data": {
+          "id": "hbm:bacteria_anthrax_inert"
+        },
+        "weight": 20
+      }
+    ],
+    "hbm:nuclear_waste_tiny"
+  ],
+  "power": 2000
+}

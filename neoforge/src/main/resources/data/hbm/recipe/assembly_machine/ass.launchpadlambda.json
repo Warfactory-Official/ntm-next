@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "hbm:flag",
+      "name": "!expensive_mode"
+    }
+  ],
+  "type": "hbm:assembly_machine",
+  "duration": 1200,
+  "input_items": [
+    {
+      "count": 64,
+      "ingredient": "hbm:concrete_rebar"
+    },
+    {
+      "count": 24,
+      "ingredient": "#hbm:plates_welded/steel"
+    },
+    {
+      "count": 4,
+      "ingredient": "hbm:motor_bismuth"
+    },
+    {
+      "ingredient": "hbm:circuit_controller_advanced"
+    },
+    {
+      "ingredient": "hbm:drive_disk_flightdata_processed"
+    }
+  ],
+  "order": 106496,
+  "output_items": [
+    "hbm:launchpad_lambda"
+  ],
+  "power": 5000
+}

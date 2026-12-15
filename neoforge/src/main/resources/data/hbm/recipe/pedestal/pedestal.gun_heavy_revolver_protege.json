@@ -36,7 +36,7 @@
       "ingredient": "hbm:dungeon_chain"
     }
   },
-  "order": 768,
+  "order": 1024,
   "output_items": [
     "hbm:gun_heavy_revolver_protege"
   ],

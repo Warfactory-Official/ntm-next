@@ -19,6 +19,7 @@
 
 package com.hbm.api.fluidmk2;
 
+import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.NtmCapabilities.CapRole;
 import com.hbm.capability.NtmCapabilities;
 import com.hbm.platform.BlockLookupCache;
@@ -28,6 +29,8 @@ import com.hbm.uninos.graph.*;
 import com.hbm.uninos.graph.Distribution.Bucket;
 import com.hbm.uninos.graph.Distribution.IdentitySet;
 import com.hbm.uninos.graph.Distribution.Total;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,7 +41,9 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.BlockCapability;
@@ -50,6 +55,7 @@ import org.jspecify.annotations.Nullable;
 public final class FluidNetwork {
 
     private static final Domain DOMAIN = new Domain();
+    private static final LevelNodeGraph.FaceProbe<PipeData> PROBE = FluidNetwork::present;
 
     private static final int PRIO = ConnectionPriority.VALUES.length;
     private static final int PRESSURES = 6;
@@ -284,7 +290,7 @@ public final class FluidNetwork {
             Fluid fluid) {
         FluidGather scratch = net.distributor instanceof FluidGather gather ? gather : null;
         if (scratch != null && scratch.round == round) return scratch;
-        ReferenceOpenHashSet<GraphNode<PipeData>> faces = graph.drainProbes(net, level, DOMAIN);
+        ReferenceOpenHashSet<GraphNode<PipeData>> faces = graph.drainProbes(net, level, PROBE);
         net.tracker = 0;
         if (faces.isEmpty()) {
             if (scratch != null) scratch.reset();
@@ -539,6 +545,64 @@ public final class FluidNetwork {
         return Fluids.EMPTY;
     }
 
+    private static long present(
+            ServerLevel level,
+            LevelNodeGraph<PipeData> graph,
+            long cellPos,
+            LevelChunk cellChunk,
+            @Nullable EdgeFaces ef,
+            int faceIndex) {
+        if (faceIndex != EdgeFaces.SELF)
+            return DOMAIN.present(level, graph, cellPos, cellChunk, ef, faceIndex);
+        BlockEntity owner = FluidPassthrough.ownerAt(level, cellPos, cellChunk);
+        if (owner == null || !FluidPassthrough.selected(owner.getBlockState())) {
+            long blocker = FluidPassthrough.blockingChunk(level, cellPos);
+            if (blocker != LevelNodeGraph.NO_BLOCKER) return blocker;
+            return DOMAIN.present(level, graph, cellPos, cellChunk, ef, faceIndex);
+        }
+        if (ef == null) return LevelNodeGraph.PRESENT;
+        Fluid fluid = graph.dataAt(cellPos).fluid();
+        FaceCache fc =
+                ef.attachments[faceIndex] instanceof FaceCache cache
+                                && cache.passthrough
+                                && cache.fluid == fluid
+                        ? cache
+                        : null;
+        if (fc == null) {
+            ef.drop(faceIndex);
+            ef.attachments[faceIndex] =
+                    fc = new FaceCache(level, cellPos, null, FluidFace.of(null, fluid));
+        }
+        fc.memoisePassthrough(level, owner, fluid);
+        boolean provider = !fc.passthroughProviders.isEmpty();
+        boolean receiver = !fc.passthroughReceivers.isEmpty();
+        int bit = 1 << faceIndex;
+        if (!provider && !receiver) {
+            ef.drop(faceIndex);
+            return LevelNodeGraph.ABSENT;
+        }
+        if (provider) ef.roleA |= bit;
+        else ef.roleA &= ~bit;
+        if (receiver) ef.roleB |= bit;
+        else ef.roleB &= ~bit;
+        return LevelNodeGraph.PRESENT;
+    }
+
+    static void disarmSelf(@Nullable GraphNode<PipeData> node) {
+        if (node != null
+                && node.ef != null
+                && node.ef.attachments[EdgeFaces.SELF] instanceof FaceCache cache) {
+            cache.disarm();
+        }
+    }
+
+    static void disarmContactsIn(LevelNodeGraph<PipeData> graph, long chunkKey) {
+        LongOpenHashSet cells = graph.cellsInChunk(chunkKey);
+        if (cells == null) return;
+        for (LongIterator it = cells.iterator(); it.hasNext(); )
+            disarmSelf(graph.getNode(it.nextLong()));
+    }
+
     private static final class DirectGather {
         @SuppressWarnings("unchecked")
         final Bucket<FluidHandler>[] receivers = new Bucket[PRIO];
@@ -597,7 +661,7 @@ public final class FluidNetwork {
 
         @Override
         protected boolean fits(FaceCache face, FluidFace context) {
-            return face.fluid == context.fluid();
+            return face.fluid == context.fluid() && !face.passthrough;
         }
 
         @Override
@@ -607,11 +671,57 @@ public final class FluidNetwork {
                     && Capabilities.Fluid.BLOCK.getCapability((Level) level, pos, null, null, side)
                             != null;
         }
+
+        @Override
+        protected boolean declaredForeign(
+                ServerLevel level,
+                EndpointRegistry.Endpoint declared,
+                BlockPos pos,
+                Direction side) {
+            LevelChunk chunk = MultiblockCoreBlock.readableChunk(level, pos.getX(), pos.getZ());
+            return chunk != null && foreign(level, pos, side, chunk.getBlockState(pos));
+        }
+
+        @Override
+        protected boolean gatherOwn(
+                LevelNodeGraph<PipeData> graph,
+                NodeNetwork<PipeData> net,
+                GraphNode<PipeData> node,
+                EdgeFaces ef,
+                int face,
+                FaceCache fc,
+                EndpointDomain.Gatherer<FluidHandler, ForeignFluidEndpoint, FaceCache> gatherer) {
+            if (!fc.passthrough) return false;
+            if (!fc.memoLive()) {
+                ef.activeMask &= ~(1 << face);
+                graph.markFaceStale(net, node, ef, face);
+                return true;
+            }
+            for (FluidHandler provider : fc.passthroughProviders) gatherer.provider(provider);
+            for (FluidHandler receiver : fc.passthroughReceivers) gatherer.receiver(receiver);
+            return true;
+        }
+
+        @Override
+        protected boolean censusOwn(
+                FaceCache fc,
+                ReferenceOpenHashSet<FluidHandler> providers,
+                ReferenceOpenHashSet<FluidHandler> receivers) {
+            if (!fc.passthrough) return false;
+            if (fc.memoLive()) {
+                providers.addAll(fc.passthroughProviders);
+                receivers.addAll(fc.passthroughReceivers);
+            }
+            return true;
+        }
     }
 
     private static final class FaceCache
             extends GatherFace<FluidHandler, ResourceHandler<FluidResource>, ForeignFluidEndpoint> {
         final @Nullable Fluid fluid;
+        boolean passthrough;
+        @Nullable List<FluidHandler> passthroughProviders;
+        @Nullable List<FluidHandler> passthroughReceivers;
 
         FaceCache(ServerLevel level, long posKey, @Nullable Direction side, FluidFace context) {
             super(
@@ -636,6 +746,35 @@ public final class FluidNetwork {
         @Override
         protected void rebind(ForeignFluidEndpoint endpoint, ResourceHandler<FluidResource> store) {
             endpoint.store = store;
+        }
+
+        @Override
+        public void disarm() {
+            super.disarm();
+            passthroughProviders = null;
+            passthroughReceivers = null;
+        }
+
+        void memoisePassthrough(ServerLevel level, BlockEntity owner, Fluid fluid) {
+            disarm();
+            passthrough = true;
+            List<FluidHandler> providers = passthroughProviders = new ArrayList<>();
+            List<FluidHandler> receivers = passthroughReceivers = new ArrayList<>();
+            FluidPassthrough.endpoints(
+                    level,
+                    owner,
+                    posKey,
+                    fluid,
+                    (role, handler) -> {
+                        List<FluidHandler> handlers =
+                                role == CapRole.FLUID_OUT ? providers : receivers;
+                        for (FluidHandler previous : handlers) if (previous == handler) return;
+                        handlers.add(handler);
+                    });
+            BlockPos core = owner.getBlockPos();
+            if (MultiblockCoreBlock.readableChunk(level, core.getX(), core.getZ()) != null
+                    && MultiblockCoreBlock.readableChunk(level, npos.getX(), npos.getZ()) != null)
+                anchor(level, owner);
         }
     }
 

@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 138240,
+  "order": 141312,
   "output_fluids": [
     {
       "type": "hbm:reformate",

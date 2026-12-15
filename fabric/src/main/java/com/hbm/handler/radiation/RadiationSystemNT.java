@@ -649,7 +649,11 @@ public final class RadiationSystemNT {
             }
             return ambient;
         }
-        return getWorldRadData(world).ambientRad;
+        WorldRadiationData data =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (world)).hbm$radiation();
+        return data != null
+                ? data.ambientRad
+                : RadiationSettings.forLevel(world).ambientRadOrDefault();
     }
 
     public static double doseAt(ServerLevel world, BlockPos pos) {
@@ -846,7 +850,7 @@ public final class RadiationSystemNT {
         data.unloadChunk(cx, cz);
         long ck = ChunkPos.pack(cx, cz);
         data.removeChunkRef(ck);
-        if (data.backend != null) data.backend.chunkUnloaded(cx, cz);
+        if (data.backend != null) data.backend.chunkRemoved(cx, cz);
     }
 
     static byte @Nullable [] verifyPayload(byte[] raw) throws DecodeException {

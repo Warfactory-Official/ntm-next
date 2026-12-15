@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:chest",
+  "hbm:random_slots": true,
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "hbm:chests/nuke_fuel"
+        }
+      ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 11.0,
+        "min": 6.0
+      }
+    }
+  ],
+  "random_sequence": "hbm:chests/nuke_fuel_6_11"
+}

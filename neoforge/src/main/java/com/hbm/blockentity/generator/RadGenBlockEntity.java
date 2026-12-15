@@ -20,6 +20,7 @@
 package com.hbm.blockentity.generator;
 
 import com.hbm.api.energymk2.EnergyHandler;
+import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.api.tile.MachineReadout;
 import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
@@ -43,8 +44,22 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
+import static com.hbm.api.redstoneoverradio.RadioCommandParser.VAL;
+
 public final class RadGenBlockEntity extends MachineBlockEntity
-        implements EnergyHandler, MenuProvider, SyncUnitSchema, MachineReadout {
+        implements EnergyHandler, MenuProvider, SyncUnitSchema, MachineReadout, RadioValueProvider {
+
+    private static final String[] RADIO = {
+        VAL + "state", VAL + "power", VAL + "output",
+        VAL + "output1", VAL + "output2", VAL + "output3",
+        VAL + "output4", VAL + "output5", VAL + "output6",
+        VAL + "output7", VAL + "output8", VAL + "output9",
+        VAL + "output10", VAL + "output11", VAL + "output12",
+        VAL + "progress1", VAL + "progress2", VAL + "progress3",
+        VAL + "progress4", VAL + "progress5", VAL + "progress6",
+        VAL + "progress7", VAL + "progress8", VAL + "progress9",
+        VAL + "progress10", VAL + "progress11", VAL + "progress12"
+    };
 
     public static final int CHANNELS = 12;
     public static final int SLOT_COUNT = 24;
@@ -194,6 +209,27 @@ public final class RadGenBlockEntity extends MachineBlockEntity
         output.putLong("power", power);
         output.putBoolean("isOn", isOn);
         ContainerHelper.saveAllItems(output.child("processing"), burning);
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return RADIO;
+    }
+
+    @Override
+    public @Nullable String getRadioValue(String key) {
+        if ((VAL + "state").equals(key)) return isOn ? "1" : "0";
+        if ((VAL + "power").equals(key)) return Long.toString(power);
+        if ((VAL + "output").equals(key)) return Long.toString(produced);
+        for (int channel = 0; channel < CHANNELS; channel++) {
+            if ((VAL + "output" + (channel + 1)).equals(key))
+                return Integer.toString(production[channel]);
+            if ((VAL + "progress" + (channel + 1)).equals(key)) {
+                return Integer.toString(
+                        progress[channel] * 100 / Math.max(maxProgress[channel], 1));
+            }
+        }
+        return null;
     }
 
     @Override

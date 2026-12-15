@@ -3,7 +3,7 @@
   "ingredients": [
     "hbm:rune_blank",
     "hbm:powder_spark_mix",
-    "hbm:singularity"
+    "hbm:singularity_standard"
   ],
   "input_state": {
     "2": {

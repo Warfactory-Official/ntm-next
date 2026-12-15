@@ -35,13 +35,14 @@ package com.hbm.items.tool;
 
 import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.fluidmk2.PipeData;
+import com.hbm.api.ntl.PneumaticNetwork;
 import com.hbm.blocks.network.FluidPipeAnchorBlock;
 import com.hbm.blocks.network.FluidPipeBlock;
 import com.hbm.inventory.material.MaterialShape;
 import com.hbm.items.ModDataComponents;
 import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
-import com.hbm.uninos.graph.LevelNodeGraph;
+import com.hbm.util.ChunkUtil;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -89,33 +90,49 @@ public class WrenchItem extends Item {
     }
 
     private static String connect(ServerLevel level, BlockPos first, BlockPos second) {
-        if (first.equals(second)) return "Pipe error - Cannot connect to the same pipe anchor";
+        var firstState = ChunkUtil.blockStateIfLoaded(level, first);
+        if (firstState == null
+                || !(firstState.getBlock() instanceof FluidPipeAnchorBlock firstAnchor)) {
+            return "desc.item.wrench.pipeError";
+        }
+        var secondAnchor = (FluidPipeAnchorBlock) level.getBlockState(second).getBlock();
+        if (firstAnchor.networkType != secondAnchor.networkType)
+            return "desc.item.wrench.pipeErrorType";
+        if (first.equals(second)) return "desc.item.wrench.pipeErrorSame";
 
         long firstKey = first.asLong();
         long secondKey = second.asLong();
-        PipeData firstData = FluidPipeGraph.dataAt(level, firstKey);
-        PipeData secondData = FluidPipeGraph.dataAt(level, secondKey);
-        if (firstData == null || secondData == null) return "Pipe error";
-
-        Fluid firstFluid = firstData.fluid();
-        Fluid secondFluid = secondData.fluid();
-        if (firstFluid == Fluids.EMPTY && secondFluid != Fluids.EMPTY) {
-            FluidPipeBlock.retypeNode(level, firstKey, secondFluid);
-            firstFluid = secondFluid;
+        Fluid fluid = Fluids.EMPTY;
+        if (firstAnchor.networkType == FluidPipeAnchorBlock.NetworkType.FLUID) {
+            PipeData firstData = FluidPipeGraph.dataAt(level, firstKey);
+            PipeData secondData = FluidPipeGraph.dataAt(level, secondKey);
+            if (firstData == null || secondData == null) return "desc.item.wrench.pipeError";
+            Fluid firstFluid = firstData.fluid();
+            Fluid secondFluid = secondData.fluid();
+            if (firstFluid == Fluids.EMPTY && secondFluid != Fluids.EMPTY) {
+                FluidPipeBlock.retypeNode(level, firstKey, secondFluid);
+                firstFluid = secondFluid;
+            }
+            if (secondFluid == Fluids.EMPTY && firstFluid != Fluids.EMPTY) {
+                FluidPipeBlock.retypeNode(level, secondKey, firstFluid);
+                secondFluid = firstFluid;
+            }
+            if (firstFluid != secondFluid) return "desc.item.wrench.pipeErrorFluid";
+            fluid = firstFluid;
         }
-        if (secondFluid == Fluids.EMPTY && firstFluid != Fluids.EMPTY) {
-            FluidPipeBlock.retypeNode(level, secondKey, firstFluid);
-            secondFluid = firstFluid;
+        if (Vec3.atCenterOf(second).distanceTo(Vec3.atCenterOf(first))
+                > FluidPipeAnchorBlock.MAX_PIPE_LENGTH) {
+            return "desc.item.wrench.pipeErrorFar";
         }
-        if (firstFluid != secondFluid) return "Pipe error - Pipe anchor fluid types do not match";
-
-        Vec3 delta = Vec3.atCenterOf(second).subtract(Vec3.atCenterOf(first));
-        if (delta.length() > FluidPipeAnchorBlock.MAX_PIPE_LENGTH)
-            return "Pipe error - Pipe anchor is too far away";
-
-        LevelNodeGraph<PipeData> graph = FluidPipeGraph.get(level, firstFluid);
-        graph.addRemoteLink(firstKey, secondKey);
-        return "Pipe end";
+        switch (firstAnchor.networkType) {
+            case FLUID -> FluidPipeGraph.get(level, fluid).addRemoteLink(firstKey, secondKey);
+            case EXHAUST -> {
+                for (Fluid smoke : FluidPipeGraph.smokes())
+                    FluidPipeGraph.get(level, smoke).addRemoteLink(firstKey, secondKey);
+            }
+            case PNEUMATIC -> PneumaticNetwork.get(level).addRemoteLink(firstKey, secondKey);
+        }
+        return "desc.item.wrench.pipeEnd";
     }
 
     @Override
@@ -141,11 +158,7 @@ public class WrenchItem extends Item {
         BlockPos first = BlockPos.of(stored);
         stack.remove(ModDataComponents.WRENCH_TARGET.get());
 
-        if (!(sl.getBlockState(first).getBlock() instanceof FluidPipeAnchorBlock)) {
-            player.sendSystemMessage(Component.translatable("desc.item.wrench.pipeError"));
-            return InteractionResult.SUCCESS;
-        }
-        player.sendSystemMessage(Component.literal(connect(sl, first, pos)));
+        player.sendSystemMessage(Component.translatable(connect(sl, first, pos)));
         return InteractionResult.SUCCESS;
     }
 

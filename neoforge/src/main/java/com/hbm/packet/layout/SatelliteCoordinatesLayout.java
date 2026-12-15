@@ -30,7 +30,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class SatelliteCoordinatesLayout {
-    public static final int VARIANT = 10;
+    public static final int VARIANT = 11;
     public static final int VARIANT_BITS = 5;
     public static final int MIN_BODY_BYTES = 10;
     public static final int MAX_BODY_BYTES = 14;
@@ -67,7 +67,7 @@ public final class SatelliteCoordinatesLayout {
             U.putLong(
                     storageBase,
                     storageAddress,
-                    10L | (containerIdBits << 5) | ((xBits & 0xFFFFFFFFL) << 12) | (zBits << 44));
+                    11L | (containerIdBits << 5) | ((xBits & 0xFFFFFFFFL) << 12) | (zBits << 44));
             U.putByte(storageBase, storageAddress + 8L, (byte) ((zBits >>> 20)));
             long settingsWord = ((zBits >>> 28) & 15L) | ((yPresent ? 1L : 0L) << 4);
             if (yPresent) {

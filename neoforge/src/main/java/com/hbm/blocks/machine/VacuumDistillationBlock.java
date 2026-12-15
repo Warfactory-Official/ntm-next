@@ -26,7 +26,6 @@ import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -45,14 +44,11 @@ public class VacuumDistillationBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.VACUUUM_DISTILL)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()
                 .items()
-                .fe()
-                .faces(VacuumRefineryBlockEntity.class, (be, side) -> side != Direction.DOWN)
-                .fluidFaces(
-                        VacuumRefineryBlockEntity.class,
-                        (be, face) -> face.side() != Direction.DOWN);
+                .fe();
     }
 }

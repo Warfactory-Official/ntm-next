@@ -19,6 +19,7 @@
 
 package com.hbm.blocks.multiblock;
 
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.Tiltable;
 import com.hbm.blocks.BlockOutlineProvider;
@@ -35,6 +36,7 @@ import com.hbm.platform.Caps;
 import com.hbm.platform.Platform;
 import com.hbm.uninos.graph.PhysicalGraph;
 import com.hbm.world.bulk.BulkAction;
+import com.hbm.world.gen.WorldgenHeight;
 import com.hbm.world.phys.PlacementExtraShape;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -53,6 +55,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -121,7 +124,6 @@ public abstract class MultiblockCoreBlock extends Block
 
     private static final ThreadLocal<Boolean> BUSY = ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static final ThreadLocal<long[]> PLACING = ThreadLocal.withInitial(() -> new long[2]);
-    private static final VoxelShape[] NO_PLACEMENT_EXTRA_SHAPES = {};
     private long[][] fluidContacts = new long[4][];
     private final VoxelShape[] coreShapes =
             new VoxelShape[4 * MultiblockLayout.CellGeometry.VARIANT_COUNT];
@@ -129,6 +131,8 @@ public abstract class MultiblockCoreBlock extends Block
     private final VoxelShape[] footprintShapes = new VoxelShape[4];
     private final VoxelShape[] placementShapes = new VoxelShape[4];
     private final VoxelShape[][] placementExtraShapes = new VoxelShape[4][];
+    private final VoxelShape[][] placementPortShapes = new VoxelShape[4][];
+    private static final VoxelShape[] NO_PLACEMENT_EXTRA_SHAPES = {};
     private MultiblockMaskTable @Nullable [] tables;
     private MultiblockLayout.@Nullable Placement placement;
     private long[][] clearance;
@@ -216,14 +220,19 @@ public abstract class MultiblockCoreBlock extends Block
         return new FoldedOwner(core, coreState, block, coreState.getValue(FACING));
     }
 
-    public static void foldedCellRemoved(ServerLevel level, BlockPos pos, boolean movedByPiston) {
+    public static void foldedCellRemoved(
+            ServerLevel level, BlockPos pos, BlockState previous, boolean movedByPiston) {
         FoldedOwner owner = movedByPiston || isBusy() ? null : ownerOf(level, pos);
 
         unindexCell(level, pos);
         notifyCell(level, pos);
 
-        if (owner == null) return;
+        if (owner == null || owner.block().replaceableCell(previous)) return;
         demolish(level, owner.pos(), owner.block(), owner.facing(), true);
+    }
+
+    protected boolean replaceableCell(BlockState state) {
+        return false;
     }
 
     private static void flushIndex(
@@ -392,6 +401,24 @@ public abstract class MultiblockCoreBlock extends Block
         return knownChunk.getFullStatus().isOrAfter(FullChunkStatus.FULL) ? knownChunk : null;
     }
 
+    public static boolean openSky(
+            ServerLevel level, BlockPos core, int height, BlockPos.MutableBlockPos cursor) {
+        var chunk = readableChunk(level, core.getX(), core.getZ());
+        cursor.set(core);
+        var top = WorldgenHeight.lightBlocking(chunk, cursor) - 1;
+        if (top > core.getY() + height) return false;
+        var packedCore = core.asLong();
+        cursor.set(core.getX(), core.getY() + 1, core.getZ());
+        for (var y = core.getY() + 1; y <= top; y++) {
+            var state = chunk.getBlockState(cursor.setY(y));
+            if (state.getLightDampening() == 0) continue;
+            if (!MultiblockSurface.isFoldedCell(state)
+                    || MultiblockSurface.indexedCorePacked(level, cursor.getX(), y, cursor.getZ())
+                            != packedCore) return false;
+        }
+        return true;
+    }
+
     public static boolean canReadWithoutLoading(BlockGetter world, BlockPos pos) {
         if (world instanceof ServerLevel level) {
             return readableChunk(level, pos.getX(), pos.getZ()) != null;
@@ -522,10 +549,18 @@ public abstract class MultiblockCoreBlock extends Block
         return sustainsPlant(level, soilPosition, state) ? TriState.TRUE : TriState.DEFAULT;
     }
 
-    private static void forwardNeighborUpdates(@Nullable BlockState[] states) {
+    private void forwardCells(Consumer<MultiblockCellBlock> forward) {
+        for (MultiblockFootprint.Layout footprint : footprints) {
+            forwardCells(footprint.states, forward);
+            if (footprint.swapped != null) forwardCells(footprint.swapped, forward);
+        }
+    }
+
+    private static void forwardCells(
+            @Nullable BlockState[] states, Consumer<MultiblockCellBlock> forward) {
         for (BlockState state : states) {
             if (state != null && state.getBlock() instanceof MultiblockCellBlock cell)
-                cell.forwardNeighborUpdates();
+                forward.accept(cell);
         }
     }
 
@@ -573,6 +608,31 @@ public abstract class MultiblockCoreBlock extends Block
             }
         }
         return placementShapes[index] = shape.optimize();
+    }
+
+    public VoxelShape[] placementPortOutlines(Direction facing) {
+        int index = facing.get2DDataValue();
+        if (placementPortShapes[index] != null) return placementPortShapes[index];
+        int[] rows = placement().previewPorts();
+        VoxelShape[] guides = new VoxelShape[rows.length / 4];
+        Direction right = facing.getClockWise();
+        for (int i = 0; i < guides.length; i++) {
+            int at = i * 4;
+            double x = rows[at] * right.getStepX() + rows[at + 2] * facing.getStepX();
+            double y = rows[at + 1];
+            double z = rows[at] * right.getStepZ() + rows[at + 2] * facing.getStepZ();
+            Direction local = Direction.from3DDataValue(rows[at + 3]);
+            int dx = local.getStepX() * right.getStepX() + local.getStepZ() * facing.getStepX();
+            int dz = local.getStepX() * right.getStepZ() + local.getStepZ() * facing.getStepZ();
+            double x0 = x + 0.2, x1 = x + 0.8;
+            double y0 = y + 0.2, y1 = y + 0.8;
+            double z0 = z + 0.2, z1 = z + 0.8;
+            if (dx != 0) x0 = x1 = x + (dx > 0 ? 1 : 0);
+            else if (dz != 0) z0 = z1 = z + (dz > 0 ? 1 : 0);
+            else y0 = y1 = y + (local.getStepY() > 0 ? 1 : 0);
+            guides[i] = new PlacementExtraShape(x0, y0, z0, x1, y1, z1, true);
+        }
+        return placementPortShapes[index] = guides;
     }
 
     public VoxelShape[] placementExtraOutlines(Direction facing) {
@@ -703,6 +763,7 @@ public abstract class MultiblockCoreBlock extends Block
         Arrays.fill(footprintShapes, null);
         Arrays.fill(placementShapes, null);
         Arrays.fill(placementExtraShapes, null);
+        Arrays.fill(placementPortShapes, null);
         declaredCaps = layout.declaredCaps();
         tables = layout.tables();
         placement = layout.placement();
@@ -739,12 +800,8 @@ public abstract class MultiblockCoreBlock extends Block
             int index = facing.get2DDataValue();
             footprints[index] = MultiblockFootprint.layout(this, facing, layout.offsets()[index]);
         }
-        if (wantsNeighborUpdates()) {
-            for (MultiblockFootprint.Layout footprint : footprints) {
-                forwardNeighborUpdates(footprint.states);
-                if (footprint.swapped != null) forwardNeighborUpdates(footprint.swapped);
-            }
-        }
+        if (wantsNeighborUpdates()) forwardCells(MultiblockCellBlock::forwardNeighborUpdates);
+        if (animatesCells()) forwardCells(MultiblockCellBlock::forwardAnimation);
         MultiblockSurface.invalidateClientCandidates();
     }
 
@@ -967,7 +1024,11 @@ public abstract class MultiblockCoreBlock extends Block
         }
         indexCells(level, core, dir, clip);
         if (level instanceof ServerLevel server) {
-            if (clip == null || clip.isInside(core)) renotifyNeighbours(server, core);
+            if (clip == null || clip.isInside(core)) {
+                BlockEntity owner = server.getBlockEntity(core);
+                if (owner != null) FluidPassthrough.refresh(owner);
+                renotifyNeighbours(server, core);
+            }
             visitPlacedCells(
                     level,
                     core,
@@ -1133,6 +1194,12 @@ public abstract class MultiblockCoreBlock extends Block
 
     public void cellNeighborChanged(ServerLevel level, BlockPos core, BlockPos cell) {}
 
+    public boolean animatesCells() {
+        return false;
+    }
+
+    public void animateCell(FoldedOwner owner, Level level, BlockPos cell, RandomSource random) {}
+
     @Override
     protected void neighborChanged(
             BlockState state,
@@ -1200,6 +1267,8 @@ public abstract class MultiblockCoreBlock extends Block
                     });
             notifyCell(level, core);
             flushIndex(level, core, scratch, this);
+            BlockEntity owner = level.getBlockEntity(core);
+            if (owner != null) FluidPassthrough.refresh(owner);
             if (ConveyorNeighbors.isReceiver(this)) {
                 for (int i = 0; i < scratch.cellCount; i++)
                     ConveyorNeighbors.refreshAround(level, BlockPos.of(scratch.cells[i]));

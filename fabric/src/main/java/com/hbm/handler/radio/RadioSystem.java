@@ -19,10 +19,12 @@
 
 package com.hbm.handler.radio;
 
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -108,18 +110,52 @@ public final class RadioSystem {
             560 4:8:0-4:11:0-4:3:1
             """);
 
+    private static final VarHandle SESSION;
+    private static Session session = new Session();
+
+    static {
+        try {
+            SESSION =
+                    MethodHandles.lookup()
+                            .findStaticVarHandle(RadioSystem.class, "session", Session.class);
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
     private RadioSystem() {}
 
+    private static final class Session {
+        final ConcurrentHashMap<ResourceKey<Level>, Table> tables = new ConcurrentHashMap<>();
+    }
+
+    public static Object session() {
+        return SESSION.getAcquire();
+    }
+
+    public static boolean sessionValid(Object expected) {
+        return expected == SESSION.getAcquire();
+    }
+
+    public static void onServerStopping() {
+        var previous = (Session) SESSION.getAndSet(new Session());
+        previous.tables.clear();
+    }
+
     public static final class Table {
-        private final Object2ObjectOpenHashMap<String, RadioChannel> channels =
-                new Object2ObjectOpenHashMap<>();
-        private final ArrayList<RadioChannel> queue = new ArrayList<>();
+        private final ConcurrentHashMap<String, RadioChannel> channels = new ConcurrentHashMap<>();
+        private final ConcurrentHashMap<String, RadioSignal> queue = new ConcurrentHashMap<>();
 
         private RadioChannel channel(String name) {
-            var channel = channels.get(name);
-            if (channel == null) channels.put(name, channel = new RadioChannel());
-            return channel;
+            return channels.computeIfAbsent(name, _ -> new RadioChannel());
         }
+    }
+
+    public static void attach(ServerLevel level) {
+        var current = (Session) SESSION.getAcquire();
+        var table = ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$radio();
+        if (current.tables.get(level.dimension()) != table)
+            current.tables.put(level.dimension(), table);
     }
 
     public static void send(Level level, String channel, String text) {
@@ -143,17 +179,40 @@ public final class RadioSystem {
     }
 
     public static void send(Level level, String channel, RadioSignal signal) {
-        var table = table(level);
-        var target = table.channel(channel);
-        var queued = target.queued;
-        if (queued == null) {
-            table.queue.add(target);
-            target.queued = signal;
-        } else if (integral(queued) && integral(signal)) {
-            target.queued = new RadioSignal.Text(sum(integerValue(queued), integerValue(signal)));
-        } else {
-            target.queued = signal;
-        }
+        queue(table(level), channel, signal);
+    }
+
+    public static void send(
+            Object expected, ResourceKey<Level> dimension, String channel, Object signal) {
+        var current = (Session) expected;
+        if (!sessionValid(current)) return;
+        var table = current.tables.get(dimension);
+        if (table == null) return;
+        RadioSignal value =
+                switch (signal) {
+                    case RadioSignal typed -> typed;
+                    case String text -> new RadioSignal.Text(text);
+                    case Character character -> new RadioSignal.Char(character);
+                    case Integer number -> new RadioSignal.Int32(number);
+                    case Long number -> new RadioSignal.Int64(number);
+                    case Number number -> new RadioSignal.Decimal(number.doubleValue());
+                    default -> new RadioSignal.Value(signal);
+                };
+        table.queue.compute(
+                channel,
+                (_, previous) ->
+                        sessionValid(current) ? combine(previous, value) : previous);
+    }
+
+    private static void queue(Table table, String channel, RadioSignal signal) {
+        table.queue.compute(
+                channel, (_, previous) -> combine(previous, signal));
+    }
+
+    private static RadioSignal combine(@Nullable RadioSignal previous, RadioSignal signal) {
+        return previous != null && integral(previous) && integral(signal)
+                ? new RadioSignal.Text(sum(integerValue(previous), integerValue(signal)))
+                : signal;
     }
 
     public static @Nullable RadioChannel read(Level level, String channel) {
@@ -161,19 +220,28 @@ public final class RadioSystem {
         return found != null && found.readable() ? found : null;
     }
 
+    public static @Nullable RadioChannel read(
+            Object expected, ResourceKey<Level> dimension, String channel) {
+        if (!sessionValid(expected)) return null;
+        var table = ((Session) expected).tables.get(dimension);
+        if (table == null) return null;
+        var found = table.channels.get(channel);
+        return found != null && found.readable() ? found : null;
+    }
+
     public static void publish(MinecraftServer server) {
         for (var level : server.getAllLevels()) {
+            attach(level);
             var table = ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$radio();
             long time = level.getGameTime();
-            var queue = table.queue;
-            for (int i = 0, size = queue.size(); i < size; i++) {
-                var channel = queue.get(i);
-                var signal = channel.queued;
-                if (signal == null) continue;
-                channel.queued = null;
-                channel.publish(time, signal);
+            for (var name : table.queue.keySet()) {
+                table.queue.computeIfPresent(
+                        name,
+                        (_, signal) -> {
+                            table.channel(name).publish(time, signal);
+                            return null;
+                        });
             }
-            queue.clear();
             table.channel(TEST_CHANNEL).publish(time, testTransmission(time));
         }
     }
@@ -187,21 +255,17 @@ public final class RadioSystem {
     }
 
     public static @Nullable RadioSignal queued(Level level, String channel) {
-        var found = table(level).channels.get(channel);
-        return found == null ? null : found.queued;
+        return table(level).queue.get(channel);
     }
 
     public static @Nullable RadioSignal unqueue(Level level, String channel) {
-        var found = table(level).channels.get(channel);
-        if (found == null) return null;
-        var queued = found.queued;
-        found.queued = null;
-        return queued;
+        return table(level).queue.remove(channel);
     }
 
     public static void forget(Level level, String channel) {
-        var found = table(level).channels.remove(channel);
-        if (found != null) found.queued = null;
+        var table = table(level);
+        table.channels.remove(channel);
+        table.queue.remove(channel);
     }
 
     private static Table table(Level level) {
@@ -216,7 +280,9 @@ public final class RadioSystem {
                     true;
             case RadioSignal.Char character -> character.value() >= '0' && character.value() <= '9';
             case RadioSignal.Text text -> integerText(text.text());
-            case RadioSignal.Decimal _ -> false;
+            case RadioSignal.Decimal _,
+                    RadioSignal.Value _ ->
+                    false;
         };
     }
 
@@ -226,7 +292,8 @@ public final class RadioSystem {
             case RadioSignal.Int64 number -> number.value();
             case RadioSignal.Char character -> character.value() - '0';
             case RadioSignal.Text text -> Long.parseLong(text.text());
-            case RadioSignal.Decimal _ ->
+            case RadioSignal.Decimal _,
+                    RadioSignal.Value _ ->
                     throw new IllegalArgumentException("not an integer");
         };
     }

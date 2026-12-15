@@ -68,6 +68,8 @@ public final class MachinePlacementOutline {
                 target.core(),
                 block.placementOutline(direction),
                 block.placementExtraOutlines(direction),
+                block.placement().previewColors(),
+                block.placementPortOutlines(direction),
                 placeable);
     }
 
@@ -96,17 +98,35 @@ public final class MachinePlacementOutline {
                 color,
                 2F,
                 outline.isTranslucent());
-        for (VoxelShape extra : state.extras) {
+        for (int i = 0; i < state.extras.length; i++) {
+            int extraColor =
+                    state.extraColors.length == 0 || state.extraColors[i] == -1
+                            ? 0xFF000000 | pulse
+                            : 0xFF000000 | state.extraColors[i];
             collector.submitShapeOutline(
                     poses,
-                    extra,
+                    state.extras[i],
                     RenderTypes.linesTranslucent(),
-                    0xFF000000 | pulse,
+                    extraColor,
                     2F,
                     outline.isTranslucent());
         }
+        for (VoxelShape port : state.ports)
+            collector.submitShapeOutline(
+                    poses,
+                    port,
+                    RenderTypes.linesTranslucent(),
+                    0xff000000 | pulse << 16 | pulse << 8,
+                    2F,
+                    outline.isTranslucent());
         poses.popPose();
     }
 
-    public record State(BlockPos core, VoxelShape shape, VoxelShape[] extras, boolean placeable) {}
+    public record State(
+            BlockPos core,
+            VoxelShape shape,
+            VoxelShape[] extras,
+            int[] extraColors,
+            VoxelShape[] ports,
+            boolean placeable) {}
 }

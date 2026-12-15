@@ -26,7 +26,7 @@
       "ingredient": "hbm:circuit_controller"
     }
   ],
-  "order": 106752,
+  "order": 108544,
   "output_items": [
     "hbm:satellite_science"
   ],

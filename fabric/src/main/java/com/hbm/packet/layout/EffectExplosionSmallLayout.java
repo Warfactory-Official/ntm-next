@@ -31,8 +31,8 @@ import static java.lang.Double.doubleToRawLongBits;
 import static java.lang.Double.longBitsToDouble;
 
 public final class EffectExplosionSmallLayout {
-    public static final int VARIANT = 12;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 13;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 25;
     public static final int MAX_BODY_BYTES = 25;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
@@ -63,10 +63,10 @@ public final class EffectExplosionSmallLayout {
             long xBits = doubleToRawLongBits(x);
             long yBits = doubleToRawLongBits(y);
             long zBits = doubleToRawLongBits(z);
-            U.putLong(storageBase, storageAddress, 12L | (xBits << 5));
-            U.putLong(storageBase, storageAddress + 8L, (xBits >>> 59) | (yBits << 5));
-            U.putLong(storageBase, storageAddress + 16L, (yBits >>> 59) | (zBits << 5));
-            U.putByte(storageBase, storageAddress + 24L, (byte) ((zBits >>> 59)));
+            U.putLong(storageBase, storageAddress, 13L | (xBits << 6));
+            U.putLong(storageBase, storageAddress + 8L, (xBits >>> 58) | (yBits << 6));
+            U.putLong(storageBase, storageAddress + 16L, (yBits >>> 58) | (zBits << 6));
+            U.putByte(storageBase, storageAddress + 24L, (byte) ((zBits >>> 58)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -87,10 +87,10 @@ public final class EffectExplosionSmallLayout {
         long xToYWord = U.getLong(storageBase, storageAddress + 8L);
         long yToZWord = U.getLong(storageBase, storageAddress + 16L);
         long zWord = (U.getByte(storageBase, storageAddress + 24L) & 255L);
-        double x = longBitsToDouble(((xWord >>> 5) | (xToYWord << 59)));
-        double y = longBitsToDouble(((xToYWord >>> 5) | (yToZWord << 59)));
-        double z = longBitsToDouble(((yToZWord >>> 5) | (zWord << 59)));
-        if ((zWord >>> 5) != 0) throw new DecoderException("Nonzero packet padding");
+        double x = longBitsToDouble(((xWord >>> 6) | (xToYWord << 58)));
+        double y = longBitsToDouble(((xToYWord >>> 6) | (yToZWord << 58)));
+        double z = longBitsToDouble(((yToZWord >>> 6) | (zWord << 58)));
+        if ((zWord >>> 6) != 0) throw new DecoderException("Nonzero packet padding");
         var player = context.playerOrNull();
         if (player == null) return;
         ClientPacketEvents.effectExplosionSmall(player, x, y, z);

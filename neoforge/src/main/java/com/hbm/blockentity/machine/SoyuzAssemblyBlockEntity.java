@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 public class SoyuzAssemblyBlockEntity extends StructureAssemblyBlockEntity {
+
     private static final Box[] PAD = {
         new Box(-6, 6, 3, 4, -6, 6),
         new Box(-1, 1, 3, 4, -8, -7),
@@ -51,6 +52,7 @@ public class SoyuzAssemblyBlockEntity extends StructureAssemblyBlockEntity {
         new Box(-2, 2, 51, 51, 5, 9),
         new Box(-1, 1, 38, 38, -8, -6),
     };
+
     private static final Box[] LEGS = {
         new Box(3, 6, 0, 2, 3, 6),
         new Box(-6, -3, 0, 2, 3, 6),
@@ -59,9 +61,11 @@ public class SoyuzAssemblyBlockEntity extends StructureAssemblyBlockEntity {
         new Box(-1, 1, 0, 2, -8, -6),
         new Box(-2, 2, 0, 2, 5, 9),
     };
+
     private static final Box[] SCAFFOLD = {
         new Box(-1, 1, 5, 50, 6, 8), new Box(0, 0, 5, 37, -7, -7),
     };
+
     private static final Box[] CLEARED = {
         new Box(-2, 2, 51, 51, 5, 9),
         new Box(-1, 1, 38, 38, -8, -6),

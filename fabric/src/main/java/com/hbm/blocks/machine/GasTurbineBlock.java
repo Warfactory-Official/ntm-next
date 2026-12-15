@@ -66,16 +66,14 @@ public class GasTurbineBlock extends MultiblockCoreBlock
         BlockPos front = pos.relative(dir);
         BlockPos back = pos.relative(dir.getOpposite());
 
-        if (hit.equals(back.relative(rot)) || hit.equals(front.relative(rot))) {
+        if (hit.equals(back.relative(rot))
+                || hit.equals(front.relative(rot))
+                || hit.equals(back.relative(rot, -4))
+                || hit.equals(front.relative(rot, -4))
+                || hit.equals(pos.relative(rot, -5).above())) {
             info.row(LookOverlay.inflow(tankName(be.tanks[0])));
             info.row(LookOverlay.inflow(tankName(be.tanks[1])));
-        }
-
-        if (hit.equals(back.relative(rot, -4)) || hit.equals(front.relative(rot, -4))) {
             info.row(LookOverlay.inflow(tankName(be.tanks[2])));
-        }
-
-        if (hit.equals(pos.relative(rot, -5).above())) {
             info.row(LookOverlay.outflow(tankName(be.tanks[3])));
         }
 
@@ -98,13 +96,11 @@ public class GasTurbineBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.MACHINE_GASTURBINE)
+                .fluidPassthrough()
                 .powerOut()
                 .fluidIn()
                 .fluidOut()
                 .items()
-                .fe()
-                .faces(TurbineGasBlockEntity.class, (be, side) -> side != Direction.DOWN)
-                .fluidFaces(
-                        TurbineGasBlockEntity.class, (be, face) -> face.side() != Direction.DOWN);
+                .fe();
     }
 }

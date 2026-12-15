@@ -32,17 +32,14 @@ public final class GraphNode<D> {
     public @Nullable LongOpenHashSet remoteLinks;
     public boolean selfEndpoint;
     public boolean machineOwned;
+    public boolean machineOwnerKnown;
+    public long machineOwner;
     public int degree;
-
     public boolean device;
-
     public @Nullable NodeNetwork<D> net;
-
     public @Nullable EdgeFaces ef;
-
     int floodStamp;
     int floodOwner;
-
     boolean foldQueued;
 
     public GraphNode(long posKey, D data, int openConnections) {
@@ -62,6 +59,10 @@ public final class GraphNode<D> {
 
     public boolean isOpen(int ordinal) {
         return (this.openConnections & (1 << ordinal)) != 0;
+    }
+
+    public boolean ownedBy(long owner) {
+        return machineOwnerKnown && machineOwner == owner;
     }
 
     public boolean hasRemoteLinks() {

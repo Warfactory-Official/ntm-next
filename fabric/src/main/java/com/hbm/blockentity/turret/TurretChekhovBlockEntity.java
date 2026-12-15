@@ -34,6 +34,7 @@
 package com.hbm.blockentity.turret;
 
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.data.GunDamageData;
 import com.hbm.handler.CasingEjector;
 import com.hbm.inventory.container.TurretBaseMenu;
 import com.hbm.items.weapon.sedna.BulletConfig;
@@ -76,6 +77,11 @@ public class TurretChekhovBlockEntity extends TurretBaseNTBlockEntity {
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_CHEKHOV_DAMAGE.get();
+    }
+
+    @Override
     protected List<BulletConfig> getAmmoList() {
         return Rounds.BMG50;
     }
@@ -86,7 +92,7 @@ public class TurretChekhovBlockEntity extends TurretBaseNTBlockEntity {
         if (spinUp <= SPUN_UP || spinUp % cadence() != 0) return;
         BulletConfig round = getFirstConfigLoaded();
         if (round == null) return;
-        fire(round, 10F, ModSounds.TURRET_50BMG.get(), 2.0F);
+        fire(round, ModSounds.TURRET_50BMG.get(), 2.0F);
         muzzleFlash(barrelTip(), 1.5F, 1);
     }
 

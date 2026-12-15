@@ -48,17 +48,15 @@ public final class ResearchReactorPeripheral
 
     @LuaFunction
     public Object[] getFlux() throws LuaException {
-        return new Object[] {(int) target().totalFlux};
+        target();
+        return new Object[] {0};
     }
 
     @LuaFunction
     public Object[] getInfo() throws LuaException {
         var machine = target();
         return new Object[] {
-            (int) machine.heat,
-            (double) machine.rodPosition,
-            (double) machine.targetRodPosition,
-            (int) machine.totalFlux
+            (int) machine.heat, (double) machine.rodPosition, (double) machine.targetRodPosition, 0
         };
     }
 

@@ -97,6 +97,11 @@ public class ReactorZirnoxBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.ZIRNOX).fluidIn().fluidOut().items().itemsAtCells();
+        return MachineCaps.of(ModBlockEntities.ZIRNOX)
+                .fluidPassthrough()
+                .fluidIn()
+                .fluidOut()
+                .items()
+                .itemsAtCells();
     }
 }

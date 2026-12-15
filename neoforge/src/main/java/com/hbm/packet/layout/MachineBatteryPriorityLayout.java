@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class MachineBatteryPriorityLayout {
-    public static final int VARIANT = 81;
+    public static final int VARIANT = 83;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 2;
     public static final int MAX_BODY_BYTES = 2;
@@ -59,7 +59,7 @@ public final class MachineBatteryPriorityLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long containerIdBits = ((long) containerId - 1L);
-            U.putShort(storageBase, storageAddress, (short) (81L | (containerIdBits << 8)));
+            U.putShort(storageBase, storageAddress, (short) (83L | (containerIdBits << 8)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {

@@ -20,7 +20,7 @@
       "ingredient": "#c:dusts/coal"
     }
   ],
-  "order": 16384,
+  "order": 17152,
   "output_fluids": [
     {
       "type": "minecraft:water",

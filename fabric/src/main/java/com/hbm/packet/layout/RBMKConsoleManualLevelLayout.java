@@ -36,7 +36,7 @@ import static java.lang.Double.doubleToRawLongBits;
 import static java.lang.Double.longBitsToDouble;
 
 public final class RBMKConsoleManualLevelLayout {
-    public static final int VARIANT = 8;
+    public static final int VARIANT = 6;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 11;
     public static final int MAX_BODY_BYTES = 236;
@@ -77,7 +77,7 @@ public final class RBMKConsoleManualLevelLayout {
             }
             long containerIdBits = ((long) containerId - 1L);
             long levelBits = doubleToRawLongBits(level);
-            U.putLong(storageBase, storageAddress, 8L | (containerIdBits << 8) | (levelBits << 15));
+            U.putLong(storageBase, storageAddress, 6L | (containerIdBits << 8) | (levelBits << 15));
             U.putShort(storageBase, storageAddress + 8L, (short) ((levelBits >>> 49)));
             U.putByte(storageBase, storageAddress + 10L, (byte) (columnsCount));
             long columnsAddress = storageAddress + 11L;

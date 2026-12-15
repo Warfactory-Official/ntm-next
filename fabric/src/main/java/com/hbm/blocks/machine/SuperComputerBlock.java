@@ -53,6 +53,7 @@ public class SuperComputerBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.SUPERCOMPUTER)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

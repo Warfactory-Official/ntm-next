@@ -7,7 +7,7 @@
       "ingredient": "hbm:biomass"
     }
   ],
-  "order": 15616,
+  "order": 15360,
   "output_fluids": [
     {
       "type": "hbm:syngas",

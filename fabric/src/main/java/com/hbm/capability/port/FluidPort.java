@@ -94,6 +94,72 @@ public final class FluidPort
         return null;
     }
 
+    public void visitTanks(NtmCapabilities.CapRole role, Consumer<FluidTankNTM> visitor) {
+        int slots = role == NtmCapabilities.CapRole.FLUID_IN ? receive : provide;
+        for (; slots != 0; slots &= slots - 1)
+            visitor.accept(tanks[Integer.numberOfTrailingZeros(slots)]);
+    }
+
+    @Override
+    public boolean canAccessTank(FluidTankNTM tank, Fluid type, int pressure, boolean receiving) {
+        return canAccessTank(tank, type, DataComponentPatch.EMPTY, pressure, receiving);
+    }
+
+    @Override
+    public boolean canAccessTank(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            boolean receiving) {
+        if (filter != null && !filter.test(type, pressure)) return false;
+        int slots = receiving ? receive : provide;
+        for (; slots != 0; slots &= slots - 1) {
+            FluidTankNTM current = tanks[Integer.numberOfTrailingZeros(slots)];
+            if (current == tank)
+                return receiving
+                        ? takes(tank, type, components, pressure)
+                        : gives(tank, type, components, pressure);
+        }
+        return false;
+    }
+
+    @Override
+    public long transferFluid(FluidTankNTM tank, Fluid type, int pressure, long amount) {
+        return transferFluid(tank, type, DataComponentPatch.EMPTY, pressure, amount);
+    }
+
+    @Override
+    public long transferFluid(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            long amount) {
+        if (!canAccessTank(tank, type, components, pressure, true)) return amount;
+        int accepted = tank.receive(type, components, (int) Math.min(amount, Integer.MAX_VALUE));
+        if (accepted > 0) changed();
+        return amount - accepted;
+    }
+
+    @Override
+    public long extractFluid(FluidTankNTM tank, Fluid type, int pressure, long amount) {
+        return extractFluid(tank, type, DataComponentPatch.EMPTY, pressure, amount);
+    }
+
+    @Override
+    public long extractFluid(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            long amount) {
+        if (!canAccessTank(tank, type, components, pressure, false)) return 0;
+        int extracted = tank.drain((int) Math.min(amount, Integer.MAX_VALUE), true);
+        if (extracted > 0) changed();
+        return extracted;
+    }
+
     private static boolean takes(
             FluidTankNTM tank, Fluid type, DataComponentPatch components, int pressure) {
         return tank.getPressure() == pressure && tank.accepts(type, components);

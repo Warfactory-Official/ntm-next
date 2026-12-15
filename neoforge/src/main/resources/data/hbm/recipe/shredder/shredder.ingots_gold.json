@@ -5,7 +5,7 @@
       "ingredient": "#c:ingots/gold"
     }
   ],
-  "order": 66304,
+  "order": 66560,
   "output_items": [
     "hbm:powder_gold"
   ]

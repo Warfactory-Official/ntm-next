@@ -5,7 +5,7 @@
       "ingredient": "#c:ingots/coltan"
     }
   ],
-  "order": 111104,
+  "order": 111360,
   "output_items": [
     "hbm:powder_coltan_ore"
   ]

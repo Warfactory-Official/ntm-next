@@ -21,6 +21,7 @@ package com.hbm.items.machine;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -29,8 +30,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
-public record FluidIdentifierData(Fluid primary, Fluid secondary) {
+public record FluidIdentifierData(Fluid primary, Fluid secondary, List<Fluid> bookmarks) {
 
+    public static final int MAX_BOOKMARKS = 18;
     public static final FluidIdentifierData EMPTY =
             new FluidIdentifierData(Fluids.EMPTY, Fluids.EMPTY);
 
@@ -45,7 +47,12 @@ public record FluidIdentifierData(Fluid primary, Fluid secondary) {
                                             BuiltInRegistries.FLUID
                                                     .byNameCodec()
                                                     .fieldOf("secondary")
-                                                    .forGetter(FluidIdentifierData::secondary))
+                                                    .forGetter(FluidIdentifierData::secondary),
+                                            BuiltInRegistries.FLUID
+                                                    .byNameCodec()
+                                                    .listOf(0, MAX_BOOKMARKS)
+                                                    .optionalFieldOf("bookmarks", List.of())
+                                                    .forGetter(FluidIdentifierData::bookmarks))
                                     .apply(inst, FluidIdentifierData::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidIdentifierData> STREAM_CODEC =
@@ -54,17 +61,33 @@ public record FluidIdentifierData(Fluid primary, Fluid secondary) {
                     FluidIdentifierData::primary,
                     ByteBufCodecs.registry(Registries.FLUID),
                     FluidIdentifierData::secondary,
+                    ByteBufCodecs.registry(Registries.FLUID)
+                            .apply(ByteBufCodecs.list(MAX_BOOKMARKS)),
+                    FluidIdentifierData::bookmarks,
                     FluidIdentifierData::new);
 
-    public FluidIdentifierData withPrimary(Fluid p) {
-        return new FluidIdentifierData(p, this.secondary);
+    public FluidIdentifierData {
+        bookmarks = List.copyOf(bookmarks);
+        assert bookmarks.size() <= MAX_BOOKMARKS;
     }
 
-    public FluidIdentifierData withSecondary(Fluid s) {
-        return new FluidIdentifierData(this.primary, s);
+    public FluidIdentifierData(Fluid primary, Fluid secondary) {
+        this(primary, secondary, List.of());
+    }
+
+    public FluidIdentifierData withPrimary(Fluid primary) {
+        return new FluidIdentifierData(primary, secondary, bookmarks);
+    }
+
+    public FluidIdentifierData withSecondary(Fluid secondary) {
+        return new FluidIdentifierData(primary, secondary, bookmarks);
+    }
+
+    public FluidIdentifierData withBookmarks(List<Fluid> bookmarks) {
+        return new FluidIdentifierData(primary, secondary, bookmarks);
     }
 
     public FluidIdentifierData swap() {
-        return new FluidIdentifierData(this.secondary, this.primary);
+        return new FluidIdentifierData(secondary, primary, bookmarks);
     }
 }

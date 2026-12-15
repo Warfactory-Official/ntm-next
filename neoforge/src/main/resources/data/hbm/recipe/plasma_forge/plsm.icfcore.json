@@ -37,7 +37,7 @@
       "ingredient": "hbm:circuit_quantum"
     }
   ],
-  "order": 8704,
+  "order": 12032,
   "output_items": [
     "hbm:struct_icf_core"
   ],

@@ -18,35 +18,35 @@ enumExtensions = "META-INF/enumextensions.json"
 
 [[mixins]]
 config = "hbm-common.mixins.json"
-behaviorVersion = "0.17.4"
+behaviorVersion = "${neoforge_mixin_behavior}"
 
 [[mixins]]
 config = "hbm-c2me-compat.mixins.json"
-behaviorVersion = "0.17.4"
+behaviorVersion = "${neoforge_mixin_behavior}"
 
 [[mixins]]
 config = "hbm-iris-compat.mixins.json"
-behaviorVersion = "0.17.4"
+behaviorVersion = "${neoforge_mixin_behavior}"
 
 [[mixins]]
 config = "hbm-jigsaw-optimizer.mixins.json"
-behaviorVersion = "0.17.4"
+behaviorVersion = "${neoforge_mixin_behavior}"
 
 [[mixins]]
 config = "hbm-network-optimizer.mixins.json"
-behaviorVersion = "0.17.4"
+behaviorVersion = "${neoforge_mixin_behavior}"
 
 [[mixins]]
 config = "hbm-replay-timing.mixins.json"
-behaviorVersion = "0.17.4"
+behaviorVersion = "${neoforge_mixin_behavior}"
 
 [[mixins]]
 config = "hbm-replay-timing-neoforge.mixins.json"
-behaviorVersion = "0.17.4"
+behaviorVersion = "${neoforge_mixin_behavior}"
 
 [[mixins]]
 config = "hbm-neoforge.mixins.json"
-behaviorVersion = "0.17.4"
+behaviorVersion = "${neoforge_mixin_behavior}"
 
 [[accessTransformers]]
 file = "META-INF/accesstransformer.cfg"
@@ -82,7 +82,7 @@ side = "CLIENT"
 [[dependencies.hbm]]
 modId = "ae2"
 type = "optional"
-versionRange = "[${ae2_version}]"
+versionRange = "[${ae2_minimum},${ae2_version}]"
 ordering = "AFTER"
 side = "BOTH"
 

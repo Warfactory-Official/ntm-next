@@ -23,6 +23,7 @@ import com.hbm.NuclearTech;
 import com.hbm.api.fluidmk2.FluidPipeTintData;
 import com.hbm.blocks.fluid.ClassicFluid;
 import com.hbm.client.ArmorBarHudRenderer;
+import com.hbm.client.ClientDebugCommand;
 import com.hbm.client.ClientRegistry;
 import com.hbm.client.FarView;
 import com.hbm.client.ItemTooltipEvents;
@@ -173,6 +174,9 @@ public final class NuclearTechNeoForgeClient {
         NeoForge.EVENT_BUS.addListener(
                 (RegisterClientCommandsEvent event) ->
                         event.getDispatcher().register(WikiRenderCommand.build()));
+        NeoForge.EVENT_BUS.addListener(
+                (RegisterClientCommandsEvent event) ->
+                        event.getDispatcher().register(ClientDebugCommand.build()));
         NeoForge.EVENT_BUS.addListener(
                 TagsUpdatedEvent.ClientPacketReceived.class,
                 event -> {

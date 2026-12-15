@@ -33,7 +33,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKGraphSettingsLayout {
-    public static final int VARIANT = 14;
+    public static final int VARIANT = 12;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 7;
     public static final int MAX_BODY_BYTES = 405;
@@ -103,7 +103,7 @@ public final class RBMKGraphSettingsLayout {
             long partialByte = 0L;
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (14L | (containerIdBits << 8)));
+                U.putShort(storageBase, storageAddress, (short) (12L | (containerIdBits << 8)));
             }
             bitOffset = 16L;
             for (int rowIndex = 0; rowIndex < 2; rowIndex++) {

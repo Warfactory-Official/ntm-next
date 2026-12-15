@@ -20,8 +20,8 @@
 package com.hbm.integration.jei;
 
 import com.hbm.client.gui.AnvilScreen;
-import com.hbm.client.gui.AutocrafterScreen;
 import com.hbm.client.gui.CustomScreen;
+import com.hbm.client.gui.InfoContainerScreen;
 import com.hbm.integration.recipeviewer.CraftingRows;
 import com.hbm.integration.recipeviewer.CustomMachinePage;
 import com.hbm.integration.recipeviewer.RecipePage;
@@ -51,8 +51,10 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.*;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -151,6 +153,13 @@ public class NTMJeiPlugin implements IModPlugin {
                 (item, kind) ->
                         registration.registerSubtypeInterpreter(
                                 item, (stack, context) -> kind.getSubtypeData(stack)));
+        for (var entry : BuiltInRegistries.ITEM.entrySet()) {
+            Item item = entry.getValue();
+            if (Reg.itemSubtype(item) == null
+                    && Reg.isNtmNamespace(entry.getKey().identifier().getNamespace())) {
+                registration.registerSubtypeInterpreter(item, (stack, context) -> null);
+            }
+        }
     }
 
     @Override
@@ -305,7 +314,8 @@ public class NTMJeiPlugin implements IModPlugin {
                                                 typeOf(page)));
                     }
                 });
-        registration.addGhostIngredientHandler(
-                AutocrafterScreen.class, new AutocrafterGhostHandler());
+        @SuppressWarnings("unchecked")
+        var screens = (Class<InfoContainerScreen<?>>) (Class<?>) InfoContainerScreen.class;
+        registration.addGhostIngredientHandler(screens, new GhostFilterHandler());
     }
 }

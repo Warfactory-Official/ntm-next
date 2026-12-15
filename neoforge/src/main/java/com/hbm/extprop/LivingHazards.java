@@ -61,6 +61,7 @@ public final class LivingHazards {
     public static final int BLACK_LUNG_LIMIT = 144000;
     public static final double DIGAMMA_LIMIT = 10D;
     public static final Identifier DIGAMMA_HEALTH = RegistryUtil.id("digamma_health");
+    public static final int ANTHRAX_TICKS = 300;
 
     private static final Component ASBESTOS_WARNING =
             Component.translatable("info.asbestos").withStyle(ChatFormatting.RED);
@@ -83,9 +84,6 @@ public final class LivingHazards {
                                             Codec.INT
                                                     .optionalFieldOf("blacklung", 0)
                                                     .forGetter(h -> h.blackLung),
-                                            Codec.INT
-                                                    .optionalFieldOf("bombTimer", 0)
-                                                    .forGetter(h -> h.bombTimer),
                                             Codec.INT
                                                     .optionalFieldOf("contagion")
                                                     .forGetter(
@@ -112,6 +110,12 @@ public final class LivingHazards {
                                             Codec.BOOL
                                                     .optionalFieldOf("hfr_defused", false)
                                                     .forGetter(h -> h.defused),
+                                            Codec.INT
+                                                    .optionalFieldOf("anthrax", 0)
+                                                    .forGetter(h -> h.anthrax),
+                                            Codec.FLOAT
+                                                    .optionalFieldOf("anthraxLast", 0F)
+                                                    .forGetter(h -> h.anthraxHealth),
                                             ContaminationEffect.CODEC
                                                     .listOf()
                                                     .optionalFieldOf("contamination", List.of())
@@ -122,11 +126,12 @@ public final class LivingHazards {
     public double digamma;
     public int asbestos;
     public int blackLung;
-    public int bombTimer;
     private int contagion;
     public int oil;
     public int fire, phosphorus, balefire, blackFire;
     private boolean defused;
+    public int anthrax;
+    public float anthraxHealth;
     private @Nullable ArrayList<ContaminationEffect> doseStore;
     private List<ContaminationEffect> doseView = List.of();
     public double fieldThisSecond, fieldLastSecond;
@@ -138,7 +143,6 @@ public final class LivingHazards {
             double digamma,
             int asbestos,
             int blackLung,
-            int bombTimer,
             Optional<Integer> contagion,
             int oil,
             int fire,
@@ -146,13 +150,14 @@ public final class LivingHazards {
             int balefire,
             int blackFire,
             boolean defused,
+            int anthrax,
+            float anthraxHealth,
             List<ContaminationEffect> doses) {
         var hazards = new LivingHazards();
         hazards.radiation = radiation;
         hazards.digamma = digamma;
         hazards.asbestos = asbestos;
         hazards.blackLung = blackLung;
-        hazards.bombTimer = bombTimer;
         if (ItemData.ENABLE_MKU.get()) hazards.contagion = contagion.orElse(0);
         hazards.oil = oil;
         hazards.fire = fire;
@@ -160,6 +165,8 @@ public final class LivingHazards {
         hazards.balefire = balefire;
         hazards.blackFire = blackFire;
         hazards.defused = defused;
+        hazards.anthrax = anthrax;
+        hazards.anthraxHealth = anthraxHealth;
         for (ContaminationEffect dose : doses) hazards.addDose(dose);
         return hazards;
     }
@@ -312,6 +319,21 @@ public final class LivingHazards {
         contagion = ticks;
     }
 
+    public static void applyAnthrax(LivingEntity entity) {
+        var hazards = getOrCreate(entity);
+        if (hazards.anthrax < ANTHRAX_TICKS) hazards.anthrax = ANTHRAX_TICKS;
+        hazards.anthraxHealth = entity.getHealth();
+    }
+
+    public boolean hasAnthrax() {
+        return anthrax > 0;
+    }
+
+    public static boolean hasAnthrax(LivingEntity entity) {
+        var hazards = getIfPresent(entity);
+        return hazards != null && hazards.hasAnthrax();
+    }
+
     public List<ContaminationEffect> doses() {
         return doseView;
     }
@@ -388,7 +410,6 @@ public final class LivingHazards {
                         digamma,
                         fieldLastSecond,
                         asbestos,
-                        bombTimer,
                         contagion,
                         blackLung,
                         oil,
@@ -400,7 +421,7 @@ public final class LivingHazards {
         private @Nullable ServerPlayer owner;
         private @Nullable Level level;
         private double radiation, digamma, fieldLastSecond;
-        private int asbestos, bombTimer, contagion, blackLung, oil;
+        private int asbestos, contagion, blackLung, oil;
         private boolean doses;
 
         boolean refresh(LivingHazards hazards, ServerPlayer to) {
@@ -414,7 +435,6 @@ public final class LivingHazards {
                     && digamma == hazards.digamma
                     && fieldLastSecond == hazards.fieldLastSecond
                     && asbestos == hazards.asbestos
-                    && bombTimer == hazards.bombTimer
                     && contagion == hazards.contagion
                     && blackLung == hazards.blackLung
                     && oil == hazards.oil) {
@@ -426,7 +446,6 @@ public final class LivingHazards {
             digamma = hazards.digamma;
             fieldLastSecond = hazards.fieldLastSecond;
             asbestos = hazards.asbestos;
-            bombTimer = hazards.bombTimer;
             contagion = hazards.contagion;
             blackLung = hazards.blackLung;
             oil = hazards.oil;

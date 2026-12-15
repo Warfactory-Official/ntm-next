@@ -5,6 +5,7 @@
     "hbm:circuit_star_component_cpu",
     "hbm:circuit_star_component_ram",
     "hbm:circuit_star_component_card",
+    "hbm:circuit_star_piece_graphical_card",
     "hbm:circuit_star_piece_board_transistor",
     "hbm:circuit_star_piece_board_converter",
     "hbm:circuit_star_piece_board_blank"

@@ -34,7 +34,7 @@ import static java.lang.Double.doubleToRawLongBits;
 import static java.lang.Double.longBitsToDouble;
 
 public final class RBMKAutoCurveLayout {
-    public static final int VARIANT = 5;
+    public static final int VARIANT = 3;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 34;
     public static final int MAX_BODY_BYTES = 34;
@@ -81,7 +81,7 @@ public final class RBMKAutoCurveLayout {
             U.putLong(
                     storageBase,
                     storageAddress,
-                    5L | (containerIdBits << 8) | (levelLowerBits << 15));
+                    3L | (containerIdBits << 8) | (levelLowerBits << 15));
             U.putLong(
                     storageBase,
                     storageAddress + 8L,

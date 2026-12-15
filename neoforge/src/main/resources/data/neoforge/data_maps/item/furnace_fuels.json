@@ -36,6 +36,9 @@
     "hbm:briquette_lignite": {
       "burn_time": 1600
     },
+    "hbm:briquette_peat": {
+      "burn_time": 1200
+    },
     "hbm:briquette_wood": {
       "burn_time": 400
     },

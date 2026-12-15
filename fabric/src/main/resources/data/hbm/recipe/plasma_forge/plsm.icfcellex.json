@@ -13,8 +13,7 @@
   "ignition_temp": 1000000,
   "input_items": [
     {
-      "count": 2,
-      "ingredient": "hbm:item_expensive_bronze_tubes"
+      "ingredient": "hbm:item_expensive_cmb_tubes"
     },
     {
       "count": 8,
@@ -26,7 +25,7 @@
     }
   ],
   "name": "plsm.icfcellEx",
-  "order": 4096,
+  "order": 7168,
   "output_items": [
     "hbm:icf_cell"
   ],

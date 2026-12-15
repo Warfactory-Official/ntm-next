@@ -64,9 +64,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class NukeExplosionMK3Entity extends ExplosionChunkloadingEntity {
     public static Map<ATEntry, Long> at = new HashMap<>();
@@ -155,6 +157,7 @@ public class NukeExplosionMK3Entity extends ExplosionChunkloadingEntity {
         if (!did) arm(server);
         var finished = false;
         for (var budget = ++speed; budget > 0 && !finished; budget--) finished = carveColumn();
+        if (expl != null) expl.flush();
         if (finished) discard();
         WorldSounds.play(
                 server,
@@ -188,6 +191,14 @@ public class NukeExplosionMK3Entity extends ExplosionChunkloadingEntity {
         did = true;
     }
 
+    @Override
+    protected @Nullable BoundingBox rewrittenBounds() {
+        if (expl == null && sol == null) return null;
+        int x = (int) getX(), y = (int) getY(), z = (int) getZ();
+        int reach = destructionRange + 1;
+        return new BoundingBox(x - reach, y - reach, z - reach, x + reach, y + reach, z + reach);
+    }
+
     private boolean carveColumn() {
         return switch (extType) {
             case 0 -> expl.advanceColumn();
@@ -203,12 +214,7 @@ public class NukeExplosionMK3Entity extends ExplosionChunkloadingEntity {
         if (extType == 0)
             expl =
                     new SpiralExplosion(
-                            level(),
-                            x,
-                            y,
-                            z,
-                            this.destructionRange,
-                            FleijaColumnProcessor.INSTANCE);
+                            level(), x, y, z, this.destructionRange, new FleijaColumnProcessor());
         if (extType == 1)
             sol =
                     new SpiralExplosion(

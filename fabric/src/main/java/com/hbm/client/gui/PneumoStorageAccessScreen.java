@@ -90,6 +90,7 @@ public class PneumoStorageAccessScreen extends InfoContainerScreen<PneumoStorage
     @Override
     protected void init() {
         super.init();
+        String text = search == null ? "" : search.getValue();
 
         this.search =
                 new EditBox(
@@ -97,13 +98,14 @@ public class PneumoStorageAccessScreen extends InfoContainerScreen<PneumoStorage
         this.search.setBordered(false);
         this.search.setTextColor(CommonColors.WHITE);
         this.search.setMaxLength(50);
+        this.search.setValue(text);
         this.search.setResponder(term -> menu.setFilter(searchFilter(term)));
         addRenderableWidget(this.search);
 
         if (startFocussed) setFocused(this.search);
 
         menu.setSorter(sorterFor(sorting));
-        menu.setFilter(searchFilter(""));
+        menu.setFilter(searchFilter(text));
     }
 
     private Predicate<ItemStack> searchFilter(String term) {

@@ -33,7 +33,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RadioTelexChannelsLayout {
-    public static final int VARIANT = 102;
+    public static final int VARIANT = 106;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 4;
     public static final int MAX_BODY_BYTES = 86;
@@ -66,7 +66,7 @@ public final class RadioTelexChannelsLayout {
             }
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (102L | (containerIdBits << 8)));
+                U.putShort(storageBase, storageAddress, (short) (106L | (containerIdBits << 8)));
             }
             long txChannelEnd =
                     PacketValues.putUtf8(

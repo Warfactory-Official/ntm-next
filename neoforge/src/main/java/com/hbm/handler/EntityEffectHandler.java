@@ -39,7 +39,6 @@ import com.hbm.config.BalanceConfig;
 import com.hbm.data.ItemData;
 import com.hbm.data.RadiationData;
 import com.hbm.data.WorldData;
-import com.hbm.explosion.MiniNukeExplosion;
 import com.hbm.extprop.LivingHazards;
 import com.hbm.handler.pollution.PollutionHandler;
 import com.hbm.handler.pollution.PollutionType;
@@ -175,11 +174,13 @@ public final class EntityEffectHandler {
             return;
         }
 
-        if (props != null) handleBombTimer(entity, props);
         if (burnsInNether(entity)) entity.igniteForSeconds(5);
         handleBiomeRadiation(entity);
         Environment.tickLiving(entity);
-        if (props != null) handleContamination(entity, props);
+        if (props != null) {
+            handleContamination(entity, props);
+            handleAnthrax(entity, props);
+        }
         props = handleContagion(entity, props);
         if (props != null) handleRadiationEffect(entity, props);
         handleRadiation(entity);
@@ -206,13 +207,6 @@ public final class EntityEffectHandler {
                 && entity.level().dimensionTypeRegistration().is(BuiltinDimensionTypes.NETHER);
     }
 
-    private static void handleBombTimer(LivingEntity entity, LivingHazards props) {
-        if (props.bombTimer > 0 && --props.bombTimer == 0) {
-            MiniNukeExplosion.MEDIUM.detonate(
-                    entity.level(), entity.getX(), entity.getY(), entity.getZ());
-        }
-    }
-
     private static void handleContamination(LivingEntity entity, LivingHazards props) {
         var doses = props.doses();
         if (doses.isEmpty()) return;
@@ -227,6 +221,14 @@ public final class EntityEffectHandler {
             dose.tick();
         }
         props.dropSpentDoses();
+    }
+
+    private static void handleAnthrax(LivingEntity entity, LivingHazards props) {
+        if (!props.hasAnthrax() || !entity.isAlive()) return;
+        float health = entity.getHealth();
+        if (props.anthraxHealth > health || props.anthraxHealth == 0F) props.anthraxHealth = health;
+        else if (props.anthraxHealth < health) entity.setHealth(props.anthraxHealth);
+        props.anthrax--;
     }
 
     private static void handleBiomeRadiation(LivingEntity entity) {
@@ -255,7 +257,6 @@ public final class EntityEffectHandler {
     private static void handleRadiationEffect(LivingEntity entity, LivingHazards props) {
         double dose = props.radiation();
         if (dose <= 0D
-                || ContaminationUtil.isRadImmune(entity)
                 || entity.isDeadOrDying()
                 || !(entity.level() instanceof ServerLevel world)
                 || isCreative(entity)) {
@@ -265,6 +266,7 @@ public final class EntityEffectHandler {
         if (entity.isInvulnerableTo(world, source)
                 || IrradiationTransformations.apply(entity, dose)) return;
 
+        if (ContaminationUtil.isRadImmune(entity)) return;
         if (dose >= 1000D) {
             entity.hurtServer(world, source, 1000F);
             LivingHazards.setRadiation(entity, 0D);

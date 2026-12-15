@@ -36,6 +36,7 @@ package com.hbm.blocks.generic;
 import com.hbm.api.environment.Environment;
 import com.hbm.blockentity.prop.PedestalBlockEntity;
 import com.hbm.blocks.TickingEntityBlock;
+import com.hbm.entity.ModEntities;
 import com.hbm.extprop.PlayerState;
 import com.hbm.inventory.recipes.PedestalRecipe;
 import com.hbm.inventory.recipes.PedestalRecipes;
@@ -45,6 +46,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -52,12 +54,15 @@ import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public class PedestalBlock extends Block implements TickingEntityBlock {
+    public static final BooleanProperty SHAFT = BooleanProperty.create("shaft");
 
     private static final BlockPos[] RITUAL_OFFSETS = {
         new BlockPos(-2, 0, -2), new BlockPos(0, 0, -3), new BlockPos(2, 0, -2),
@@ -67,6 +72,12 @@ public class PedestalBlock extends Block implements TickingEntityBlock {
 
     public PedestalBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(SHAFT, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(SHAFT);
     }
 
     private static PedestalBlockEntity[] findPedestals(Level level, BlockPos center) {
@@ -163,7 +174,14 @@ public class PedestalBlock extends Block implements TickingEntityBlock {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
             player.setItemInHand(InteractionHand.MAIN_HAND, pedestal.display.copy());
             pedestal.hbm$syncSet$PedestalBlockEntity$display(ItemStack.EMPTY);
-            update(level, pos, state, pedestal);
+            if (state.getValue(SHAFT)) {
+                level.destroyBlock(pos, false);
+                var mass = ModEntities.MASS.get().create(level, EntitySpawnReason.EVENT);
+                mass.setPos(pos.getX() + 0.5, pos.getY() - 10, pos.getZ() + 0.5);
+                level.addFreshEntity(mass);
+            } else {
+                update(level, pos, state, pedestal);
+            }
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;

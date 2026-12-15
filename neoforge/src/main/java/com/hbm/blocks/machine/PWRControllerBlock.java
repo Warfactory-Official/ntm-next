@@ -19,6 +19,7 @@
 
 package com.hbm.blocks.machine;
 
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.blockentity.machine.PWRControllerBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.ModBlocks;
@@ -107,7 +108,10 @@ public class PWRControllerBlock extends Block implements TickingEntityBlock, Cap
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.PWR_CONTROLLER).fluidIn().fluidOut();
+        return MachineCaps.of(ModBlockEntities.PWR_CONTROLLER)
+                .fluidPassthrough()
+                .fluidIn()
+                .fluidOut();
     }
 
     @Override
@@ -195,6 +199,8 @@ public class PWRControllerBlock extends Block implements TickingEntityBlock, Cap
             return;
         }
 
+        PWRControllerBlockEntity controller = (PWRControllerBlockEntity) level.getBlockEntity(pos);
+        FluidPassthrough.Snapshot previous = FluidPassthrough.beforeChange(controller);
         List<BlockPos> members = new ArrayList<>(assembly.size());
         for (Map.Entry<BlockPos, BlockState> entry : assembly.entrySet()) {
             BlockPos partPos = entry.getKey();
@@ -202,13 +208,11 @@ public class PWRControllerBlock extends Block implements TickingEntityBlock, Cap
             level.setBlock(partPos, PWRBlock.shellOf(entry.getValue()), 3);
             members.add(partPos);
         }
+        controller.setup(assembly, fuelRods);
+        controller.hbm$syncSet$PWRControllerBlockEntity$assembled(true);
         AssembledMembers.assemble((ServerLevel) level, pos, members);
-
-        if (level.getBlockEntity(pos) instanceof PWRControllerBlockEntity controller) {
-            controller.setup(assembly, fuelRods);
-            controller.hbm$syncSet$PWRControllerBlockEntity$assembled(true);
-            controller.markChanged();
-        }
+        FluidPassthrough.afterChange(controller, previous);
+        controller.markChanged();
     }
 
     public static void relocateBulkData(CompoundTag tag, BulkTransform transform) {

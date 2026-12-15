@@ -19,6 +19,8 @@
 
 package com.hbm.blocks.machine;
 
+import com.hbm.api.fluidmk2.FluidPipeGraph;
+import com.hbm.blockentity.machine.FireboxBaseBlockEntity;
 import com.hbm.blockentity.machine.HeaterOvenBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.TickingEntityBlock;
@@ -38,7 +40,14 @@ public class HeaterOvenBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.HEATING_OVEN).fluidOut().items().itemsAtCells();
+        return MachineCaps.of(ModBlockEntities.HEATING_OVEN)
+                .fluidPassthrough()
+                .fluidOut()
+                .items()
+                .itemsAtCells()
+                .fluidFaces(
+                        FireboxBaseBlockEntity.class,
+                        (be, face) -> face.fluid() == null || FluidPipeGraph.isSmoke(face.fluid()));
     }
 
     @Override

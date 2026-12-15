@@ -61,6 +61,7 @@
   },
   "breaks": {
     "ae2": "*",
+    "axiom": "<6.2.0",
     "fusion": "<1.3.13",
     "iris": "<${iris_minimum}",
     "sodium": "<${sodium_minimum}",

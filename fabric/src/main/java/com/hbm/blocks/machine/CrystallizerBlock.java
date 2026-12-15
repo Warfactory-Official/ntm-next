@@ -43,6 +43,7 @@ public class CrystallizerBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.ACIDOMATIC)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .items()

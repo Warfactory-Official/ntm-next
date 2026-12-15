@@ -32,6 +32,7 @@ import java.util.Map;
 import net.minecraft.resources.Identifier;
 
 public final class ResourceManager {
+
     public static final HFRWavefrontObject conveyor_press =
             load("models/machines/conveyor_press.obj");
     public static final Identifier conveyor_press_tex =
@@ -46,6 +47,19 @@ public final class ResourceManager {
     public static final Identifier mod_tesla_tex = RegistryUtil.id("textures/armor/mod_tesla.png");
     public static final HFRWavefrontObject armor_wings = load("models/armor/murk.obj");
     public static final Identifier wings_murk = RegistryUtil.id("textures/armor/wings_murk.png");
+    public static final HFRWavefrontObject jetpack_universal = load("models/armor/jetpack.obj");
+    public static final Identifier jetpack_base =
+            RegistryUtil.id("textures/models/jetpack/jetpack_base.png");
+    public static final Identifier jetpack_tank =
+            RegistryUtil.id("textures/models/jetpack/jetpack_tank.png");
+    public static final Identifier jetpack_thruster =
+            RegistryUtil.id("textures/models/jetpack/jetpack_thruster.png");
+    public static final Identifier jetpack_thruster_large =
+            RegistryUtil.id("textures/models/jetpack/jetpack_thruster_large.png");
+    public static final Identifier jetpack_stabilizer =
+            RegistryUtil.id("textures/models/jetpack/jetpack_stabilizer.png");
+    public static final Identifier jetpack_wings =
+            RegistryUtil.id("textures/models/jetpack/jetpack_wings.png");
     public static final Identifier goggles_tex = RegistryUtil.id("textures/armor/goggles.png");
     public static final Identifier no9_tex = RegistryUtil.id("textures/armor/no9.png");
     public static final Identifier no9_insignia_tex =
@@ -210,6 +224,8 @@ public final class ResourceManager {
     public static final HFRWavefrontObject annihilator = load("models/machines/annihilator.obj");
     public static final HFRWavefrontObject hephaestus = load("models/machines/hephaestus.obj");
     public static final HFRWavefrontObject compressor = load("models/machines/compressor.obj");
+    public static final HFRWavefrontObject compressor_compact =
+            load("models/machines/compressor_compact.obj");
     public static final HFRWavefrontObject charger = load("models/blocks/charger.obj");
     public static final HFRWavefrontObject refueler = load("models/blocks/refueler.obj");
     public static final HFRWavefrontObject condenser = load("models/machines/condenser.obj");
@@ -231,6 +247,8 @@ public final class ResourceManager {
     public static final HFRWavefrontObject radar = load("models/machines/radar.obj");
     public static final HFRWavefrontObject radar_large = load("models/machines/radar_large.obj");
     public static final HFRWavefrontObject satlink = load("models/machines/satlink.obj");
+    public static final HFRWavefrontObject tracking_radar =
+            load("models/machines/tracking_radar.obj");
     public static final HFRWavefrontObject tower_small = load("models/machines/tower_small.obj");
     public static final HFRWavefrontObject tower_large = load("models/machines/tower_large.obj");
     public static final HFRWavefrontObject dieselgen = load("models/machines/dieselgen.obj");
@@ -243,7 +261,6 @@ public final class ResourceManager {
     public static final HFRWavefrontObject boiler = load("models/machines/boiler.obj");
     public static final HFRWavefrontObject boiler_burst = load("models/machines/boiler_burst.obj");
     public static final HFRWavefrontObject steam_engine = load("models/machines/steam_engine.obj");
-    public static final HFRWavefrontObject fensu = load("models/machines/fensu.obj");
     public static final HFRWavefrontObject battery_redd = load("models/machines/fensu2.obj");
     public static final HFRWavefrontObject combustion_engine =
             load("models/machines/combustion_engine.obj");
@@ -303,6 +320,10 @@ public final class ResourceManager {
             load("models/fluidtank_exploded.obj");
     public static final HFRWavefrontObject floodlight = load("models/blocks/floodlight.obj");
     public static final HFRWavefrontObject pipe_anchor = load("models/network/pipe_anchor.obj");
+    public static final HFRWavefrontObject flow_control_pump =
+            load("models/network/flow_control_pump.obj");
+    public static final HFRWavefrontObject network_separator =
+            load("models/network/network_separator.obj");
     public static final HFRWavefrontObject fan = load("models/machines/fan.obj");
     public static final HFRWavefrontObject piston_inserter =
             load("models/machines/piston_inserter.obj");
@@ -385,6 +406,10 @@ public final class ResourceManager {
 
     public static final Identifier pipe_anchor_tex =
             RegistryUtil.id("textures/block/models/network/pipe_anchor.png");
+    public static final Identifier flow_control_pump_tex =
+            RegistryUtil.id("textures/block/models/network/flow_control_pump.png");
+    public static final Identifier network_separator_tex =
+            RegistryUtil.id("textures/block/models/network/network_separator.png");
     public static final Identifier wire_tex = RegistryUtil.id("textures/models/network/wire.png");
     public static final Identifier wire_greyscale_tex =
             RegistryUtil.id("textures/models/network/wire_greyscale.png");
@@ -516,6 +541,8 @@ public final class ResourceManager {
             RegistryUtil.id("textures/block/models/machines/radar_large.png");
     public static final Identifier satlink_tex =
             RegistryUtil.id("textures/block/models/machines/satlink.png");
+    public static final Identifier tracking_radar_tex =
+            RegistryUtil.id("textures/block/models/machines/tracking_radar.png");
     public static final Identifier cyclotron_ashes_tex =
             RegistryUtil.id("textures/block/models/machines/cyclotron_ashes.png");
     public static final Identifier cyclotron_ashes_filled_tex =
@@ -561,8 +588,6 @@ public final class ResourceManager {
             RegistryUtil.id("textures/block/models/machines/boiler.png");
     public static final Identifier steam_engine_tex =
             RegistryUtil.id("textures/block/models/machines/steam_engine.png");
-    public static final Identifier fensu_tex =
-            RegistryUtil.id("textures/block/models/machines/fensu.png");
     public static final Identifier battery_redd_tex =
             RegistryUtil.id("textures/block/models/machines/fensu2.png");
     public static final Identifier combustion_engine_tex =
@@ -831,6 +856,14 @@ public final class ResourceManager {
             RegistryUtil.id("textures/block/models/pheodoors/secure_door_yellow.png");
     public static final Identifier pheo_sliding_door_tex =
             RegistryUtil.id("textures/block/models/pheodoors/sliding_door.png");
+    public static final Identifier pheo_sliding_door_black_tex =
+            RegistryUtil.id("textures/block/models/pheodoors/sliding_door_black.png");
+    public static final Identifier pheo_sliding_door_grid_tex =
+            RegistryUtil.id("textures/block/models/pheodoors/sliding_door_grid.png");
+    public static final Identifier pheo_sliding_door_plate_tex =
+            RegistryUtil.id("textures/block/models/pheodoors/sliding_door_plate.png");
+    public static final Identifier pheo_sliding_door_white_tex =
+            RegistryUtil.id("textures/block/models/pheodoors/sliding_door_white.png");
     public static final Identifier pheo_cargo_door_tex =
             RegistryUtil.id("textures/block/models/pheodoors/cargo_door.png");
     public static final Identifier pheo_water_door_tex =
@@ -859,6 +892,10 @@ public final class ResourceManager {
             RegistryUtil.id("textures/models/pheodoors/vault/label_111.png");
     public static final Identifier pheo_seal_door_tex =
             RegistryUtil.id("textures/block/models/pheodoors/seal_door.png");
+    public static final Identifier pheo_seal_door_clean_tex =
+            RegistryUtil.id("textures/block/models/pheodoors/seal_door_clean.png");
+    public static final Identifier pheo_seal_door_trefoil_tex =
+            RegistryUtil.id("textures/block/models/pheodoors/seal_door_trefoil.png");
     public static final Identifier pheo_containment_door_tex =
             RegistryUtil.id("textures/block/models/pheodoors/containment_door.png");
     public static final Identifier pheo_containment_door_trefoil_tex =
@@ -873,8 +910,16 @@ public final class ResourceManager {
             RegistryUtil.id("textures/block/models/pheodoors/airlock_door_green.png");
     public static final Identifier pheo_blast_door_tex =
             RegistryUtil.id("textures/block/models/pheodoors/blast_door.png");
+    public static final Identifier pheo_blast_door_industrial_tex =
+            RegistryUtil.id("textures/block/models/pheodoors/blast_door_industrial.png");
     public static final Identifier pheo_vehicle_door_tex =
             RegistryUtil.id("textures/block/models/pheodoors/vehicle_door.png");
+    public static final Identifier pheo_vehicle_door_black_tex =
+            RegistryUtil.id("textures/block/models/pheodoors/vehicle_door_black.png");
+    public static final Identifier pheo_vehicle_door_blue_tex =
+            RegistryUtil.id("textures/block/models/pheodoors/vehicle_door_blue.png");
+    public static final Identifier pheo_vehicle_door_red_tex =
+            RegistryUtil.id("textures/block/models/pheodoors/vehicle_door_red.png");
     public static final Identifier pheo_fire_door_tex =
             RegistryUtil.id("textures/block/models/pheodoors/fire_door.png");
     public static final Identifier pheo_fire_door_black_tex =
@@ -950,6 +995,8 @@ public final class ResourceManager {
             RegistryUtil.id("textures/models/trinkets/abel.png");
     public static final Identifier bobble_abel_glow_tex =
             RegistryUtil.id("textures/models/trinkets/abel_glow.png");
+    public static final Identifier bobble_wolf_tex =
+            RegistryUtil.id("textures/models/trinkets/wolfeclipses.png");
     public static final HFRWavefrontObject snowglobe = load("models/trinkets/snowglobe.obj");
     public static final Identifier snowglobe_tex =
             RegistryUtil.id("textures/models/trinkets/snowglobe.png");
@@ -1011,6 +1058,8 @@ public final class ResourceManager {
             RegistryUtil.id("textures/models/weapons/minigun_lacunae.png");
     public static final Identifier minigun_dual_tex =
             RegistryUtil.id("textures/models/weapons/minigun_dual.png");
+    public static final Identifier minigun_hell_tex =
+            RegistryUtil.id("textures/models/weapons/minigun_hell.png");
     public static final HFRWavefrontObject mas36 = load("models/weapons/mas36.obj");
     public static final Identifier mas36_tex = RegistryUtil.id("textures/models/weapons/mas36.png");
     public static final HFRWavefrontObject bio_revolver = load("models/weapons/bio_revolver.obj");
@@ -1026,6 +1075,8 @@ public final class ResourceManager {
     public static final Identifier henry_tex = RegistryUtil.id("textures/models/weapons/henry.png");
     public static final Identifier henry_lincoln_tex =
             RegistryUtil.id("textures/models/weapons/henry_lincoln.png");
+    public static final Identifier henry_counter_tex =
+            RegistryUtil.id("textures/models/weapons/henry_counter.png");
     public static final HFRWavefrontObject lilmac = load("models/weapons/lilmac.obj");
     public static final Identifier heavy_revolver_tex =
             RegistryUtil.id("textures/models/weapons/heavy_revolver.png");
@@ -1084,10 +1135,15 @@ public final class ResourceManager {
             RegistryUtil.id("textures/models/weapons/quadro.png");
     public static final Identifier quadro_rocket_tex =
             RegistryUtil.id("textures/models/weapons/quadro_rocket.png");
+    public static final HFRWavefrontObject fliegerfaust = load("models/weapons/fliegerfaust.obj");
+    public static final Identifier fliegerfaust_tex =
+            RegistryUtil.id("textures/models/weapons/fliegerfaust.png");
     public static final HFRWavefrontObject missile_launcher =
             load("models/weapons/missile_launcher.obj");
     public static final Identifier missile_launcher_tex =
             RegistryUtil.id("textures/models/weapons/missile_launcher.png");
+    public static final Identifier missile_launcher_laser_tex =
+            RegistryUtil.id("textures/models/weapons/missile_launcher_laser.png");
     public static final HFRWavefrontObject projectiles = load("models/projectiles/projectiles.obj");
     public static final Identifier rocket_mirv_tex =
             RegistryUtil.id("textures/models/projectiles/rocket_mirv.png");
@@ -1306,6 +1362,7 @@ public final class ResourceManager {
     public static final HFRWavefrontObject ufo = load("models/mobs/ufo.obj");
     public static final HFRWavefrontObject bot_prime_head = load("models/mobs/bot_prime_head.obj");
     public static final HFRWavefrontObject bot_prime_body = load("models/mobs/bot_prime_body.obj");
+    public static final HFRWavefrontObject mass = load("models/mobs/mass.obj");
     public static final Identifier teslacrab_tex = RegistryUtil.id("textures/entity/teslacrab.png");
     public static final Identifier taintcrab_tex = RegistryUtil.id("textures/entity/taintcrab.png");
     public static final Identifier crab_tex = RegistryUtil.id("textures/entity/crab.png");
@@ -1321,6 +1378,7 @@ public final class ResourceManager {
     public static final Identifier maskman_tex = RegistryUtil.id("textures/entity/maskman.png");
     public static final Identifier iou_tex = RegistryUtil.id("textures/entity/iou.png");
     public static final Identifier ufo_tex = RegistryUtil.id("textures/entity/ufo.png");
+    public static final Identifier mass_tex = RegistryUtil.id("textures/entity/mass.png");
     public static final Identifier mark_zero_head_tex =
             RegistryUtil.id("textures/entity/mark_zero_head.png");
     public static final Identifier mark_zero_body_tex =
@@ -1532,8 +1590,15 @@ public final class ResourceManager {
             load("models/launch_table/soyuz_launcher_support.obj").noSmooth();
     public static final HFRWavefrontObject launchpad_soyuz =
             load("models/machines/launchpad_soyuz.obj");
+    public static final HFRWavefrontObject launchpad_lambda =
+            load("models/machines/launchpad_lambda.obj");
+    public static final HFRWavefrontObject lambda_rocket = load("models/lambda_rocket.obj");
     public static final Identifier launchpad_soyuz_tex =
             RegistryUtil.id("textures/models/machines/launchpad_soyuz.png");
+    public static final Identifier launchpad_lambda_tex =
+            RegistryUtil.id("textures/block/models/machines/launchpad_lambda.png");
+    public static final Identifier lambda_rocket_tex =
+            RegistryUtil.id("textures/models/lambda_rocket.png");
     public static final Identifier soyuz_launcher_tower_tex =
             RegistryUtil.id("textures/models/soyuz_launcher/launcher_tower.png");
     public static final Identifier soyuz_launcher_support_tex =

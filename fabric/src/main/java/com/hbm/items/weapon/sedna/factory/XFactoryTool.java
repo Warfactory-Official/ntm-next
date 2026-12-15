@@ -36,6 +36,7 @@ package com.hbm.items.weapon.sedna.factory;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.capability.NtmContracts;
 import com.hbm.client.ClientEffects;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.explosion.vanillant.ComposableExplosion;
 import com.hbm.explosion.vanillant.standard.*;
@@ -192,6 +193,7 @@ public class XFactoryTool {
                             world.setBlockAndUpdate(target, layer);
                         } else {
                             int layers = state.getValue(SnowLayerBlock.LAYERS);
+
                             if (layers < 7)
                                 world.setBlockAndUpdate(
                                         target, state.setValue(SnowLayerBlock.LAYERS, layers + 1));
@@ -527,7 +529,9 @@ public class XFactoryTool {
                                                 .crosshair(Crosshair.L_CIRCLE)
                                                 .rec(
                                                         Receiver.builder()
-                                                                .dmg(0F)
+                                                                .dmg(
+                                                                        GunDamageData
+                                                                                .GUN_EXTINGUISHER_DAMAGE)
                                                                 .delay(1)
                                                                 .dry(0)
                                                                 .auto(true)
@@ -572,7 +576,9 @@ public class XFactoryTool {
                                                                 .crosshair(Crosshair.L_CIRCUMFLEX)
                                                                 .rec(
                                                                         Receiver.builder()
-                                                                                .dmg(10F)
+                                                                                .dmg(
+                                                                                        GunDamageData
+                                                                                                .GUN_CHARGE_THROWER_DAMAGE)
                                                                                 .delay(4)
                                                                                 .dry(10)
                                                                                 .auto(true)

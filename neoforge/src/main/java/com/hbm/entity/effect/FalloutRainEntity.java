@@ -60,6 +60,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
@@ -71,6 +72,7 @@ import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
@@ -880,6 +882,15 @@ public class FalloutRainEntity extends ExplosionChunkloadingEntity
         } else if (!isRemoved()) {
             discard();
         }
+    }
+
+    @Override
+    protected @Nullable BoundingBox rewrittenBounds() {
+        if (!gathered) return null;
+        int scale = getScale();
+        int x = Mth.floor(getX()), z = Mth.floor(getZ());
+        return new BoundingBox(
+                x - scale, level().getMinY(), z - scale, x + scale, level().getMaxY(), z + scale);
     }
 
     @Override

@@ -21,6 +21,7 @@ package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.client.HeldItemAnimations;
 import com.hbm.client.weapon.GunClientState;
+import com.hbm.data.GunDamageData;
 import com.hbm.handler.threading.TargetPoint;
 import com.hbm.interfaces.injected.GunShooter;
 import com.hbm.items.ModItems;
@@ -489,6 +490,22 @@ public final class GunAnimationActions {
                     t ->
                             t.client(GunAnimationActions::lockOnTone)
                                     .always(GunAnimationActions::lockOnNoise));
+
+    public static final GunAnimationTimeline FLIEGERFAUST =
+            GunAnimationTimeline.of(
+                    t -> {
+                        var open = sound(GUN_BOLT_OPEN, 1F, 0.85F);
+                        var close = sound(GUN_BOLT_CLOSE, 1F, 0.85F);
+                        t.on(CYCLE)
+                                .at(0, MUZZLE_FLASH)
+                                .on(RELOAD)
+                                .at(20, open)
+                                .at(62, sound(GUN_CANISTER_INSERT))
+                                .at(64, close)
+                                .on(JAMMED)
+                                .at(25, open)
+                                .at(32, close);
+                    });
 
     public static final GunAnimationTimeline MINIGUN =
             GunAnimationTimeline.of(minigun(eject(MINIGUN_CASING, MINIGUN_ROUNDS)));
@@ -1126,7 +1143,10 @@ public final class GunAnimationActions {
         if (target instanceof EntityHitResult hit) {
             var victim = hit.getEntity();
             if (victim.level() instanceof ServerLevel level) {
-                victim.hurtServer(level, player.damageSources().playerAttack(player), 10F);
+                victim.hurtServer(
+                        level,
+                        player.damageSources().playerAttack(player),
+                        GunDamageData.GUN_HANGMAN_SMACK_DAMAGE.get());
             }
             victim.setDeltaMovement(victim.getDeltaMovement().multiply(2, 1, 2));
             EntitySounds.play(

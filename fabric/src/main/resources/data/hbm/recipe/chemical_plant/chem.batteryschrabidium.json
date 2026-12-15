@@ -17,7 +17,7 @@
       "ingredient": "#hbm:plates_cast/any_bismoid_bronze"
     }
   ],
-  "order": 8192,
+  "order": 8448,
   "output_items": [
     "hbm:battery_pack_battery_schrabidium"
   ],

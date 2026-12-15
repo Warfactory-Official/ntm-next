@@ -21,11 +21,14 @@ package com.hbm.blockentity.network;
 
 import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.fluidmk2.PipeData;
+import com.hbm.api.ntl.PneumaticNetwork;
 import com.hbm.blockentity.BlockEntityTicks;
 import com.hbm.blockentity.GraphResident;
 import com.hbm.blockentity.Synced;
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.blocks.network.FluidPipeAnchorBlock;
 import com.hbm.client.ClientSyncRecovery;
+import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.packet.BeSyncTable;
 import com.hbm.packet.BlobSynced;
 import com.hbm.packet.ChunkTrackerIndex;
@@ -82,22 +85,39 @@ public class PipeAnchorBlockEntity extends BlockEntity
         super(ModBlockEntities.PIOE_ANCHOR.get(), pos, state);
     }
 
+    public FluidPipeAnchorBlock.NetworkType networkType() {
+        return ((FluidPipeAnchorBlock) getBlockState().getBlock()).networkType;
+    }
+
+    @Override
+    public void onGraphLoad(ServerLevel server) {
+        ((FluidPipeAnchorBlock) getBlockState().getBlock())
+                .attachNodes(server, worldPosition, getBlockState());
+    }
+
     @Override
     public void tickServer() {
-        ServerLevel sl = (ServerLevel) level;
-        LevelNodeGraph<PipeData> graph = FluidPipeGraph.graphAt(sl, worldPosition.asLong());
-        GraphNode<PipeData> node = graph == null ? null : graph.getNode(worldPosition.asLong());
-        if (node != null) {
-            this.hbm$syncSet$PipeAnchorBlockEntity$fluid(node.data.fluid());
-            this.hbm$syncSet$PipeAnchorBlockEntity$connections(
-                    node.hasRemoteLinks() ? node.remoteLinks.toLongArray() : new long[0]);
+        ServerLevel server = (ServerLevel) level;
+        if (networkType() == FluidPipeAnchorBlock.NetworkType.PNEUMATIC) {
+            mirrorConnections(PneumaticNetwork.get(server).getNode(worldPosition.asLong()));
         } else {
+            LevelNodeGraph<PipeData> graph =
+                    networkType() == FluidPipeAnchorBlock.NetworkType.EXHAUST
+                            ? FluidPipeGraph.existing(server, NTMFluids.SMOKE)
+                            : FluidPipeGraph.graphAt(server, worldPosition.asLong());
+            GraphNode<PipeData> node = graph == null ? null : graph.getNode(worldPosition.asLong());
             PipeData data = graph == null ? null : graph.dataAt(worldPosition.asLong());
-            this.hbm$syncSet$PipeAnchorBlockEntity$fluid(
-                    data == null ? Fluids.EMPTY : data.fluid());
-            this.hbm$syncSet$PipeAnchorBlockEntity$connections(new long[0]);
+            hbm$syncSet$PipeAnchorBlockEntity$fluid(data == null ? Fluids.EMPTY : data.fluid());
+            mirrorConnections(node);
         }
         networkPackNTTracking();
+    }
+
+    private void mirrorConnections(GraphNode<?> node) {
+        hbm$syncSet$PipeAnchorBlockEntity$connections(
+                node != null && node.hasRemoteLinks()
+                        ? node.remoteLinks.toLongArray()
+                        : new long[0]);
     }
 
     private void writeConnections(ByteBuf output) {

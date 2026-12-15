@@ -147,11 +147,10 @@ final class MultiblockCellLayoutFix extends DataFix {
                 retained.size() != rows.length
                         || !Arrays.equals(
                                 rows, 0, rows.length, retained.elements(), 0, retained.size());
-        if (fixed == tag && !rowsChanged && !tag.contains(CellDataFixContext.OWNERS)) return input;
+        if (fixed == tag && !rowsChanged) return input;
         if (fixed == tag) fixed = CellChunk14.shallow(tag);
         if (rowsChanged)
             fixed.putLongArray(ChunkExtension.CORE_INDEX_NBT_KEY, retained.toLongArray());
-        fixed.remove(CellDataFixContext.OWNERS);
         return new Dynamic<>(NbtOps.INSTANCE, fixed).convert(input.getOps());
     }
 

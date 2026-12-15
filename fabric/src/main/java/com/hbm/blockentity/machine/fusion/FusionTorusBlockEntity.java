@@ -120,6 +120,7 @@ public class FusionTorusBlockEntity extends CooledAcceleratorBlockEntity
                 VAL + "recipe",
                 VAL + "active",
                 VAL + "temp",
+                FUN + "setrecipe!name",
             };
     public static final int SLOT_BATTERY = 0;
     public static final int SLOT_BLUEPRINT = 1;
@@ -163,6 +164,7 @@ public class FusionTorusBlockEntity extends CooledAcceleratorBlockEntity
                 };
         receiving = new FluidTankNTM[] {coolantTanks[0], tanks[0], tanks[1], tanks[2]};
         sending = new FluidTankNTM[] {coolantTanks[1], tanks[3]};
+
         module =
                 new ModuleMachineFusion(
                         0,
@@ -327,6 +329,7 @@ public class FusionTorusBlockEntity extends CooledAcceleratorBlockEntity
             float pg = g;
             float pb = b;
             for (int i = 0; i < PORTS; i++) {
+
                 if (plasmaPeer[i] instanceof PlasmaReceiver receiver) {
                     receiver.receivePlasma(powerReceived, outputFlux, pr, pg, pb);
                 }
@@ -469,8 +472,11 @@ public class FusionTorusBlockEntity extends CooledAcceleratorBlockEntity
     @Override
     public void runRadioFunction(String name, String[] params) {
         if ((FUN + "setrecipe").equals(name) && params.length == 1) {
+            String recipe = module.legacyRecipeName();
+            boolean restricted = module.restrictedMode;
             module.setRecipe(params[0], false);
-            setChanged();
+            if (!recipe.equals(module.legacyRecipeName()) || restricted != module.restrictedMode)
+                markChanged();
         }
     }
 

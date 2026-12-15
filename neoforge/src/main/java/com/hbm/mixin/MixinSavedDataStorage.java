@@ -20,6 +20,7 @@
 package com.hbm.mixin;
 
 import com.hbm.explosion.FalloutJournal;
+import com.hbm.util.datafix.HbmDataFixers;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import java.nio.file.Path;
@@ -33,6 +34,9 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(SavedDataStorage.class)
 public abstract class MixinSavedDataStorage {
@@ -40,6 +44,11 @@ public abstract class MixinSavedDataStorage {
     protected abstract Path getDataFile(Identifier id);
 
     @Shadow @Final private HolderLookup.Provider registries;
+
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void hbm$upgradeSavedData(CallbackInfo ci) {
+        HbmDataFixers.upgradeSavedData((SavedDataStorage) (Object) this);
+    }
 
     @SuppressWarnings("unchecked")
     @WrapMethod(method = "readSavedData")

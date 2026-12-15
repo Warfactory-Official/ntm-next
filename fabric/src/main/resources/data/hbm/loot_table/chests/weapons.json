@@ -45,7 +45,7 @@
                       },
                       "value": {
                         "type": "minecraft:uniform",
-                        "max": 399,
+                        "max": 449,
                         "min": 0
                       }
                     }
@@ -64,7 +64,7 @@
                           },
                           "value": {
                             "type": "minecraft:uniform",
-                            "max": 199,
+                            "max": 249,
                             "min": 0
                           }
                         }
@@ -73,9 +73,32 @@
                       "weight": 100
                     },
                     {
-                      "type": "minecraft:item",
-                      "name": "hbm:gun_greasegun",
-                      "weight": 100
+                      "type": "minecraft:alternatives",
+                      "children": [
+                        {
+                          "type": "minecraft:item",
+                          "conditions": [
+                            {
+                              "condition": "minecraft:value_check",
+                              "range": {
+                                "max": 99
+                              },
+                              "value": {
+                                "type": "minecraft:uniform",
+                                "max": 149,
+                                "min": 0
+                              }
+                            }
+                          ],
+                          "name": "hbm:gun_greasegun",
+                          "weight": 100
+                        },
+                        {
+                          "type": "minecraft:item",
+                          "name": "hbm:gun_carbine",
+                          "weight": 50
+                        }
+                      ]
                     }
                   ]
                 }
@@ -84,11 +107,11 @@
                 {
                   "condition": "minecraft:value_check",
                   "range": {
-                    "max": 399
+                    "max": 449
                   },
                   "value": {
                     "type": "minecraft:uniform",
-                    "max": 530,
+                    "max": 550,
                     "min": 0
                   }
                 }
@@ -110,29 +133,29 @@
                           },
                           "value": {
                             "type": "minecraft:uniform",
-                            "max": 99,
+                            "max": 69,
                             "min": 0
                           }
                         }
                       ],
-                      "name": "hbm:gun_carbine",
+                      "name": "hbm:gun_heavy_revolver",
                       "weight": 50
                     },
                     {
                       "type": "minecraft:item",
-                      "name": "hbm:gun_heavy_revolver",
-                      "weight": 50
+                      "name": "hbm:gun_panzerschreck",
+                      "weight": 20
                     }
                   ],
                   "conditions": [
                     {
                       "condition": "minecraft:value_check",
                       "range": {
-                        "max": 99
+                        "max": 69
                       },
                       "value": {
                         "type": "minecraft:uniform",
-                        "max": 130,
+                        "max": 100,
                         "min": 0
                       }
                     }
@@ -156,7 +179,7 @@
                           }
                         }
                       ],
-                      "name": "hbm:gun_panzerschreck",
+                      "name": "hbm:gun_fliegerfaust",
                       "weight": 20
                     },
                     {

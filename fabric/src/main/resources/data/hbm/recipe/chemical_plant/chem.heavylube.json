@@ -20,7 +20,7 @@
       "amount": 2000
     }
   ],
-  "order": 3840,
+  "order": 4096,
   "output_fluids": [
     {
       "type": "hbm:lubricant",

@@ -15,7 +15,7 @@
     }
   ],
   "name_wrapper": "rock.crushing",
-  "order": 2048,
+  "order": 2304,
   "output_fluids": [
     {
       "type": "hbm:colloid",

@@ -22,10 +22,10 @@ package com.hbm.packet.compat;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.PooledByteBufAllocator;
 import io.netty.buffer.UnpooledByteBufAllocator;
-import io.netty.buffer.UnpooledDirectByteBuf;
+import io.netty.buffer.UnpooledUnsafeDirectByteBuf;
 import io.netty.util.Recycler;
 
-public final class DecodeBuffers extends UnpooledDirectByteBuf {
+public final class DecodeBuffers extends UnpooledUnsafeDirectByteBuf {
     private static final Recycler<DecodeBuffers>[] POOLS = pools();
     private final Recycler.Handle<DecodeBuffers> handle;
 

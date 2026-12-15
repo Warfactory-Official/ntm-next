@@ -54,12 +54,8 @@ public class RocketSteeringBallisticArc implements RocketGuidance.Steer {
         double deltaZ = targetPos.z - rocket.getZ();
         double horizontalDelta = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
         double stepsRequired = horizontalDelta / horizontalMomentum;
-        Vec3 target =
-                new Vec3(
-                                targetPos.x - rocket.getX(),
-                                targetPos.y - rocket.getY(),
-                                targetPos.z - rocket.getZ())
-                        .normalize();
+        Vec3 targetDelta = targetPos.subtract(rocket.position());
+        Vec3 target = targetDelta.normalize();
 
         double rocketYaw = yaw(direction);
         double rocketPitch = pitch(direction);

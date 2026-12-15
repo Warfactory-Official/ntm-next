@@ -39,6 +39,7 @@ public class TurretFritzBlock extends TurretBlock {
         return MachineCaps.of(ModBlockEntities.TURRET_FRITZ)
                 .powerIn()
                 .fe()
+                .fluidPassthrough()
                 .fluidIn()
                 .itemsAtCells()
                 .fluidFaces(

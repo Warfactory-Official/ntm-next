@@ -48,11 +48,15 @@ import com.hbm.items.KeybindHandler;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.ModItems;
 import com.hbm.items.armor.ArmorFlight;
+import com.hbm.items.armor.ArmorSuitEffects;
+import com.hbm.items.armor.JetpackModularItem;
 import com.hbm.items.machine.FluidIdentifierData;
+import com.hbm.items.machine.FluidIdentifierItem;
 import com.hbm.items.tool.DesignatorManualItem;
 import com.hbm.items.tool.RTTYPagerItem;
 import com.hbm.items.tool.SatelliteInterfaceItem;
 import com.hbm.items.tool.ToolAbilityItem;
+import com.hbm.items.weapon.sedna.SwordBeam;
 import com.hbm.neoforge.hazard.SophisticatedContentsRequests;
 import com.hbm.packet.ChunkTrackerIndex;
 import com.hbm.packet.ControlAuthority;
@@ -215,6 +219,18 @@ public final class ServerActions {
                 primary ? data.withPrimary(fluid) : data.withSecondary(fluid));
     }
 
+    public static void fluidIdentifierBookmarks(
+            ServerPlayer player, int containerId, List<Fluid> bookmarks) {
+        var menu = HeldItemMenu.current(player, containerId, ModMenus.FLUID_IDENTIFIER);
+        if (menu == null) return;
+        var stack = menu.stack();
+        if (!(stack.getItem() instanceof FluidIdentifierItem)) return;
+        var data =
+                stack.getOrDefault(
+                        ModDataComponents.FLUID_IDENTIFIER.get(), FluidIdentifierData.EMPTY);
+        stack.set(ModDataComponents.FLUID_IDENTIFIER.get(), data.withBookmarks(bookmarks));
+    }
+
     public static void fluidPipeTintRequest(
             ServerPlayer player, @Nullable Object storage, long address, int count) {
         ServerLevel level = player.level();
@@ -287,8 +303,10 @@ public final class ServerActions {
                 && key == KeybindType.TRAIN_INVENTORY
                 && player.getVehicle() instanceof RailCarBaseEntity car
                 && car instanceof MenuProvider menu) player.openMenu(menu);
+        boolean cycle = pressed && !props.held(key) && key == KeybindType.CYCLE_JETPACK;
         props.setHeld(key, pressed && !player.isSpectator());
         if (player.isSpectator()) return;
+        if (cycle) cycleJetpack(player);
 
         ItemStack held = player.getMainHandItem();
         if (!held.isEmpty()
@@ -296,6 +314,26 @@ public final class ServerActions {
                 && receiver.canHandleKeybind(player, held, key)) {
             receiver.onKeyChanged(player, held, key, pressed);
         }
+        if (key == KeybindType.GUN_PRIMARY && pressed) SwordBeam.fire(player);
+    }
+
+    private static void cycleJetpack(ServerPlayer player) {
+        ItemStack pack = ArmorSuitEffects.wornModularPack(player);
+        Component message;
+        if (pack.isEmpty()) {
+            message =
+                    Component.translatable("chat.jetpackModular.noJetpackEquipped")
+                            .withStyle(ChatFormatting.RED);
+        } else {
+            JetpackModularItem.Mode mode = JetpackModularItem.cycleMode(pack);
+            ArmorSuitEffects.storeWornPack(player, pack);
+            message =
+                    Component.translatable(
+                                    "chat.jetpackModular.jetpackMode",
+                                    Component.literal(mode.name()))
+                            .withStyle(ChatFormatting.YELLOW);
+        }
+        PacketWire.sendTo(PlayerInformLayout.encode(message, ID_JETPACK, 3_000), player);
     }
 
     public static void pneumoAccessClick(
@@ -324,6 +362,12 @@ public final class ServerActions {
         ((com.hbm.interfaces.injected.SyncRecipient) (player)).hbm$setRbmkDiagnostics(sent);
         if (sent.equals(previous)) return;
         PacketWire.sendTo(RBMKDiagnosticLayout.encode(pos, diagnostics), player);
+    }
+
+    public static void rttyDesignatorChannel(ServerPlayer player, int containerId, String channel) {
+        HeldItemMenu menu = HeldItemMenu.current(player, containerId, ModMenus.RTTY_DESIGNATOR);
+        if (menu == null || channel.length() > RTTYPagerItem.MAX_CHANNEL_LENGTH) return;
+        RTTYPagerItem.setChannel(menu.stack(), channel);
     }
 
     public static void rttyPagerChannel(ServerPlayer player, int containerId, String channel) {

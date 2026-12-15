@@ -18,7 +18,7 @@
       "ingredient": "#hbm:pipes/lead"
     }
   ],
-  "order": 15360,
+  "order": 15872,
   "output_items": [
     "hbm:pump_steam"
   ],

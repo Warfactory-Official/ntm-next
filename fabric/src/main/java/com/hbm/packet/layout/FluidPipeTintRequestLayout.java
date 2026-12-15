@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class FluidPipeTintRequestLayout {
-    public static final int VARIANT = 9;
+    public static final int VARIANT = 10;
     public static final int VARIANT_BITS = 5;
     public static final int MIN_BODY_BYTES = 2;
     public static final int MAX_BODY_BYTES = 32763;
@@ -64,7 +64,7 @@ public final class FluidPipeTintRequestLayout {
                 storageBase = null;
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
-            U.putByte(storageBase, storageAddress, (byte) (9L));
+            U.putByte(storageBase, storageAddress, (byte) (10L));
             if (positionsCount < 128) {
                 U.putByte(storageBase, storageAddress + 1L, (byte) (positionsCount));
             } else {

@@ -55,6 +55,10 @@
       "weight": 2
     },
     {
+      "structure": "hbm:altar",
+      "weight": 2
+    },
+    {
       "structure": "hbm:features",
       "weight": 50
     },
@@ -149,6 +153,22 @@
     {
       "structure": "hbm:tower_base",
       "weight": 30
+    },
+    {
+      "structure": "hbm:falloutshelter_house",
+      "weight": 15
+    },
+    {
+      "structure": "hbm:abandoned_arcticstation",
+      "weight": 5
+    },
+    {
+      "structure": "hbm:military_base",
+      "weight": 1
+    },
+    {
+      "structure": "hbm:submarine",
+      "weight": 2
     },
     {
       "structure": "hbm:null_spawn_plains",

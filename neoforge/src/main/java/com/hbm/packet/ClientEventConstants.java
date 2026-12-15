@@ -26,6 +26,12 @@ public final class ClientEventConstants {
     public static final int GLYPHID_PATH_MAX_NODES = 128;
     public static final int FALLING_BLOCK_BATCH_MAX_CHILDREN = 2_048;
 
+    public static final int DEBUG_MODE_TEXT = 0;
+    public static final int DEBUG_MODE_LETTER = 4;
+    public static final int DEBUG_MODE_DRONE_LINE = 5;
+    public static final int DEBUG_MODE_NETWORK_POWER = 6;
+    public static final int DEBUG_MODE_NETWORK_FLUID = 7;
+
     public static final int JETPACK_DNS = 0;
     public static final int JETPACK_BJ = 1;
     public static final int JETPACK_REGULAR = 2;

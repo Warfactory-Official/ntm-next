@@ -6,7 +6,7 @@
       "ingredient": "#c:storage_blocks/coal"
     }
   ],
-  "order": 3840,
+  "order": 4096,
   "output_fluids": [
     {
       "type": "hbm:syngas",

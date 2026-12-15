@@ -19,6 +19,7 @@
 
 package com.hbm.items.weapon.sedna;
 
+import com.hbm.items.ProtectiveItem;
 import com.hbm.items.weapon.sedna.Crosshair;
 import com.hbm.items.weapon.sedna.GunBaseNTItem.LambdaContext;
 import com.hbm.items.weapon.sedna.factory.GunStateDecider;
@@ -71,6 +72,8 @@ public final class GunConfig {
             new GunAttribute.Ref<>();
     public static final GunAttribute.Ref<BiFunction<ItemStack, GunAnimation, BusAnimation>>
             ANIMATIONS = new GunAttribute.Ref<>();
+    public static final GunAttribute.Ref<List<ProtectiveItem>> RESISTANCE_HANDLERS =
+            new GunAttribute.Ref<>();
 
     private final int index;
     private final Values declared;
@@ -180,6 +183,10 @@ public final class GunConfig {
         return resolved(stack).animations();
     }
 
+    public List<ProtectiveItem> getResistanceHandlers(ItemStack stack) {
+        return resolved(stack).resistanceHandlers();
+    }
+
     private Values resolved(ItemStack stack) {
         return InstalledWeaponMods.of(stack, index).resolved(this, GunConfig::resolve);
     }
@@ -209,7 +216,8 @@ public final class GunConfig {
                 RELEASE_TERTIARY.resolve(d.releaseTertiary, mods),
                 RELEASE_RELOAD.resolve(d.releaseReload, mods),
                 DECIDER.resolve(d.decider, mods),
-                ANIMATIONS.resolve(d.animations, mods));
+                ANIMATIONS.resolve(d.animations, mods),
+                RESISTANCE_HANDLERS.resolve(d.resistanceHandlers, mods));
     }
 
     private record Values(
@@ -235,7 +243,8 @@ public final class GunConfig {
             BiConsumer<ItemStack, LambdaContext> releaseTertiary,
             BiConsumer<ItemStack, LambdaContext> releaseReload,
             BiConsumer<ItemStack, LambdaContext> decider,
-            BiFunction<ItemStack, GunAnimation, BusAnimation> animations) {}
+            BiFunction<ItemStack, GunAnimation, BusAnimation> animations,
+            List<ProtectiveItem> resistanceHandlers) {}
 
     public static final class Builder {
         private List<Receiver.Builder> receivers = List.of();
@@ -261,6 +270,7 @@ public final class GunConfig {
         private BiConsumer<ItemStack, LambdaContext> releaseReload;
         private BiConsumer<ItemStack, LambdaContext> decider;
         private BiFunction<ItemStack, GunAnimation, BusAnimation> animations;
+        private List<ProtectiveItem> resistanceHandlers = List.of();
 
         private Builder() {}
 
@@ -379,6 +389,11 @@ public final class GunConfig {
             return this;
         }
 
+        public Builder resistance(ProtectiveItem... handlers) {
+            this.resistanceHandlers = List.of(handlers);
+            return this;
+        }
+
         public Builder setupStandardConfiguration() {
             return pp(Lego.LAMBDA_STANDARD_CLICK_PRIMARY)
                     .pr(Lego.LAMBDA_STANDARD_RELOAD)
@@ -414,7 +429,8 @@ public final class GunConfig {
                             releaseTertiary,
                             releaseReload,
                             decider,
-                            animations));
+                            animations,
+                            resistanceHandlers));
         }
     }
 }

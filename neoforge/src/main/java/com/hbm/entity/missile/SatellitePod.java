@@ -33,10 +33,18 @@
 
 package com.hbm.entity.missile;
 
+import com.hbm.api.entity.RadarProvider;
+import com.hbm.api.entity.RadarScanParams;
+import com.hbm.api.entity.RadarTargetType;
 import com.hbm.blockentity.machine.SatDockBlockEntity;
+import com.hbm.blockentity.turret.TurretBaseNTBlockEntity;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.client.ClientEffects;
 import com.hbm.entity.projectile.InterpolatedProjectileEntity;
+import com.hbm.explosion.BlastDebris;
+import com.hbm.explosion.vanillant.ComposableExplosion;
+import com.hbm.explosion.vanillant.standard.SmallExplosionEffect;
+import com.hbm.explosion.vanillant.standard.WeaponExplosionEntityProcessor;
 import com.hbm.handler.UnstableFuses;
 import com.hbm.interfaces.StoredItems;
 import com.hbm.packet.ClientEventConstants;
@@ -49,16 +57,20 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-public class SatellitePod extends InterpolatedProjectileEntity implements StoredItems {
+public class SatellitePod extends InterpolatedProjectileEntity
+        implements StoredItems, RadarProvider {
 
     private static final EntityDataAccessor<Integer> LEGS_DOWN =
             SynchedEntityData.defineId(SatellitePod.class, EntityDataSerializers.INT);
@@ -108,10 +120,66 @@ public class SatellitePod extends InterpolatedProjectileEntity implements Stored
     }
 
     @Override
+    public boolean isPickable() {
+        return true;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (isInvulnerable()) return false;
+        if (amount >= 5F && !isRemoved()) {
+            Vec3 motion = getDeltaMovement();
+            discard();
+            new ComposableExplosion(level, getX(), getY() + 1.5D, getZ(), 15F)
+                    .entityProcessor(new WeaponExplosionEntityProcessor(1D, 50))
+                    .effects(new SmallExplosionEffect(10, 2.5F, 1F))
+                    .explode();
+            if (motion.y != 0D) {
+                BlastDebris.shower(
+                        level,
+                        getX(),
+                        getY() + 1.5D,
+                        getZ(),
+                        motion.x,
+                        motion.y,
+                        motion.z,
+                        15,
+                        0.25D);
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public String getRadarName() {
+        return "radar.target.dropship";
+    }
+
+    @Override
+    public RadarTargetType getTargetType() {
+        return RadarTargetType.SPECIAL;
+    }
+
+    @Override
+    public boolean canBeSeenBy(@Nullable BlockEntity observer) {
+        return !(observer instanceof TurretBaseNTBlockEntity);
+    }
+
+    @Override
+    public boolean matchesScan(RadarScanParams params) {
+        return params.scanMissiles();
+    }
+
+    @Override
+    public boolean suppliesRedstone(RadarScanParams params) {
+        return false;
+    }
+
+    @Override
     public void tick() {
-        super.tick();
         if (level().isClientSide()) {
             animate();
+            super.tick();
             return;
         }
         if (isRemoved()) return;
@@ -138,6 +206,7 @@ public class SatellitePod extends InterpolatedProjectileEntity implements Stored
             setDeltaMovement(0D, speed, 0D);
             if (getY() > CEILING) discard();
         }
+        super.tick();
     }
 
     private void animate() {
@@ -184,6 +253,9 @@ public class SatellitePod extends InterpolatedProjectileEntity implements Stored
         setPos(hit.getLocation());
         setOnGround(true);
         setDeltaMovement(Vec3.ZERO);
+        if (speed < -0.02D && level() instanceof ServerLevel server) {
+            hurtServer(server, damageSources().generic(), 10F);
+        }
     }
 
     @Override

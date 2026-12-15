@@ -1,0 +1,334 @@
+{
+  "arsenic_bronze": [
+    "ArsenicBronze"
+  ],
+  "actinium_227": [
+    "Actinium227",
+    "Ac227"
+  ],
+  "aluminum": [
+    "Aluminum"
+  ],
+  "americium_241": [
+    "Americium241",
+    "Am241"
+  ],
+  "americium_242": [
+    "Americium242",
+    "Am242"
+  ],
+  "americium_rg": [
+    "AmericiumRG"
+  ],
+  "arsenic": [
+    "Arsenic"
+  ],
+  "asbestos": [
+    "Asbestos"
+  ],
+  "gold_198": [
+    "Gold198",
+    "Au198"
+  ],
+  "boron": [
+    "Boron"
+  ],
+  "bakelite": [
+    "Bakelite"
+  ],
+  "bauxite": [
+    "Bauxite"
+  ],
+  "bismuth_bronze": [
+    "BismuthBronze"
+  ],
+  "beryllium": [
+    "Beryllium"
+  ],
+  "bismuth": [
+    "Bismuth"
+  ],
+  "saturnite": [
+    "Saturnite"
+  ],
+  "bone": [
+    "Bone"
+  ],
+  "borax": [
+    "Borax"
+  ],
+  "bscco": [
+    "BSCCO"
+  ],
+  "calcium": [
+    "Calcium"
+  ],
+  "carbon": [
+    "Carbon"
+  ],
+  "cadmium": [
+    "Cadmium"
+  ],
+  "cd_alloy": [
+    "CdAlloy"
+  ],
+  "chlorocalcite": [
+    "Chlorocalcite"
+  ],
+  "cinnabar": [
+    "Cinnabar"
+  ],
+  "cmbsteel": [
+    "CMBSteel"
+  ],
+  "cobalt": [
+    "Cobalt"
+  ],
+  "cobalt_60": [
+    "Cobalt60",
+    "Co60"
+  ],
+  "coal": [
+    "Coal"
+  ],
+  "coke": [
+    "CoalCoke"
+  ],
+  "cryolite": [
+    "Cryolite"
+  ],
+  "copper": [
+    "Copper"
+  ],
+  "workers_alloy": [
+    "WorkersAlloy"
+  ],
+  "diamond": [
+    "Diamond"
+  ],
+  "dineutronium": [
+    "Dineutronium"
+  ],
+  "dura_steel": [
+    "DuraSteel"
+  ],
+  "emerald": [
+    "Emerald"
+  ],
+  "fluorite": [
+    "Fluorite"
+  ],
+  "ferrouranium": [
+    "Ferrouranium"
+  ],
+  "ghiorsium_336": [
+    "Ghiorsium336",
+    "Gh336"
+  ],
+  "gold": [
+    "Gold"
+  ],
+  "graphite": [
+    "Graphite"
+  ],
+  "gun_metal": [
+    "GunMetal"
+  ],
+  "hematite": [
+    "Hematite"
+  ],
+  "ilmenite": [
+    "Ilmenite"
+  ],
+  "iron": [
+    "Iron"
+  ],
+  "saltpeter": [
+    "Saltpeter"
+  ],
+  "lanthanum": [
+    "Lanthanum"
+  ],
+  "lithium": [
+    "Lithium"
+  ],
+  "lignite_coke": [
+    "LigniteCoke"
+  ],
+  "lignite": [
+    "Lignite"
+  ],
+  "magnetized_tungsten": [
+    "MagnetizedTungsten"
+  ],
+  "malachite": [
+    "Malachite"
+  ],
+  "mingrade": [
+    "Mingrade"
+  ],
+  "molysite": [
+    "Molysite"
+  ],
+  "watz_mud": [
+    "WatzMud"
+  ],
+  "sodium": [
+    "Sodium"
+  ],
+  "niobium": [
+    "Niobium"
+  ],
+  "neodymium": [
+    "Neodymium"
+  ],
+  "neptunium_237": [
+    "Neptunium237",
+    "Np237",
+    "Neptunium"
+  ],
+  "osmiridium": [
+    "Osmiridium"
+  ],
+  "lead": [
+    "Lead"
+  ],
+  "lead_209": [
+    "Lead209",
+    "Pb209"
+  ],
+  "polycarbonate": [
+    "Polycarbonate"
+  ],
+  "pet_coke": [
+    "PetCoke"
+  ],
+  "polonium_210": [
+    "Polonium210",
+    "Po210",
+    "Polonium"
+  ],
+  "polymer": [
+    "Polymer"
+  ],
+  "plutonium": [
+    "Plutonium"
+  ],
+  "plutonium_238": [
+    "Plutonium238",
+    "Pu238"
+  ],
+  "plutonium_239": [
+    "Plutonium239",
+    "Pu239"
+  ],
+  "plutonium_240": [
+    "Plutonium240",
+    "Pu240"
+  ],
+  "plutonium_241": [
+    "Plutonium241",
+    "Pu241"
+  ],
+  "plutonium_rg": [
+    "PlutoniumRG"
+  ],
+  "pvc": [
+    "PVC"
+  ],
+  "red_phosphorus": [
+    "RedPhosphorus"
+  ],
+  "radium_226": [
+    "Radium226",
+    "Ra226"
+  ],
+  "rare_earth": [
+    "RareEarth"
+  ],
+  "redstone": [
+    "Redstone"
+  ],
+  "rubber": [
+    "Rubber"
+  ],
+  "sulfur": [
+    "Sulfur"
+  ],
+  "schrabidium": [
+    "Schrabidium"
+  ],
+  "solinium": [
+    "Solinium"
+  ],
+  "schrabidate": [
+    "Schrabidate"
+  ],
+  "silicon": [
+    "Silicon"
+  ],
+  "slag": [
+    "Slag"
+  ],
+  "sodalite": [
+    "Sodalite"
+  ],
+  "strontium": [
+    "Strontium"
+  ],
+  "schraranium": [
+    "Schraranium"
+  ],
+  "starmetal": [
+    "Starmetal"
+  ],
+  "steel": [
+    "Steel"
+  ],
+  "tantalum": [
+    "Tantalum"
+  ],
+  "technetium_99": [
+    "Technetium99",
+    "Tc99"
+  ],
+  "tc_alloy": [
+    "TcAlloy"
+  ],
+  "thorium": [
+    "Thorium232",
+    "Th232",
+    "Thorium"
+  ],
+  "titanium": [
+    "Titanium"
+  ],
+  "uranium": [
+    "Uraninite",
+    "Uranium"
+  ],
+  "uranium_233": [
+    "Uranium233",
+    "U233"
+  ],
+  "uranium_235": [
+    "Uranium235",
+    "U235"
+  ],
+  "uranium_238": [
+    "Uranium238",
+    "U238"
+  ],
+  "tungsten": [
+    "Tungsten"
+  ],
+  "weapon_steel": [
+    "WeaponSteel"
+  ],
+  "wood": [
+    "Wood"
+  ],
+  "zirconium": [
+    "Zirconium"
+  ]
+}

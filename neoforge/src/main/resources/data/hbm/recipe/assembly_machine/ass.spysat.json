@@ -27,7 +27,7 @@
       "ingredient": "hbm:circuit_controller"
     }
   ],
-  "order": 107264,
+  "order": 109568,
   "output_items": [
     "hbm:satellite_spy"
   ],

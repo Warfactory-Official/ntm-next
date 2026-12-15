@@ -43,6 +43,7 @@ public class CustomMachineBlock extends HorizontalMachineBlock implements Capabi
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.CUSTOM_MACHINE)
+                .fluidPassthrough()
                 .powerIn()
                 .powerOut()
                 .fluidIn()
@@ -59,9 +60,8 @@ public class CustomMachineBlock extends HorizontalMachineBlock implements Capabi
     protected InteractionResult useWithoutItem(
             BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide()
-                && level.getBlockEntity(pos) instanceof CustomMachineBlockEntity machine
-                && !machine.assemble()) {
-            return InteractionResult.SUCCESS;
+                && level.getBlockEntity(pos) instanceof CustomMachineBlockEntity machine) {
+            machine.assemble();
         }
         return super.useWithoutItem(state, level, pos, player, hit);
     }

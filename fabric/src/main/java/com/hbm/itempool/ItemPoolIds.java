@@ -63,6 +63,8 @@ public final class ItemPoolIds {
     public static final String POOL_RED_PEDESTAL = "POOL_RED_PEDESTAL";
     public static final String POOL_BLACK_SLAB = "POOL_BLACK_SLAB";
     public static final String POOL_BLACK_PART = "POOL_BLACK_PART";
+    public static final String TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL =
+            "TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL";
     public static final String POOL_VAULT_RUSTY = "POOL_VAULT_RUSTY";
     public static final String POOL_VAULT_STANDARD = "POOL_VAULT_STANDARD";
     public static final String POOL_VAULT_REINFORCED = "POOL_VAULT_REINFORCED";

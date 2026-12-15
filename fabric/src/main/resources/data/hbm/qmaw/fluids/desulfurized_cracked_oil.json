@@ -1,0 +1,39 @@
+{
+  "content": {
+    "en_us": "Desulfurized cracked oil can be produced by [[hydrotreating|Hydrotreater]] [[cracked oil|Cracked Oil]] with [[pressurized|Compressor]] [[liquid hydrogen|Liquid Hydrogen]]. After [[heating|Boiler]], it can be [[refined|Oil Refinery]] to produce products such as: <br>[[Desulfurized Naphtha]] <br>[[Desulfurized Light Oil]] <br>[[Aromatic Hydrocarbons]] <br>[[Unsaturated Hydrocarbons]] <br>[[Paraffin Wax]]<br><br>{{hbm:fluids/template_oil3.5}}",
+    "ru_ru": "Обессеренную крекированную нефть можно получить путем [[гидроочистки|Hydrotreater]] [[крекированной нефти|Cracked Oil]] [[сжатым|Compressor]] [[жидким водородом|Liquid Hydrogen]]. После [[нагрева|Boiler]] ее можно [[переработать|Oil Refinery]] для получения таких продуктов, как:<br>[[Обессеренная нафта|Desulfurized Naphtha]]<br>[[Обессеренная лёгкая нефть|Desulfurized Light Oil]]<br>[[Ароматические углеводороды|Aromatic Hydrocarbons]]<br>[[Непредельные углеводороды|Unsaturated Hydrocarbons]]<br>[[Парафиновый воск|Paraffin Wax]]<br><br>{{hbm:fluids/template_oil3.5}}"
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:crackoil_ds",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -14017519
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Desulfurized Cracked Oil",
+  "title": {
+    "en_us": "Desulfurized Cracked Oil",
+    "ru_ru": "Обессеренная крекированная нефть"
+  },
+  "trigger": [
+    {
+      "items": "hbm:fluid_icon",
+      "predicates": {
+        "hbm:fluid_content": "hbm:crackoil_ds"
+      }
+    },
+    {
+      "items": "hbm:fluid_icon",
+      "predicates": {
+        "hbm:fluid_content": "hbm:hotcrackoil_ds"
+      }
+    }
+  ]
+}

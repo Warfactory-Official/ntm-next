@@ -36,6 +36,9 @@ package com.hbm.blockentity.machine.fusion;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidTankHandler;
+import com.hbm.api.redstoneoverradio.RadioCommandParser;
+import com.hbm.api.redstoneoverradio.RadioControlHandler;
+import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.api.tile.MachineReadout;
 import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
@@ -80,7 +83,10 @@ public class FusionKlystronBlockEntity extends MachineBlockEntity
                 FluidTankHandler,
                 MenuProvider,
                 SyncUnitSchema,
-                MachineReadout {
+                MachineReadout,
+                RadioValueProvider,
+                RadioControlHandler {
+    private static final String[] ROR = {"VAL:output", "VAL:target", "FUN:settarget!target"};
     public static final long MAX_OUTPUT = 1_000_000;
     public static final int AIR_CONSUMPTION = 2_500;
     public static final float FAN_ACCELERATION = 0.125F;
@@ -239,6 +245,29 @@ public class FusionKlystronBlockEntity extends MachineBlockEntity
     public void setOutputTarget(long amount) {
         hbm$syncSet$FusionKlystronBlockEntity$outputTarget(Mth.clamp(amount, 0L, MAX_OUTPUT));
         setChanged();
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return ROR;
+    }
+
+    @Override
+    public String getRadioValue(String name) {
+        if ("VAL:output".equals(name)) return Long.toString(output);
+        if ("VAL:target".equals(name)) return Long.toString(outputTarget);
+        return null;
+    }
+
+    @Override
+    public void runRadioFunction(String name, String[] params) {
+        if ("FUN:settarget".equals(name) && params.length == 1) {
+            long target = RadioCommandParser.intParam(params[0], 0, (int) MAX_OUTPUT);
+            if (outputTarget != target) {
+                hbm$syncSet$FusionKlystronBlockEntity$outputTarget(target);
+                markChanged();
+            }
+        }
     }
 
     @Override

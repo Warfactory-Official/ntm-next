@@ -20,9 +20,11 @@
 package com.hbm.client.particle;
 
 import com.hbm.client.render.flywheel.EffectVisuals;
+import com.hbm.particle.ParticleDebug;
 import com.hbm.util.RegistryUtil;
 import dev.engine_room.flywheel.api.material.CardinalLightingMode;
 import dev.engine_room.flywheel.api.material.CutoutShader;
+import dev.engine_room.flywheel.api.material.LightShader;
 import dev.engine_room.flywheel.api.material.Transparency;
 import dev.engine_room.flywheel.api.material.WriteMask;
 import dev.engine_room.flywheel.api.model.Model;
@@ -42,6 +44,20 @@ public final class ParticleModels {
     private static final CutoutShader ZERO_CUTOUT =
             new SimpleCutoutShader(RegistryUtil.id("cutout/zero.glsl"));
     static final Model LIT = build(ParticleLayers.TRANSLUCENT, true);
+    static final Model DEBUG_POWER =
+            build(
+                    SingleQuadParticle.Layer.OPAQUE,
+                    true,
+                    ParticleDebug.POWER_TEXTURE,
+                    CutoutShaders.ONE_TENTH,
+                    LightShaders.NONE);
+    static final Model DEBUG_FLUID =
+            build(
+                    SingleQuadParticle.Layer.OPAQUE,
+                    true,
+                    ParticleDebug.FLUID_TEXTURE,
+                    CutoutShaders.ONE_TENTH,
+                    LightShaders.NONE);
     static final Model LIT_PARTICLE_BASE =
             build(
                     ParticleLayers.TRANSLUCENT,
@@ -105,6 +121,16 @@ public final class ParticleModels {
             boolean worldLit,
             Identifier texture,
             CutoutShader cutout) {
+        return build(
+                layer, worldLit, texture, cutout, worldLit ? LightShaders.FLAT : LightShaders.NONE);
+    }
+
+    private static Model build(
+            SingleQuadParticle.Layer layer,
+            boolean worldLit,
+            Identifier texture,
+            CutoutShader cutout,
+            LightShader lightShader) {
         boolean additive =
                 layer == ParticleLayers.ADDITIVE || layer == ParticleLayers.ADDITIVE_NO_FOG;
         boolean opaque = layer == SingleQuadParticle.Layer.OPAQUE;
@@ -122,7 +148,7 @@ public final class ParticleModels {
                                                 : Transparency.ORDER_INDEPENDENT)
                         .writeMask(opaque ? WriteMask.COLOR_DEPTH : WriteMask.COLOR)
                         .cutout(additive ? CutoutShaders.OFF : cutout)
-                        .light(worldLit ? LightShaders.FLAT : LightShaders.NONE)
+                        .light(lightShader)
                         .useLight(worldLit)
                         .ambientOcclusion(false)
                         .cardinalLightingMode(CardinalLightingMode.OFF)

@@ -29,7 +29,6 @@ import com.hbm.capability.MachineCaps;
 import com.hbm.items.ModDataComponents;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -45,17 +44,12 @@ public class CatalyticReformerBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.CATALYTIC_REFORMER)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()
                 .items()
-                .fe()
-                .faces(
-                        CatalyticReformerBlockEntity.class,
-                        (_, side) -> side != Direction.DOWN)
-                .fluidFaces(
-                        CatalyticReformerBlockEntity.class,
-                        (_, face) -> face.side() != Direction.DOWN);
+                .fe();
     }
 
     @Override

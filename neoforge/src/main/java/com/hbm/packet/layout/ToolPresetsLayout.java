@@ -34,7 +34,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class ToolPresetsLayout {
-    public static final int VARIANT = 18;
+    public static final int VARIANT = 20;
     public static final int VARIANT_BITS = 5;
     public static final int MIN_BODY_BYTES = 8;
     public static final int MAX_BODY_BYTES = 32767;
@@ -65,7 +65,7 @@ public final class ToolPresetsLayout {
             ByteBuf codecBuffer = encodedBuffer;
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (18L | (containerIdBits << 5)));
+                U.putShort(storageBase, storageAddress, (short) (20L | (containerIdBits << 5)));
             }
             long presetsAddress =
                     PacketValues.putVarInt(storageBase, storageAddress + 2L, presetsCount);

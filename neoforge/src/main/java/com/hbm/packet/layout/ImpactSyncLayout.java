@@ -31,8 +31,8 @@ import static java.lang.Float.floatToRawIntBits;
 import static java.lang.Float.intBitsToFloat;
 
 public final class ImpactSyncLayout {
-    public static final int VARIANT = 22;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 23;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 9;
     public static final int MAX_BODY_BYTES = 9;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
@@ -65,8 +65,8 @@ public final class ImpactSyncLayout {
             U.putLong(
                     storageBase,
                     storageAddress,
-                    22L | ((fireBits & 0xFFFFFFFFL) << 5) | (dustBits << 37));
-            U.putByte(storageBase, storageAddress + 8L, (byte) (((dustBits >>> 27) & 31L)));
+                    23L | ((fireBits & 0xFFFFFFFFL) << 6) | (dustBits << 38));
+            U.putByte(storageBase, storageAddress + 8L, (byte) (((dustBits >>> 26) & 63L)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -85,9 +85,9 @@ public final class ImpactSyncLayout {
         if (bodyBytes != BODY_BYTES) throw new DecoderException("Invalid packet length");
         long fireToDustWord = U.getLong(storageBase, storageAddress);
         long dustWord = (U.getByte(storageBase, storageAddress + 8L) & 255L);
-        float fire = intBitsToFloat((int) (fireToDustWord >>> 5));
-        float dust = intBitsToFloat((int) ((fireToDustWord >>> 37) | (dustWord << 27)));
-        if ((dustWord >>> 5) != 0) throw new DecoderException("Nonzero packet padding");
+        float fire = intBitsToFloat((int) (fireToDustWord >>> 6));
+        float dust = intBitsToFloat((int) ((fireToDustWord >>> 38) | (dustWord << 26)));
+        if ((dustWord >>> 6) != 0) throw new DecoderException("Nonzero packet padding");
         var player = context.playerOrNull();
         if (player == null) return;
         ClientPacketEvents.impactSync(player, fire, dust);

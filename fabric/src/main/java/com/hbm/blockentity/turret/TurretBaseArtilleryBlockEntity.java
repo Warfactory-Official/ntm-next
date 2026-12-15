@@ -59,6 +59,11 @@ public abstract class TurretBaseArtilleryBlockEntity extends TurretBaseNTBlockEn
     }
 
     @Override
+    public float getBaseDamage() {
+        return 0F;
+    }
+
+    @Override
     protected boolean hasConnectorPlugs() {
         return false;
     }

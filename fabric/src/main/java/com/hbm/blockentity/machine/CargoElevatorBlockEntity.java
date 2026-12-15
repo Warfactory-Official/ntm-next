@@ -87,7 +87,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class CargoElevatorBlockEntity extends BlockEntity
         implements BlockEntityTicks, Synced, SyncUnitSchema, RadioControlHandler {
-    private static final String[] RADIO_COMMANDS = {"VAL:extension", "FUN:setextension"};
+    private static final String[] RADIO_COMMANDS = {"VAL:extension", "FUN:setextension!amount"};
     private static final Vec3 DOWNWARD_SETTLE = new Vec3(0D, -0.125D, 0D);
     private boolean platformVisible;
     private int height;

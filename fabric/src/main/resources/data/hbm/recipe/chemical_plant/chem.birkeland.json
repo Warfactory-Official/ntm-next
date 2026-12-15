@@ -15,7 +15,7 @@
       "amount": 2000
     }
   ],
-  "order": 15616,
+  "order": 16384,
   "output_fluids": [
     {
       "type": "hbm:nitric_acid",

@@ -40,11 +40,10 @@ public class ChimneyIndustrialBlock extends ChimneyBaseBlock {
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.CHIMNEY_INDUSTRIAL)
+                .fluidPassthrough()
                 .fluidIn()
                 .fluidFaces(
                         ChimneyIndustrialBlockEntity.class,
-                        (be, face) ->
-                                face.fluid() == null
-                                        || be.acceptsSmokeFrom(face.fluid(), face.side()));
+                        (be, face) -> be.acceptsSmokeFrom(face.fluid(), face.side()));
     }
 }

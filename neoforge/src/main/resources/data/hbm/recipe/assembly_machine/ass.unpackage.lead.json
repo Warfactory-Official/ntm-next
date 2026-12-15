@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 122880,
+  "order": 125952,
   "output_fluids": [
     {
       "type": "hbm:lead",

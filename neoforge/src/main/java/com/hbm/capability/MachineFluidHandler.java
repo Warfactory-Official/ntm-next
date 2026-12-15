@@ -22,12 +22,10 @@ package com.hbm.capability;
 import com.hbm.api.fluidmk2.FluidCaps;
 import com.hbm.api.fluidmk2.FluidFace;
 import com.hbm.api.fluidmk2.FluidHandler;
-import com.hbm.inventory.fluid.tank.FluidTankAccess;
-import com.hbm.inventory.fluid.tank.FluidTankNTM;
+import com.hbm.capability.NtmCapabilities.CapRole;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
@@ -92,18 +90,17 @@ public final class MachineFluidHandler implements ResourceHandler<FluidResource>
     public static @Nullable MachineFluidHandler at(
             Level level, BlockPos pos, @Nullable Direction side) {
         if (side == null) return null;
-        FluidHandler machine = resolve(level, pos, side, null, true);
-        if (machine == null) machine = resolve(level, pos, side, null, false);
-        if (machine == null || ForeignFluidStaging.tanksOf(machine).tankCount() == 0) return null;
-        BlockEntity owner = ForeignFluidStaging.ownerOf(level, pos, side, machine);
-        if (owner == null) return null;
-        return Journal.of(owner, machine).face(level, pos, side).handler;
-    }
-
-    private static @Nullable FluidHandler resolve(
-            Level level, BlockPos pos, Direction side, @Nullable Fluid fluid, boolean receiver) {
-        return level.getCapability(
-                receiver ? FluidCaps.RECEIVER : FluidCaps.PROVIDER, pos, FluidFace.of(side, fluid));
+        CapRole role = CapRole.FLUID_IN;
+        FluidHandler machine =
+                FluidCaps.RECEIVER.getCapability(level, pos, null, null, FluidFace.any(side));
+        if (machine == null) {
+            role = CapRole.FLUID_OUT;
+            machine = FluidCaps.PROVIDER.getCapability(level, pos, null, null, FluidFace.any(side));
+        }
+        if (machine == null) return null;
+        BlockEntity owner = ForeignFluidStaging.ownerOf(level, pos, side, machine, role);
+        if (owner == null || !ForeignFluidStaging.hasTanks(machine)) return null;
+        return Journal.of(owner).face(pos, side).handler;
     }
 
     @Override
@@ -149,127 +146,108 @@ public final class MachineFluidHandler implements ResourceHandler<FluidResource>
 
         final MachineFluidHandler handler = new MachineFluidHandler();
         private final Journal journal;
-        private final Level level;
-        private final BlockPos pos;
-        private final Direction side;
+        private final ForeignFluidStaging.FaceView view;
 
-        Face(Journal journal, Level level, BlockPos pos, Direction side) {
+        Face(Journal journal, BlockPos pos, Direction side) {
             this.journal = journal;
-            this.level = level;
-            this.pos = pos;
-            this.side = side;
-        }
-
-        private FluidTankAccess tanks() {
-            FluidTankAccess tanks = FluidTankAccess.of(journal.machine);
-            return tanks.tankCount() == journal.staging.tanks() ? tanks : FluidTankAccess.EMPTY;
+            view = journal.staging.view(pos, side);
         }
 
         @Override
         public int size() {
-            return journal.staging.tanks();
+            return view.tankCount();
         }
 
         @Override
         public FluidResource getResource(int index) {
-            FluidTankAccess tanks = tanks();
-            if (index >= tanks.tankCount()) return FluidResource.EMPTY;
-            return FluidResource.of(
-                    journal.staging.resource(tanks, index),
-                    journal.staging.components(tanks, index));
+            return index >= view.tankCount()
+                    ? FluidResource.EMPTY
+                    : FluidResource.of(
+                            journal.staging.resource(view, index),
+                            journal.staging.components(view, index));
         }
 
         @Override
         public long getAmountAsLong(int index) {
-            FluidTankAccess tanks = tanks();
-            return index >= tanks.tankCount() ? 0L : journal.staging.amountMb(tanks, index);
+            return index >= view.tankCount() ? 0 : journal.staging.amountMb(view, index);
         }
 
         @Override
         public long getCapacityAsLong(int index, FluidResource resource) {
-            FluidTankAccess tanks = tanks();
-            if (index >= tanks.tankCount()) return 0L;
-            FluidTankNTM tank = tanks.tank(index);
-            DataComponentPatch components = resource.getComponentsPatch();
+            if (index >= view.tankCount()) return 0;
+            var tank = view.tank(index);
+            var components = resource.getComponentsPatch();
             return components.isEmpty()
                             || tank.accepts(resource.getFluid(), components)
                             || tank.provides(resource.getFluid(), components)
-                    ? journal.staging.capacityMb(tanks, index)
-                    : 0L;
+                    ? journal.staging.capacityMb(view, index)
+                    : 0;
         }
 
         @Override
         public boolean isValid(int index, FluidResource resource) {
-            FluidTankAccess tanks = tanks();
-            if (index >= tanks.tankCount() || resource.isEmpty()) return false;
+            if (index >= view.tankCount() || resource.isEmpty()) return false;
+            Fluid fluid = resource.getFluid();
             return journal.staging.insertableMb(
-                            resolve(level, pos, side, resource.getFluid(), true),
-                            tanks,
+                            view.half(true, fluid),
+                            view,
                             index,
-                            resource.getFluid(),
+                            fluid,
                             resource.getComponentsPatch())
-                    > 0L;
+                    > 0;
         }
 
         @Override
         public int insert(
                 int index, FluidResource resource, int amount, TransactionContext transaction) {
-            FluidTankAccess tanks = tanks();
-            if (index >= tanks.tankCount()) return 0;
+            if (index >= view.tankCount()) return 0;
             Fluid fluid = resource.getFluid();
-            FluidHandler receiver = resolve(level, pos, side, fluid, true);
+            FluidHandler receiver = view.half(true, fluid);
             if (receiver == null) return 0;
             journal.updateSnapshots(transaction);
             return (int)
                     journal.staging.stageInsert(
-                            receiver, tanks, index, fluid, resource.getComponentsPatch(), amount);
+                            receiver, view, index, fluid, resource.getComponentsPatch(), amount);
         }
 
         @Override
         public int extract(
                 int index, FluidResource resource, int amount, TransactionContext transaction) {
-            FluidTankAccess tanks = tanks();
-            if (index >= tanks.tankCount()) return 0;
+            if (index >= view.tankCount()) return 0;
             Fluid fluid = resource.getFluid();
-            FluidHandler provider = resolve(level, pos, side, fluid, false);
+            FluidHandler provider = view.half(false, fluid);
             if (provider == null) return 0;
             journal.updateSnapshots(transaction);
             return (int)
                     journal.staging.stageExtract(
-                            provider, tanks, index, fluid, resource.getComponentsPatch(), amount);
+                            provider, view, index, fluid, resource.getComponentsPatch(), amount);
         }
     }
 
     private static final class Journal extends SnapshotJournal<ForeignFluidStaging.Saved>
             implements Binding {
-
-        private final FluidHandler machine;
         private final ForeignFluidStaging staging;
         private final Long2ObjectOpenHashMap<Face[]> faces = new Long2ObjectOpenHashMap<>();
         private boolean severed;
 
-        Journal(FluidHandler machine, BlockEntity owner, int tanks) {
-            this.machine = machine;
-            this.staging = new ForeignFluidStaging(machine, owner, tanks);
+        private Journal(BlockEntity owner) {
+            staging = new ForeignFluidStaging(owner);
         }
 
-        static Journal of(BlockEntity owner, FluidHandler machine) {
+        static Journal of(BlockEntity owner) {
             ForeignBridges bridges = ForeignBridges.of(owner);
-            int tanks = FluidTankAccess.of(machine).tankCount();
-            Object held = bridges.fluid(machine);
-            if (held instanceof Journal journal && journal.staging.tanks() == tanks) return journal;
-            if (held instanceof Journal stale) stale.sever();
-            Journal fresh = new Journal(machine, owner, tanks);
-            bridges.fluid(machine, fresh);
-            return fresh;
+            if (bridges.fluid(owner) instanceof Journal held) return held;
+            Journal journal = new Journal(owner);
+            bridges.fluid(owner, journal);
+            return journal;
         }
 
-        Face face(Level level, BlockPos pos, Direction side) {
+        Face face(BlockPos pos, Direction side) {
             Face[] row =
                     faces.computeIfAbsent(pos.asLong(), _ -> new Face[6]);
             Face face = row[side.ordinal()];
             if (face == null) {
-                row[side.ordinal()] = face = new Face(this, level, pos.immutable(), side);
+                row[side.ordinal()] = face = new Face(this, pos, side);
                 if (!severed) face.handler.view = face;
             }
             return face;

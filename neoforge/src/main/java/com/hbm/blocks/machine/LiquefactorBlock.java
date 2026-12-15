@@ -73,6 +73,7 @@ public class LiquefactorBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.LIQUEFACTOR)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidOut()
                 .items()

@@ -3,7 +3,7 @@
   "ingredients": [
     "hbm:missile_assembly",
     "hbm:ducttape",
-    "hbm:black_hole",
+    "hbm:singularity_bhole",
     "hbm:circuit_controller_advanced"
   ],
   "input_state": {

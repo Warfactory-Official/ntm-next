@@ -34,6 +34,7 @@
 package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.client.ClientPlayerAccess;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.effect.FireLingeringEntity;
 import com.hbm.entity.projectile.BulletBeamBaseEntity;
 import com.hbm.explosion.vanillant.ComposableExplosion;
@@ -557,10 +558,10 @@ public class XFactoryEnergy {
                         .setRenderRotations(false)
                         .setOnBeamImpact(LAMBDA_IR_HIT);
 
-        energy_emerald = energy_las.clone().setArmorPiercing(0.5F).setThresholdNegation(10F);
+        energy_emerald = energy_las.clone().setArmorPiercing(0.5F).setThresholdNegation(50F);
         energy_emerald_overcharge =
-                energy_las_overcharge.clone().setArmorPiercing(0.5F).setThresholdNegation(15F);
-        energy_emerald_ir = energy_las_ir.clone().setArmorPiercing(0.5F).setThresholdNegation(10F);
+                energy_las_overcharge.clone().setArmorPiercing(0.5F).setThresholdNegation(75F);
+        energy_emerald_ir = energy_las_ir.clone().setArmorPiercing(0.5F).setThresholdNegation(50F);
 
         ModItems.GUN_TESLA_CANNON =
                 Registrar.registerItem(
@@ -576,7 +577,9 @@ public class XFactoryEnergy {
                                                         .crosshair(Crosshair.CIRCLE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(35F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_TESLA_CANNON_DAMAGE)
                                                                         .delay(20)
                                                                         .spreadHipfire(1.5F)
                                                                         .reload(44)
@@ -620,7 +623,9 @@ public class XFactoryEnergy {
                                                         .crosshair(Crosshair.CIRCLE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(25F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_LASER_PISTOL_DAMAGE)
                                                                         .delay(5)
                                                                         .spread(1F)
                                                                         .spreadHipfire(1F)
@@ -668,7 +673,9 @@ public class XFactoryEnergy {
                                                         .crosshair(Crosshair.CIRCLE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(30F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_PEW_PEW_DAMAGE)
                                                                         .rounds(5)
                                                                         .delay(10)
                                                                         .spread(0.25F)
@@ -717,7 +724,9 @@ public class XFactoryEnergy {
                                                         .crosshair(Crosshair.CIRCLE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(20F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_MORNING_GLORY_DAMAGE)
                                                                         .delay(7)
                                                                         .spread(0F)
                                                                         .spreadHipfire(0.5F)
@@ -767,7 +776,9 @@ public class XFactoryEnergy {
                                                         .scopeTexture(scope_luna)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(50F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_LASER_RIFLE_DAMAGE)
                                                                         .delay(8)
                                                                         .spreadHipfire(1F)
                                                                         .reload(44)

@@ -39,10 +39,18 @@ public final class BulkSectionUpdates implements AutoCloseable {
 
     public BulkSectionUpdates(
             ServerLevel level, ForkJoinPool executor, Consumer<Throwable> failureHandler) {
+        this(level, executor, Math.max(1, executor.getParallelism() * 2), failureHandler);
+    }
+
+    public BulkSectionUpdates(
+            ServerLevel level,
+            ForkJoinPool executor,
+            int maxInFlight,
+            Consumer<Throwable> failureHandler) {
         assert level.getServer().isSameThread();
         this.level = level;
         this.executor = executor;
-        this.maxInFlight = Math.max(1, executor.getParallelism() * 2);
+        this.maxInFlight = maxInFlight;
         this.completed = new ArrayDeque<>(maxInFlight);
         this.failureHandler = failureHandler;
         SectionGeneration.acquire();
@@ -61,6 +69,10 @@ public final class BulkSectionUpdates implements AutoCloseable {
 
     public boolean hasPending() {
         return pending != 0;
+    }
+
+    public int capacity() {
+        return maxInFlight;
     }
 
     public boolean drain(long deadline) {

@@ -31,7 +31,8 @@ public enum KeybindType {
     GUN_PRIMARY,
     GUN_SECONDARY,
     GUN_TERTIARY,
-    RELOAD;
+    RELOAD,
+    CYCLE_JETPACK;
 
     public static final KeybindType[] VALUES = values();
 }

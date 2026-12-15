@@ -36,6 +36,7 @@ package com.hbm.blockentity.turret;
 import com.hbm.api.fluidmk2.PlainFluidReceiver;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.inventory.container.TurretBaseMenu;
 import com.hbm.inventory.fluid.NTMFluidProperties;
@@ -91,6 +92,11 @@ public class TurretFritzBlockEntity extends TurretBaseNTBlockEntity
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_FRITZ_DAMAGE.get();
+    }
+
+    @Override
     protected @Nullable List<BulletConfig> getAmmoList() {
         return null;
     }
@@ -139,7 +145,9 @@ public class TurretFritzBlockEntity extends TurretBaseNTBlockEntity
         tank.setFill(tank.getFill() - FUEL_PER_SHOT);
         markChanged();
 
-        float damage = Math.min((float) flame.heatPerBucket() / HEAT_PER_DAMAGE, MAX_DAMAGE);
+        float damage =
+                Math.min((float) flame.heatPerBucket() / HEAT_PER_DAMAGE, MAX_DAMAGE)
+                        * getBaseDamage();
         BulletConfig config =
                 fuel == NTMFluids.BALEFIRE_FUEL
                         ? XFactoryFlamer.flame_nograv_bf

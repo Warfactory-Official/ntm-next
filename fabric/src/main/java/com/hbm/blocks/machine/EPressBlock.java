@@ -39,6 +39,7 @@ public class EPressBlock extends MultiblockCoreBlock
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
+
         return RenderShape.MODEL;
     }
 

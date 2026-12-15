@@ -3,6 +3,8 @@
   "gui_light": "side",
   "textures": {
     "particle": "hbm:block/models/pheodoors/seal_door",
-    "sheet0": "hbm:block/models/pheodoors/seal_door"
+    "sheet0": "hbm:block/models/pheodoors/seal_door",
+    "sheet1": "hbm:block/models/pheodoors/seal_door_clean",
+    "sheet2": "hbm:block/models/pheodoors/seal_door_trefoil"
   }
 }

@@ -34,6 +34,7 @@
 package com.hbm.blockentity.turret;
 
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.data.GunDamageData;
 import com.hbm.handler.CasingEjector;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.XFactory556mm;
@@ -50,6 +51,11 @@ public class TurretFriendlyBlockEntity extends TurretChekhovBlockEntity {
 
     public TurretFriendlyBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_FRIENDLY.get(), pos, state);
+    }
+
+    @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_FRIENDLY_DAMAGE.get();
     }
 
     @Override

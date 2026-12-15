@@ -63,9 +63,13 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionfc;
 
 public abstract class ArmorPAMeleeBase implements PowerArmorMeleeWeapon {
-    protected static final float LIGHT_DAMAGE = 15F;
-    protected static final float HEAVY_DAMAGE = 35F;
+
+    protected abstract float damage(boolean light);
+
+    protected abstract float largeTargetMultiplier();
+
     protected static final double REACH = 3.0D;
+
     protected static final double THRESHOLD = 0.5D;
 
     protected abstract boolean isLightHit(int timer);
@@ -127,6 +131,7 @@ public abstract class ArmorPAMeleeBase implements PowerArmorMeleeWeapon {
             hitEntity(player, entity, entityHit.getEntity(), light);
         }
         if (mop instanceof BlockHitResult blockHit) {
+
             BlockPos pos = blockHit.getBlockPos();
             BlockState state = entity.level().getBlockState(pos);
             Vec3 at = mop.getLocation();
@@ -144,13 +149,13 @@ public abstract class ArmorPAMeleeBase implements PowerArmorMeleeWeapon {
     }
 
     private void hitEntity(Player player, LivingEntity source, Entity hit, boolean light) {
-        float damage = light ? LIGHT_DAMAGE : HEAVY_DAMAGE;
+        float damage = damage(light);
         double knockback = light ? 0D : 1.5D;
         float dt = light ? 5F : 15F;
         float pierce = light ? 0.1F : 0.25F;
 
         if (hit instanceof LivingEntity living) {
-            if (living.getMaxHealth() >= 100F) damage *= 2.5F;
+            if (living.getMaxHealth() >= 100F) damage *= largeTargetMultiplier();
             living.hurtServer(
                     (ServerLevel) living.level(),
                     ModifiedDamageSource.of(

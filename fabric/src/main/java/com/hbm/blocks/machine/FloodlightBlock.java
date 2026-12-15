@@ -19,7 +19,6 @@
 
 package com.hbm.blocks.machine;
 
-import com.hbm.api.energymk2.EnergyCaps;
 import com.hbm.blockentity.machine.FloodlightBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.TickingEntityBlock;
@@ -27,9 +26,6 @@ import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import com.hbm.interfaces.ToolInteractionHandler;
 import com.hbm.interfaces.ToolType;
-import com.hbm.platform.Caps;
-import com.hbm.registration.RegistryHandle;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -43,7 +39,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -158,17 +153,9 @@ public class FloodlightBlock extends Block
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.FLOODLIGHT).fe().powerIn().selfProvided();
-    }
-
-    @Override
-    public void declareExtraCaps(RegistryHandle<? extends Block> self) {
-        Caps.pending.add(
-                new Caps.Registration<>(
-                        EnergyCaps.RECEIVER,
-                        (Supplier<? extends BlockEntityType<? extends FloodlightBlockEntity>>)
-                                ModBlockEntities.FLOODLIGHT,
-                        (floodlight, side) ->
-                                side == floodlight.inputDirection() ? floodlight : null));
+        return MachineCaps.of(ModBlockEntities.FLOODLIGHT)
+                .fe()
+                .powerIn()
+                .faces(FloodlightBlockEntity.class, (be, side) -> side == be.inputDirection());
     }
 }

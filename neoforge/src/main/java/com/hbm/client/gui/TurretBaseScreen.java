@@ -62,6 +62,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jspecify.annotations.Nullable;
 
 public class TurretBaseScreen extends InfoContainerScreen<TurretBaseMenu> {
+
     private static final int ON_X = 115, ON_Y = 26;
     private static final int TOGGLE_X = 8, TOGGLE_Y = 30, TOGGLE = 10, TOGGLE_STEP = 14;
     private static final int POWER_X = 152, POWER_Y = 45, POWER_W = 16, POWER_H = 52;
@@ -275,7 +276,7 @@ public class TurretBaseScreen extends InfoContainerScreen<TurretBaseMenu> {
 
         while (index >= count()) index--;
         if (index < 0) index = 0;
-        if (names != null) name = Component.literal(names.get(index));
+        if (names != null && !names.isEmpty()) name = Component.literal(names.get(index));
 
         String typed = field.getValue();
         if (field.isFocused()) {

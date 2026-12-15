@@ -5,7 +5,7 @@
       "ingredient": "hbm:rbmk_control"
     }
   ],
-  "order": 61440,
+  "order": 61952,
   "output_items": [
     "hbm:rbmk_absorber",
     {

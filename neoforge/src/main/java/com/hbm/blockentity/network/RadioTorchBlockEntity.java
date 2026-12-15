@@ -145,6 +145,7 @@ public abstract class RadioTorchBlockEntity extends BlockEntity
             case LOGIC -> new RadioLogicBlockEntity(pos, state);
             case READER -> new RadioReaderBlockEntity(pos, state);
             case CONTROLLER -> new RadioTorchControllerBlockEntity(pos, state);
+            case RELAY -> new RadioTorchRelayBlockEntity(pos, state);
         };
     }
 

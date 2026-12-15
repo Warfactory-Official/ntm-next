@@ -20,6 +20,7 @@
 package com.hbm.blockentity;
 
 import com.hbm.api.fluidmk2.FluidHandler;
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.api.fluidmk2.FlushIndex;
 import com.hbm.blocks.multiblock.AssembledMembers;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
@@ -235,6 +236,7 @@ public final class ChunkPublication {
         LongOpenHashSet members = AssembledMembers.declareIn(level, chunk);
         LevelNodeGraph.onChunkFull(level, chunk);
         FlushIndex.onChunkFull(level, chunk);
+        FluidPassthrough.onChunkFull(level, chunk);
         if (members != null) AssembledMembers.check(level, members);
         StructureAssemblyBlockEntity.chunkReadabilityChanged(level, chunk.getPos().pack(), true);
     }

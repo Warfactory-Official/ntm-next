@@ -13,7 +13,6 @@
     "#c:lead",
     "#c:molten_lead"
   ],
-  "symbol": "NONE",
   "temperature": 350,
   "traits": {
     "heatable": {

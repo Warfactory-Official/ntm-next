@@ -1,4 +1,6 @@
 {
+  "autocal_max_buffer_length": 256,
   "autocal_max_clock": 20,
+  "autocal_max_stack_size": 256,
   "gravity": false
 }

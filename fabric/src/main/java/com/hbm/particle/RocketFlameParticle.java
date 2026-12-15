@@ -118,7 +118,7 @@ public class RocketFlameParticle extends Particle {
     }
 
     public double interpX(float pt) {
-        return this.xo + (this.x - this.xo) * pt;
+        return this.xo + (float) (0.25 * baseScale) + (this.x - this.xo) * pt;
     }
 
     public double interpY(float pt) {
@@ -126,7 +126,7 @@ public class RocketFlameParticle extends Particle {
     }
 
     public double interpZ(float pt) {
-        return this.zo + (this.z - this.zo) * pt;
+        return this.zo + (float) (0.25 * baseScale) + (this.z - this.zo) * pt;
     }
 
     @Override

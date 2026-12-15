@@ -77,6 +77,11 @@ public class MagazineBelt implements Magazine<BulletConfig> {
     }
 
     @Override
+    public BulletConfig peekType(ItemStack stack, Container inventory) {
+        return getFirstConfig(stack, inventory);
+    }
+
+    @Override
     public void consumeAmmo(ItemStack stack, Container inventory, int amount) {
         if (inventory == null) return;
         if (!ArmorSuitEffects.spendsRound(inventory)) return;

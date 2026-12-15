@@ -1,0 +1,13 @@
+{
+  "type": "hbm:space_assembler",
+  "duration": 6000,
+  "input_items": [
+    {
+      "ingredient": "hbm:orbital_assembly_singularity"
+    }
+  ],
+  "order": 256,
+  "output_items": [
+    "hbm:singularity_standard"
+  ]
+}

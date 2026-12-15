@@ -37,6 +37,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -131,10 +132,20 @@ public class PneumoStorageAccessMenu extends BlockEntityMenu<PneumoStorageAccess
 
     @Override
     protected boolean usableBy(Player player) {
-        var position = blockEntity().getBlockPos();
-        return player.distanceToSqr(
-                        position.getX() + 0.5D, position.getY() + 0.5D, position.getZ() + 0.5D)
-                <= 225.0D;
+        var be = blockEntity();
+        return player.level() == be.getLevel()
+                && be.getBlockPos().distToCenterSqr(player.position()) <= 225.0D;
+    }
+
+    @Override
+    public void clicked(int slot, int button, ContainerInput input, Player player) {
+        if (slot >= 0 && slot < GRID_SIZE) return;
+        super.clicked(slot, button, input, player);
+    }
+
+    @Override
+    public void setItem(int slot, int stateId, ItemStack stack) {
+        if (slot >= GRID_SIZE) super.setItem(slot, stateId, stack);
     }
 
     @Override
@@ -326,17 +337,8 @@ public class PneumoStorageAccessMenu extends BlockEntityMenu<PneumoStorageAccess
             PneumaticNetwork network, ServerLevel level, ItemStack carried, ClickOp operation) {
         long offered = operation == ClickOp.RIGHT_CLICK ? 1 : carried.getCount();
         long accepted = network.give(level, blockEntity().getBlockPos(), carried, offered);
-        if (operation == ClickOp.RIGHT_CLICK) {
-            carried.shrink((int) accepted);
-            setCarried(carried);
-            return;
-        }
-
-        setCarried(ItemStack.EMPTY);
         carried.shrink((int) accepted);
-        if (!carried.isEmpty()) {
-            playerInventory.placeItemBackInInventory(carried);
-        }
+        setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
     }
 
     private void withdrawToCarried(
@@ -361,13 +363,25 @@ public class PneumoStorageAccessMenu extends BlockEntityMenu<PneumoStorageAccess
         }
     }
 
+    private int inventorySpace(ItemStack stack) {
+        int space = 0;
+        for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+            ItemStack held = playerInventory.getItem(slot);
+            if (held.isEmpty()) return stack.getMaxStackSize();
+            if (ItemStack.isSameItemSameComponents(held, stack)) {
+                space += Math.max(held.getMaxStackSize() - held.getCount(), 0);
+            }
+        }
+        return Math.min(space, stack.getMaxStackSize());
+    }
+
     private void withdrawToInventory(PneumaticNetwork network, ServerLevel level, Entry entry) {
         long taken =
                 network.take(
                         level,
                         blockEntity().getBlockPos(),
                         entry.display,
-                        entry.display.getMaxStackSize());
+                        inventorySpace(entry.display));
         if (taken > 0) {
             var paid = entry.display.copyWithCount((int) taken);
             var remainder =

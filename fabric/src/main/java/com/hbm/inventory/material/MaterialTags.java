@@ -20,6 +20,8 @@
 package com.hbm.inventory.material;
 
 import com.hbm.util.RegistryUtil;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -28,10 +30,13 @@ import org.jspecify.annotations.Nullable;
 
 public final class MaterialTags {
 
+    private static final List<MaterialTags> ALL = new ArrayList<>();
+
     private final String segment;
     private final @Nullable String alias;
     private final List<MaterialTags> members;
-    private final TagKey<Item>[] tags;
+    private TagKey<Item>[] tags;
+    private final boolean internal;
     private final TagKey<Item> any;
 
     @SuppressWarnings("unchecked")
@@ -40,12 +45,23 @@ public final class MaterialTags {
         this.segment = segment;
         this.alias = alias;
         this.members = members;
+        this.internal = internal;
+        ALL.add(this);
         this.tags = new TagKey[MaterialShape.ALL.size()];
         for (var shape : MaterialShape.ALL) {
             if (shape.hasTags())
                 tags[shape.ordinal()] = internal ? shape.privateTag(segment) : shape.tag(segment);
         }
         this.any = TagKey.create(Registries.ITEM, RegistryUtil.id("any_" + segment));
+    }
+
+    static void addShape(MaterialShape shape) {
+        for (var frame : ALL) {
+            frame.tags = Arrays.copyOf(frame.tags, shape.ordinal() + 1);
+            if (shape.hasTags())
+                frame.tags[shape.ordinal()] =
+                        frame.internal ? shape.privateTag(frame.segment) : shape.tag(frame.segment);
+        }
     }
 
     public static MaterialTags of(String segment) {

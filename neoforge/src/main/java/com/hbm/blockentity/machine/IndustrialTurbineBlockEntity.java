@@ -197,15 +197,10 @@ public class IndustrialTurbineBlockEntity extends TurbineBaseBlockEntity
         output.putDouble("spin", spin);
     }
 
-    public boolean acceptsFace(Direction dir) {
-        return dir == facing().getOpposite();
-    }
-
-    public boolean acceptsFluid(Fluid type, Direction dir) {
-        if (!NTMFluidProperties.hasTrait(type, CoolableTrait.class) && type != NTMFluids.SPENTSTEAM)
-            return false;
-        Direction myDir = facing();
-        return dir != null && dir != myDir && dir != myDir.getOpposite();
+    public boolean acceptsFluid(Fluid type, @Nullable Direction dir) {
+        return dir != null
+                && (NTMFluidProperties.hasTrait(type, CoolableTrait.class)
+                        || type == NTMFluids.SPENTSTEAM);
     }
 
     @Override

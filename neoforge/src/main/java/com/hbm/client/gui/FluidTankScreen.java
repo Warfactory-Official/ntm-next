@@ -35,7 +35,8 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class FluidTankScreen extends InfoContainerScreen<FluidTankMenu> {
 
-    private static final Identifier TEXTURE = RegistryUtil.id("textures/gui/storage/gui_tank.png");
+    private static final Identifier TEXTURE =
+            RegistryUtil.id("textures/gui/storage/gui_barrel.png");
 
     private static final String[] MODE_KEYS = {
         "desc.shared.tankMode.inputOnly",

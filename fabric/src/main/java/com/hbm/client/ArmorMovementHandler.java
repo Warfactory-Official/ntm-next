@@ -40,6 +40,7 @@ import com.hbm.items.armor.ArmorDash;
 import com.hbm.items.armor.ArmorFlight;
 import com.hbm.items.armor.ArmorSuitEffects.Jetpack;
 import com.hbm.items.armor.ArmorSuitEffects;
+import com.hbm.items.armor.JetpackModularItem;
 import com.hbm.items.armor.ModArmorItem;
 import com.hbm.items.armor.WingsItem;
 import com.hbm.packet.PacketWire;
@@ -47,6 +48,7 @@ import com.hbm.packet.layout.ArmorFlightLayout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public final class ArmorMovementHandler {
@@ -56,7 +58,7 @@ public final class ArmorMovementHandler {
     public static void clientTick() {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.isPaused()) return;
+        if (player == null || minecraft.isPaused() || player.isSpectator()) return;
 
         ArmorSuitEffects.Jetpack kind = ArmorSuitEffects.jetpackKind(player);
         WingsItem.Kind wings = ArmorSuitEffects.wingsKind(player);
@@ -64,6 +66,8 @@ public final class ArmorMovementHandler {
         ArmorFlight.Mode mode = ArmorFlight.mode(player, kind, wings);
         int intent = mode.ordinal();
         if (kind != null) jetpack(player, kind);
+        ItemStack modular = ArmorSuitEffects.wornModularPack(player);
+        if (!modular.isEmpty()) modularJetpack(player, props, modular);
         if (wings != null) wings(player, wings);
         boolean capped =
                 !player.isFallFlying()
@@ -143,6 +147,20 @@ public final class ArmorMovementHandler {
             Vec3 current = player.getDeltaMovement();
             player.setDeltaMovement(current.x, current.y - 0.1D, current.z);
         }
+    }
+
+    private static void modularJetpack(LocalPlayer player, PlayerState props, ItemStack pack) {
+        if (!ArmorSuitEffects.modularJetpackFlies(player, props)) return;
+        JetpackModularItem.Loadout loadout = JetpackModularItem.loadout(pack);
+        player.setDeltaMovement(
+                loadout.mode()
+                        .motion(
+                                player,
+                                player.getDeltaMovement(),
+                                JetpackModularItem.getFuel(pack) > 0,
+                                props.jetpackActive(),
+                                loadout.thrust()));
+        if (player.getDeltaMovement().y > -0.2D) player.fallDistance = 0;
     }
 
     private static void brakeHover(

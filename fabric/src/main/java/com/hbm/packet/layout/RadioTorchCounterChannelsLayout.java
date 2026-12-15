@@ -33,7 +33,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RadioTorchCounterChannelsLayout {
-    public static final int VARIANT = 129;
+    public static final int VARIANT = 136;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 5;
     public static final int MAX_BODY_BYTES = 130;
@@ -72,7 +72,7 @@ public final class RadioTorchCounterChannelsLayout {
             }
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (129L | (containerIdBits << 8)));
+                U.putShort(storageBase, storageAddress, (short) (136L | (containerIdBits << 8)));
             }
             long elementAddress = storageAddress + 2L;
             for (int elementIndex = 0; elementIndex < 3; elementIndex++) {

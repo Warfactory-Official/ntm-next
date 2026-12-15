@@ -20,18 +20,88 @@
 package com.hbm.compat.computercraft.network;
 
 import com.hbm.blockentity.network.RadioAutocalBlockEntity;
-import com.hbm.compat.computercraft.BlockEntityPeripheral;
+import com.hbm.compat.computercraft.RefreshedPeripheral;
+import com.hbm.compat.computercraft.rtty.RttyAccess;
+import com.hbm.compat.computercraft.rtty.RttyHost;
+import com.hbm.compat.computercraft.rtty.RttyMethods;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
+import dan200.computercraft.api.peripheral.IComputerAccess;
 import java.util.Arrays;
+import java.util.List;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jspecify.annotations.Nullable;
 
-public final class AutocalControllerPeripheral
-        extends BlockEntityPeripheral<RadioAutocalBlockEntity> {
+public final class AutocalControllerPeripheral extends RefreshedPeripheral<RadioAutocalBlockEntity>
+        implements RttyMethods {
+    private final RttyAccess rtty;
 
     private static final Object[] NONE = new Object[0];
 
     public AutocalControllerPeripheral(RadioAutocalBlockEntity machine) {
         super(machine, "radio_autocal");
+        rtty =
+                new RttyAccess(
+                        new RttyHost() {
+                            @Override
+                            public @Nullable ServerLevel level() {
+                                return getTarget() instanceof RadioAutocalBlockEntity armed
+                                        ? (ServerLevel) armed.getLevel()
+                                        : null;
+                            }
+
+                            @Override
+                            public List<String> bindings() {
+                                return ((RadioAutocalBlockEntity) getTarget()).rttyBindings;
+                            }
+
+                            @Override
+                            public void bindings(List<String> channels) {
+                                ((RadioAutocalBlockEntity) getTarget()).setRttyBindings(channels);
+                            }
+                        });
+    }
+
+    @Override
+    public RttyAccess rttyAccess() {
+        return rtty;
+    }
+
+    @Override
+    protected void refresh() {
+        rtty.publishDimension();
+        rtty.tick();
+    }
+
+    @Override
+    public void sever() {
+        super.sever();
+        rtty.invalidate();
+    }
+
+    @Override
+    public void rearm(BlockEntity be) {
+        super.rearm(be);
+        rtty.publishDimension();
+    }
+
+    @LuaFunction
+    public final Object[] open(IComputerAccess computer, String channel) throws LuaException {
+        return rtty.open(computer, channel);
+    }
+
+    @LuaFunction(mainThread = true)
+    public final Object[] bindEvent(IComputerAccess computer, String channel) throws LuaException {
+        rtty.bindEvent(computer, channel);
+        return new Object[] {};
+    }
+
+    @LuaFunction(mainThread = true)
+    public final Object[] unbindEvent(IComputerAccess computer, String channel)
+            throws LuaException {
+        rtty.unbindEvent(computer, channel);
+        return new Object[] {};
     }
 
     @LuaFunction(mainThread = true)

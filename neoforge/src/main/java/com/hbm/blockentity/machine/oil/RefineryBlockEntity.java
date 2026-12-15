@@ -106,6 +106,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -301,6 +302,16 @@ public class RefineryBlockEntity extends MachineBlockEntity
         setExploded(true);
         hbm$syncSet$RefineryBlockEntity$onFire(true);
         markChanged();
+    }
+
+    @Override
+    public long getProviderSpeed(Fluid type, int pressure) {
+        return hasExploded() ? 0L : 1_000_000_000L;
+    }
+
+    @Override
+    public long getReceiverSpeed(Fluid type, int pressure) {
+        return hasExploded() ? 0L : 1_000_000_000L;
     }
 
     @Override

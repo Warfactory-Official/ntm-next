@@ -1,0 +1,31 @@
+{
+  "content": {
+    "en_us": "Mustard gas can be obtained by mixing [[chlorine gas|Chlorine Gas]] and [[reformate gas|Reformate Gas]] with sulfur. It is used to make certain [[artillery shells|Artillery Shells]].",
+    "ru_ru": "Иприт можно получить путем смешивания [[газообразного хлора|Chlorine Gas]] и [[реформированного газа|Reformate Gas]] с серой. Он используется для создания определенных [[артиллерийских снарядов|Artillery Shells]]."
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:mustardgas",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -4541070
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Mustard Gas",
+  "title": {
+    "en_us": "Mustard Gas",
+    "ru_ru": "Иприт"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:mustardgas"
+    }
+  }
+}

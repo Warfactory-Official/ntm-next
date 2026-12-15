@@ -34,7 +34,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKConsoleCompressorsLayout {
-    public static final int VARIANT = 12;
+    public static final int VARIANT = 10;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 228;
@@ -68,7 +68,7 @@ public final class RBMKConsoleCompressorsLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long containerIdBits = ((long) containerId - 1L);
-            U.putShort(storageBase, storageAddress, (short) (12L | (containerIdBits << 8)));
+            U.putShort(storageBase, storageAddress, (short) (10L | (containerIdBits << 8)));
             U.putByte(storageBase, storageAddress + 2L, (byte) (columnsCount));
             long columnsAddress = storageAddress + 3L;
             for (int elementIndex = 0; elementIndex < 225; elementIndex++) {

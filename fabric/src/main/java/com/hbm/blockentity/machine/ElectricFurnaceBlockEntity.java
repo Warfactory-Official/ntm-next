@@ -107,7 +107,6 @@ public final class ElectricFurnaceBlockEntity extends SmeltingFurnaceBlockEntity
         var server = (ServerLevel) level;
         var recipe = restartDelay == 0 ? currentRecipe(server) : null;
         boolean worked = recipe != null && outputFits(assembledResult);
-        boolean lit = false;
         if (worked) {
             setPower(power - cost);
             hbm$syncSet$ElectricFurnaceBlockEntity$progress((int) (progress + 1));
@@ -123,18 +122,16 @@ public final class ElectricFurnaceBlockEntity extends SmeltingFurnaceBlockEntity
                 recipesUsed.record(0, recipe);
                 hbm$syncSet$ElectricFurnaceBlockEntity$progress(0);
                 markChanged();
-                lit =
-                        power >= cost
-                                && currentRecipe(server) != null
-                                && outputFits(assembledResult)
-                                && getBlockState().getValue(BlockStateProperties.LIT);
-            } else {
-                lit = true;
             }
         } else if (progress != 0) {
             hbm$syncSet$ElectricFurnaceBlockEntity$progress(0);
             markChanged();
         }
+        boolean lit =
+                progress > 0
+                        || power >= cost
+                                && currentRecipe(server) != null
+                                && outputFits(assembledResult);
         var state = getBlockState();
         if (state.getValue(BlockStateProperties.LIT) != lit) {
             level.setBlock(worldPosition, state.setValue(BlockStateProperties.LIT, lit), 3);
@@ -197,10 +194,7 @@ public final class ElectricFurnaceBlockEntity extends SmeltingFurnaceBlockEntity
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return slot == SLOT_OUTPUT
-                || slot == SLOT_BATTERY
-                        && stack.getItem() instanceof EnergyItem battery
-                        && battery.getCharge(stack) == 0;
+        return slot == SLOT_OUTPUT;
     }
 
     @Override

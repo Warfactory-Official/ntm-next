@@ -36,7 +36,7 @@ import static java.lang.Float.intBitsToFloat;
 
 public final class GunSoundLayout {
     public static final int VARIANT = 1;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 35;
     public static final int MAX_BODY_BYTES = 1048576;
     private static final SoundSource[] sourceValues = SoundSource.values();
@@ -89,25 +89,25 @@ public final class GunSoundLayout {
                         storageBase,
                         storageAddress,
                         1L
-                                | (legacyBits << 5)
-                                | ((emitterIdBits & 0xFFFFFFFFL) << 6)
-                                | (sourceBits << 38)
-                                | (xBits << 42));
+                                | (legacyBits << 6)
+                                | ((emitterIdBits & 0xFFFFFFFFL) << 7)
+                                | (sourceBits << 39)
+                                | (xBits << 43));
                 U.putLong(
                         storageBase,
                         storageAddress + 8L,
-                        ((xBits >>> 22) & 0x3FFL) | ((yBits & 0xFFFFFFFFL) << 10) | (zBits << 42));
+                        ((xBits >>> 21) & 0x7FFL) | ((yBits & 0xFFFFFFFFL) << 11) | (zBits << 43));
                 U.putLong(
                         storageBase,
                         storageAddress + 16L,
-                        ((zBits >>> 22) & 0x3FFL)
-                                | ((volumeBits & 0xFFFFFFFFL) << 10)
-                                | (pitchBits << 42));
+                        ((zBits >>> 21) & 0x7FFL)
+                                | ((volumeBits & 0xFFFFFFFFL) << 11)
+                                | (pitchBits << 43));
                 U.putLong(
                         storageBase,
                         storageAddress + 24L,
-                        ((pitchBits >>> 22) & 0x3FFL) | (seedBits << 10));
-                U.putShort(storageBase, storageAddress + 32L, (short) ((seedBits >>> 54)));
+                        ((pitchBits >>> 21) & 0x7FFL) | (seedBits << 11));
+                U.putShort(storageBase, storageAddress + 32L, (short) ((seedBits >>> 53)));
             }
             encodedBuffer.writerIndex(bufferStart + 34);
             SoundEvent.STREAM_CODEC.encode(codecBuffer, sound);
@@ -132,18 +132,18 @@ public final class GunSoundLayout {
         long zToPitchWord = U.getLong(storageBase, storageAddress + 16L);
         long pitchToSeedWord = U.getLong(storageBase, storageAddress + 24L);
         long seedWord = (U.getShort(storageBase, storageAddress + 32L) & 65535L);
-        boolean legacy = ((legacyToXWord >>> 5) & 1L) != 0;
-        int emitterId = (int) (legacyToXWord >>> 6);
-        long sourceBits = ((legacyToXWord >>> 38) & 15L);
+        boolean legacy = ((legacyToXWord >>> 6) & 1L) != 0;
+        int emitterId = (int) (legacyToXWord >>> 7);
+        long sourceBits = ((legacyToXWord >>> 39) & 15L);
         if (sourceBits >= 11L) throw new DecoderException("Invalid source ordinal");
         SoundSource source = sourceValues[(int) sourceBits];
-        int x = (int) ((legacyToXWord >>> 42) | (xToZWord << 22));
-        int y = (int) (xToZWord >>> 10);
-        int z = (int) ((xToZWord >>> 42) | (zToPitchWord << 22));
-        float volume = intBitsToFloat((int) (zToPitchWord >>> 10));
-        float pitch = intBitsToFloat((int) ((zToPitchWord >>> 42) | (pitchToSeedWord << 22)));
-        long seed = ((pitchToSeedWord >>> 10) | (seedWord << 54));
-        if ((seedWord >>> 10) != 0) throw new DecoderException("Nonzero packet padding");
+        int x = (int) ((legacyToXWord >>> 43) | (xToZWord << 21));
+        int y = (int) (xToZWord >>> 11);
+        int z = (int) ((xToZWord >>> 43) | (zToPitchWord << 21));
+        float volume = intBitsToFloat((int) (zToPitchWord >>> 11));
+        float pitch = intBitsToFloat((int) ((zToPitchWord >>> 43) | (pitchToSeedWord << 21)));
+        long seed = ((pitchToSeedWord >>> 11) | (seedWord << 53));
+        if ((seedWord >>> 11) != 0) throw new DecoderException("Nonzero packet padding");
         decodedBuffer.readerIndex(bufferStart + 34);
         Holder<SoundEvent> sound = SoundEvent.STREAM_CODEC.decode(codecBuffer);
         if (decodedBuffer.readerIndex() != bufferStart + bodyBytes)

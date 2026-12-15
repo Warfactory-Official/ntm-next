@@ -33,6 +33,7 @@ import com.hbm.uninos.graph.Distribution.Total;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ToLongFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -50,6 +51,7 @@ public final class PowerNetwork {
     private static final Route ROUTE = new Route();
     private static final PoolPort POOL_PORT = new PoolPort();
     private static final DirectGather DIRECT = new DirectGather();
+    private static final ReceiverDemand RECEIVER_DEMAND = new ReceiverDemand();
 
     private PowerNetwork() {}
 
@@ -135,6 +137,27 @@ public final class PowerNetwork {
         }
         EnergyInterop.of(graph).plan(planned == null ? List.of() : planned);
         if (planned != null) for (EnergyGather round : planned) settle(round);
+    }
+
+    public static long receiverDemand(
+            ServerLevel level,
+            LevelNodeGraph<CableData> graph,
+            NodeNetwork<CableData> net,
+            ToLongFunction<EnergyHandler> demand) {
+        ReferenceOpenHashSet<GraphNode<CableData>> faces = graph.drainProbes(net, level, DOMAIN);
+        if (faces.isEmpty()) return 0;
+        ReceiverDemand sum = RECEIVER_DEMAND.inUse ? new ReceiverDemand() : RECEIVER_DEMAND;
+        sum.inUse = true;
+        sum.demand = demand;
+        sum.total.set(0);
+        try {
+            DOMAIN.gather(level, graph, net, faces, sum);
+            return sum.total.limit();
+        } finally {
+            sum.seen.clear();
+            sum.demand = null;
+            sum.inUse = false;
+        }
     }
 
     public static NetCensus census(
@@ -547,6 +570,25 @@ public final class PowerNetwork {
                 provider.usePower(amount);
                 return amount;
             };
+
+    private static final class ReceiverDemand
+            implements EndpointDomain.Gatherer<EnergyHandler, ForeignEnergyEndpoint, FaceCache> {
+        final ReferenceOpenHashSet<EnergyHandler> seen = new ReferenceOpenHashSet<>();
+        final Total total = new Total();
+        @Nullable ToLongFunction<EnergyHandler> demand;
+        boolean inUse;
+
+        @Override
+        public void provider(EnergyHandler provider) {}
+
+        @Override
+        public void receiver(EnergyHandler receiver) {
+            if (seen.add(receiver)) total.add(demand.applyAsLong(receiver));
+        }
+
+        @Override
+        public void foreign(FaceCache face, ForeignEnergyEndpoint endpoint) {}
+    }
 
     private static final class EnergyGather
             implements EndpointDomain.Gatherer<EnergyHandler, ForeignEnergyEndpoint, FaceCache>,

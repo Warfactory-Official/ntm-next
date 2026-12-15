@@ -1,0 +1,31 @@
+{
+  "content": {
+    "en_us": "Deuterium can be made by [[electrolyzing|Electrolysis Machine]] [[heavy water|Heavy Water]], which comes from regular water in a [[deuterium extractor|Deuterium Extractor]]. It is primarily used to produce various plasmas inside the [[fusion reactor|Fusion Reactor]].<br><br>See also:<br>* [[Tritium]]",
+    "ru_ru": "Дейтерий можно получить путём [[электролиза|Electrolysis Machine]] [[тяжёлой воды|Heavy Water]]. В основном он используется для производства различной плазмы внутри [[термоядерного реактора|Fusion Reactor]]."
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:deuterium",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -16776961
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Deuterium",
+  "title": {
+    "en_us": "Deuterium",
+    "ru_ru": "Дейтерий"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:deuterium"
+    }
+  }
+}

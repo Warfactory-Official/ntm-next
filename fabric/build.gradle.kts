@@ -13,9 +13,9 @@ val implementationVersion = "$version+${rootProject.extra["buildRevision"]}"
 
 val modMetadata = listOf(
         "minecraft_version", "minecraft_next_version", "fabric_loader_minimum", "fabric_api_version", "crankshaft_version",
-        "neoforge_minimum", "neoforge_maximum", "iris_minimum", "sodium_minimum", "lithium_minimum", "lithium_maximum", "ae2_version",
-        "crankshaft_fabric_range", "crankshaft_minimum", "sophisticated_core_minimum", "sophisticated_storage_minimum",
-        "sophisticated_backpacks_minimum", "ctm_library_version"
+        "neoforge_minimum", "neoforge_maximum", "neoforge_mixin_behavior", "iris_minimum", "sodium_minimum", "lithium_minimum",
+        "lithium_maximum", "ae2_minimum", "ae2_version", "crankshaft_fabric_range", "crankshaft_minimum",
+        "sophisticated_core_minimum", "sophisticated_storage_minimum", "sophisticated_backpacks_minimum", "ctm_library_version"
     ).associateWith { property(it) as String }
 
 base {
@@ -76,21 +76,6 @@ tasks.withType<JavaCompile>().configureEach {
 
 sourceSets.main {
     resources.exclude("assets/**/*.obj")
-}
-
-if (property("minecraft_version") == "26.3") {
-    val irisExperimental = sourceSets.create("irisExperimental") {
-        java.srcDir("src/irisExperimental/java")
-        compileClasspath = files(tasks.named<JavaCompile>("compileJava").flatMap { it.destinationDirectory }) +
-                sourceSets.main.get().compileClasspath -
-                configurations.detachedConfiguration(dependencies.create(property("dependency_fabric_iris") as String))
-                    .apply { isTransitive = false } +
-                configurations.detachedConfiguration(
-                    dependencies.create(property("dependency_fabric_iris_experimental") as String)
-                ).apply { isTransitive = false }
-    }
-    (sourceSets.main.get().output.classesDirs as ConfigurableFileCollection)
-        .from(tasks.named<JavaCompile>(irisExperimental.compileJavaTaskName).flatMap { it.destinationDirectory })
 }
 
 tasks.named<JavaCompile>("compileJava") {
@@ -235,7 +220,7 @@ val c2meSerializer = nestedModClasses(
 )
 
 dependencies {
-    compileOnly(property("dependency_fabric_cc_tweaked_api") as String)
+    compileOnly(property("dependency_fabric_cc_tweaked") as String) { isTransitive = false }
     compileOnly(property("dependency_fabric_alexscaves") as String) { isTransitive = false }
     compileOnly(property("dependency_fabric_codxlib") as String) { isTransitive = false }
     compileOnly(property("dependency_worldedit") as String) { isTransitive = false }
@@ -281,6 +266,7 @@ dependencies {
     compileOnly(c2meSerializer)
 
     compileOnly(property("dependency_fabric_jei_common_api") as String)
+    findProperty("dependency_fabric_mezz_config")?.let { runtimeOnly(it as String) }
 
     compileOnly("me.shedaniel:RoughlyEnoughItems-api:${property("rei_version")}")
     compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin:${property("rei_version")}")
@@ -289,7 +275,7 @@ dependencies {
     compileOnly(property("dependency_fabric_wthit_api") as String)
 
     compileOnly("maven.modrinth:continuity:3.0.1+26.2")
-    compileOnly("maven.modrinth:fusion-connected-textures:1.3.16-fabric-mc26.2")
+    compileOnly("maven.modrinth:fusion-connected-textures:1.3.17-fabric-mc26.2")
 
     implementation("teamreborn:energy:5.0.0")
 }

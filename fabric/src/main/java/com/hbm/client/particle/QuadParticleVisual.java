@@ -50,6 +50,16 @@ public final class QuadParticleVisual<T extends Particle & QuadParticle & Visual
                 context, particle, ParticleModels.LIT_DEAD_LEAF, partialTick);
     }
 
+    public static <T extends Particle & QuadParticle & VisualParticle> QuadParticleVisual<T> debug(
+            VisualizationContext context, T particle, float partialTick, boolean fluid) {
+        return new QuadParticleVisual<>(
+                context,
+                particle,
+                fluid ? ParticleModels.DEBUG_FLUID : ParticleModels.DEBUG_POWER,
+                InstanceParticle.DEBUG,
+                partialTick);
+    }
+
     public static Model texturedLitModel(Identifier texture) {
         return ParticleModels.texturedLit(texture);
     }

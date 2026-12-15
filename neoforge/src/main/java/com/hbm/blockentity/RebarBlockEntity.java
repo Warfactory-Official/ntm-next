@@ -93,6 +93,7 @@ public class RebarBlockEntity extends BlockEntity
     @Frame private static RebarBlockEntity[] members = new RebarBlockEntity[16];
 
     private @Nullable Block concrete;
+    private @Nullable FluidTankNTM fluidView;
     private int progress;
 
     public RebarBlockEntity(BlockPos pos, BlockState state) {
@@ -161,6 +162,7 @@ public class RebarBlockEntity extends BlockEntity
 
     private void fill(ServerLevel server, int progress) {
         this.hbm$syncSet$RebarBlockEntity$progress(progress);
+        refreshFluidView();
         markChanged();
         networkPackNTTracking();
         if (progress >= FULL) server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
@@ -174,9 +176,13 @@ public class RebarBlockEntity extends BlockEntity
     @Override
     public FluidTankNTM tank(int index) {
         if (index != 0) throw new IndexOutOfBoundsException(index);
-        FluidTankNTM tank = new FluidTankNTM(NTMFluids.LIQUID_CONCRETE, FULL);
-        tank.setFill(progress);
-        return tank;
+        if (fluidView == null) fluidView = new FluidTankNTM(NTMFluids.LIQUID_CONCRETE, FULL);
+        fluidView.setFill(progress);
+        return fluidView;
+    }
+
+    private void refreshFluidView() {
+        if (fluidView != null) fluidView.setFill(progress);
     }
 
     @Override
@@ -185,6 +191,7 @@ public class RebarBlockEntity extends BlockEntity
         super.loadAdditional(input);
         hbm$syncSet$RebarBlockEntity$progress(input.getIntOr("progress", 0));
         concrete = input.read("block", BuiltInRegistries.BLOCK.byNameCodec()).orElse(null);
+        refreshFluidView();
         refreshFillMesh(old);
     }
 
@@ -221,6 +228,7 @@ public class RebarBlockEntity extends BlockEntity
             case 0 -> {
                 int old = progress;
                 hbm$syncSet$RebarBlockEntity$progress(input.readInt());
+                refreshFluidView();
                 refreshFillMesh(old);
             }
             default -> throw new IllegalArgumentException();

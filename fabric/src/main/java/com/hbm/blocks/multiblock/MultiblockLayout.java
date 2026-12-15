@@ -46,9 +46,12 @@ public record MultiblockLayout(
             int offset,
             int heightOffset,
             int[] previewBoxes,
-            double[] previewExtras) {
+            double[] previewExtras,
+            int[] previewColors,
+            int[] previewPorts) {
 
         public static int[] rotateDimensions(int[] dimensions, Direction facing) {
+
             return switch (facing) {
                 case NORTH ->
                         new int[] {
@@ -59,6 +62,7 @@ public record MultiblockLayout(
                             dimensions[5],
                             dimensions[4]
                         };
+
                 case EAST ->
                         new int[] {
                             dimensions[0],
@@ -68,6 +72,7 @@ public record MultiblockLayout(
                             dimensions[2],
                             dimensions[3]
                         };
+
                 case WEST ->
                         new int[] {
                             dimensions[0],
@@ -77,27 +82,42 @@ public record MultiblockLayout(
                             dimensions[3],
                             dimensions[2]
                         };
+
                 default -> dimensions;
             };
         }
 
         CompoundTag write() {
+
             CompoundTag tag = new CompoundTag();
+
             tag.putIntArray("dims", dimensions);
+
             tag.putInt("offset", offset);
+
             tag.putInt("height", heightOffset);
+
             tag.putIntArray("preview", previewBoxes);
+
             if (previewExtras.length > 0) tag.putLongArray("extras", bits(previewExtras));
+
+            if (previewColors.length > 0) tag.putIntArray("colors", previewColors);
+
+            if (previewPorts.length > 0) tag.putIntArray("ports", previewPorts);
+
             return tag;
         }
 
         static Placement read(CompoundTag tag) {
+
             return new Placement(
                     tag.getIntArray("dims").orElseThrow(),
                     tag.getIntOr("offset", 0),
                     tag.getIntOr("height", 0),
                     tag.getIntArray("preview").orElseThrow(),
-                    doubles(tag.getLongArray("extras").orElse(NO_CELLS)));
+                    doubles(tag.getLongArray("extras").orElse(NO_CELLS)),
+                    tag.getIntArray("colors").orElse(NO_INTS),
+                    tag.getIntArray("ports").orElse(NO_INTS));
         }
     }
 
@@ -322,4 +342,6 @@ public record MultiblockLayout(
                 Placement.read(tag.getCompoundOrEmpty("placement")),
                 CellGeometry.read(tag.getCompoundOrEmpty("geometry")));
     }
+
+    private static final int[] NO_INTS = {};
 }

@@ -219,7 +219,8 @@ public sealed interface TreatmentAction {
             int duration,
             int amplifier,
             boolean extend,
-            boolean incurable)
+            boolean incurable,
+            boolean ambient)
             implements TreatmentAction {
         static final String TYPE = "effect";
         static final MapCodec<GrantEffect> CODEC =
@@ -249,7 +250,10 @@ public sealed interface TreatmentAction {
                                                                 .forGetter(GrantEffect::extend),
                                                         Codec.BOOL
                                                                 .optionalFieldOf("incurable", false)
-                                                                .forGetter(GrantEffect::incurable))
+                                                                .forGetter(GrantEffect::incurable),
+                                                        Codec.BOOL
+                                                                .optionalFieldOf("ambient", false)
+                                                                .forGetter(GrantEffect::ambient))
                                                 .apply(i, GrantEffect::new)));
 
         @Override
@@ -272,8 +276,8 @@ public sealed interface TreatmentAction {
             }
             player.addEffect(
                     incurable
-                            ? new UncurableEffectInstance(effect, ticks, amplifier)
-                            : new MobEffectInstance(effect, ticks, amplifier));
+                            ? new UncurableEffectInstance(effect, ticks, amplifier, ambient, true)
+                            : new MobEffectInstance(effect, ticks, amplifier, ambient, true));
         }
     }
 

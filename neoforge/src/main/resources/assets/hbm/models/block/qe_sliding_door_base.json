@@ -3,6 +3,10 @@
   "gui_light": "side",
   "textures": {
     "particle": "hbm:block/models/pheodoors/sliding_door",
-    "sheet0": "hbm:block/models/pheodoors/sliding_door"
+    "sheet0": "hbm:block/models/pheodoors/sliding_door",
+    "sheet1": "hbm:block/models/pheodoors/sliding_door_black",
+    "sheet2": "hbm:block/models/pheodoors/sliding_door_grid",
+    "sheet3": "hbm:block/models/pheodoors/sliding_door_plate",
+    "sheet4": "hbm:block/models/pheodoors/sliding_door_white"
   }
 }

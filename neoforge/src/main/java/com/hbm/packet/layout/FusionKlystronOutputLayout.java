@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class FusionKlystronOutputLayout {
-    public static final int VARIANT = 28;
+    public static final int VARIANT = 26;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 10;
     public static final int MAX_BODY_BYTES = 10;
@@ -61,7 +61,7 @@ public final class FusionKlystronOutputLayout {
             long containerIdBits = ((long) containerId - 1L);
             long amountBits = amount;
             U.putLong(
-                    storageBase, storageAddress, 28L | (containerIdBits << 8) | (amountBits << 15));
+                    storageBase, storageAddress, 26L | (containerIdBits << 8) | (amountBits << 15));
             U.putShort(storageBase, storageAddress + 8L, (short) ((amountBits >>> 49)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;

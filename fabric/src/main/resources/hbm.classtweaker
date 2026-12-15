@@ -64,6 +64,7 @@ transitive-accessible class net/minecraft/world/level/chunk/PalettedContainer$Da
 transitive-accessible field net/minecraft/world/level/chunk/LevelChunkSection nonEmptyBlockCount S
 transitive-accessible field net/minecraft/world/level/chunk/LevelChunkSection biomes Lnet/minecraft/world/level/chunk/PalettedContainerRO;
 transitive-accessible field net/minecraft/world/level/Level soundSeedGenerator Lnet/minecraft/util/RandomSource;
+transitive-accessible field net/minecraft/world/level/storage/SavedDataStorage dataFolder Ljava/nio/file/Path;
 
 transitive-accessible field net/minecraft/world/level/levelgen/synth/SimplexNoise p [I
 transitive-accessible class net/minecraft/world/level/levelgen/SurfaceRules$Context
@@ -81,6 +82,9 @@ transitive-accessible method net/minecraft/client/gui/screens/MenuScreens regist
 transitive-accessible field net/minecraft/client/color/item/ItemTintSources ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
 
 transitive-accessible field net/minecraft/server/level/ChunkMap visibleChunkMap Lit/unimi/dsi/fastutil/longs/Long2ObjectLinkedOpenHashMap;
+transitive-accessible field net/minecraft/server/level/ServerLevel navigatingMobs Ljava/util/Set;
+transitive-accessible field net/minecraft/world/level/pathfinder/PathTypeCache positions [J
+transitive-accessible field net/minecraft/world/level/pathfinder/PathTypeCache pathTypes [Lnet/minecraft/world/level/pathfinder/PathType;
 transitive-accessible method net/minecraft/server/level/ServerChunkCache runDistanceManagerUpdates ()Z
 transitive-accessible method net/minecraft/server/level/ServerChunkCache clearCache ()V
 transitive-accessible class net/minecraft/server/level/ThreadedLevelLightEngine$TaskType
@@ -196,6 +200,8 @@ transitive-accessible field net/minecraft/client/particle/SingleQuadParticle alp
 transitive-accessible field net/minecraft/client/particle/SingleQuadParticle roll F
 transitive-accessible field net/minecraft/client/particle/SingleQuadParticle oRoll F
 transitive-accessible field net/minecraft/client/particle/ParticleGroup particles Ljava/util/Queue;
+transitive-accessible field net/minecraft/client/particle/ParticleEngine particles Ljava/util/Map;
+transitive-accessible method net/minecraft/client/particle/ParticleEngine createParticleGroup (Lnet/minecraft/client/particle/ParticleRenderType;)Lnet/minecraft/client/particle/ParticleGroup;
 transitive-accessible field net/minecraft/core/component/DataComponentExactPredicate expectedComponents Ljava/util/List;
 transitive-accessible field net/minecraft/world/item/component/CustomData tag Lnet/minecraft/nbt/CompoundTag;
 accessible field net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator globalFluidPicker Ljava/util/function/Supplier;

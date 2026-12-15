@@ -5,7 +5,7 @@
       "ingredient": "#c:ingots/saturnite"
     }
   ],
-  "order": 2304,
+  "order": 3072,
   "output_items": [
     "hbm:plate_saturnite"
   ],

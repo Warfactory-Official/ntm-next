@@ -151,6 +151,7 @@ public class PileDeviceBlock extends HorizontalBlock
             return defaultBlockState()
                     .setValue(FACING, context.getHorizontalDirection().getOpposite());
         Direction face = context.getClickedFace();
+
         if (!face.getAxis().isHorizontal()) face = Direction.NORTH;
         return defaultBlockState().setValue(FACING, face);
     }

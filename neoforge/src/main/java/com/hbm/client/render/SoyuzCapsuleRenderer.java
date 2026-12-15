@@ -69,7 +69,7 @@ public class SoyuzCapsuleRenderer extends EntityRenderer<SoyuzCapsule, SoyuzCaps
     @Override
     public void extractRenderState(SoyuzCapsule entity, State state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
-        state.time = (entity.level().getGameTime() % (Math.PI * 20D)) + partialTicks;
+        state.time = SoyuzCapsulePose.phase(entity.level().getGameTime(), partialTicks);
     }
 
     @Override
@@ -82,12 +82,11 @@ public class SoyuzCapsuleRenderer extends EntityRenderer<SoyuzCapsule, SoyuzCaps
         poseStack.pushPose();
         poseStack.translate(0D, PIVOT, 0D);
         poseStack.mulPose(
-                (Quaternionfc)
-                        Axis.ZP.rotationDegrees((float) (Math.sin(state.time * 0.05D) * 5D)));
+                (Quaternionfc) Axis.ZP.rotationDegrees((float) (Math.sin(state.time) * 5D)));
         poseStack.mulPose(
                 (Quaternionfc)
                         Axis.XP.rotationDegrees(
-                                (float) (Math.sin(state.time * 0.05D + Math.PI * 0.5D) * 5D)));
+                                (float) (Math.sin(state.time + Math.PI * 0.5D) * 5D)));
         poseStack.translate(0D, -PIVOT, 0D);
         collector.submitCustomGeometry(
                 poseStack,

@@ -66,6 +66,6 @@ public class LargeTowerBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.TOWER_LARGE).fluidIn().fluidOut();
+        return MachineCaps.of(ModBlockEntities.TOWER_LARGE).fluidPassthrough().fluidIn().fluidOut();
     }
 }

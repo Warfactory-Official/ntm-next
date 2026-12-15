@@ -21,9 +21,9 @@ package com.hbm.inventory.container;
 
 import com.hbm.blockentity.generator.IsotopeGeneratorBlockEntity;
 import com.hbm.config.ModeStatus;
+import com.hbm.inventory.slot.SlotFiltered;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class RTGMenu extends BlockEntityMenu<IsotopeGeneratorBlockEntity> {
@@ -41,7 +41,7 @@ public class RTGMenu extends BlockEntityMenu<IsotopeGeneratorBlockEntity> {
                         : SyncedData.of(be);
 
         for (int i = 0; i < IsotopeGeneratorBlockEntity.SLOT_COUNT; i++) {
-            addSlot(new Slot(be, i, 16 + (i % 5) * 18, 18 + (i / 5) * 18));
+            addSlot(SlotFiltered.gated(be, i, 16 + (i % 5) * 18, 18 + (i / 5) * 18));
         }
 
         addStandardInventorySlots(playerInv, 8, 106);

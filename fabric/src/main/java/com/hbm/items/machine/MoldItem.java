@@ -129,7 +129,9 @@ public class MoldItem extends Item {
 
         @Override
         public Component getTitle() {
-            return Component.translatable("shape." + shape.plural()).append(" x" + amount);
+            return Component.translatable(
+                            "shape." + (shape.isConfigured() ? shape.name() : shape.plural()))
+                    .append(" x" + amount);
         }
     }
 

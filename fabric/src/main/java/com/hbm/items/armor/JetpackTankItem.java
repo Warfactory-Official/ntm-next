@@ -20,6 +20,7 @@
 package com.hbm.items.armor;
 
 import com.hbm.inventory.fluid.NTMFluids;
+import com.hbm.items.machine.FluidContainerItem;
 import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.TooltipStyle;
@@ -60,11 +61,13 @@ public class JetpackTankItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
-
         ItemStack pack = ArmorSuitEffects.wornPack(player);
-        if (!(pack.getItem() instanceof JetpackItem jetpack)) return InteractionResult.PASS;
-        if (jetpack.fill(pack, NTMFluids.KEROSENE, CHARGE, 0) <= 0) return InteractionResult.PASS;
+        if (pack.isEmpty()) pack = ArmorSuitEffects.wornModularPack(player);
+        if (!(pack.getItem() instanceof FluidContainerItem tank)) return InteractionResult.PASS;
+        boolean server = level instanceof ServerLevel;
+        if (tank.fill(server ? pack : pack.copy(), NTMFluids.KEROSENE, CHARGE, 0) <= 0)
+            return InteractionResult.PASS;
+        if (!server) return InteractionResult.SUCCESS;
         ArmorSuitEffects.storeWornPack(player, pack);
 
         player.getItemInHand(hand).consume(1, player);

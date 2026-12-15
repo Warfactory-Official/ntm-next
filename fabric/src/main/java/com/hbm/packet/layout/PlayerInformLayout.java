@@ -31,8 +31,8 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class PlayerInformLayout {
-    public static final int VARIANT = 29;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 30;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 10;
     public static final int MAX_BODY_BYTES = 1048576;
 
@@ -61,8 +61,8 @@ public final class PlayerInformLayout {
                 U.putLong(
                         storageBase,
                         storageAddress,
-                        29L | ((idBits & 0xFFFFFFFFL) << 5) | (millisBits << 37));
-                U.putByte(storageBase, storageAddress + 8L, (byte) (((millisBits >>> 27) & 31L)));
+                        30L | ((idBits & 0xFFFFFFFFL) << 6) | (millisBits << 38));
+                U.putByte(storageBase, storageAddress + 8L, (byte) (((millisBits >>> 26) & 63L)));
             }
             encodedBuffer.writerIndex(bufferStart + 9);
             ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.encode(codecBuffer, message);
@@ -84,9 +84,9 @@ public final class PlayerInformLayout {
         ByteBuf codecBuffer = decodedBuffer;
         long idToMillisWord = U.getLong(storageBase, storageAddress);
         long millisWord = (U.getByte(storageBase, storageAddress + 8L) & 255L);
-        int id = (int) (idToMillisWord >>> 5);
-        int millis = (int) ((idToMillisWord >>> 37) | (millisWord << 27));
-        if ((millisWord >>> 5) != 0) throw new DecoderException("Nonzero packet padding");
+        int id = (int) (idToMillisWord >>> 6);
+        int millis = (int) ((idToMillisWord >>> 38) | (millisWord << 26));
+        if ((millisWord >>> 6) != 0) throw new DecoderException("Nonzero packet padding");
         decodedBuffer.readerIndex(bufferStart + 9);
         Component message =
                 ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.decode(codecBuffer);

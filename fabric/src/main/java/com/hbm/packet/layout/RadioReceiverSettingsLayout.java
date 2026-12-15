@@ -33,7 +33,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RadioReceiverSettingsLayout {
-    public static final int VARIANT = 69;
+    public static final int VARIANT = 70;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 45;
@@ -80,7 +80,7 @@ public final class RadioReceiverSettingsLayout {
                 U.putShort(
                         storageBase,
                         storageAddress,
-                        (short) (69L | (containerIdBits << 8) | (channelPresentBits << 15)));
+                        (short) (70L | (containerIdBits << 8) | (channelPresentBits << 15)));
             }
             bitOffset = 16L;
             if (channelPresent) {

@@ -27,7 +27,7 @@
       "ingredient": "#c:nuggets/thorium"
     }
   ],
-  "order": 9728,
+  "order": 7936,
   "output_fluids": [
     {
       "type": "hbm:thorium_salt",

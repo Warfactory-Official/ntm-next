@@ -20,6 +20,7 @@
 package com.hbm.blockentity.machine;
 
 import com.hbm.api.fluidmk2.FluidPipeGraph;
+import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.PlainFluidReceiver;
 import com.hbm.blockentity.BlockEntityTicks;
 import com.hbm.blockentity.GraphResident;
@@ -28,6 +29,8 @@ import com.hbm.client.ClientSyncRecovery;
 import com.hbm.handler.pollution.PollutionHandler;
 import com.hbm.handler.pollution.PollutionType;
 import com.hbm.inventory.fluid.NTMFluids;
+import com.hbm.inventory.fluid.tank.FluidTankAccess;
+import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.items.machine.AshType;
 import com.hbm.packet.BeSyncTable;
 import com.hbm.packet.BlobSynced;
@@ -70,7 +73,19 @@ import net.minecraft.world.level.storage.ValueInput;
 import org.jspecify.annotations.Nullable;
 
 public abstract class ChimneyBaseBlockEntity extends BlockEntity
-        implements BlockEntityTicks, PlainFluidReceiver, GraphResident, Synced, SyncUnitSchema {
+        implements BlockEntityTicks,
+                PlainFluidReceiver,
+                FluidTankAccess,
+                GraphResident,
+                Synced,
+                SyncUnitSchema {
+
+    private static final long DEMAND = 1_000_000L;
+    private final FluidTankNTM[] receiving = {
+        new FluidTankNTM(NTMFluids.SMOKE, (int) DEMAND),
+        new FluidTankNTM(NTMFluids.SMOKE_LEADED, (int) DEMAND),
+        new FluidTankNTM(NTMFluids.SMOKE_POISON, (int) DEMAND)
+    };
 
     public static Consumer<ChimneyBaseBlockEntity> CLIENT_TOWER = _ -> {};
 
@@ -101,13 +116,37 @@ public abstract class ChimneyBaseBlockEntity extends BlockEntity
         return FluidPipeGraph.isSmoke(type);
     }
 
-    public boolean acceptsSmokeFrom(Fluid type, @Nullable Direction side) {
-        return side != null && side.getAxis() != Direction.Axis.Y && canReceiveFluid(type);
+    public boolean acceptsSmokeFrom(@Nullable Fluid type, @Nullable Direction side) {
+        return side != null && (type == null || canReceiveFluid(type));
     }
 
     @Override
     public long getDemand(Fluid type, int pressure) {
-        return 1_000_000L;
+        return DEMAND;
+    }
+
+    @Override
+    public int tankCount() {
+        return receiving.length;
+    }
+
+    @Override
+    public FluidTankNTM tank(int index) {
+        return receiving[index];
+    }
+
+    @Override
+    public int receivingPressureMask(Fluid type) {
+        return 0x3f;
+    }
+
+    @Override
+    public boolean canAccessTank(FluidTankNTM target, Fluid type, int pressure, boolean receiving) {
+        if (!receiving || pressure < 0 || pressure > FluidTankHandler.TOP_LANE) return false;
+        for (var tank : this.receiving) {
+            if (tank == target) return tank.accepts(type);
+        }
+        return false;
     }
 
     @Override

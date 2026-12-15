@@ -5,7 +5,7 @@
       "ingredient": "hbm:yellow_barrel"
     }
   ],
-  "order": 64768,
+  "order": 65024,
   "output_items": [
     "hbm:tank_steel",
     {

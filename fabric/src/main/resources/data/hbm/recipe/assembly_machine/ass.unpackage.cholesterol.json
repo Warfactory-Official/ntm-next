@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 172032,
+  "order": 175104,
   "output_fluids": [
     {
       "type": "hbm:cholesterol",

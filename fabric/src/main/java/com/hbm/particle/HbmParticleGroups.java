@@ -105,6 +105,16 @@ public final class HbmParticleGroups {
                                         ResourceManager.particle_base_tex)));
         out.accept(SparkParticle.SPARK_GROUP, engine -> new LineParticleGroup(engine));
         out.accept(DebugLineParticle.DEBUG_LINE_GROUP, engine -> new LineParticleGroup(engine));
+        out.accept(
+                ParticleDebug.POWER_GROUP,
+                engine ->
+                        new QuadParticleGroup(
+                                engine, ParticleRenderTypes.opaque(ParticleDebug.POWER_TEXTURE)));
+        out.accept(
+                ParticleDebug.FLUID_GROUP,
+                engine ->
+                        new QuadParticleGroup(
+                                engine, ParticleRenderTypes.opaque(ParticleDebug.FLUID_TEXTURE)));
         out.accept(TextParticle.TEXT_GROUP, engine -> new TextParticleGroup(engine));
         out.accept(LetterParticle.LETTER_GROUP, engine -> new TextParticleGroup(engine));
     }

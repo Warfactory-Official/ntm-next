@@ -21,7 +21,6 @@ package com.hbm.blockentity.machine;
 
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
@@ -42,7 +41,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -81,7 +79,6 @@ public final class CatalyticReformerBlockEntity extends MachineBlockEntity
 
     private final FluidTankNTM[] receiving;
     private final FluidTankNTM[] sending;
-    private final FluidFlushOutputs flush = new FluidFlushOutputs();
 
     public CatalyticReformerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CATALYTIC_REFORMER.get(), pos, state, SLOT_COUNT);
@@ -110,7 +107,6 @@ public final class CatalyticReformerBlockEntity extends MachineBlockEntity
                 setChanged();
             }
         }
-        flush.provide((ServerLevel) level, this);
     }
 
     private void processBatch() {

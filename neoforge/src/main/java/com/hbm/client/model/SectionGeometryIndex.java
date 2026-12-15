@@ -55,6 +55,7 @@ public final class SectionGeometryIndex {
     private final LongOpenHashSet appearanceNeighbors = new LongOpenHashSet();
     private final LongOpenHashSet lightColumns = new LongOpenHashSet();
     private long[] positions = new long[16];
+
     private long[] geometryPositions = new long[16];
     private BlockState[] states = new BlockState[16];
     private BlockState[] renderStates = new BlockState[16];
@@ -80,6 +81,7 @@ public final class SectionGeometryIndex {
         var renderSection = view.getRenderSectionAt(new BlockPos(x * 16, y * 16, z * 16));
         if (renderSection == null) return;
         var mesh = renderSection.getSectionMesh();
+
         if (mesh != CompiledSectionMesh.UNCOMPILED && mesh != CompiledSectionMesh.EMPTY)
             renderSection.reset();
     }
@@ -163,6 +165,7 @@ public final class SectionGeometryIndex {
             }
             int size = (int) row[0];
             if (size + 2 == row.length) {
+
                 if (row[1] * 2 <= size) {
                     compactContributions(row);
                     size = (int) row[0];

@@ -21,8 +21,11 @@ package com.hbm.world;
 
 import com.hbm.platform.BiomeInjection;
 import com.hbm.world.HbmFeatureAttachments.Attachment;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.TagKey;
 
 public final class HbmWorldgen {
     public static final BiomeTarget DESERT_OIL =
@@ -44,6 +47,11 @@ public final class HbmWorldgen {
 
     public static final BiomeTarget REEDS_BEACHES = BiomeTarget.vanilla("beach", "snowy_beach");
     public static final BiomeTarget JUNGLE_DUNGEONS = BiomeTarget.tags(BiomeTags.IS_JUNGLE);
+
+    public static final BiomeTarget SWAMPS =
+            BiomeTarget.tags(
+                    TagKey.create(
+                            Registries.BIOME, Identifier.fromNamespaceAndPath("c", "is_swamp")));
 
     private HbmWorldgen() {}
 

@@ -19,6 +19,7 @@
 
 package com.hbm.client;
 
+import com.hbm.blocks.MachineTag;
 import com.hbm.client.gui.ArmorTableScreen;
 import com.hbm.client.qmaw.QMAWClient;
 import com.hbm.config.HudConfig;
@@ -90,5 +91,6 @@ public final class ItemTooltipEvents {
         }
         QMAWClient.tooltip(stack, tooltip);
         CanneryClient.tooltip(stack, tooltip);
+        MachineTag.appendTooltip(stack, tooltip);
     }
 }

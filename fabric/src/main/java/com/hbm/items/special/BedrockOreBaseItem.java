@@ -58,6 +58,8 @@ public class BedrockOreBaseItem extends Item {
             int x,
             int z,
             double multiplier) {
+        x = ((x >> 4) << 4) + 8;
+        z = ((z >> 4) << 4) + 8;
         double richness = field.richness(x, z);
         double[] amounts = new double[set.kinds().size()];
         for (int i = 0; i < amounts.length; i++) {

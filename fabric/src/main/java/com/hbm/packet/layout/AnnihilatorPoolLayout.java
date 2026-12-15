@@ -34,7 +34,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class AnnihilatorPoolLayout {
-    public static final int VARIANT = 46;
+    public static final int VARIANT = 47;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 32767;
@@ -65,7 +65,7 @@ public final class AnnihilatorPoolLayout {
             }
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (46L | (containerIdBits << 8)));
+                U.putShort(storageBase, storageAddress, (short) (47L | (containerIdBits << 8)));
             }
             PacketValues.putUtf8(storageBase, storageAddress + 2L, pool, poolBytes);
             encodedBuffer.writerIndex(bufferStart + bodyBytes);

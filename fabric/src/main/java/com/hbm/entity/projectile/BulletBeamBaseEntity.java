@@ -33,6 +33,7 @@
 
 package com.hbm.entity.projectile;
 
+import com.hbm.blocks.generic.RedBrickBlock;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.projectile.CoinEntity;
 import com.hbm.entity.projectile.ProjectilePath;
@@ -55,11 +56,11 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.BlockHitResult;
 
 public class BulletBeamBaseEntity extends Projectile {
 
@@ -253,13 +254,7 @@ public class BulletBeamBaseEntity extends Projectile {
     }
 
     protected BlockHitResult traceBlocks(Vec3 from, Vec3 to) {
-        return level().clipIncludingBorder(
-                        new ClipContext(
-                                from,
-                                to,
-                                ClipContext.Block.COLLIDER,
-                                ClipContext.Fluid.NONE,
-                                this));
+        return level().clipIncludingBorder(new BulletClipContext(from, to, this));
     }
 
     protected boolean canHitBlock(BlockHitResult hit) {
@@ -384,6 +379,14 @@ public class BulletBeamBaseEntity extends Projectile {
 
     protected void onImpact(HitResult mop) {
         if (!this.level().isClientSide()) {
+            if (this.config.corrupted
+                    && mop instanceof BlockHitResult block
+                    && RedBrickBlock.isShaftSeal(this.level().getBlockState(block.getBlockPos()))) {
+                RedBrickBlock.buildShaft(
+                        (ServerLevel) this.level(),
+                        block.getBlockPos(),
+                        block.getDirection().getOpposite());
+            }
             if (this.config.onImpactBeam != null) this.config.onImpactBeam.accept(this, mop);
         }
     }

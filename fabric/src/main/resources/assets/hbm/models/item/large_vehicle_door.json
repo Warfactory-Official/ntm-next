@@ -167,7 +167,13 @@
     ]
   },
   "textures": {
-    "all": "hbm:block/models/pheodoors/vehicle_door",
-    "particle": "hbm:block/models/pheodoors/vehicle_door"
+    "all": "hbm:block/models/doors/large_vehicle_door",
+    "particle": "hbm:block/models/doors/large_vehicle_door"
+  },
+  "uv_scale": {
+    "all": [
+      0.97727275,
+      0.97727275
+    ]
   }
 }

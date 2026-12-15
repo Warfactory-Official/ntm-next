@@ -21,7 +21,7 @@
       "ingredient": "hbm:nugget_bismuth"
     }
   ],
-  "order": 22016,
+  "order": 24064,
   "output_fluids": [
     {
       "type": "hbm:death",

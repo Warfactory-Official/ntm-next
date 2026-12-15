@@ -34,6 +34,7 @@
 package com.hbm.items.armor;
 
 import com.hbm.client.HeldItemAnimations;
+import com.hbm.data.GunDamageData;
 import com.hbm.items.armor.ArmorPAMeleeBase;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
@@ -87,6 +88,18 @@ public class ArmorRPAMelee extends ArmorPAMeleeBase {
     @Override
     protected SoundEvent hitSound() {
         return ModSounds.GUN_SMACK.get();
+    }
+
+    @Override
+    protected float damage(boolean light) {
+        return light
+                ? GunDamageData.MELEE_RPA_SWINGS_DAMAGE.get()
+                : GunDamageData.MELEE_RPA_SLAP_DAMAGE.get();
+    }
+
+    @Override
+    protected float largeTargetMultiplier() {
+        return GunDamageData.MELEE_RPA_LARGE_MULT.get();
     }
 
     @Override

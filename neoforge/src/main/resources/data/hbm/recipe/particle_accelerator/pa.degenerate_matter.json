@@ -9,7 +9,7 @@
     }
   ],
   "momentum": 10000,
-  "order": 2304,
+  "order": 2560,
   "output_items": [
     "hbm:item_expensive_degenerate_matter"
   ]

@@ -41,8 +41,9 @@ import com.hbm.blockentity.CapChangeListener;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.entity.logic.BomberEntity;
-import com.hbm.entity.missile.CustomMissile;
 import com.hbm.entity.missile.Missile;
+import com.hbm.entity.projectile.ArtilleryRocketEntity;
+import com.hbm.entity.projectile.ArtilleryShellEntity;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.entity.train.RailCarBaseEntity;
 import com.hbm.handler.CasingEjector;
@@ -157,6 +158,8 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
 
     protected abstract @Nullable List<BulletConfig> getAmmoList();
 
+    public abstract float getBaseDamage();
+
     @Override
     public void tickServer() {
         networkPackNT(250);
@@ -241,10 +244,9 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
         return ++beats % period == 0;
     }
 
-    protected final void fire(
-            BulletConfig round, float baseDamage, SoundEvent sound, float volume) {
+    protected final void fire(BulletConfig round, SoundEvent sound, float volume) {
         if (usesCasings()) cachedCasingConfig = round.casing;
-        spawnBullet(round, baseDamage);
+        spawnBullet(round);
         consumeAmmo(round);
         WorldSounds.machine(level, null, worldPosition, sound, SoundSource.BLOCKS, volume, 1.0F);
     }
@@ -338,6 +340,10 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
     }
 
     public boolean entityInLOS(Entity e) {
+        return entityInLOS(e, false);
+    }
+
+    protected boolean entityInLOS(Entity e, boolean radarDesignated) {
         if (!e.isAlive()) return false;
         if (!hasThermalVision()
                 && e instanceof LivingEntity living
@@ -348,7 +354,8 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
         Vec3 delta = ent.subtract(pos);
         double length = delta.length();
 
-        if (length < getDetectorGrace() || length > getDetectorRange() * 1.1) return false;
+        if (length < getDetectorGrace() || (!radarDesignated && length > getDetectorRange() * 1.1))
+            return false;
 
         Vec3 unit = delta.normalize();
         double pitchDeg = Math.toDegrees(Math.asin(unit.y / unit.length()));
@@ -386,6 +393,7 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
         }
 
         if (targetAnimals) {
+
             if (e instanceof Animal
                     || e instanceof AmbientCreature
                     || e instanceof WaterAnimal
@@ -395,6 +403,7 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
         }
 
         if (targetMobs) {
+
             if (e instanceof EnderDragon) return false;
             if (e instanceof EnderDragonPart) return true;
             if (e instanceof Enemy) return true;
@@ -404,7 +413,8 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
             if (e instanceof RadarProvider detectable && !detectable.canBeSeenBy(this))
                 return false;
             if (e instanceof Missile) return e.getDeltaMovement().y < 0;
-            if (e instanceof CustomMissile) return e.getDeltaMovement().y < 0;
+            if (e instanceof ArtilleryRocketEntity || e instanceof ArtilleryShellEntity)
+                return true;
             if (e instanceof AbstractMinecart) return true;
             if (e instanceof RailCarBaseEntity) return true;
             if (e instanceof BomberEntity) return true;
@@ -469,14 +479,14 @@ public abstract class TurretBaseNTBlockEntity extends MachineBlockEntity
 
     public void manualSetup() {}
 
-    public void spawnBullet(BulletConfig bullet, float baseDamage) {
+    public void spawnBullet(BulletConfig bullet) {
         Vec3 tip = barrelTip();
 
         BulletBaseMK4Entity proj =
                 new BulletBaseMK4Entity(
                         level,
                         bullet,
-                        baseDamage,
+                        getBaseDamage(),
                         bullet.spread,
                         (float) rotationYaw,
                         (float) rotationPitch);

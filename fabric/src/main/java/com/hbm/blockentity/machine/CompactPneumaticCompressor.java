@@ -30,9 +30,7 @@ public final class CompactPneumaticCompressor extends PneumaticCompressorBlockEn
     }
 
     @Override
-    public void tickClient() {
-        advanceFan(45F);
-    }
+    public void tickClient() {}
 
     @Override
     protected boolean syncMuffled() {

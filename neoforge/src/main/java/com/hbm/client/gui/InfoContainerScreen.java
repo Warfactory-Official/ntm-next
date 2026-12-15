@@ -19,7 +19,9 @@
 
 package com.hbm.client.gui;
 
+import com.hbm.blockentity.GhostFilters;
 import com.hbm.blockentity.UpgradeInfoProvider;
+import com.hbm.inventory.container.BlockEntityMenu;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.fluid.trait.FluidTraitTooltip;
@@ -28,6 +30,8 @@ import com.hbm.items.machine.upgrade.UpgradeLimits;
 import com.hbm.items.machine.upgrade.UpgradeType;
 import com.hbm.module.ModulePatternMatcher;
 import com.hbm.modules.machine.ModuleMachineBase;
+import com.hbm.packet.PacketWire;
+import com.hbm.packet.layout.GhostFilterStackLayout;
 import com.hbm.uninos.ConnectionPriority;
 import com.hbm.util.Blink;
 import com.hbm.util.NumberFormatter;
@@ -44,6 +48,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -55,6 +60,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import org.joml.Quaternionfc;
 import org.joml.Vector3fc;
@@ -109,6 +115,28 @@ public abstract class InfoContainerScreen<T extends AbstractContainerMenu>
                 .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
+    public List<Slot> ghostFilterSlots() {
+        if (!(menu instanceof BlockEntityMenu<?> owner)
+                || !(owner.blockEntity() instanceof GhostFilters filters)) {
+            return List.of();
+        }
+        List<Slot> slots = new ArrayList<>();
+        for (Slot slot : menu.slots) {
+            if (slot.container == filters
+                    && filters.filterWindow().contains(slot.getContainerSlot())) slots.add(slot);
+        }
+        return slots;
+    }
+
+    public Rect2i slotArea(Slot slot) {
+        return new Rect2i(leftPos + slot.x, topPos + slot.y, 16, 16);
+    }
+
+    public void sendGhostFilter(Slot slot, ItemStack stack) {
+        PacketWire.sendToServer(
+                GhostFilterStackLayout.encode(menu.containerId, slot.getContainerSlot(), stack));
+    }
+
     @Override
     public boolean keyPressed(KeyEvent event) {
         EditBox box = typingField();
@@ -131,6 +159,22 @@ public abstract class InfoContainerScreen<T extends AbstractContainerMenu>
         }
         graphics.text(
                 font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, -12566464, false);
+    }
+
+    protected void drawConstrainedLabel(
+            GuiGraphicsExtractor graphics, Component label, int centerX, int centerY, int color) {
+        int width = font.width(label);
+        float scale = Math.min(1F, 22F / width);
+        graphics.pose().pushMatrix();
+        graphics.pose().scale(scale, scale);
+        graphics.text(
+                font,
+                label,
+                (int) (centerX / scale - width / 2F),
+                (int) (centerY / scale - font.lineHeight / 2F),
+                color,
+                false);
+        graphics.pose().popMatrix();
     }
 
     protected int titleCenterX() {
@@ -364,14 +408,16 @@ public abstract class InfoContainerScreen<T extends AbstractContainerMenu>
             long power,
             long maxPower) {
         if (checkClick(mouseX, mouseY, x, y, width, height)) {
-            drawFluidInfo(
-                    graphics,
+            graphics.setComponentTooltipForNextFrame(
+                    font,
+                    List.of(
+                            Component.translatable(
+                                    "unit.energy",
+                                    NumberFormatter.formatCompact(power)
+                                            + "/"
+                                            + NumberFormatter.formatCompact(maxPower))),
                     mouseX,
-                    mouseY,
-                    NumberFormatter.formatCompact(power)
-                            + "/"
-                            + NumberFormatter.formatCompact(maxPower)
-                            + "HE");
+                    mouseY);
         }
     }
 
@@ -423,7 +469,9 @@ public abstract class InfoContainerScreen<T extends AbstractContainerMenu>
         Fluid type = tank.getTankType();
         List<Component> lines = new ArrayList<>();
         lines.add(NTMFluidProperties.getDisplayName(tank.getFluid()));
-        lines.add(Component.literal(tank.getFill() + "/" + tank.getMaxFill() + "mB"));
+        lines.add(
+                Component.translatable(
+                        "unit.millibuckets", tank.getFill() + "/" + tank.getMaxFill()));
         if (tank.getPressure() != 0) {
             lines.add(
                     Component.translatable("desc.gui.infoContainer.pressure", tank.getPressure())

@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.U;
 import static net.minecraft.core.BlockPos.of;
 
 public final class RBMKDiagnosticsLayout {
-    public static final int VARIANT = 14;
+    public static final int VARIANT = 15;
     public static final int VARIANT_BITS = 5;
     public static final int MIN_BODY_BYTES = 9;
     public static final int MAX_BODY_BYTES = 9;
@@ -62,7 +62,7 @@ public final class RBMKDiagnosticsLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long posBits = pos.asLong();
-            U.putLong(storageBase, storageAddress, 14L | (posBits << 5));
+            U.putLong(storageBase, storageAddress, 15L | (posBits << 5));
             U.putByte(storageBase, storageAddress + 8L, (byte) ((posBits >>> 59)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;

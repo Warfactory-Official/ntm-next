@@ -34,6 +34,7 @@
 package com.hbm.blockentity.turret;
 
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.data.GunDamageData;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.XFactory9mm;
 import com.hbm.sound.ModSounds;
@@ -50,6 +51,11 @@ public class TurretSentryDamagedBlockEntity extends TurretSentryBlockEntity {
 
     public TurretSentryDamagedBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_SENTRY_DAMAGED.get(), pos, state);
+    }
+
+    @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_EDWIN_DAMAGE.get();
     }
 
     @Override
@@ -104,7 +110,7 @@ public class TurretSentryDamagedBlockEntity extends TurretSentryBlockEntity {
                         SoundSource.BLOCKS,
                         2.0F,
                         1.0F);
-                spawnBullet(conf, 5F);
+                spawnBullet(conf);
                 Vec3 side = new Vec3(0.125, 0, 0).yRot((float) -rotationYaw);
                 flash = barrelTip().add(side.x, 0, side.z);
             } else {

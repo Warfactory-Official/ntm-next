@@ -13,8 +13,8 @@
   "ignition_temp": 1000000,
   "input_items": [
     {
-      "count": 16,
-      "ingredient": "hbm:item_expensive_bronze_tubes"
+      "count": 12,
+      "ingredient": "hbm:item_expensive_cmb_tubes"
     },
     {
       "count": 16,
@@ -34,7 +34,7 @@
     }
   ],
   "name": "plsm.icfcoreEx",
-  "order": 8960,
+  "order": 12288,
   "output_items": [
     "hbm:struct_icf_core"
   ],

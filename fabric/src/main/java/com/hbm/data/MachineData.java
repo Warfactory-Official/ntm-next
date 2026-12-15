@@ -377,6 +377,10 @@ public final class MachineData {
             MACHINES.bool("gravity", false);
     public static final DataGroups.Param<Integer> AUTOCAL_MAX_CLOCK =
             MACHINES.signed("autocal_max_clock", 20);
+    public static final DataGroups.Param<Integer> AUTOCAL_MAX_BUFFER_LENGTH =
+            MACHINES.integer("autocal_max_buffer_length", 256);
+    public static final DataGroups.Param<Integer> AUTOCAL_MAX_STACK_SIZE =
+            MACHINES.integer("autocal_max_stack_size", 256);
 
     static {
         PUMPJACK.randomRange(PUMPJACK_GAS_PER_DEPOSIT_MIN, PUMPJACK_GAS_PER_DEPOSIT_MAX);

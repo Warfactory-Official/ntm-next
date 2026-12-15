@@ -1,0 +1,31 @@
+{
+  "content": {
+    "en_us": "Coal oil can first be obtained by [[liquifying|Liquification Machine]] coal or lignite. It is primarily used in the production of [[coal gasoline|Coal Gasoline]] through [[fractioning|Fractioning Tower]] or [[hydrotreating|Hydrotreater]]. Additionally, it is used in the production of [[syngas|Syngas]]. It can also be obtained by [[fractioning|Fractioning Tower]] [[coal tar creosote|Coal Tar Creosote]].",
+    "ru_ru": "Фотоген можно впервые получить путем [[сжижения|Liquification Machine]] угля или бурого угля. В основном он используется в производстве [[угольного газа|Coal Gasoline]] путем [[ректификации|Fractioning Tower]] или [[гидроочистки|Hydrotreater]]. Кроме того, он применяется в производстве [[синтгаза|Syngas]]. Его также можно получить путем [[ректификации|Fractioning Tower]] [[креозота из угольной смолы|Coal Tar Creosote]]."
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:coaloil",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -16645630
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Coal Oil",
+  "title": {
+    "en_us": "Coal Oil",
+    "ru_ru": "Фотоген"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:coaloil"
+    }
+  }
+}

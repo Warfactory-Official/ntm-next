@@ -5,7 +5,7 @@
       "ingredient": "hbm:pwr_fuel_hot_hen237"
     }
   ],
-  "order": 5120,
+  "order": 3328,
   "output_items": [
     "hbm:pwr_fuel_depleted_hen237"
   ]

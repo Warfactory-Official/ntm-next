@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 113152,
+  "order": 116224,
   "output_fluids": [
     {
       "type": "hbm:heavywater_hot",

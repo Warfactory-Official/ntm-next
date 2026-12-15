@@ -29,7 +29,7 @@
       "ingredient": "hbm:circuit_controller_advanced"
     }
   ],
-  "order": 108800,
+  "order": 111104,
   "output_items": [
     "hbm:satellite_death_ray"
   ],

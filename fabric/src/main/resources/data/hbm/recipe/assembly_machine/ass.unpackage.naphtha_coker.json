@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 137728,
+  "order": 140800,
   "output_fluids": [
     {
       "type": "hbm:naphtha_coker",

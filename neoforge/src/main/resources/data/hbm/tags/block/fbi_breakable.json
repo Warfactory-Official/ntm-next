@@ -12,7 +12,6 @@
     "hbm:machine_cyclotron",
     "hbm:machine_epress",
     "hbm:machine_diesel",
-    "hbm:machine_turbine",
     "hbm:machine_industrial_turbine",
     "hbm:machine_chungus",
     "hbm:machine_rtg_grey",

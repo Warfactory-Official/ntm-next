@@ -25,7 +25,6 @@ import com.hbm.items.variant.PlantProduct;
 import com.hbm.wiaj.cannery.CanneryBase;
 import com.hbm.wiaj.cannery.CanneryCentrifuge;
 import com.hbm.wiaj.cannery.CanneryCrucible;
-import com.hbm.wiaj.cannery.CanneryFEnSU;
 import com.hbm.wiaj.cannery.CanneryFirebox;
 import com.hbm.wiaj.cannery.CanneryFoundryChannel;
 import com.hbm.wiaj.cannery.CannerySILEX;
@@ -50,7 +49,6 @@ public final class Jars {
         register(canneries, ModBlocks.MACHINE_STIRLING.get(), stirling);
         register(canneries, ModBlocks.MACHINE_STIRLING_STEEL.get(), stirling);
         register(canneries, ModBlocks.MACHINE_GASCENT.get(), new CanneryCentrifuge());
-        register(canneries, ModBlocks.MACHINE_FENSU.get(), new CanneryFEnSU());
         CannerySILEX silex = new CannerySILEX();
         register(canneries, ModBlocks.MACHINE_FEL.get(), silex);
         register(canneries, ModBlocks.MACHINE_SILEX.get(), silex);
@@ -59,7 +57,7 @@ public final class Jars {
         CanneryWillow willow = new CanneryWillow();
         register(canneries, ModItems.PLANT_ITEM.get(PlantProduct.MUSTARDWILLOW), willow);
         register(canneries, ModBlocks.PLANT_FLOWER_CD0.get(), willow);
-        if (canneries.size() != 11)
+        if (canneries.size() != 10)
             throw new IllegalStateException("Cannery item registration incomplete");
         byItem = canneries;
     }

@@ -41,6 +41,7 @@ import com.hbm.api.entity.RadarProvider;
 import com.hbm.api.entity.RadarScanParams;
 import com.hbm.api.entity.RadarTargetType;
 import com.hbm.blockentity.MachineBlockEntity;
+import com.hbm.blockentity.turret.BlockEntityTurretRadarCommandBase;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.data.MachineData;
 import com.hbm.extprop.LivingHazards;
@@ -80,6 +81,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -87,6 +89,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class RadarBlockEntity extends MachineBlockEntity
         implements EnergyHandler, MenuProvider, SyncUnitSchema, BlobSynced, SyncAudience {
@@ -192,6 +195,7 @@ public class RadarBlockEntity extends MachineBlockEntity
         }
         if (showMap) sampleTerrain((ServerLevel) level);
         pushDisplay();
+        relayNearestTarget();
         if (clearMap && terrain.clear()) setChanged();
         hbm$syncSet$RadarBlockEntity$clearMap(false);
         flushSyncBlob();
@@ -364,6 +368,39 @@ public class RadarBlockEntity extends MachineBlockEntity
         if (changed) setChanged();
     }
 
+    private void relayNearestTarget() {
+        RadarEntry nearest = getNearestEntry();
+        if (nearest == null) return;
+        Entity entity = level.getEntity(nearest.entityID);
+        for (int slot = 0; slot < SLOT_LINK_COUNT; slot++) {
+            ItemStack link = getItem(slot);
+            if (!(link.getItem() instanceof RadarLinkerItem)) continue;
+            BlockPos at = RadarLinkerItem.getPosition(link);
+            if (at != null
+                    && ChunkUtil.blockEntityIfLoaded(level, at)
+                            instanceof BlockEntityTurretRadarCommandBase turret)
+                turret.strike(entity);
+        }
+    }
+
+    public @Nullable RadarEntry getNearestEntry() {
+        RadarEntry nearest = null;
+        int range = getRange();
+        double nearestDistance = (double) range * range;
+        for (RadarEntry entry : entries) {
+            double x = entry.posX - (double) worldPosition.getX();
+            double y = entry.posY - (double) worldPosition.getY();
+            double z = entry.posZ - (double) worldPosition.getZ();
+            double distance = Math.sqrt(x * x + y * y + z * z);
+            if (distance > nearestDistance) continue;
+            Entity entity = level.getEntity(entry.entityID);
+            if (entity == null || !entity.isAlive()) continue;
+            nearestDistance = distance;
+            nearest = entry;
+        }
+        return nearest;
+    }
+
     private void pushDisplay() {
         var linker = inventory.get(SLOT_LINKER);
         if (!(linker.getItem() instanceof RadarLinkerItem)) return;
@@ -387,9 +424,24 @@ public class RadarBlockEntity extends MachineBlockEntity
     }
 
     public boolean isRadarMenuValid(Player player) {
-        return player.containerMenu instanceof RadarMenu menu && menu.blockEntity() == this
-                || player.containerMenu instanceof RadarSlotsMenu slots
-                        && slots.blockEntity() == this;
+        boolean ownsMenu =
+                player.containerMenu instanceof RadarMenu menu && menu.blockEntity() == this
+                        || player.containerMenu instanceof RadarSlotsMenu slots
+                                && slots.blockEntity() == this;
+        if (!ownsMenu || player.level() != level) return false;
+        if (player.distanceToSqr(
+                        worldPosition.getX() + 0.5,
+                        worldPosition.getY() + 0.5,
+                        worldPosition.getZ() + 0.5)
+                <= 64) return true;
+        ItemStack link = getItem(SLOT_LINKER);
+        if (!link.is(ModItems.RADAR_LINKER.get())) return false;
+        BlockPos screen = RadarLinkerItem.getPosition(link);
+        return screen != null
+                && player.distanceToSqr(
+                                screen.getX() + 0.5, screen.getY() + 0.5, screen.getZ() + 0.5)
+                        <= 64
+                && ChunkUtil.blockEntityIfLoaded(level, screen) instanceof RadarScreenBlockEntity;
     }
 
     public boolean openMap(Player player) {
@@ -465,7 +517,8 @@ public class RadarBlockEntity extends MachineBlockEntity
         var targetPos = RadarLinkerItem.getPosition(link);
         if (targetPos == null
                 || !(ChunkUtil.blockEntityIfLoaded(level, targetPos)
-                        instanceof RadarCommandHandler target)) return;
+                        instanceof RadarCommandHandler target)
+                || target instanceof BlockEntityTurretRadarCommandBase) return;
         var entity = level.getEntity(entityId);
         if (entity != null && !entity.isSpectator() && target.strike(entity)) bleep(player);
     }
@@ -492,6 +545,7 @@ public class RadarBlockEntity extends MachineBlockEntity
             if (targetPos != null
                     && ChunkUtil.blockEntityIfLoaded(level, targetPos)
                             instanceof RadarCommandHandler target
+                    && !(target instanceof BlockEntityTurretRadarCommandBase)
                     && target.strikeAt(x, worldPosition.getY(), z)) bleep(player);
         }
     }

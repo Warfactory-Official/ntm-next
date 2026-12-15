@@ -19,84 +19,136 @@
 
 package com.hbm.capability;
 
+import com.hbm.api.fluidmk2.FluidCaps;
+import com.hbm.api.fluidmk2.FluidFace;
+import com.hbm.api.fluidmk2.FluidFlushSender;
 import com.hbm.api.fluidmk2.FluidHandler;
-import com.hbm.blocks.multiblock.MultiblockCoreBlock;
+import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.capability.NtmCapabilities.CapRole;
+import com.hbm.capability.port.FluidPort;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
+import com.hbm.util.ChunkUtil;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.lookup.v1.block.BlockApiLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 
 public final class ForeignFluidStaging {
-
     public static final int PRESSURE = 0;
-
-    private final FluidHandler machine;
     private final BlockEntity be;
-    private final long[] delta;
-    private final @Nullable Fluid[] staged;
-    private final DataComponentPatch[] stagedComponents;
+    private final IdentityHashMap<FluidTankNTM, Delta> deltas = new IdentityHashMap<>();
+    private final List<Move> moves = new ArrayList<>();
 
-    public ForeignFluidStaging(FluidHandler machine, BlockEntity be, int tanks) {
-        this.machine = machine;
+    public ForeignFluidStaging(BlockEntity be) {
         this.be = be;
-        this.delta = new long[tanks];
-        this.staged = new Fluid[tanks];
-        this.stagedComponents = new DataComponentPatch[tanks];
-        Arrays.fill(stagedComponents, DataComponentPatch.EMPTY);
     }
 
     public static @Nullable BlockEntity ownerOf(
-            Level level, BlockPos pos, Direction side, FluidHandler handler) {
-        if (handler instanceof BlockEntity be) return be;
-        return MultiblockSurface.resolveOwner(
-                level, pos, level.getBlockState(pos), side, MultiblockCoreBlock.PASSIVE_ANY, null);
+            Level level, BlockPos pos, Direction side, FluidHandler half, CapRole role) {
+        if (half instanceof BlockEntity owner) return owner;
+        BlockState state = ChunkUtil.blockStateIfLoaded(level, pos);
+        if (state == null) return null;
+        BlockEntity owner =
+                MultiblockSurface.resolveOwner(level, pos, state, side, role.passivePlane, role);
+        if (owner == null && level instanceof ServerLevel server) {
+            owner =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (server))
+                            .hbm$endpoints()
+                            .resolve(server, pos.asLong(), side, role.bit);
+        }
+        return owner;
     }
 
-    public static FluidTankAccess tanksOf(@Nullable FluidHandler machine) {
-        return FluidTankAccess.of(machine);
+    public static boolean hasTanks(FluidHandler machine) {
+        return FluidTankAccess.of(machine).tankCount() != 0;
     }
 
-    public int tanks() {
-        return delta.length;
+    private static void visitTanks(
+            @Nullable FluidHandler receiver,
+            @Nullable FluidHandler provider,
+            Consumer<FluidTankNTM> visitor) {
+        if (receiver != null && receiver == provider) {
+            FluidTankAccess storage = FluidTankAccess.of(receiver);
+            for (int i = 0; i < storage.tankCount(); i++) visitor.accept(storage.tank(i));
+        } else {
+            visitHalf(receiver, true, visitor);
+            visitHalf(provider, false, visitor);
+        }
     }
 
-    private static long roomIn(FluidTankNTM tank) {
-        return (long) tank.getMaxFill() - tank.getFill();
+    private static void visitHalf(
+            @Nullable FluidHandler half, boolean receiving, Consumer<FluidTankNTM> visitor) {
+        if (half instanceof FluidPort port) {
+            port.visitTanks(receiving ? CapRole.FLUID_IN : CapRole.FLUID_OUT, visitor);
+        } else if (half instanceof FluidTankHandler endpoint) {
+            for (FluidTankNTM tank :
+                    receiving ? endpoint.getReceivingTanks() : endpoint.getSendingTanks())
+                visitor.accept(tank);
+        } else if (!receiving && half instanceof FluidFlushSender sender) {
+            for (FluidTankNTM tank : sender.getSendingTanks()) visitor.accept(tank);
+        } else {
+            FluidTankAccess storage = FluidTankAccess.of(half);
+            for (int i = 0; i < storage.tankCount(); i++) visitor.accept(storage.tank(i));
+        }
     }
 
-    private static boolean addresses(
-            FluidTankNTM tank,
-            @Nullable Fluid fluid,
-            DataComponentPatch components,
-            boolean inserts) {
-        return fluid != null
-                && tank.getPressure() == PRESSURE
-                && (inserts ? tank.accepts(fluid, components) : tank.provides(fluid, components));
+    public FaceView view(BlockPos pos, Direction side) {
+        return new FaceView(this, pos.immutable(), side);
     }
 
     public Fluid resource(FluidTankAccess tanks, int index) {
-        Fluid content = tanks.tank(index).getFluid();
-        return content != null ? content : Fluids.EMPTY;
+        FluidTankNTM tank = tanks.tank(index);
+        Delta delta = deltas.get(tank);
+        if (delta != null && delta.amount > 0) return delta.fluid;
+        Fluid content = tank.getFluid();
+        return content == null ? Fluids.EMPTY : content;
     }
 
     public DataComponentPatch components(FluidTankAccess tanks, int index) {
-        return tanks.tank(index).getComponents();
+        FluidTankNTM tank = tanks.tank(index);
+        Delta pending = deltas.get(tank);
+        return pending != null && pending.amount > 0 ? pending.components : tank.getComponents();
     }
 
     public long amountMb(FluidTankAccess tanks, int index) {
-        return Math.max(0L, tanks.tank(index).getFill() + delta[index]);
+        FluidTankNTM tank = tanks.tank(index);
+        return Math.max(0L, tank.getFill() + delta(tank));
     }
 
     public long capacityMb(FluidTankAccess tanks, int index) {
         return tanks.tank(index).getMaxFill();
+    }
+
+    private long delta(FluidTankNTM tank) {
+        Delta pending = deltas.get(tank);
+        return pending == null ? 0 : pending.amount;
+    }
+
+    private boolean addressable(
+            FluidHandler half,
+            FluidTankNTM tank,
+            Fluid fluid,
+            DataComponentPatch components,
+            boolean inserts) {
+        if (!half.canAccessTank(tank, fluid, components, PRESSURE, inserts)) return false;
+        Delta pending = deltas.get(tank);
+        return pending == null || pending.fluid == fluid && pending.components.equals(components);
     }
 
     public long insertableMb(
@@ -105,13 +157,14 @@ public final class ForeignFluidStaging {
             int index,
             Fluid fluid,
             DataComponentPatch components) {
-        if (receiver == null || !addressable(tanks, index, fluid, components, true)) return 0L;
-        long room = roomIn(tanks.tank(index)) - delta[index];
+        FluidTankNTM tank = tanks.tank(index);
+        if (receiver == null || !addressable(receiver, tank, fluid, components, true)) return 0L;
+        long room = (long) tank.getMaxFill() - tank.getFill() - delta(tank);
         long demand =
                 Math.min(
                         receiver.getDemand(fluid, components, PRESSURE),
                         receiver.getReceiverSpeed(fluid, PRESSURE));
-        return Math.max(0L, Math.min(room, demand - stagedFor(fluid, components, true)));
+        return Math.max(0L, Math.min(room, demand - stagedFor(receiver, fluid, components, true)));
     }
 
     public long extractableMb(
@@ -120,31 +173,26 @@ public final class ForeignFluidStaging {
             int index,
             Fluid fluid,
             DataComponentPatch components) {
-        if (provider == null || !addressable(tanks, index, fluid, components, false)) return 0L;
-        long held = tanks.tank(index).getFill() + delta[index];
+        FluidTankNTM tank = tanks.tank(index);
+        if (provider == null || !addressable(provider, tank, fluid, components, false)) return 0L;
+        long held = tank.getFill() + delta(tank);
         long offered =
                 Math.min(
                         provider.getFluidAvailable(fluid, components, PRESSURE),
                         provider.getProviderSpeed(fluid, PRESSURE));
-        return Math.max(0L, Math.min(held, offered - stagedFor(fluid, components, false)));
+        return Math.max(
+                0L, Math.min(held, offered - stagedFor(provider, fluid, components, false)));
     }
 
-    private boolean addressable(
-            FluidTankAccess tanks,
-            int index,
-            Fluid fluid,
-            DataComponentPatch components,
-            boolean inserts) {
-        if (!addresses(tanks.tank(index), fluid, components, inserts)) return false;
-        Fluid pending = staged[index];
-        return pending == null || pending == fluid && stagedComponents[index].equals(components);
-    }
-
-    private long stagedFor(Fluid fluid, DataComponentPatch components, boolean inserts) {
-        long total = 0L;
-        for (int i = 0; i < delta.length; i++) {
-            if (staged[i] != fluid || !stagedComponents[i].equals(components)) continue;
-            if (inserts ? delta[i] > 0 : delta[i] < 0) total += Math.abs(delta[i]);
+    private long stagedFor(
+            FluidHandler half, Fluid fluid, DataComponentPatch components, boolean inserts) {
+        long total = 0;
+        for (Move move : moves) {
+            if (move.fluid == fluid
+                    && move.components.equals(components)
+                    && move.inserts == inserts
+                    && half.canAccessTank(move.tank, fluid, components, PRESSURE, inserts))
+                total += move.amount;
         }
         return total;
     }
@@ -156,12 +204,13 @@ public final class ForeignFluidStaging {
             Fluid fluid,
             DataComponentPatch components,
             long maxMb) {
-        if (maxMb <= 0L) return 0L;
+        if (maxMb <= 0) return 0;
         long accepted = Math.min(maxMb, insertableMb(receiver, tanks, index, fluid, components));
-        if (accepted <= 0L) return 0L;
-        delta[index] += accepted;
-        staged[index] = fluid;
-        stagedComponents[index] = components;
+        if (accepted <= 0) return 0;
+        assert receiver != null;
+        FluidTankNTM tank = tanks.tank(index);
+        deltas.put(tank, new Delta(delta(tank) + accepted, fluid, components));
+        moves.add(new Move(receiver, tank, fluid, components, accepted, true));
         return accepted;
     }
 
@@ -172,44 +221,146 @@ public final class ForeignFluidStaging {
             Fluid fluid,
             DataComponentPatch components,
             long maxMb) {
-        if (maxMb <= 0L) return 0L;
+        if (maxMb <= 0) return 0;
         long given = Math.min(maxMb, extractableMb(provider, tanks, index, fluid, components));
-        if (given <= 0L) return 0L;
-        delta[index] -= given;
-        staged[index] = fluid;
-        stagedComponents[index] = components;
+        if (given <= 0) return 0;
+        assert provider != null;
+        FluidTankNTM tank = tanks.tank(index);
+        deltas.put(tank, new Delta(delta(tank) - given, fluid, components));
+        moves.add(new Move(provider, tank, fluid, components, given, false));
         return given;
     }
 
     public Saved save() {
-        return new Saved(delta.clone(), staged.clone(), stagedComponents.clone());
+        return new Saved(new IdentityHashMap<>(deltas), List.copyOf(moves));
     }
 
     public void restore(Saved saved) {
-        System.arraycopy(saved.delta(), 0, delta, 0, delta.length);
-        System.arraycopy(saved.staged(), 0, staged, 0, staged.length);
-        System.arraycopy(saved.components(), 0, stagedComponents, 0, stagedComponents.length);
+        deltas.clear();
+        deltas.putAll(saved.deltas);
+        moves.clear();
+        moves.addAll(saved.moves);
     }
 
     public void commit() {
-        boolean applied = false;
-        for (int i = 0; i < delta.length; i++) {
-            Fluid fluid = staged[i];
-            if (fluid == null || delta[i] == 0L) continue;
-            applied = true;
-            if (delta[i] > 0L) {
+        if (moves.isEmpty()) return;
+        for (Move move : moves) {
+            if (move.inserts) {
                 long refused =
-                        machine.transferFluid(fluid, stagedComponents[i], PRESSURE, delta[i]);
-                assert refused == 0L : "staged insert refused at commit: " + refused;
+                        move.half.transferFluid(
+                                move.tank, move.fluid, move.components, PRESSURE, move.amount);
+                assert refused == 0 : "staged insert refused at commit: " + refused;
             } else {
-                machine.useUpFluid(fluid, stagedComponents[i], PRESSURE, -delta[i]);
+                long extracted =
+                        move.half.extractFluid(
+                                move.tank, move.fluid, move.components, PRESSURE, move.amount);
+                assert extracted == move.amount : "staged extraction refused at commit";
             }
         }
-        Arrays.fill(delta, 0L);
-        Arrays.fill(staged, null);
-        Arrays.fill(stagedComponents, DataComponentPatch.EMPTY);
-        if (applied) be.setChanged();
+        deltas.clear();
+        moves.clear();
+        be.setChanged();
     }
 
-    public record Saved(long[] delta, @Nullable Fluid[] staged, DataComponentPatch[] components) {}
+    public record Delta(long amount, Fluid fluid, DataComponentPatch components) {}
+
+    public record Move(
+            FluidHandler half,
+            FluidTankNTM tank,
+            Fluid fluid,
+            DataComponentPatch components,
+            long amount,
+            boolean inserts) {}
+
+    public record Saved(Map<FluidTankNTM, Delta> deltas, List<Move> moves) {}
+
+    public static final class FaceView implements FluidTankAccess {
+        private final ForeignFluidStaging staging;
+        private final BlockPos pos;
+        private final Direction side;
+        private final Consumer<FluidTankNTM> collector = this::collect;
+        private @Nullable FluidHandler receiver;
+        private @Nullable FluidHandler provider;
+        private FluidTankNTM[] visible = FluidTankAccess.EMPTY_SNAPSHOT;
+        private int count;
+        private long epoch = Long.MIN_VALUE;
+        private boolean gateOpen;
+
+        private FaceView(ForeignFluidStaging staging, BlockPos pos, Direction side) {
+            this.staging = staging;
+            this.pos = pos;
+            this.side = side;
+        }
+
+        public @Nullable FluidHandler receiver() {
+            refresh();
+            return receiver;
+        }
+
+        public @Nullable FluidHandler provider() {
+            refresh();
+            return provider;
+        }
+
+        public @Nullable FluidHandler half(boolean receiving, Fluid fluid) {
+            return resolve(staging.be.getLevel(), receiving, fluid);
+        }
+
+        @Override
+        public int tankCount() {
+            refresh();
+            return count;
+        }
+
+        @Override
+        public FluidTankNTM tank(int index) {
+            refresh();
+            return visible[Objects.checkIndex(index, count)];
+        }
+
+        private void refresh() {
+            Level level = staging.be.getLevel();
+            long now =
+                    level instanceof ServerLevel server
+                            ? ((com.hbm.interfaces.injected.ServerLevelExtension) (server))
+                                    .hbm$exposureEpoch()
+                            : Long.MIN_VALUE;
+            boolean open =
+                    MachineCaps.accepts(staging.be, FluidFace.of(side, null), CapRole.FLUID_IN);
+            if (now == Long.MIN_VALUE || now != epoch || open != gateOpen) {
+                epoch = now;
+                gateOpen = open;
+                receiver = resolve(level, true, null);
+                provider = resolve(level, false, null);
+            }
+            int previous = count;
+            count = 0;
+            visitTanks(receiver, provider, collector);
+            if (count < previous) Arrays.fill(visible, count, previous, null);
+        }
+
+        private void collect(FluidTankNTM tank) {
+            for (int i = 0; i < count; i++) if (visible[i] == tank) return;
+            if (count == visible.length) visible = Arrays.copyOf(visible, Math.max(4, count * 2));
+            visible[count++] = tank;
+        }
+
+        private @Nullable FluidHandler resolve(
+                Level level, boolean receiving, @Nullable Fluid fluid) {
+            FluidHandler half =
+                    ((BlockApiLookup<FluidHandler, FluidFace>)
+                                    (receiving ? FluidCaps.RECEIVER : FluidCaps.PROVIDER))
+                            .find(level, pos, FluidFace.of(side, fluid));
+            return half != null
+                            && ownerOf(
+                                            level,
+                                            pos,
+                                            side,
+                                            half,
+                                            receiving ? CapRole.FLUID_IN : CapRole.FLUID_OUT)
+                                    == staging.be
+                    ? half
+                    : null;
+        }
+    }
 }

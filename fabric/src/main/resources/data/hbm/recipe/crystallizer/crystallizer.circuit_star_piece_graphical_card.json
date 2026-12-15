@@ -1,0 +1,19 @@
+{
+  "type": "hbm:crystallizer",
+  "duration": 600,
+  "input_fluids": [
+    {
+      "type": "hbm:peroxide",
+      "amount": 500
+    }
+  ],
+  "input_items": [
+    {
+      "ingredient": "hbm:scrap_plastic_graphical_card"
+    }
+  ],
+  "order": 82944,
+  "output_items": [
+    "hbm:circuit_star_piece_graphical_card"
+  ]
+}

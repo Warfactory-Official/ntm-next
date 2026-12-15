@@ -23,5 +23,6 @@ public enum OreChunkType {
     RARE,
     MALACHITE,
     CRYOLITE,
-    MOONSTONE
+    MOONSTONE,
+    ILMENITE
 }

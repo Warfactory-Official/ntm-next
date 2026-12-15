@@ -70,7 +70,13 @@ public class FusionTorusBlock extends FusionMachineBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed().powerIn().fluidIn().fluidOut().itemsAtCells().fe();
+        return MachineCaps.blockKeyed()
+                .fluidPassthrough()
+                .powerIn()
+                .fluidIn()
+                .fluidOut()
+                .itemsAtCells()
+                .fe();
     }
 
     @Override

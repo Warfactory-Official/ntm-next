@@ -19,7 +19,7 @@
       "ingredient": "#c:dusts/fluorite"
     }
   ],
-  "order": 16640,
+  "order": 17408,
   "output_fluids": [
     {
       "type": "hbm:pain",

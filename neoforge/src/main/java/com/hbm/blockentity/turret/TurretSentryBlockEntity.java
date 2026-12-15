@@ -34,6 +34,7 @@
 package com.hbm.blockentity.turret;
 
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.data.GunDamageData;
 import com.hbm.handler.CasingEjector;
 import com.hbm.inventory.container.TurretBaseMenu;
 import com.hbm.items.weapon.sedna.BulletConfig;
@@ -79,6 +80,11 @@ public class TurretSentryBlockEntity extends TurretBaseNTBlockEntity {
 
     protected TurretSentryBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_BROWN_DAMAGE.get();
     }
 
     @Override
@@ -186,7 +192,7 @@ public class TurretSentryBlockEntity extends TurretBaseNTBlockEntity {
         if (!beat(10)) return;
         BulletConfig round = getFirstConfigLoaded();
         if (round == null) return;
-        fire(round, 5F, ModSounds.TURRET_SENTRY_FIRE.get(), 2.0F);
+        fire(round, ModSounds.TURRET_SENTRY_FIRE.get(), 2.0F);
 
         Vec3 side = new Vec3(0.125 * (shotSide ? 1 : -1), 0, 0).yRot((float) -rotationYaw);
         muzzleFlash(barrelTip().add(side.x, 0, side.z), 1F, 1);

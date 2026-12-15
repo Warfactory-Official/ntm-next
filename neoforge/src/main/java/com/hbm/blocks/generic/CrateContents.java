@@ -151,6 +151,7 @@ public final class CrateContents {
             add(pool, ModItems.GUN_LIBERATOR.get(), 2);
             add(pool, ModItems.GUN_FLAREGUN.get(), 8);
             add(pool, ModItems.GUN_PANZERSCHRECK.get(), 1);
+            add(pool, ModItems.GUN_FLIEGERFAUST.get(), 2);
             return List.copyOf(pool);
         }
 

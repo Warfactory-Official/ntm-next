@@ -24,7 +24,9 @@ import com.hbm.blockentity.machine.rbmk.RBMKIrradiationColumnBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
+import com.hbm.registration.RegistryHandle;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -61,6 +63,16 @@ public class RBMKOutgasserBlock extends RBMKBlock implements CapabilityBlock {
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.RBMK_OUTGASSER).fluidOut().items().itemsAtCells();
+        return MachineCaps.of(ModBlockEntities.RBMK_OUTGASSER)
+                .fluidPassthrough()
+                .fluidOut()
+                .items()
+                .itemsAtCells()
+                .selfProvided();
+    }
+
+    @Override
+    public void declareExtraCaps(RegistryHandle<? extends Block> self) {
+        RBMKLoaderBlock.declareColumnEnds(self);
     }
 }

@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class BarrelModeLayout {
-    public static final int VARIANT = 75;
+    public static final int VARIANT = 77;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 2;
     public static final int MAX_BODY_BYTES = 2;
@@ -59,7 +59,7 @@ public final class BarrelModeLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long containerIdBits = ((long) containerId - 1L);
-            U.putShort(storageBase, storageAddress, (short) (75L | (containerIdBits << 8)));
+            U.putShort(storageBase, storageAddress, (short) (77L | (containerIdBits << 8)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {

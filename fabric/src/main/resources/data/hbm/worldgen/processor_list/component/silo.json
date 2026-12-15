@@ -669,7 +669,13 @@
           "options": [
             {
               "data": {
-                "Name": "hbm:barrel_corroded"
+                "Name": "hbm:barrel_corroded",
+                "Properties": {
+                  "east": "false",
+                  "north": "false",
+                  "south": "false",
+                  "west": "false"
+                }
               },
               "weight": 4
             },

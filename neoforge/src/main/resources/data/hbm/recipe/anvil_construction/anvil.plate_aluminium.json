@@ -5,7 +5,7 @@
       "ingredient": "#c:ingots/aluminum"
     }
   ],
-  "order": 768,
+  "order": 1280,
   "output_items": [
     "hbm:plate_aluminium"
   ],

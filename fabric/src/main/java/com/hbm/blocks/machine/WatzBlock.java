@@ -51,7 +51,12 @@ public class WatzBlock extends MultiblockCoreBlock implements TickingEntityBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.WATZ).fluidIn().fluidOut().items().itemsAtCells();
+        return MachineCaps.of(ModBlockEntities.WATZ)
+                .fluidPassthrough()
+                .fluidIn()
+                .fluidOut()
+                .items()
+                .itemsAtCells();
     }
 
     @Override

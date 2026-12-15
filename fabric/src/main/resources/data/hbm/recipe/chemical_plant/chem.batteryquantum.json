@@ -21,7 +21,7 @@
       "ingredient": "hbm:ingot_cft"
     }
   ],
-  "order": 8448,
+  "order": 8704,
   "output_fluids": [
     {
       "type": "hbm:perfluoromethyl",

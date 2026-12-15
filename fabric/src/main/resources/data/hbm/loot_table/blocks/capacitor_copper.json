@@ -11,15 +11,6 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:copy_components",
-              "include": [
-                "hbm:capacitor_state"
-              ],
-              "source": "block_entity"
-            }
-          ],
           "name": "hbm:capacitor_copper"
         }
       ],

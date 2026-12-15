@@ -13,7 +13,7 @@
       "ingredient": "#c:ingots/copper"
     }
   ],
-  "order": 15872,
+  "order": 16384,
   "output_items": [
     "hbm:heater_firebox"
   ],

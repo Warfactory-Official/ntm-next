@@ -33,6 +33,7 @@
 
 package com.hbm.items.weapon.sedna.factory;
 
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.projectile.BulletBeamBaseEntity;
 import com.hbm.entity.projectile.CoinEntity;
 import com.hbm.inventory.material.Materials;
@@ -144,7 +145,9 @@ public class XFactoryAccelerator {
                     double sideOffset = offset.z;
 
                     float damage =
-                            Lego.getStandardWearDamage(stack, ctx.config(), index) * unitsUsed * 5;
+                            Lego.getStandardWearDamage(stack, ctx.config(), index)
+                                    * unitsUsed
+                                    * GunDamageData.GUN_TAU_CANNON_CHARGE_DAMAGE.get();
                     float spread = Lego.calcSpread(ctx, stack, primary, config, true, index, false);
                     BulletBeamBaseEntity mk4 =
                             new BulletBeamBaseEntity(
@@ -177,6 +180,7 @@ public class XFactoryAccelerator {
                 if (GunNI4NIItem.getCoinCount(stack) > 0) {
                     Vec3 vec = player.getLookAngle().scale(0.8D);
                     CoinEntity coin = new CoinEntity(player.level());
+
                     coin.setPos(
                             player.getX(),
                             player.getY() + player.getEyeHeight() - 0.5 - 0.125,
@@ -348,6 +352,7 @@ public class XFactoryAccelerator {
             double dZ = entity.getZ() - vec.z * d;
 
             if (entity.level().isClientSide()) {
+
                 entity.level().addParticle(ParticleTypes.FIREWORK, dX, dY, dZ, 0, 0, 0);
             } else {
                 BlockPos pos = BlockPos.containing(dX, dY, dZ);
@@ -432,7 +437,9 @@ public class XFactoryAccelerator {
                                                         .crosshair(Crosshair.CIRCLE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(25F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_TAU_CANNON_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(4)
                                                                         .auto(true)
@@ -474,7 +481,9 @@ public class XFactoryAccelerator {
                                                         .crosshair(Crosshair.L_CIRCUMFLEX)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(35F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_COILGUN_DAMAGE)
                                                                         .delay(5)
                                                                         .reload(20)
                                                                         .jam(33)
@@ -518,7 +527,7 @@ public class XFactoryAccelerator {
                                                 .crosshair(Crosshair.CIRCLE)
                                                 .rec(
                                                         Receiver.builder()
-                                                                .dmg(35F)
+                                                                .dmg(GunDamageData.GUN_NI4NI_DAMAGE)
                                                                 .delay(10)
                                                                 .sound(
                                                                         () ->

@@ -61,6 +61,7 @@ public class MiningLaserBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.MINING_LASER)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidOut()
                 .items()

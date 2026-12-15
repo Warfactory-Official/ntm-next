@@ -43,6 +43,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public class ForceFieldBlock extends Block implements TickingEntityBlock, CapabilityBlock {
+
     private static final float EMITTER_HEIGHT = 2F;
     private static final int MOTES = 4;
 

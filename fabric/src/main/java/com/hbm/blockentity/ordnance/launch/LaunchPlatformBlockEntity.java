@@ -24,6 +24,7 @@ import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.PlainFluidReceiver;
 import com.hbm.api.item.TargetDesignator;
+import com.hbm.api.redstoneoverradio.IRORLaunchControl;
 import com.hbm.blockentity.ChunkPublication;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
@@ -75,7 +76,8 @@ public abstract class LaunchPlatformBlockEntity extends MachineBlockEntity
                 FluidTankAccess,
                 FluidSettingsHandler,
                 RadarCommandHandler,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                IRORLaunchControl {
 
     public static final int SLOT_MISSILE = 0;
     public static final int SLOT_TARGET = 1;
@@ -254,6 +256,27 @@ public abstract class LaunchPlatformBlockEntity extends MachineBlockEntity
         return fuelTank.getFill() >= payment && oxidizerTank.getFill() >= payment;
     }
 
+    @Override
+    public String radioStatusKey() {
+        return "state";
+    }
+
+    @Override
+    public String radioStatusValue() {
+        return Byte.toString(statusCode);
+    }
+
+    @Override
+    public boolean parseRadioWhenUnready() {
+        return true;
+    }
+
+    @Override
+    public TriggerResult launchDesignated() {
+        return launchFromTarget();
+    }
+
+    @Override
     public boolean launchReady() {
         return acceptsMissile(getItem(SLOT_MISSILE))
                 && mechanismReady()

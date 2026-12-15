@@ -26,7 +26,6 @@ import com.hbm.inventory.material.MaterialShape;
 import com.hbm.registration.Reg;
 import com.hbm.registration.RegistryHandle;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +37,7 @@ public final class Autogen {
 
     private static final List<RegistryHandle<MaterialShapeItem>> ITEMS = new ArrayList<>();
     private static final Map<MaterialShape, Map<Material, RegistryHandle<MaterialShapeItem>>>
-            INDEX = new EnumMap<>(MaterialShape.class);
+            INDEX = new IdentityHashMap<>();
 
     private Autogen() {}
 

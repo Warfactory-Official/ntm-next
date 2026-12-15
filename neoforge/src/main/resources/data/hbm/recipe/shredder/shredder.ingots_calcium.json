@@ -5,7 +5,7 @@
       "ingredient": "#c:ingots/calcium"
     }
   ],
-  "order": 98304,
+  "order": 98560,
   "output_items": [
     "hbm:powder_calcium"
   ]

@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 117248,
+  "order": 120320,
   "output_fluids": [
     {
       "type": "hbm:coolant_hot",

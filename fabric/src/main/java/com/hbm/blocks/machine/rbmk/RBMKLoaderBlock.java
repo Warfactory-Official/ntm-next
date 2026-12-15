@@ -22,18 +22,26 @@ package com.hbm.blocks.machine.rbmk;
 import com.hbm.api.fluidmk2.FluidCaps;
 import com.hbm.api.fluidmk2.FluidFace;
 import com.hbm.api.fluidmk2.FluidHandler;
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.api.fluidmk2.FlushIndex;
 import com.hbm.blockentity.machine.rbmk.RBMKBaseBlockEntity;
+import com.hbm.blockentity.machine.rbmk.RbmkParams;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
+import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
+import com.hbm.capability.NtmCapabilities;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.trait.CoolableTrait;
 import com.hbm.inventory.fluid.trait.HeatableTrait;
 import com.hbm.platform.Caps;
 import com.hbm.registration.RegistryHandle;
+import com.hbm.uninos.graph.LevelNodeGraph;
+import com.hbm.uninos.graph.PhysicalGraph;
 import com.hbm.util.ChunkUtil;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,7 +56,8 @@ import org.jspecify.annotations.Nullable;
 
 public class RBMKLoaderBlock extends Block implements CapabilityBlock {
     private static final int OUTPUT_FACES = 0x3F & ~(1 << Direction.UP.ordinal());
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidOut().selfProvided();
+    private static final MachineCaps CAPS =
+            MachineCaps.blockKeyed().fluidIn().fluidOut().selfProvided();
 
     public RBMKLoaderBlock(Properties props) {
         super(props);
@@ -64,23 +73,37 @@ public class RBMKLoaderBlock extends Block implements CapabilityBlock {
 
     private static @Nullable RBMKBaseBlockEntity column(
             Level level, BlockPos pos, @Nullable RBMKBaseBlockEntity loading) {
+        boolean blocked = false;
         for (int up = 1; up <= 2; up++) {
             BlockPos at = pos.above(up);
             BlockState state = ChunkUtil.blockStateIfLoaded(level, at);
-            if (state == null || state.getBlock() instanceof RBMKLoaderBlock) return null;
+            if (state == null) return null;
+            if (state.getBlock() instanceof RBMKLoaderBlock) {
+                blocked = true;
+                continue;
+            }
             BlockEntity be =
                     loading != null && loading.getBlockPos().equals(at)
                             ? loading
                             : ChunkUtil.blockEntityIfLoaded(level, at);
-            if (be instanceof RBMKBaseBlockEntity rbmk && rbmk instanceof FluidHandler) return rbmk;
+            if (be instanceof RBMKBaseBlockEntity rbmk && rbmk instanceof FluidHandler) {
+                if (level instanceof ServerLevel server
+                        && FluidPassthrough.selected(rbmk.getBlockState())) {
+                    if (pos.equals(fluidContact(server, at, true))) return rbmk;
+                } else if (!blocked) return rbmk;
+            }
         }
         return null;
     }
 
     private static @Nullable FluidHandler provider(
             Level level, BlockPos pos, @Nullable FluidFace face) {
-        if (face != null && face.side() == Direction.UP) return null;
-        return (FluidHandler) column(level, pos, null);
+        RBMKBaseBlockEntity owner = column(level, pos, null);
+        if (owner == null
+                || face != null
+                        && face.side() == Direction.UP
+                        && !FluidPassthrough.selected(owner.getBlockState())) return null;
+        return (FluidHandler) owner;
     }
 
     @Override
@@ -95,6 +118,20 @@ public class RBMKLoaderBlock extends Block implements CapabilityBlock {
                         FluidCaps.PROVIDER,
                         (Supplier<? extends Block>) self,
                         (level, pos, state, be, face) -> provider(level, pos, face)));
+        Caps.pendingBlocks.add(
+                new Caps.BlockRegistration<>(
+                        FluidCaps.RECEIVER,
+                        (Supplier<? extends Block>) self,
+                        (level, pos, state, be, face) -> {
+                            RBMKBaseBlockEntity owner = column(level, pos, null);
+                            return owner != null
+                                            && FluidPassthrough.selected(owner.getBlockState())
+                                            && (MachineCaps.declaredDomains(owner)
+                                                            & MachineCaps.FLUID_IN)
+                                                    != 0
+                                    ? (FluidHandler) owner
+                                    : null;
+                        }));
     }
 
     @Override
@@ -124,23 +161,79 @@ public class RBMKLoaderBlock extends Block implements CapabilityBlock {
     protected void affectNeighborsAfterRemoval(
             BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$endpoints().withdraw(pos);
-        changed(level, pos);
+        refresh(level, pos, null);
     }
 
-    public static void refreshBelow(
-            ServerLevel level, BlockPos column, @Nullable RBMKBaseBlockEntity loading) {
-        for (int down = 1; down <= 2; down++) {
-            BlockPos at = column.below(down);
-            BlockState state = ChunkUtil.blockStateIfLoaded(level, at);
-            if (state != null && state.getBlock() instanceof RBMKLoaderBlock)
-                refresh(level, at, loading);
+    public static void refreshBelow(ServerLevel level, RBMKBaseBlockEntity column) {
+        if (!FluidPassthrough.selected(column.getBlockState())) {
+            for (int down = 1; down <= 2; down++) {
+                BlockPos at = column.getBlockPos().below(down);
+                BlockState state = ChunkUtil.blockStateIfLoaded(level, at);
+                if (state != null && state.getBlock() instanceof RBMKLoaderBlock)
+                    refresh(level, at, column);
+            }
+            return;
         }
+        FluidPassthrough.Snapshot previous = FluidPassthrough.beforeChange(column);
+        BlockPos core = column.getBlockPos();
+        BlockPos contact = fluidContact(level, core, true);
+        int domains =
+                MachineCaps.declaredDomains(column)
+                        & (MachineCaps.FLUID_IN | MachineCaps.FLUID_OUT);
+        for (int down = 1; down <= 2; down++) {
+            BlockPos at = core.below(down);
+            var endpoint =
+                    ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                            .hbm$endpoints()
+                            .declared(at.asLong());
+            if (at.equals(contact))
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$endpoints()
+                        .declare(at, core, 0x3F, domains);
+            else if (endpoint != null && endpoint.owner() == core.asLong())
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$endpoints()
+                        .withdraw(at);
+            changed(level, at);
+        }
+        FluidPassthrough.afterChange(column, previous);
+        Caps.invalidateCaps(level, core);
+        Caps.invalidateCaps(level, core.above(RbmkParams.heightAboveCore()));
+        LevelNodeGraph.invalidateTransportAround(level, core);
+        PhysicalGraph.refreshAround(level, core);
     }
 
     private static void refresh(
             ServerLevel level, BlockPos pos, @Nullable RBMKBaseBlockEntity loading) {
-        RBMKBaseBlockEntity owner = column(level, pos, loading);
+        ReferenceOpenHashSet<RBMKBaseBlockEntity> owners = new ReferenceOpenHashSet<>();
+        var previous =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                        .hbm$endpoints()
+                        .declared(pos.asLong());
+        if (previous != null) {
+            BlockEntity be = ChunkUtil.blockEntityIfLoaded(level, BlockPos.of(previous.owner()));
+            if (be instanceof RBMKBaseBlockEntity owner) owners.add(owner);
+        }
+        for (int up = 1; up <= 2; up++) {
+            BlockPos at = pos.above(up);
+            BlockEntity be =
+                    loading != null && loading.getBlockPos().equals(at)
+                            ? loading
+                            : ChunkUtil.blockEntityIfLoaded(level, at);
+            if (be instanceof RBMKBaseBlockEntity owner) owners.add(owner);
+        }
+        boolean selected = false;
+        for (RBMKBaseBlockEntity owner : owners) {
+            if (!FluidPassthrough.selected(owner.getBlockState())) continue;
+            selected = true;
+            refreshBelow(level, owner);
+        }
+        if (selected) return;
+        BlockState state = ChunkUtil.blockStateIfLoaded(level, pos);
+        RBMKBaseBlockEntity owner =
+                state != null && state.getBlock() instanceof RBMKLoaderBlock
+                        ? column(level, pos, loading)
+                        : null;
         if (owner == null)
             ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
                     .hbm$endpoints()
@@ -148,13 +241,95 @@ public class RBMKLoaderBlock extends Block implements CapabilityBlock {
         else
             ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
                     .hbm$endpoints()
-                    .declare(pos, owner.getBlockPos(), OUTPUT_FACES, CAPS.declaredBits());
+                    .declare(pos, owner.getBlockPos(), OUTPUT_FACES, MachineCaps.FLUID_OUT);
         changed(level, pos);
     }
 
     private static void changed(ServerLevel level, BlockPos pos) {
         MultiblockCoreBlock.notifyCell(level, pos);
+
         FlushIndex.invalidateAt(level, pos.above().asLong());
         FlushIndex.invalidateAt(level, pos.above(2).asLong());
+    }
+
+    public static void visitFluidContacts(
+            ServerLevel level,
+            BlockPos core,
+            boolean current,
+            BiConsumer<BlockPos, Direction> visitor) {
+        visitor.accept(core.above(RbmkParams.heightAboveCore()), Direction.UP);
+        BlockPos contact = fluidContact(level, core, current);
+        if (contact == null || contact.equals(core.below(2))) visitor.accept(core, Direction.DOWN);
+        if (contact != null) for (Direction side : Direction.VALUES) visitor.accept(contact, side);
+    }
+
+    public static void declareColumnEnds(RegistryHandle<? extends Block> column) {
+        Caps.pendingBlocks.add(
+                new Caps.BlockRegistration<>(
+                        FluidCaps.RECEIVER,
+                        (Supplier<? extends Block>) column,
+                        (level, pos, state, be, face) ->
+                                columnEnd(
+                                        level,
+                                        pos,
+                                        state,
+                                        face,
+                                        NtmCapabilities.CapRole.FLUID_IN)));
+        Caps.pendingBlocks.add(
+                new Caps.BlockRegistration<>(
+                        FluidCaps.PROVIDER,
+                        (Supplier<? extends Block>) column,
+                        (level, pos, state, be, face) ->
+                                columnEnd(
+                                        level,
+                                        pos,
+                                        state,
+                                        face,
+                                        NtmCapabilities.CapRole.FLUID_OUT)));
+    }
+
+    public static @Nullable BlockPos fluidContact(
+            ServerLevel level, BlockPos core, boolean current) {
+        for (int down = 2; down >= 1; down--) {
+            BlockPos at = core.below(down);
+            if (current) {
+                BlockState state = ChunkUtil.blockStateIfLoaded(level, at);
+                if (state != null && state.getBlock() instanceof RBMKLoaderBlock) return at;
+            } else {
+                var endpoint =
+                        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                .hbm$endpoints()
+                                .declared(at.asLong());
+                if (endpoint != null && endpoint.owner() == core.asLong()) return at;
+            }
+        }
+        return null;
+    }
+
+    private static @Nullable FluidHandler columnEnd(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            FluidFace face,
+            NtmCapabilities.CapRole role) {
+        Direction side = face.side();
+        if (level instanceof ServerLevel server && side != null) {
+            BlockPos core = MultiblockSurface.coreOfAny(level, pos, state);
+            if (core == null
+                    || (fluidContactMask(server, core, pos, true) & 1 << side.ordinal()) == 0)
+                return null;
+        }
+        return NtmCapabilities.surfaceCap(level, pos, state, face, FluidHandler.class, role);
+    }
+
+    public static int fluidContactMask(
+            ServerLevel level, BlockPos core, BlockPos cell, boolean current) {
+        BlockPos contact = fluidContact(level, core, current);
+        if (cell.equals(contact)) return 0x3F;
+        if (cell.equals(core) && (contact == null || contact.equals(core.below(2))))
+            return 1 << Direction.DOWN.ordinal();
+        return cell.equals(core.above(RbmkParams.heightAboveCore()))
+                ? 1 << Direction.UP.ordinal()
+                : 0;
     }
 }

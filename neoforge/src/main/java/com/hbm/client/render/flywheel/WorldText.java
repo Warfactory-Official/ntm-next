@@ -108,6 +108,7 @@ public final class WorldText {
         var builder =
                 SimpleMaterial.builder()
                         .light(LightShaders.SMOOTH)
+                        .ambientOcclusion(false)
                         .cutout(CutoutShaders.ONE_TENTH)
                         .transparency(Transparency.TRANSLUCENT)
                         .cardinalLightingMode(CardinalLightingMode.OFF)

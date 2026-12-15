@@ -27,7 +27,6 @@ import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -76,8 +75,6 @@ public class FissureBlock extends Block implements TickingEntityBlock, Capabilit
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.FISSURE)
-                .fluidOut()
-                .fluidFaces(FissureBlockEntity.class, (be, face) -> face.side() == Direction.DOWN);
+        return MachineCaps.of(ModBlockEntities.FISSURE).fluidOut();
     }
 }

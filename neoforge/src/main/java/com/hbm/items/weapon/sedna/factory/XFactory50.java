@@ -33,6 +33,7 @@
 
 package com.hbm.items.weapon.sedna.factory;
 
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.projectile.BuildingEntity;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
@@ -390,7 +391,9 @@ public class XFactory50 {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(30F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_ANTI_MATERIEL_DAMAGE)
                                                                         .delay(25)
                                                                         .dry(25)
                                                                         .spreadHipfire(0.05F)
@@ -442,7 +445,9 @@ public class XFactory50 {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(50F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_SUBTLETY_DAMAGE)
                                                                         .delay(25)
                                                                         .dry(25)
                                                                         .spreadHipfire(0.05F)
@@ -496,7 +501,9 @@ public class XFactory50 {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(45F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_PENANCE_DAMAGE)
                                                                         .delay(25)
                                                                         .dry(25)
                                                                         .spreadHipfire(0F)
@@ -549,7 +556,9 @@ public class XFactory50 {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(7.5F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_M2_DAMAGE)
                                                                         .delay(2)
                                                                         .dry(10)
                                                                         .auto(true)

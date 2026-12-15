@@ -110,20 +110,15 @@ public final class ZirnoxReactorPeripheral extends SnapshotPeripheral<ReactorZir
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] getFuel(int slot) throws LuaException {
-        if (slot >= 0 && slot < FUEL_SLOTS) {
-            var stack = machine().getItem(slot);
-            if (stack.getItem() instanceof ZirnoxRodItem rod && !rod.type.breeding) {
-                return new Object[] {
-                    rod.type.legacyName(),
-                    ZirnoxRodItem.getLifeTime(stack),
-                    rod.type.maxLife,
-                    0,
-                    false
-                };
-            }
+    public Object[] getFuel(int index) throws LuaException {
+        if (index < 0 || index >= FUEL_SLOTS) return new Object[] {"", 0, 0};
+        var stack = machine().getItem(index);
+        if (!(stack.getItem() instanceof ZirnoxRodItem rod) || rod.type.breeding) {
+            return new Object[] {"", 0, 0};
         }
-        return new Object[] {"", 0, 0, 0, false};
+        return new Object[] {
+            rod.type.legacyName(), ZirnoxRodItem.getLifeTime(stack), rod.type.maxLife
+        };
     }
 
     @LuaFunction(mainThread = true)

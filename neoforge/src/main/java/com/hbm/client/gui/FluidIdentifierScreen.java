@@ -43,11 +43,13 @@ import com.hbm.items.ModDataComponents;
 import com.hbm.items.machine.FluidIdentifierData;
 import com.hbm.items.machine.FluidIdentifierItem;
 import com.hbm.packet.PacketWire;
+import com.hbm.packet.layout.FluidIdentifierBookmarksLayout;
 import com.hbm.packet.layout.FluidIdentifierLayout;
 import com.hbm.util.RegistryUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
@@ -70,11 +72,13 @@ import net.minecraft.world.level.material.Fluids;
 public class FluidIdentifierScreen extends MenuScreen<HeldItemMenu> {
 
     private static final Identifier TEXTURE = RegistryUtil.id("textures/gui/machine/gui_fluid.png");
+    private static final int COLUMNS = 9;
 
     private final int xSize = 176;
-    private final int ySize = 54;
+    private final int ySize = 72;
     private final Player player;
-    private final Fluid[] searchArray = new Fluid[9];
+    private final Fluid[] searchArray = new Fluid[FluidIdentifierData.MAX_BOOKMARKS];
+    private final LinkedHashSet<Fluid> bookmarks = new LinkedHashSet<>();
     private int guiLeft;
     private int guiTop;
     private EditBox search;
@@ -90,18 +94,16 @@ public class FluidIdentifierScreen extends MenuScreen<HeldItemMenu> {
             FluidIdentifierData data =
                     held.getOrDefault(
                             ModDataComponents.FLUID_IDENTIFIER.get(), FluidIdentifierData.EMPTY);
-            this.primary = data.primary();
-            this.secondary = data.secondary();
+            primary = data.primary();
+            secondary = data.secondary();
+            bookmarks.addAll(data.bookmarks());
         }
     }
 
     private static ItemStack heldIdentifier(Player player) {
-        if (isSelectorItem(player.getMainHandItem())) return player.getMainHandItem();
+        if (player.getMainHandItem().getItem() instanceof FluidIdentifierItem)
+            return player.getMainHandItem();
         return ItemStack.EMPTY;
-    }
-
-    private static boolean isSelectorItem(ItemStack stack) {
-        return stack.getItem() instanceof FluidIdentifierItem;
     }
 
     private static void playClick() {
@@ -112,36 +114,45 @@ public class FluidIdentifierScreen extends MenuScreen<HeldItemMenu> {
 
     @Override
     protected void init() {
-        this.guiLeft = (this.width - this.xSize) / 2;
-        this.guiTop = (this.height - this.ySize) / 2;
+        guiLeft = (width - xSize) / 2;
+        guiTop = (height - ySize) / 2;
 
-        this.search = new EditBox(this.font, guiLeft + 46, guiTop + 11, 86, 12, Component.empty());
-        this.search.setTextColor(CommonColors.WHITE);
-        this.search.setBordered(false);
-        this.search.setMaxLength(32);
-        this.search.setResponder(term -> updateSearch());
-        addRenderableWidget(this.search);
-
+        search = new EditBox(font, guiLeft + 46, guiTop + 11, 86, 12, Component.empty());
+        search.setTextColor(CommonColors.WHITE);
+        search.setBordered(false);
+        search.setMaxLength(32);
+        search.setResponder(term -> updateSearch());
+        addRenderableWidget(search);
         updateSearch();
     }
 
     @Override
     protected void setInitialFocus() {
-        this.setInitialFocus(this.search);
+        setInitialFocus(search);
+    }
+
+    private void showBookmarks() {
+        Arrays.fill(searchArray, null);
+        int next = 0;
+        for (Fluid fluid : bookmarks) searchArray[next++] = fluid;
     }
 
     private void updateSearch() {
-        Arrays.fill(this.searchArray, null);
+        Arrays.fill(searchArray, null);
+        String value = search.getValue();
+        if (!bookmarks.isEmpty() && value.trim().isEmpty()) {
+            showBookmarks();
+            return;
+        }
 
         int next = 0;
-        String subs = this.search.getValue().toLowerCase(Locale.ROOT);
+        String subs = value.toLowerCase(Locale.ROOT);
 
         for (Fluid fluid : NTMFluids.displayOrder()) {
             if (NTMFluidProperties.hasTrait(fluid, FT_NoID.class)) continue;
             if (matches(fluid, subs)) {
-                this.searchArray[next] = fluid;
-                next++;
-                if (next >= 9) return;
+                searchArray[next++] = fluid;
+                if (next >= searchArray.length) return;
             }
         }
         for (Fluid fluid : BuiltInRegistries.FLUID) {
@@ -149,15 +160,22 @@ public class FluidIdentifierScreen extends MenuScreen<HeldItemMenu> {
                     || !fluid.isSource(fluid.defaultFluidState())
                     || "hbm".equals(BuiltInRegistries.FLUID.getKey(fluid).getNamespace())) continue;
             if (matches(fluid, subs)) {
-                this.searchArray[next] = fluid;
-                next++;
-                if (next >= 9) return;
+                searchArray[next++] = fluid;
+                if (next >= searchArray.length) return;
             }
         }
     }
 
     private static boolean matches(Fluid fluid, String subs) {
         return NTMFluidProperties.clientName(fluid).toLowerCase(Locale.ROOT).contains(subs);
+    }
+
+    private int swatchX(int index) {
+        return guiLeft + 7 + index % COLUMNS * 18;
+    }
+
+    private int swatchY(int index) {
+        return guiTop + 29 + index / COLUMNS * 18;
     }
 
     @Override
@@ -175,70 +193,68 @@ public class FluidIdentifierScreen extends MenuScreen<HeldItemMenu> {
                 ySize,
                 256,
                 256);
-
-        if (this.search.isFocused()) {
+        if (search.isFocused()) {
             graphics.blit(
                     RenderPipelines.GUI_TEXTURED,
                     TEXTURE,
                     guiLeft + 43,
                     guiTop + 7,
                     166.0F,
-                    54.0F,
+                    72.0F,
                     90,
                     18,
                     256,
                     256);
         }
 
-        for (int k = 0; k < this.searchArray.length; k++) {
-            Fluid type = this.searchArray[k];
+        for (int k = 0; k < searchArray.length; k++) {
+            Fluid type = searchArray[k];
             if (type == null) return;
-
+            int x = swatchX(k), y = swatchY(k);
             NTMFluidProperty prop = NTMFluidProperties.get(type);
             int color = prop != null ? prop.colorARGB() : CommonColors.WHITE;
             graphics.blit(
                     RenderPipelines.GUI_TEXTURED,
                     TEXTURE,
-                    guiLeft + 12 + k * 18,
-                    guiTop + 31,
-                    (float) (12 + k * 18),
-                    56.0F,
+                    x + 5,
+                    y + 2,
+                    (float) (12 + k % COLUMNS * 18),
+                    74.0F,
                     8,
                     14,
                     256,
                     256,
                     color);
-
-            if (type == this.primary && type == this.secondary) {
+            if (type == primary && type == secondary) {
                 graphics.blit(
                         RenderPipelines.GUI_TEXTURED,
                         TEXTURE,
-                        guiLeft + 7 + k * 18,
-                        guiTop + 29,
+                        x,
+                        y,
                         176.0F,
                         36.0F,
                         18,
                         18,
                         256,
                         256);
-            } else if (type == this.primary) {
+            } else if (type == primary) {
                 graphics.blit(
                         RenderPipelines.GUI_TEXTURED,
                         TEXTURE,
-                        guiLeft + 7 + k * 18,
-                        guiTop + 29,
+                        x,
+                        y,
                         176.0F,
                         0.0F,
                         18,
                         18,
                         256,
                         256);
-            } else if (type == this.secondary) {
+            } else if (type == secondary) {
                 graphics.blit(
                         RenderPipelines.GUI_TEXTURED,
                         TEXTURE,
-                        guiLeft + 7 + k * 18,
-                        guiTop + 29,
+                        x,
+                        y,
                         176.0F,
                         18.0F,
                         18,
@@ -253,16 +269,14 @@ public class FluidIdentifierScreen extends MenuScreen<HeldItemMenu> {
     public void extractRenderState(
             GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-
-        for (int k = 0; k < this.searchArray.length; k++) {
-            Fluid type = this.searchArray[k];
+        for (int k = 0; k < searchArray.length; k++) {
+            Fluid type = searchArray[k];
             if (type == null) return;
-
             if (isOverSwatch(mouseX, mouseY, k)) {
                 List<Component> tooltip = new ArrayList<>();
                 tooltip.add(NTMFluidProperties.getDisplayName(type));
                 FluidTraitTooltip.describe(type, tooltip::add);
-                graphics.setComponentTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
+                graphics.setComponentTooltipForNextFrame(font, tooltip, mouseX, mouseY);
             }
         }
     }
@@ -270,13 +284,12 @@ public class FluidIdentifierScreen extends MenuScreen<HeldItemMenu> {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
-        int i = (int) event.x(), j = (int) event.y();
-
-        for (int k = 0; k < this.searchArray.length; k++) {
-            Fluid type = this.searchArray[k];
+        int x = (int) event.x(), y = (int) event.y();
+        for (int k = 0; k < searchArray.length; k++) {
+            Fluid type = searchArray[k];
             if (type == null) return false;
 
-            if (isOverSwatch(i, j, k)) {
+            if (isOverSwatch(x, y, k)) {
                 if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                     playClick();
                     this.primary = type;
@@ -291,6 +304,15 @@ public class FluidIdentifierScreen extends MenuScreen<HeldItemMenu> {
                             FluidIdentifierLayout.encode(
                                     menu.containerId, false, BuiltInRegistries.FLUID.getKey(type)));
                     return true;
+                } else if (event.button() == InputConstants.MOUSE_BUTTON_MIDDLE) {
+                    playClick();
+                    if (!bookmarks.remove(type)) {
+                        bookmarks.add(type);
+                        if (bookmarks.size() > FluidIdentifierData.MAX_BOOKMARKS)
+                            bookmarks.removeFirst();
+                    }
+                    if (search.getValue().trim().isEmpty()) showBookmarks();
+                    return true;
                 }
             }
         }
@@ -298,8 +320,14 @@ public class FluidIdentifierScreen extends MenuScreen<HeldItemMenu> {
     }
 
     @Override
+    public void onClose() {
+        PacketWire.sendToServer(FluidIdentifierBookmarksLayout.encode(menu.containerId, bookmarks));
+        super.onClose();
+    }
+
+    @Override
     public void tick() {
-        if (heldIdentifier(this.player).isEmpty()) onClose();
+        if (heldIdentifier(player).isEmpty()) onClose();
     }
 
     @Override
@@ -307,8 +335,8 @@ public class FluidIdentifierScreen extends MenuScreen<HeldItemMenu> {
         return false;
     }
 
-    private boolean isOverSwatch(int mx, int my, int k) {
-        int x = guiLeft + 7 + k * 18, y = guiTop + 29;
-        return mx >= x && mx < x + 18 && my >= y && my < y + 18;
+    private boolean isOverSwatch(int mouseX, int mouseY, int index) {
+        int x = swatchX(index), y = swatchY(index);
+        return mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18;
     }
 }

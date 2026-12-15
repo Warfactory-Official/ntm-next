@@ -8,7 +8,7 @@
       "ingredient": "hbm:assembly_nuke"
     }
   },
-  "order": 20736,
+  "order": 21248,
   "output_items": [
     "hbm:ammo_standard_nuke_standard"
   ],

@@ -39,6 +39,6 @@ public class PAQuadrupoleBlock extends PACooledBlock implements CapabilityBlock 
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed().powerIn().fluidIn().fluidOut().fe();
+        return MachineCaps.blockKeyed().fluidPassthrough().powerIn().fluidIn().fluidOut().fe();
     }
 }

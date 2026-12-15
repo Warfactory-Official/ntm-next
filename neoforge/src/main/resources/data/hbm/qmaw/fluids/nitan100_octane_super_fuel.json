@@ -1,0 +1,31 @@
+{
+  "content": {
+    "en_us": "NITAN© 100 octane super fuel can be produced by mixing [[mercury|Mercury]], [[kerosene|Kerosene]], and nitanium blend together. It is used as a combustible [[fuel|Fuels]] source for power production.",
+    "ru_ru": "100-октановое сверхтопливо NITAN© можно получить путем смешивания [[ртути|Mercury]], [[керосина|Kerosene]] и нитановой смеси. Оно используется в качестве горючего [[топлива|Fuels]] для производства энергии."
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:nitan",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -8382291
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "NITAN© 100 Octane Super Fuel",
+  "title": {
+    "en_us": "NITAN© 100 Octane Super Fuel",
+    "ru_ru": "100-октановое сверхтопливо NITAN©"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:nitan"
+    }
+  }
+}

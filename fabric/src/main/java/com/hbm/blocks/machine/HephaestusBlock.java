@@ -48,7 +48,6 @@ import com.hbm.items.machine.FluidIdentifierItem;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -129,12 +128,6 @@ public class HephaestusBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed()
-                .fluidIn()
-                .fluidOut()
-                .fluidFaces(
-                        GeothermalExchanger.class,
-                        (be, face) ->
-                                face.side() == null || face.side().getAxis() != Direction.Axis.Y);
+        return MachineCaps.blockKeyed().fluidPassthrough().fluidIn().fluidOut();
     }
 }

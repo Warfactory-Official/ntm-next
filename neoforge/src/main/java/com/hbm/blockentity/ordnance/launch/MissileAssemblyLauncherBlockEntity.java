@@ -24,6 +24,7 @@ import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.PlainFluidReceiver;
 import com.hbm.api.item.TargetDesignator;
+import com.hbm.api.redstoneoverradio.IRORLaunchControl;
 import com.hbm.blockentity.ChunkPublication;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
@@ -74,7 +75,8 @@ public abstract class MissileAssemblyLauncherBlockEntity extends MachineBlockEnt
                 FluidSettingsHandler,
                 RadarCommandHandler,
                 MenuProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                IRORLaunchControl {
 
     public static final int MISSILE_SLOT = 0;
     public static final int DESIGNATOR_SLOT = 1;
@@ -105,7 +107,6 @@ public abstract class MissileAssemblyLauncherBlockEntity extends MachineBlockEnt
     private final int signalRadius;
     private final int propellantUnit;
     private final float smokeSpread;
-    private final boolean requiresDesignator;
     private final AABB exhaustBounds;
     private final BlockPos.MutableBlockPos signalCursor = new BlockPos.MutableBlockPos();
     private boolean signalPowered;
@@ -118,14 +119,12 @@ public abstract class MissileAssemblyLauncherBlockEntity extends MachineBlockEnt
             int tankCapacity,
             int signalRadius,
             float smokeSpread,
-            boolean requiresDesignator,
             int propellantUnit) {
         super(type, pos, state, INVENTORY_SIZE);
         this.solidLimit = solidLimit;
         this.signalRadius = signalRadius;
         this.propellantUnit = propellantUnit;
         this.smokeSpread = smokeSpread;
-        this.requiresDesignator = requiresDesignator;
         propellantTank = new FluidTankNTM(tankCapacity);
         oxidizerTank = new FluidTankNTM(tankCapacity);
         tankView = new FluidTankNTM[] {propellantTank, oxidizerTank};
@@ -288,13 +287,22 @@ public abstract class MissileAssemblyLauncherBlockEntity extends MachineBlockEnt
                 && phaseStatus(assembly, OXIDIZER_PHASE) != 0;
     }
 
-    public boolean launchReady() {
-        return acceptsAssembly()
-                && propellantReady()
-                && storedEnergy >= LAUNCH_ENERGY
-                && (!requiresDesignator || designatorReady());
+    @Override
+    public String radioStatusKey() {
+        return "solid";
     }
 
+    @Override
+    public String radioStatusValue() {
+        return Integer.toString(solidPropellant);
+    }
+
+    @Override
+    public boolean launchReady() {
+        return acceptsAssembly() && propellantReady() && storedEnergy >= LAUNCH_ENERGY;
+    }
+
+    @Override
     public TriggerResult launchDesignated() {
         if (!launchReady() || !designatorReady()) return TriggerResult.MISSING_COMPONENT;
         ItemStack stack = inventory.get(DESIGNATOR_SLOT);

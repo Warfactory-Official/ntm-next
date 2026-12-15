@@ -15,7 +15,7 @@
       "ingredient": "#hbm:plates_cast/cmbsteel"
     }
   ],
-  "order": 3072,
+  "order": 6144,
   "output_items": [
     "hbm:plate_welded_cmbsteel"
   ],

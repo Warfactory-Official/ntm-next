@@ -43,6 +43,7 @@ public class RadarBlock extends Block implements TickingEntityBlock, CapabilityB
     }
 
     static InteractionResult openAbove(Level level, BlockPos core, Player player) {
+
         if (player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (!level.isClientSide() && level.getBlockEntity(core) instanceof RadarBlockEntity radar) {
             radar.openMap(player);

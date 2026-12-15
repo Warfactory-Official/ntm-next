@@ -102,8 +102,7 @@ public class OreSlopperScreen extends InfoContainerScreen<OreSlopperMenu> {
 
         drawElectricityInfo(
                 graphics, mouseX, mouseY, 8, 18, 16, 52, be.power, OreSlopperBlockEntity.maxPower);
-
-        drawFluidGaugeInfo(graphics, mouseX, mouseY, 26, 18, 34, 52, be.tanks[0]);
+        drawFluidGaugeInfo(graphics, mouseX, mouseY, 26, 18, 16, 52, be.tanks[0]);
         drawFluidGaugeInfo(graphics, mouseX, mouseY, 116, 18, 16, 52, be.tanks[1]);
 
         this.titleLabelX = this.imageWidth / 2 - this.font.width(this.title) / 2 - 9;

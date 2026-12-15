@@ -1,4 +1,10 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "hbm:flag",
+      "name": "!expensive_mode"
+    }
+  ],
   "type": "hbm:plasma_forge",
   "blueprint_pools_528": [
     "528.chlorophyte"
@@ -17,7 +23,7 @@
       "ingredient": "#hbm:plates_welded/tungsten"
     }
   ],
-  "order": 7936,
+  "order": 11008,
   "output_items": [
     "hbm:icf_component_vessel"
   ],

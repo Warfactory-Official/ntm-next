@@ -39,6 +39,7 @@ public class SolderingStationBlock extends MultiblockCoreBlock
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
+
         return RenderShape.MODEL;
     }
 
@@ -50,6 +51,7 @@ public class SolderingStationBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.SOLDERING_STATION)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .items()

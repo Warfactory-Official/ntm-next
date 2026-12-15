@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 142336,
+  "order": 145408,
   "output_fluids": [
     {
       "type": "hbm:heatingoil_vacuum",

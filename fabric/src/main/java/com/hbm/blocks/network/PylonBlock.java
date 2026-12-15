@@ -48,6 +48,7 @@ public class PylonBlock extends MultiblockCoreBlock implements EntityBlock, Phys
         return CODEC;
     }
 
+    private static final int[] DIMENSIONS = {4, 0, 0, 0, 0, 0};
     private static final int HORIZONTAL_MASK =
             (1 << Direction.NORTH.ordinal())
                     | (1 << Direction.SOUTH.ordinal())

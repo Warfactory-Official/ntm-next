@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 146944,
+  "order": 150016,
   "output_fluids": [
     {
       "type": "hbm:syngas",

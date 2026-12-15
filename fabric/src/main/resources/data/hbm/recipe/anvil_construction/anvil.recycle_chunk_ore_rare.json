@@ -5,7 +5,7 @@
       "ingredient": "hbm:chunk_ore_rare"
     }
   ],
-  "order": 52224,
+  "order": 52736,
   "output_items": [
     "hbm:fragment_boron",
     {

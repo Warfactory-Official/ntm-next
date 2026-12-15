@@ -189,7 +189,7 @@ public class ConveyorWandItem extends Item implements ItemLookOverlayProvider {
         if (run == null) {
             stack.set(
                     ModDataComponents.CONVEYOR_RUN.get(),
-                    new ConveyorRunData(pos, side, budget(player, stack)));
+                    new ConveyorRunData(pos, side, budget(player)));
             return InteractionResult.SUCCESS;
         }
 
@@ -253,14 +253,12 @@ public class ConveyorWandItem extends Item implements ItemLookOverlayProvider {
                 sound.getPitch() * 0.8F);
     }
 
-    private static int budget(Player player, ItemStack stack) {
+    private int budget(Player player) {
         if (player.getAbilities().instabuild) return 256;
 
         int count = 0;
         for (ItemStack carried : player.getInventory().getNonEquipmentItems()) {
-            if (carried.getItem() == stack.getItem() && getType(carried) == getType(stack)) {
-                count += carried.getCount();
-            }
+            if (carried.is(this)) count += carried.getCount();
         }
         return count;
     }
@@ -311,7 +309,7 @@ public class ConveyorWandItem extends Item implements ItemLookOverlayProvider {
         if (!player.getAbilities().instabuild) {
             for (ItemStack carried : player.getInventory().getNonEquipmentItems()) {
                 if (spend <= 0) break;
-                if (carried.getItem() != stack.getItem() || getType(carried) != type) continue;
+                if (!carried.is(this)) continue;
                 int removing = Math.min(spend, carried.getCount());
                 carried.shrink(removing);
                 spend -= removing;

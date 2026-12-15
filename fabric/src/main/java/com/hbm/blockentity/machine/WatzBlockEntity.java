@@ -128,7 +128,6 @@ public class WatzBlockEntity extends MachineBlockEntity
     public final FluidTankNTM[] tanks = new FluidTankNTM[3];
     public final FluidTankNTM[] sharedTanks = new FluidTankNTM[3];
     public final NonNullList<ItemStack> locks = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
-    private final FluidPort intake;
     private final FluidPort outlet;
     private final FluidFlushOutputs flush = new FluidFlushOutputs();
     private final FluidTankNTM[] sendingBottom;
@@ -154,7 +153,6 @@ public class WatzBlockEntity extends MachineBlockEntity
                     i,
                     new FluidTankNTM(this.tanks[i].getTankType(), TANK_CAPACITY));
         }
-        this.intake = FluidPort.of(tanks, 1, 0, this::markChanged);
         this.outlet = FluidPort.of(tanks, 1, (1 << 1) | (1 << 2), this::markChanged);
         this.sendingBottom = new FluidTankNTM[] {tanks[1], tanks[2]};
     }
@@ -279,7 +277,7 @@ public class WatzBlockEntity extends MachineBlockEntity
     @Override
     public void declareFlush(FlushLanes out) {
         for (FluidTankNTM tank : sendingBottom) {
-            out.add(outlet, tank, FlushFaces.activePlane((cell, side) -> side == Direction.DOWN));
+            out.add(outlet, tank, FlushFaces.activePlane());
         }
     }
 
@@ -564,7 +562,7 @@ public class WatzBlockEntity extends MachineBlockEntity
 
     @Override
     public FluidPort fluidAccess(BlockPos cell, Direction side) {
-        return side == Direction.DOWN && cell.getY() == worldPosition.getY() ? outlet : intake;
+        return outlet;
     }
 
     @Override

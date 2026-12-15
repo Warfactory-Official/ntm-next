@@ -19,13 +19,19 @@
 
 package com.hbm.blocks.network;
 
+import com.hbm.api.fluidmk2.FluidPipeGraph;
+import com.hbm.api.fluidmk2.PipeData;
+import com.hbm.api.ntl.PneumaticData;
+import com.hbm.api.ntl.PneumaticNetwork;
 import com.hbm.blockentity.network.PipeAnchorBlockEntity;
 import com.hbm.blocks.TickingEntityBlock;
+import com.hbm.interfaces.LookOverlay;
+import com.hbm.inventory.fluid.NTMFluidProperties;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -65,8 +71,13 @@ public class FluidPipeAnchorBlock extends FluidDuctBlock
 
     private static final VoxelShape[] SHAPES = buildShapes();
 
-    public FluidPipeAnchorBlock(Properties props) {
+    public FluidPipeAnchorBlock(Properties properties) {
+        this(properties, NetworkType.FLUID);
+    }
+
+    public FluidPipeAnchorBlock(Properties props, NetworkType networkType) {
         super(props);
+        this.networkType = networkType;
         registerDefaultState(
                 stateDefinition.any().setValue(FACING, Direction.UP).setValue(WATERLOGGED, false));
     }
@@ -75,7 +86,11 @@ public class FluidPipeAnchorBlock extends FluidDuctBlock
     public boolean hasFluidContact(
             Level level, BlockPos pos, BlockState state, Direction side, Fluid fluid) {
         return side == state.getValue(FACING).getOpposite()
-                && super.hasFluidContact(level, pos, state, side, fluid);
+                && switch (networkType) {
+                    case FLUID -> super.hasFluidContact(level, pos, state, side, fluid);
+                    case EXHAUST -> FluidPipeGraph.isSmoke(fluid);
+                    case PNEUMATIC -> false;
+                };
     }
 
     private static VoxelShape[] buildShapes() {
@@ -154,7 +169,7 @@ public class FluidPipeAnchorBlock extends FluidDuctBlock
                 TooltipDisplay display,
                 Consumer<Component> adder,
                 TooltipFlag flag) {
-            String key = "desc.hbm." + BuiltInRegistries.BLOCK.getKey(getBlock()).getPath();
+            String key = "desc.hbm.pipe_anchor";
             adder.accept(Component.translatable(key + ".line1"));
             adder.accept(Component.translatable(key + ".line2"));
         }
@@ -181,5 +196,72 @@ public class FluidPipeAnchorBlock extends FluidDuctBlock
         return state.getValue(WATERLOGGED)
                 ? Fluids.WATER.getSource(false)
                 : super.getFluidState(state);
+    }
+
+    @Override
+    public void buildLookOverlay(Level level, BlockPos pos, LookOverlay info) {
+        info.title(getName());
+        switch (networkType) {
+            case FLUID -> addTypeLine(level, pos, info);
+            case EXHAUST -> {
+                for (Fluid smoke : FluidPipeGraph.smokes())
+                    info.row(NTMFluidProperties.getDisplayName(smoke));
+            }
+            case PNEUMATIC -> {}
+        }
+    }
+
+    public void attachNodes(ServerLevel level, BlockPos pos, BlockState state) {
+        createNodes(level, pos, state);
+    }
+
+    @Override
+    public boolean retypable() {
+        return networkType == NetworkType.FLUID;
+    }
+
+    public final NetworkType networkType;
+
+    public boolean canConnectPneumatic(BlockState state, Direction side) {
+        return networkType == NetworkType.PNEUMATIC && side == state.getValue(FACING).getOpposite();
+    }
+
+    @Override
+    protected void createNodes(ServerLevel level, BlockPos pos, BlockState state) {
+        switch (networkType) {
+            case FLUID -> super.createNodes(level, pos, state);
+            case EXHAUST -> {
+                for (Fluid smoke : FluidPipeGraph.smokes()) {
+                    var graph = FluidPipeGraph.get(level, smoke);
+                    if (graph.dataAt(pos.asLong()) == null)
+                        graph.addNode(pos.asLong(), new PipeData(smoke), nodeMask(state));
+                }
+            }
+            case PNEUMATIC -> {
+                var graph = PneumaticNetwork.get(level);
+                if (graph.dataAt(pos.asLong()) == null)
+                    graph.addNode(pos.asLong(), PneumaticData.INSTANCE, nodeMask(state));
+            }
+        }
+    }
+
+    @Override
+    protected void destroyNodes(ServerLevel level, BlockPos pos) {
+        switch (networkType) {
+            case FLUID -> super.destroyNodes(level, pos);
+            case EXHAUST -> {
+                for (Fluid smoke : FluidPipeGraph.smokes()) {
+                    var graph = FluidPipeGraph.existing(level, smoke);
+                    if (graph != null) graph.removeNode(pos.asLong());
+                }
+            }
+            case PNEUMATIC -> PneumaticNetwork.removeNode(level, pos);
+        }
+    }
+
+    public enum NetworkType {
+        FLUID,
+        EXHAUST,
+        PNEUMATIC
     }
 }

@@ -62,7 +62,6 @@ public final class RedRoom {
 
     private static final int HALF = 4;
     private static final int TOP = 4;
-    private static final int PLAIN = 6;
     private static final Direction[] WALLS = {
         Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH
     };
@@ -77,7 +76,7 @@ public final class RedRoom {
             RandomSource random) {
         var room = new Room(level, keyhole.relative(side, -HALF).below(2));
         if (black) {
-            room.shell(_ -> brick(PLAIN), side, null);
+            room.shell(_ -> brick(RedBrickBlock.PLAIN), side, null);
             blackRewards(room, random);
         } else {
             boolean keyed = random.nextInt(1) == 0;
@@ -87,6 +86,9 @@ public final class RedRoom {
             redReward(room, random);
         }
         room.clearItems();
+        if (black && room.floor.getY() >= level.getMinY() + 15)
+            room.set(
+                    -side.getStepX() * HALF, 2, -side.getStepZ() * HALF, brick(RedBrickBlock.SEAL));
         door(level, keyhole.below(), side.getOpposite());
     }
 
@@ -248,7 +250,7 @@ public final class RedRoom {
                     onY = dy == 0 || dy == TOP;
             int bounds = (onX ? 1 : 0) + (onZ ? 1 : 0) + (onY ? 1 : 0);
             if (bounds == 0) return Blocks.AIR.defaultBlockState();
-            if (bounds > 1) return brick(PLAIN);
+            if (bounds > 1) return brick(RedBrickBlock.PLAIN);
             if (onY) return face.apply(dy == 0 ? Direction.UP : Direction.DOWN);
             var outward =
                     onX

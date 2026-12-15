@@ -26,7 +26,6 @@ import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -45,20 +44,11 @@ public class WoodBurnerBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.WOOD_BURNER)
+                .fluidPassthrough()
                 .powerOut()
                 .fluidIn()
                 .items()
                 .itemsAtCells()
-                .fe()
-                .faces(
-                        WoodGeneratorBlockEntity.class,
-                        (be, side) -> side == null || side == back(be))
-                .fluidFaces(
-                        WoodGeneratorBlockEntity.class,
-                        (be, face) -> face.side() == null || face.side() == back(be));
-    }
-
-    private static Direction back(BlockEntity be) {
-        return be.getBlockState().getValue(FACING).getOpposite();
+                .fe();
     }
 }

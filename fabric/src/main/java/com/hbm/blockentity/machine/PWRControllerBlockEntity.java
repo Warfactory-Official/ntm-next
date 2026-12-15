@@ -35,6 +35,7 @@ package com.hbm.blockentity.machine;
 
 import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidFlushSender;
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.fluidmk2.PlainFluidProvider;
 import com.hbm.api.fluidmk2.PlainFluidReceiver;
@@ -640,6 +641,7 @@ public class PWRControllerBlockEntity extends MachineBlockEntity
 
     public void disassemble() {
         if (!assembled) return;
+        FluidPassthrough.detach(this);
         hbm$syncSet$PWRControllerBlockEntity$assembled(false);
         markChanged();
         restoreMembers();

@@ -63,6 +63,16 @@ public final class NtmCapabilities {
     public static final int FE_EXTRACT_PLANE = MultiblockCoreBlock.PASSIVE_NONE;
     public static final int ITEM_PLANE = MultiblockCoreBlock.PASSIVE_ITEMS;
 
+    public static boolean itemsAvailable(BlockEntity owner) {
+        return !(owner instanceof CapabilityDomains runtime)
+                || (runtime.capabilityDomains() & MachineCaps.ITEMS) != 0;
+    }
+
+    public static @Nullable Direction itemAutomationSide(
+            BlockEntity owner, @Nullable Direction side) {
+        return side == null && owner instanceof CapabilityDomains ? Direction.DOWN : side;
+    }
+
     private NtmCapabilities() {}
 
     private static final Set<Block> FLUID_EXPOSED =
@@ -100,7 +110,7 @@ public final class NtmCapabilities {
         Set<String> beKeyed = new HashSet<>();
         FLUID_EXPOSED.clear();
         MultiblockCellShapes.reset();
-        MultiblockCellBlock.resetNeighborForwarding();
+        MultiblockCellBlock.resetForwarding();
         List<RegistryHandle<? extends Block>> roster = Registrar.registeredBlocks;
         MultiblockCellCaps.declare(roster);
         PWRBlock.declareProxies();
@@ -274,7 +284,13 @@ public final class NtmCapabilities {
                             (Supplier<? extends BlockEntityType<? extends BlockEntity>>)
                                     caps.beType(),
                             (be, context) ->
-                                    MachineCaps.accepts(be, context, role) ? type.cast(be) : null));
+                                    (!(be instanceof CapabilityDomains runtime)
+                                                            || (runtime.capabilityDomains()
+                                                                            & role.bit)
+                                                                    != 0)
+                                                    && MachineCaps.accepts(be, context, role)
+                                            ? type.cast(be)
+                                            : null));
         }
     }
 
@@ -285,24 +301,12 @@ public final class NtmCapabilities {
             @Nullable Object context,
             Class<T> type,
             CapRole role) {
-        return gated(
-                resolveCap(
-                        level,
-                        pos,
-                        state,
-                        FacedContext.sideOf(context),
-                        type,
-                        role,
-                        role.passivePlane),
-                context,
-                role);
+        return resolveCap(level, pos, state, context, type, role, role.passivePlane);
     }
 
     private static <T> @Nullable T gated(
-            @Nullable T found, @Nullable Object context, CapRole role) {
-        return found instanceof BlockEntity owner && !MachineCaps.accepts(owner, context, role)
-                ? null
-                : found;
+            @Nullable T found, BlockEntity owner, @Nullable Object context, CapRole role) {
+        return found != null && MachineCaps.accepts(owner, context, role) ? found : null;
     }
 
     public static <T> @Nullable T feCap(
@@ -333,38 +337,29 @@ public final class NtmCapabilities {
             @Nullable Object context,
             Class<T> type,
             CapRole role) {
-        return gated(
-                resolveCap(
-                        level,
-                        pos,
-                        state,
-                        FacedContext.sideOf(context),
-                        type,
-                        role,
-                        MultiblockCoreBlock.PASSIVE_NONE),
-                context,
-                role);
+        return resolveCap(level, pos, state, context, type, role, MultiblockCoreBlock.PASSIVE_NONE);
     }
 
     private static <T> @Nullable T resolveCap(
             Level level,
             BlockPos pos,
             BlockState state,
-            @Nullable Direction side,
+            @Nullable Object context,
             Class<T> type,
             CapRole role,
             int passivePlane) {
+        Direction side = FacedContext.sideOf(context);
         ServerLevel server = level instanceof ServerLevel s ? s : null;
         if (server != null && side != null) {
-            T hit = ResolvedCapCache.of(server).serve(pos, state, side, type, role, passivePlane);
-            if (hit != null) return hit;
+            Object hit =
+                    ResolvedCapCache.of(server)
+                            .serve(pos, state, context, side, role, passivePlane);
+            if (hit != null) return hit == ResolvedCapCache.REFUSED ? null : type.cast(hit);
         }
 
         BlockEntity core =
                 MultiblockSurface.resolveOwner(level, pos, state, side, passivePlane, role);
-        int bit = role.bit;
-        if (core != null && bit != 0 && !MultiblockSurface.ownerDeclares(core, bit)) return null;
-        if (core == null) return null;
+        if (core == null || !MultiblockSurface.ownerDeclares(core, role.bit)) return null;
 
         PortDomain<? extends PortView> domain = PortDomain.forCapability(type);
         if (side != null && domain != null && core instanceof CapabilityPortProvider host) {
@@ -375,7 +370,7 @@ public final class NtmCapabilities {
                     ResolvedCapCache.of(server)
                             .arm(server, pos, state, side, type, role, passivePlane, claimed, core);
                 }
-                return claimed;
+                return gated(claimed, core, context, role);
             }
         }
         T plain = type.isInstance(core) ? type.cast(core) : null;
@@ -383,6 +378,6 @@ public final class NtmCapabilities {
             ResolvedCapCache.of(server)
                     .arm(server, pos, state, side, type, role, passivePlane, plain, core);
         }
-        return plain;
+        return gated(plain, core, context, role);
     }
 }

@@ -18,7 +18,7 @@
       "ingredient": "hbm:circuit_controller"
     }
   ],
-  "order": 110080,
+  "order": 112896,
   "output_items": [
     "hbm:machine_satlink"
   ],

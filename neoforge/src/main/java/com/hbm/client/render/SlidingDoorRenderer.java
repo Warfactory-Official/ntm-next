@@ -21,6 +21,7 @@ package com.hbm.client.render;
 
 import com.hbm.blockentity.door.DoorBlockEntity;
 import com.hbm.main.ResourceManager;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 public final class SlidingDoorRenderer implements DoorMotion {
@@ -28,11 +29,9 @@ public final class SlidingDoorRenderer implements DoorMotion {
     private static final int LEFT = ResourceManager.pheo_sliding_door.partId("Left");
     private static final int RIGHT = ResourceManager.pheo_sliding_door.partId("Right");
 
-    private static void leaf(DoorFrame frame, int part, float slide) {
+    private static void leaf(DoorFrame frame, Identifier texture, int part, float slide) {
         DoorFrame.Part leaf =
-                frame.push()
-                        .obj(ResourceManager.pheo_sliding_door, part)
-                        .texture(ResourceManager.pheo_sliding_door_tex);
+                frame.push().obj(ResourceManager.pheo_sliding_door, part).texture(texture);
         leaf.pose.translate(0.53125F, 0.001F, 0.5F).translate(0F, 0F, slide);
     }
 
@@ -52,7 +51,8 @@ public final class SlidingDoorRenderer implements DoorMotion {
         }
         float slide = (float) Mth.clamp(open, 0D, maxOpen);
 
-        leaf(frame, LEFT, slide);
-        leaf(frame, RIGHT, -slide);
+        Identifier texture = state.look.getSkin(state.skinIndex);
+        leaf(frame, texture, LEFT, slide);
+        leaf(frame, texture, RIGHT, -slide);
     }
 }

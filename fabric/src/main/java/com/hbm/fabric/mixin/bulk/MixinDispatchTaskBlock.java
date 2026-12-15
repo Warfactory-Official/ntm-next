@@ -65,7 +65,7 @@ public abstract class MixinDispatchTaskBlock {
             var data = buffer.getBlockEntityChunkMap(section);
             if (data == null) continue;
             for (var value : data.values())
-                if (value.decompress().contains(BulkSnapshot.KEY)) {
+                if (value.decompress(null).contains(BulkSnapshot.KEY)) {
                     hbm$refused = true;
                     var player = Minecraft.getInstance().player;
                     if (player != null)
@@ -100,7 +100,7 @@ public abstract class MixinDispatchTaskBlock {
                         ? new Short2ObjectOpenHashMap<CompressedBlockEntity>()
                         : new Short2ObjectOpenHashMap<>(data);
         var previous = result.get(AxiomBulkData.HEADER);
-        CompoundTag tag = previous == null ? new CompoundTag() : previous.decompress();
+        CompoundTag tag = previous == null ? new CompoundTag() : previous.decompress(null);
         tag.putLong("hbm_session", hbm$session);
         tag.putInt("hbm_section", hbm$sections++);
         result.put(

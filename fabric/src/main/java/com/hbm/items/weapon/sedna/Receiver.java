@@ -19,6 +19,7 @@
 
 package com.hbm.items.weapon.sedna;
 
+import com.hbm.data.DataGroups.Param;
 import com.hbm.items.weapon.sedna.GunBaseNTItem.LambdaContext;
 import com.hbm.items.weapon.sedna.factory.Lego;
 import com.hbm.items.weapon.sedna.mags.Magazine;
@@ -30,6 +31,7 @@ import java.util.function.Supplier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public final class Receiver {
 
@@ -46,7 +48,6 @@ public final class Receiver {
     public static final GunAttribute.OfBool REFIRE_AFTER_DRY = new GunAttribute.OfBool();
     public static final GunAttribute.OfBool DOES_DRY_FIRE = new GunAttribute.OfBool();
     public static final GunAttribute.OfBool DOES_DRY_FIRE_AFTER_AUTO = new GunAttribute.OfBool();
-    public static final GunAttribute.OfBool EJECT_ON_FIRE = new GunAttribute.OfBool();
     public static final GunAttribute.OfBool RELOAD_ON_EMPTY = new GunAttribute.OfBool();
     public static final GunAttribute.OfInt RELOAD_BEGIN_DURATION = new GunAttribute.OfInt();
     public static final GunAttribute.OfInt RELOAD_CYCLE_DURATION = new GunAttribute.OfInt();
@@ -70,10 +71,12 @@ public final class Receiver {
 
     private final int config;
     private final Values declared;
+    private final @Nullable Param<Float> configuredDamage;
 
-    private Receiver(int config, Values declared) {
+    private Receiver(int config, Values declared, @Nullable Param<Float> configuredDamage) {
         this.config = config;
         this.declared = declared;
+        this.configuredDamage = configuredDamage;
     }
 
     public static Builder builder() {
@@ -81,7 +84,11 @@ public final class Receiver {
     }
 
     public float getBaseDamage(ItemStack stack) {
-        return resolved(stack).baseDamage();
+        return configuredDamage == null
+                ? resolved(stack).baseDamage()
+                : BASE_DAMAGE.resolve(
+                        declared.baseDamage() + configuredDamage.get(),
+                        InstalledWeaponMods.of(stack, config));
     }
 
     public int getDelayAfterFire(ItemStack stack) {
@@ -130,10 +137,6 @@ public final class Receiver {
 
     public boolean getDoesDryFireAfterAuto(ItemStack stack) {
         return resolved(stack).doesDryFireAfterAuto();
-    }
-
-    public boolean getEjectOnFire(ItemStack stack) {
-        return resolved(stack).ejectOnFire();
     }
 
     public boolean getReloadOnEmpty(ItemStack stack) {
@@ -220,7 +223,6 @@ public final class Receiver {
                 REFIRE_AFTER_DRY.resolve(d.refireAfterDry, mods),
                 DOES_DRY_FIRE.resolve(d.doesDryFire, mods),
                 DOES_DRY_FIRE_AFTER_AUTO.resolve(d.doesDryFireAfterAuto, mods),
-                EJECT_ON_FIRE.resolve(d.ejectOnFire, mods),
                 RELOAD_ON_EMPTY.resolve(d.reloadOnEmpty, mods),
                 RELOAD_BEGIN_DURATION.resolve(d.reloadBegin, mods),
                 RELOAD_CYCLE_DURATION.resolve(d.reloadCycle, mods),
@@ -253,7 +255,6 @@ public final class Receiver {
             boolean refireAfterDry,
             boolean doesDryFire,
             boolean doesDryFireAfterAuto,
-            boolean ejectOnFire,
             boolean reloadOnEmpty,
             int reloadBegin,
             int reloadCycle,
@@ -273,6 +274,7 @@ public final class Receiver {
 
     public static final class Builder {
         private float baseDamage;
+        private @Nullable Param<Float> configuredDamage;
         private int delayAfterFire;
         private int delayAfterDryFire;
         private int roundsPerCycle = 1;
@@ -285,7 +287,6 @@ public final class Receiver {
         private boolean refireAfterDry;
         private boolean doesDryFire = true;
         private boolean doesDryFireAfterAuto;
-        private boolean ejectOnFire = true;
         private boolean reloadOnEmpty;
         private int reloadBegin;
         private int reloadCycle;
@@ -304,6 +305,11 @@ public final class Receiver {
         private BiConsumer<ItemStack, LambdaContext> onRecoil;
 
         private Builder() {}
+
+        public Builder dmg(Param<Float> damage) {
+            this.configuredDamage = damage;
+            return this;
+        }
 
         public Builder dmg(float damage) {
             this.baseDamage = damage;
@@ -368,11 +374,6 @@ public final class Receiver {
 
         public Builder dryfireAfterAuto(boolean dryFire) {
             this.doesDryFireAfterAuto = dryFire;
-            return this;
-        }
-
-        public Builder ejectOnFire(boolean eject) {
-            this.ejectOnFire = eject;
             return this;
         }
 
@@ -466,7 +467,6 @@ public final class Receiver {
                             refireAfterDry,
                             doesDryFire,
                             doesDryFireAfterAuto,
-                            ejectOnFire,
                             reloadOnEmpty,
                             reloadBegin,
                             reloadCycle,
@@ -482,7 +482,8 @@ public final class Receiver {
                             offsetScoped,
                             canFire,
                             onFire,
-                            onRecoil));
+                            onRecoil),
+                    configuredDamage);
         }
     }
 }

@@ -143,6 +143,11 @@ public class GUIScreenRecipeSelector extends Screen {
         addRenderableWidget(search);
     }
 
+    @Override
+    protected void setInitialFocus() {
+        setInitialFocus(search);
+    }
+
     private void regenerateRecipes() {
         recipes.clear();
         for (GenericRecipe recipe : recipeSet.recipes()) {

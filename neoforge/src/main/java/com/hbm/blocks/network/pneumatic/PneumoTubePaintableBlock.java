@@ -206,6 +206,8 @@ public non-sealed class PneumoTubePaintableBlock extends Block
                 .fluidFaces(
                         PneumaticTubeBlockEntity.class,
                         (be, face) ->
-                                face.fluid() == null || be.acceptsFluid(face.fluid(), face.side()));
+                                be.hasIntake()
+                                        && (face.fluid() == null
+                                                || be.gasTank.accepts(face.fluid())));
     }
 }

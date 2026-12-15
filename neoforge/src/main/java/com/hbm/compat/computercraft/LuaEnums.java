@@ -40,9 +40,6 @@ public final class LuaEnums {
     private static final ConnectionPriority[] STORAGE_PRIORITIES = {
         ConnectionPriority.LOW, ConnectionPriority.NORMAL, ConnectionPriority.HIGH
     };
-    private static final ControlCurve[] CURVES = {
-        ControlCurve.LINEAR, ControlCurve.RISING, ControlCurve.FALLING
-    };
     private static final RodGroup[] GROUPS = {
         RodGroup.RED, RodGroup.YELLOW, RodGroup.GREEN, RodGroup.BLUE, RodGroup.PURPLE
     };
@@ -131,18 +128,6 @@ public final class LuaEnums {
             case RISING -> "QUAD_UP";
             case FALLING -> "QUAD_DOWN";
         };
-    }
-
-    public static int curveIndex(ControlCurve curve) {
-        return switch (curve) {
-            case LINEAR -> 0;
-            case RISING -> 1;
-            case FALLING -> 2;
-        };
-    }
-
-    public static ControlCurve curve(int index) {
-        return CURVES[index];
     }
 
     public static int groupIndex(RodGroup group) {

@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 144896,
+  "order": 147968,
   "output_fluids": [
     {
       "type": "hbm:gas_coker",

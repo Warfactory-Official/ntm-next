@@ -33,6 +33,8 @@
 
 package com.hbm.blockentity.machine.rbmk;
 
+import com.hbm.api.redstoneoverradio.RadioCommandException;
+import com.hbm.api.redstoneoverradio.RadioCommandParser;
 import com.hbm.blockentity.BlockEntityTicks;
 import com.hbm.blockentity.GraphResident;
 import com.hbm.blockentity.Synced;
@@ -221,8 +223,8 @@ public class RBMKGraphBlockEntity extends BlockEntity
 
             if (chan != null) {
                 try {
-                    sigVal = Long.parseLong(chan.text());
-                } catch (Exception ex) {
+                    sigVal = RadioCommandParser.longParam(chan.text());
+                } catch (RadioCommandException ex) {
                 }
                 pushValue(sigVal);
             } else {

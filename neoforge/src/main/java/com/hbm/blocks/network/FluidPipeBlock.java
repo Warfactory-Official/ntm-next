@@ -299,35 +299,32 @@ public class FluidPipeBlock extends FluidDuctBlock implements SimpleWaterloggedB
                 LongArrayList next = new LongArrayList();
                 for (int i = 0; i < frontier.size(); i++) {
                     long cur = frontier.getLong(i);
+                    BlockPos p = BlockPos.of(cur);
+                    BlockState state = ChunkUtil.blockStateIfLoaded(level, p);
+                    if (state == null
+                            || !(state.getBlock() instanceof FluidDuctBlock duct)
+                            || !duct.retypable()) continue;
                     LevelNodeGraph<PipeData> graph = FluidPipeGraph.graphAt(level, cur);
                     if (graph == null) continue;
                     PipeData curData = graph.dataAt(cur);
                     GraphNode<PipeData> node = graph.getNode(cur);
                     if (curData == null || curData.fluid() != original) continue;
                     if (node != null && (node.machineOwned || node.selfEndpoint)) continue;
-                    long[] links =
-                            node != null && node.hasRemoteLinks()
-                                    ? node.remoteLinks.toLongArray()
-                                    : null;
                     retypeNodeNoSync(level, cur, fluid);
                     retyped.add(cur);
-                    BlockPos p = BlockPos.of(cur);
                     for (Direction d : Direction.VALUES) {
                         long n = p.relative(d).asLong();
                         if (visited.add(n)) next.add(n);
-                    }
-                    if (links != null) {
-                        for (long peer : links) {
-                            if (visited.add(peer)) next.add(peer);
-                        }
                     }
                 }
                 frontier = next;
             }
             long[] touched = retyped.toLongArray();
-            FluidPipeGraph.get(level, fluid).compactAround(touched);
+            LevelNodeGraph<PipeData> toGraph = FluidPipeGraph.existing(level, fluid);
+            if (toGraph != null) toGraph.compactAround(touched);
             fromGraph.compactAround(touched);
             FluidPipeTintData.sync(level, touched, fluid);
+            for (int i = 0; i < touched.length; i++) refreshAround(level, BlockPos.of(touched[i]));
         }
     }
 

@@ -55,6 +55,7 @@
     "MixinSavedDataStorage",
     "MixinSerializableChunkData",
     "MixinServerChunkCache",
+    "MixinServerExplosion",
     "MixinServerGamePacketListenerImpl",
     "MixinServerLevel",
     "MixinServerPlayer",
@@ -96,7 +97,9 @@
     "storage.MixinDrawerData",
     "storage.MixinFilingCabinetBlockEntity",
     "storage.MixinFilingCabinetContainer",
-    "storage.MixinUpgradeData"
+    "storage.MixinUpgradeData",
+    "MixinConfiguredMaterialPacks",
+    "computercraft.MixinUpgradeAccess"
   ],
   "client": [
     "compat.replay.MixinFullReplaySender",

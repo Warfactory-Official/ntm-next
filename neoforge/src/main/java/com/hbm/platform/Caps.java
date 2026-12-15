@@ -21,12 +21,14 @@ package com.hbm.platform;
 
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.EnergyProbe;
+import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.blocks.network.CableBlock;
 import com.hbm.blocks.network.CableConductorBlock;
 import com.hbm.capability.*;
 import com.hbm.capability.ConductorFaces;
+import com.hbm.capability.NtmCapabilities;
 import com.hbm.capability.ResolvedCapCache;
 import com.hbm.capability.port.CapabilityPortProvider;
 import com.hbm.capability.port.ItemPort;
@@ -435,8 +437,12 @@ public class Caps {
 
     private static @Nullable MachineItemHandler coreItems(
             BlockEntityType<?> type, @Nullable BlockEntity be, @Nullable Direction side) {
-        return be != null && be.getType() == type && be instanceof WorldlyContainer
-                ? MachineItemHandler.of(be, side)
+        return be != null
+                        && be.getType() == type
+                        && be instanceof WorldlyContainer
+                        && (!(be instanceof MachineBlockEntity machine)
+                                || NtmCapabilities.itemsAvailable(machine))
+                ? MachineItemHandler.of(be, NtmCapabilities.itemAutomationSide(be, side))
                 : null;
     }
 

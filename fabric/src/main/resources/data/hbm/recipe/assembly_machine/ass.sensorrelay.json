@@ -1,4 +1,10 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "hbm:flag",
+      "name": "!expensive_mode"
+    }
+  ],
   "type": "hbm:assembly_machine",
   "duration": 600,
   "input_items": [
@@ -16,7 +22,7 @@
       "ingredient": "hbm:part_generic_lde"
     }
   ],
-  "order": 107008,
+  "order": 108800,
   "output_items": [
     "hbm:satellite_science_sensor"
   ],

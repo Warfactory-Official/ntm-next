@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 180224,
+  "order": 183808,
   "output_fluids": [
     {
       "type": "hbm:pheromone",

@@ -39,6 +39,8 @@ import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.items.armor.ArmorMods;
 import com.hbm.items.armor.ArmorSuitEffects;
 import com.hbm.items.armor.JetpackItem;
+import com.hbm.items.armor.JetpackModularItem;
+import com.hbm.items.armor.JetpackPartItem;
 import com.hbm.items.armor.ModArmorItem;
 import com.hbm.items.armor.PoweredModArmorItem;
 import com.hbm.render.util.Vertices;
@@ -147,14 +149,27 @@ public final class ArmorBarHudRenderer {
             values[count] = fill(jetpack, stack);
             tints[count++] = tint(jetpack);
         }
+        if (stack.getItem() instanceof JetpackModularItem)
+            count = modular(stack, count, values, tints);
         ArmorMods mods = ArmorModHandler.mods(stack);
         for (int socket = 0; socket < ArmorModHandler.MOD_SLOTS; socket++) {
             if (mods.item(socket) instanceof JetpackItem jetpack) {
                 values[count] = fill(jetpack, mods.template(socket));
                 tints[count++] = tint(jetpack);
             }
+            if (mods.item(socket) instanceof JetpackModularItem)
+                count = modular(mods.template(socket), count, values, tints);
         }
         return count;
+    }
+
+    private static int modular(ItemInstance pack, int count, float[] values, int[] tints) {
+        JetpackModularItem.Loadout loadout = JetpackModularItem.loadout(pack);
+        JetpackPartItem.Type tank = loadout.tank();
+        if (tank == null) return count;
+        values[count] = (float) JetpackModularItem.getFuel(pack) / Math.max(loadout.maxFuel(), 1);
+        tints[count] = NTMFluidProperties.get(tank.tankType()).colorARGB();
+        return count + 1;
     }
 
     private static float fill(JetpackItem jetpack, ItemInstance stack) {

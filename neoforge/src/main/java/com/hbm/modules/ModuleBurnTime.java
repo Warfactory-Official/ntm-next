@@ -128,6 +128,7 @@ public class ModuleBurnTime {
                 case COAL -> mod[MOD_COAL];
                 case LIGNITE -> mod[MOD_LIGNITE];
                 case WOOD -> mod[MOD_WOOD];
+                case PEAT -> def;
             };
         if (stack.is(HbmItemTags.COAL_FUELS)) return mod[MOD_COAL];
         if (stack.is(LIGNITE.gem()) || stack.is(LIGNITE.dust()) || stack.is(LIGNITE.ore()))

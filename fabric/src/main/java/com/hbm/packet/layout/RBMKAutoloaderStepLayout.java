@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKAutoloaderStepLayout {
-    public static final int VARIANT = 6;
+    public static final int VARIANT = 4;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 2;
     public static final int MAX_BODY_BYTES = 2;
@@ -63,7 +63,7 @@ public final class RBMKAutoloaderStepLayout {
             U.putShort(
                     storageBase,
                     storageAddress,
-                    (short) (6L | (containerIdBits << 8) | (increaseBits << 15)));
+                    (short) (4L | (containerIdBits << 8) | (increaseBits << 15)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {

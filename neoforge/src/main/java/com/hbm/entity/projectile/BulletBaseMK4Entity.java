@@ -33,6 +33,7 @@
 
 package com.hbm.entity.projectile;
 
+import com.hbm.blocks.generic.RedBrickBlock;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.projectile.InterpolatedProjectileEntity;
 import com.hbm.items.weapon.sedna.BulletConfig.ProjectileType;
@@ -43,6 +44,7 @@ import com.hbm.util.NtmMath;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
@@ -51,6 +53,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -58,7 +61,9 @@ public class BulletBaseMK4Entity extends InterpolatedProjectileEntity {
 
     private static final EntityDataAccessor<Integer> CONFIG_ID =
             SynchedEntityData.defineId(BulletBaseMK4Entity.class, EntityDataSerializers.INT);
+
     public BulletConfig config;
+
     public double velocity;
     public double prevVelocity;
     public double accel;
@@ -67,6 +72,7 @@ public class BulletBaseMK4Entity extends InterpolatedProjectileEntity {
     public int ricochets = 0;
     public Entity lockonTarget;
     private EntityReference<Entity> savedLockonTarget;
+
     public boolean ignoreFrustum;
 
     public BulletBaseMK4Entity(EntityType<? extends BulletBaseMK4Entity> type, Level level) {
@@ -243,7 +249,14 @@ public class BulletBaseMK4Entity extends InterpolatedProjectileEntity {
     @Override
     protected void onImpact(HitResult mop) {
         if (!this.level().isClientSide()) {
-
+            if (this.config.corrupted
+                    && mop instanceof BlockHitResult block
+                    && RedBrickBlock.isShaftSeal(this.level().getBlockState(block.getBlockPos()))) {
+                RedBrickBlock.buildShaft(
+                        (ServerLevel) this.level(),
+                        block.getBlockPos(),
+                        block.getDirection().getOpposite());
+            }
             if (this.config.onImpact != null) this.config.onImpact.accept(this, mop);
             if (this.isRemoved() || this.inGround) return;
             if (this.config.onRicochet != null) this.config.onRicochet.accept(this, mop);
@@ -328,6 +341,11 @@ public class BulletBaseMK4Entity extends InterpolatedProjectileEntity {
     @Override
     public int selfDamageDelay() {
         return this.config.selfDamageDelay;
+    }
+
+    @Override
+    protected BlockHitResult traceBlocks(Vec3 from, Vec3 to) {
+        return level().clipIncludingBorder(new BulletClipContext(from, to, this));
     }
 
     @Override

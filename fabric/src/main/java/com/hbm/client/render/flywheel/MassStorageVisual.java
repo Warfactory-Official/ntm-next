@@ -65,6 +65,7 @@ public final class MassStorageVisual
     private final Vec3 center;
     private float lastFraction = Float.NaN;
     private String lastCount = "";
+    private int lastTextColor;
     private boolean lastShown;
     private boolean initialized;
 
@@ -137,15 +138,16 @@ public final class MassStorageVisual
                                 blockEntity.getStockpile(),
                                 Minecraft.getInstance().options.forceUnicodeFont().get())
                         : "";
+        int textColor = MassStorageRenderer.textColor(blockEntity.isOutput());
         icon.set(shown ? type : ItemStack.EMPTY, ItemDisplayContext.GUI);
         icon.write(iconPose, partialTick);
-        if (!initialized || !text.equals(lastCount) || shown != lastShown) {
-            count.set(
-                    shown ? Component.literal(text) : null,
-                    0F,
-                    44F,
-                    MassStorageRenderer.TEXT_COLOR);
+        if (!initialized
+                || !text.equals(lastCount)
+                || shown != lastShown
+                || textColor != lastTextColor) {
+            count.set(shown ? Component.literal(text) : null, 0F, 44F, textColor);
             lastCount = text;
+            lastTextColor = textColor;
         }
         count.write(countPosing);
         if (initialized && shown == lastShown && fraction == lastFraction) return;

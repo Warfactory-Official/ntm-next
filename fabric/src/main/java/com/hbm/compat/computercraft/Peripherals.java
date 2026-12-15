@@ -54,25 +54,20 @@ import com.hbm.blockentity.machine.rbmk.RBMKNumitronBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RBMKRodBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RBMKRodReaSimBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RBMKTerminalBlockEntity;
-import com.hbm.blockentity.machine.reactor.ReactorControlBlockEntity;
 import com.hbm.blockentity.machine.reactor.ResearchReactorBlockEntity;
 import com.hbm.blockentity.machine.storage.BatteryBlockEntity;
 import com.hbm.blockentity.machine.storage.BigAssTankBlockEntity;
-import com.hbm.blockentity.machine.storage.CapacitorBlockEntity;
-import com.hbm.blockentity.machine.storage.FensuBlockEntity;
 import com.hbm.blockentity.machine.storage.FluidBarrelBlockEntity;
 import com.hbm.blockentity.machine.storage.FluidTankBlockEntity;
 import com.hbm.blockentity.machine.storage.MassStorageBlockEntity;
 import com.hbm.blockentity.machine.storage.OrbusBlockEntity;
 import com.hbm.blockentity.machine.storage.ReddBlockEntity;
 import com.hbm.blockentity.machine.storage.SocketBlockEntity;
-import com.hbm.blockentity.machine.thermal.CompactTurbineBlockEntity;
 import com.hbm.blockentity.machine.thermal.IronFurnaceBlockEntity;
 import com.hbm.blockentity.machine.thermal.LeviathanTurbineBlockEntity;
 import com.hbm.blockentity.machine.thermal.SteelFurnaceBlockEntity;
 import com.hbm.blockentity.network.CableGaugeBlockEntity;
 import com.hbm.blockentity.network.FluidCounterValveBlockEntity;
-import com.hbm.blockentity.network.FluidPumpBlockEntity;
 import com.hbm.blockentity.network.PipeGaugeBlockEntity;
 import com.hbm.blockentity.network.RadioAutocalBlockEntity;
 import com.hbm.blockentity.network.RadioReaderBlockEntity;
@@ -132,17 +127,14 @@ import com.hbm.compat.computercraft.machine.PileControlPeripheral;
 import com.hbm.compat.computercraft.machine.PileLoaderPeripheral;
 import com.hbm.compat.computercraft.machine.PressurizedReactorPeripheral;
 import com.hbm.compat.computercraft.machine.RadarPeripheral;
-import com.hbm.compat.computercraft.machine.ResearchReactorControlPeripheral;
 import com.hbm.compat.computercraft.machine.ResearchReactorPeripheral;
 import com.hbm.compat.computercraft.machine.SatLinkPeripheral;
-import com.hbm.compat.computercraft.machine.SmallTurbinePeripheral;
 import com.hbm.compat.computercraft.machine.WatzReactorPeripheral;
 import com.hbm.compat.computercraft.machine.ZirnoxReactorPeripheral;
 import com.hbm.compat.computercraft.network.AutocalControllerPeripheral;
 import com.hbm.compat.computercraft.network.CableGaugePeripheral;
 import com.hbm.compat.computercraft.network.CountingValvePeripheral;
 import com.hbm.compat.computercraft.network.PipeGaugePeripheral;
-import com.hbm.compat.computercraft.network.PumpPeripheral;
 import com.hbm.compat.computercraft.network.RadioControllerPeripheral;
 import com.hbm.compat.computercraft.network.RadioSignalTorchPeripheral;
 import com.hbm.compat.computercraft.network.RadioValueReaderPeripheral;
@@ -161,7 +153,6 @@ import com.hbm.compat.computercraft.rbmk.RBMKTerminalScreenPeripheral;
 import com.hbm.compat.computercraft.storage.BarrelPeripheral;
 import com.hbm.compat.computercraft.storage.BatteryREDDPeripheral;
 import com.hbm.compat.computercraft.storage.BatterySocketPeripheral;
-import com.hbm.compat.computercraft.storage.CapacitorFlowPeripheral;
 import com.hbm.compat.computercraft.storage.MachineBatteryPeripheral;
 import com.hbm.compat.computercraft.storage.MachineFluidTankPeripheral;
 import com.hbm.compat.computercraft.storage.MassStoragePeripheral;
@@ -245,10 +236,6 @@ final class Peripherals {
                             PWRControllerBlockEntity.class,
                             PressurizedReactorPeripheral::new,
                             ModBlocks.PWR_CONTROLLER),
-                    block(
-                            CompactTurbineBlockEntity.class,
-                            SmallTurbinePeripheral::new,
-                            ModBlocks.MACHINE_TURBINE),
                     proxied(
                             LargeTurbineBlockEntity.class,
                             LargeTurbinePeripheral::new,
@@ -302,10 +289,6 @@ final class Peripherals {
                             ModBlocks.MASS_STORAGE_IRON,
                             ModBlocks.MASS_STORAGE_DESH,
                             ModBlocks.MASS_STORAGE_TCALLOY),
-                    block(
-                            FensuBlockEntity.class,
-                            MachineBatteryPeripheral::new,
-                            ModBlocks.MACHINE_FENSU),
                     proxied(
                             SocketBlockEntity.class,
                             BatterySocketPeripheral::new,
@@ -317,10 +300,6 @@ final class Peripherals {
                             PROXY_CELLS,
                             ModBlocks.MACHINE_BATTERY_REDD),
                     block(
-                            CapacitorBlockEntity.class,
-                            CapacitorFlowPeripheral::new,
-                            ModBlocks.CAPACITOR_COPPER),
-                    block(
                             CableGaugeBlockEntity.class,
                             CableGaugePeripheral::new,
                             ModBlocks.RED_CABLE_GAUGE),
@@ -328,7 +307,6 @@ final class Peripherals {
                             PipeGaugeBlockEntity.class,
                             PipeGaugePeripheral::new,
                             ModBlocks.FLUID_DUCT_GAUGE),
-                    block(FluidPumpBlockEntity.class, PumpPeripheral::new, ModBlocks.FLUID_PUMP),
                     block(
                             FluidCounterValveBlockEntity.class,
                             CountingValvePeripheral::new,
@@ -408,10 +386,6 @@ final class Peripherals {
                             ResearchReactorBlockEntity.class,
                             ResearchReactorPeripheral::new,
                             ModBlocks.REACTOR_RESEARCH),
-                    block(
-                            ReactorControlBlockEntity.class,
-                            ResearchReactorControlPeripheral::new,
-                            ModBlocks.MACHINE_CONTROLLER),
                     proxied(
                             ReactorZirnoxBlockEntity.class,
                             ZirnoxReactorPeripheral::new,
@@ -752,7 +726,7 @@ final class Peripherals {
             }
         }
         BlockEntityPeripheral<?> made = row.factory.apply(row.type.cast(be));
-        if (made instanceof SnapshotPeripheral<?> snapshot) snapshot.issue();
+        if (made instanceof RefreshedPeripheral<?> refreshed) refreshed.issue();
         bridges.bind(made);
         return made;
     }

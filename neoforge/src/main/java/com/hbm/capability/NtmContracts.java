@@ -161,6 +161,9 @@ public final class NtmContracts {
             Block block = state.getBlock();
             if (blockFirst && type.isInstance(block)) return type.cast(block);
             if (be == null && state.hasBlockEntity()) be = level.getBlockEntity(pos);
+            if (this == INVENTORY
+                    && be instanceof CapabilityDomains runtime
+                    && (runtime.capabilityDomains() & MachineCaps.ITEMS) == 0) return null;
             if (type.isInstance(be)) return type.cast(be);
             return type.isInstance(block) ? type.cast(block) : null;
         }

@@ -54,7 +54,12 @@ public class FusionKlystronBlock extends FusionMachineBlock implements Capabilit
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.FUSION_KLYSTRON).powerIn().fluidIn().items().fe();
+        return MachineCaps.of(ModBlockEntities.FUSION_KLYSTRON)
+                .fluidPassthrough()
+                .powerIn()
+                .fluidIn()
+                .items()
+                .fe();
     }
 
     @Override

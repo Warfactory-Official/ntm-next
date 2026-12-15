@@ -31,7 +31,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class FissureBlockEntity extends BlockEntity implements BlockEntityTicks, FluidTankHandler {
+public class FissureBlockEntity extends BlockEntity
+        implements BlockEntityTicks, FluidTankHandler, GraphResident {
 
     private static final int CAPACITY = 1_000;
 
@@ -66,6 +67,11 @@ public class FissureBlockEntity extends BlockEntity implements BlockEntityTicks,
 
     @Override
     public void declareFlush(FlushLanes out) {
-        out.add(lava, (level, pos, contact) -> contact.contact(pos.above(), Direction.DOWN));
+        out.add(
+                lava,
+                (level, pos, contact) -> {
+                    for (Direction side : Direction.values())
+                        contact.contact(pos.relative(side), side.getOpposite());
+                });
     }
 }

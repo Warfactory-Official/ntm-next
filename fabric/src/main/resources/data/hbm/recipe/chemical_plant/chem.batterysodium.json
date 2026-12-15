@@ -15,7 +15,7 @@
       "ingredient": "#hbm:ingots/any_hard_plastic"
     }
   ],
-  "order": 7936,
+  "order": 8192,
   "output_items": [
     "hbm:battery_pack_battery_sodium"
   ],

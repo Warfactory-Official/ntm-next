@@ -24,6 +24,7 @@ import com.hbm.api.energymk2.PowerGraph;
 import com.hbm.api.energymk2.PowerNetwork;
 import com.hbm.api.fluidmk2.FluidNetwork;
 import com.hbm.api.fluidmk2.FluidPipeGraph;
+import com.hbm.api.fluidmk2.PortDiagnostics;
 import com.hbm.api.foundry.FoundryChannelGraph;
 import com.hbm.api.ntl.PneumaticNetwork;
 import com.hbm.blockentity.StructureAssemblyBlockEntity;
@@ -62,6 +63,7 @@ import com.hbm.inventory.container.ModMenus;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.machine.CustomMachineDefinition;
 import com.hbm.inventory.machine.CustomMachineDefinitions;
+import com.hbm.inventory.material.ConfiguredMaterials;
 import com.hbm.inventory.recipes.ModRecipes;
 import com.hbm.inventory.recipes.ingredient.ConsumedComponentPredicate;
 import com.hbm.inventory.recipes.ingredient.FluidContentPredicate;
@@ -129,6 +131,7 @@ public final class NuclearTech {
 
     public static void init() {
         LOGGER.info("NTM common init on {}", "NeoForge");
+        ConfiguredMaterials.init();
         Polaroid.roll();
         JoinGreeting.register();
 
@@ -144,6 +147,9 @@ public final class NuclearTech {
         GeneratedConductors.init();
         load(ModItems.class);
         Autogen.register();
+        Reg.afterRegistration(
+                ModItems.MOLDS.getFirst(),
+                _ -> ConfiguredMaterials.listCreativeContents());
         load(ModBlockEntities.class);
         ModEntities.register();
         ModMenus.register();
@@ -248,43 +254,45 @@ public final class NuclearTech {
         ServerEvents.TICK_PRE.add(callback5);
         final Consumer<MinecraftServer> callback6 = RadioSystem::publish;
         ServerEvents.TICK_PRE.add(callback6);
-        final Consumer<MinecraftServer> callback7 = CourierEndpointRegistry::preTick;
-        ServerEvents.TICK_PRE.add(callback7);
-        RadarBlockEntity.registerScanSystem();
-        final Consumer<MinecraftServer> callback8 = RadiationBursts::expire;
+        final Consumer<MinecraftServer> callback7 = server -> RadioSystem.onServerStopping();
+        ServerEvents.STOPPING.add(callback7);
+        final Consumer<MinecraftServer> callback8 = CourierEndpointRegistry::preTick;
         ServerEvents.TICK_PRE.add(callback8);
-        final Consumer<MinecraftServer> callback9 =
+        RadarBlockEntity.registerScanSystem();
+        final Consumer<MinecraftServer> callback9 = RadiationBursts::expire;
+        ServerEvents.TICK_PRE.add(callback9);
+        final Consumer<MinecraftServer> callback10 =
                 server -> {
                     for (ServerLevel level : server.getAllLevels()) {
                         SatelliteSavedData data = SatelliteSavedData.get(level);
                         for (var satellite : data.sats.values()) satellite.tick(level);
                     }
                 };
-        ServerEvents.TICK_PRE.add(callback9);
-        final Consumer<MinecraftServer> callback10 = SatelliteRayEvents::tick;
         ServerEvents.TICK_PRE.add(callback10);
-        final Consumer<MinecraftServer> callback11 = server -> SatelliteRayEvents.clear();
-        ServerEvents.STOPPING.add(callback11);
-        final Consumer<MinecraftServer> callback12 = server -> RadiationBursts.clear();
+        final Consumer<MinecraftServer> callback11 = SatelliteRayEvents::tick;
+        ServerEvents.TICK_PRE.add(callback11);
+        final Consumer<MinecraftServer> callback12 = server -> SatelliteRayEvents.clear();
         ServerEvents.STOPPING.add(callback12);
-        final Consumer<MinecraftServer> callback13 = server -> CourierEndpointRegistry.clear();
+        final Consumer<MinecraftServer> callback13 = server -> RadiationBursts.clear();
         ServerEvents.STOPPING.add(callback13);
-        final Consumer<MinecraftServer> callback14 = RTTYPagerItem::tickInventory;
-        ServerEvents.TICK_POST.add(callback14);
-        final Consumer<MinecraftServer> callback15 = server -> BeSyncTable.pump();
+        final Consumer<MinecraftServer> callback14 = server -> CourierEndpointRegistry.clear();
+        ServerEvents.STOPPING.add(callback14);
+        final Consumer<MinecraftServer> callback15 = RTTYPagerItem::tickInventory;
         ServerEvents.TICK_POST.add(callback15);
-        final Consumer<MinecraftServer> callback16 = server -> SyncWire.beforeTick();
-        ServerEvents.TICK_PRE.add(callback16);
-        final Consumer<MinecraftServer> callback17 = RailCarBaseEntity::updateTrains;
-        ServerEvents.TICK_POST.add(callback17);
-        final Consumer<ServerPlayer> callback18 =
+        final Consumer<MinecraftServer> callback16 = server -> BeSyncTable.pump();
+        ServerEvents.TICK_POST.add(callback16);
+        final Consumer<MinecraftServer> callback17 = server -> SyncWire.beforeTick();
+        ServerEvents.TICK_PRE.add(callback17);
+        final Consumer<MinecraftServer> callback18 = RailCarBaseEntity::updateTrains;
+        ServerEvents.TICK_POST.add(callback18);
+        final Consumer<ServerPlayer> callback19 =
                 player -> ChunkTrackerIndex.forget(player, player.level());
-        ServerEvents.DISCONNECT.add(callback18);
-        final PlayerLevelChange callback19 =
+        ServerEvents.DISCONNECT.add(callback19);
+        final PlayerLevelChange callback20 =
                 (player, origin, destination) -> ChunkTrackerIndex.forget(player, origin);
-        ServerEvents.LEVEL_CHANGE.add(callback19);
-        final Consumer<MinecraftServer> callback20 = server -> PacketWire.flushPending();
-        ServerEvents.TICK_POST.add(callback20);
+        ServerEvents.LEVEL_CHANGE.add(callback20);
+        final Consumer<MinecraftServer> callback21 = server -> PacketWire.flushPending();
+        ServerEvents.TICK_POST.add(callback21);
     }
 
     private static void load(Class<?>... holders) {
@@ -309,6 +317,7 @@ public final class NuclearTech {
         RadiationConfig.loadFrom(runtime);
         BombConfig.loadFrom(runtime);
         DoorControls.reload(runtime);
+        PortDiagnostics.configChanged();
     }
 
     public static void deriveClientConfigFacades() {

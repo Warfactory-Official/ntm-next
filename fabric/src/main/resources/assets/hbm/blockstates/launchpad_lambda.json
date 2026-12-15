@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "hbm:block/launchpad_lambda_east"
+    },
+    "facing=north": {
+      "model": "hbm:block/launchpad_lambda_north"
+    },
+    "facing=south": {
+      "model": "hbm:block/launchpad_lambda_south"
+    },
+    "facing=west": {
+      "model": "hbm:block/launchpad_lambda_west"
+    }
+  }
+}

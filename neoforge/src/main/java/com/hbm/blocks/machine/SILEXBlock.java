@@ -42,6 +42,10 @@ public class SILEXBlock extends MultiblockCoreBlock implements TickingEntityBloc
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.SILEX).fluidIn().items().itemsAtCells();
+        return MachineCaps.of(ModBlockEntities.SILEX)
+                .fluidPassthrough()
+                .fluidIn()
+                .items()
+                .itemsAtCells();
     }
 }

@@ -24,11 +24,7 @@ import com.hbm.blockentity.machine.rbmk.NeutronSpeed;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.rbmk.RBMKBlock;
 import com.hbm.entity.ModEntities;
-import com.hbm.entity.effect.BlackHoleEntity;
-import com.hbm.entity.effect.RagingVortexEntity;
-import com.hbm.entity.effect.VortexEntity;
 import com.hbm.entity.mob.UFOEntity;
-import com.hbm.explosion.CompositeExplosion;
 import com.hbm.extprop.LivingHazards;
 import com.hbm.handler.ability.AvailableAbilities;
 import com.hbm.handler.ability.ToolAreaAbility;
@@ -39,6 +35,7 @@ import com.hbm.handler.resistance.DamageResistanceHandler;
 import com.hbm.handler.resistance.DamageResistanceProfile;
 import com.hbm.interfaces.ToolType;
 import com.hbm.inventory.fluid.NTMFluids;
+import com.hbm.inventory.material.ConfiguredMaterials;
 import com.hbm.inventory.material.Material;
 import com.hbm.inventory.material.MaterialShape;
 import com.hbm.inventory.material.Materials;
@@ -84,6 +81,7 @@ import com.hbm.items.tool.PlasticBagItem;
 import com.hbm.items.tool.RebarPlacerItem;
 import com.hbm.items.tool.ToolTier;
 import com.hbm.items.variant.AchievementIcon;
+import com.hbm.items.variant.BacteriaType;
 import com.hbm.items.variant.BookPage;
 import com.hbm.items.variant.BriquetteType;
 import com.hbm.items.variant.CasingType;
@@ -123,6 +121,7 @@ import com.hbm.items.weapon.sedna.factory.GunFactory;
 import com.hbm.items.weapon.sedna.factory.XFactoryPA;
 import com.hbm.items.weapon.sedna.impl.GunChargeThrowerItem;
 import com.hbm.items.weapon.sedna.impl.GunChemthrowerItem;
+import com.hbm.items.weapon.sedna.impl.GunCounterItem;
 import com.hbm.items.weapon.sedna.impl.GunDrillItem;
 import com.hbm.items.weapon.sedna.impl.GunNI4NIItem;
 import com.hbm.registration.ItemFamily;
@@ -153,7 +152,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -179,7 +177,6 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
 
@@ -570,7 +567,6 @@ public final class ModItems {
 
     public static final List<RegistryHandle<? extends Item>> ZIRNOX_ALL = new ArrayList<>();
     public static final List<RegistryHandle<PileRodItem>> PILE_ALL = new ArrayList<>();
-    public static final List<RegistryHandle<PlateFuelItem>> PLATE_FUELS = new ArrayList<>();
     public static final RegistryHandle<Item> TEST_ITEM =
             Reg.item("test_item", Item::new, Item.Properties::new);
 
@@ -1089,6 +1085,13 @@ public final class ModItems {
                     OreChunkType.class,
                     (props, type) -> new Item(props),
                     Item.Properties::new);
+
+    static {
+        CHUNK_ORE
+                .handle(OreChunkType.ILMENITE)
+                .materialShape(Materials.ILMENITE, MaterialShape.INGOT);
+    }
+
     public static final RegistryHandle<Item> BIOMASS =
             Reg.item("biomass", Item::new, Item.Properties::new);
     public static final RegistryHandle<Item> BIOMASS_COMPRESSED =
@@ -1388,6 +1391,12 @@ public final class ModItems {
             Reg.family(
                     "plant_item",
                     PlantProduct.class,
+                    (props, type) -> new Item(props),
+                    Item.Properties::new);
+    public static final ItemFamily<BacteriaType, Item> BACTERIA =
+            Reg.family(
+                    "bacteria",
+                    BacteriaType.class,
                     (props, type) -> new Item(props),
                     Item.Properties::new);
     public static final RegistryHandle<Item> INGOT_CFT =
@@ -2123,34 +2132,6 @@ public final class ModItems {
             depletedFuel("waste_zfb_mox");
 
     @Deprecated
-    public static final RegistryHandle<DepletedFuelItem> WASTE_PLATE_U233 =
-            depletedFuel("waste_plate_u233");
-
-    @Deprecated
-    public static final RegistryHandle<DepletedFuelItem> WASTE_PLATE_U235 =
-            depletedFuel("waste_plate_u235");
-
-    @Deprecated
-    public static final RegistryHandle<DepletedFuelItem> WASTE_PLATE_MOX =
-            depletedFuel("waste_plate_mox");
-
-    @Deprecated
-    public static final RegistryHandle<DepletedFuelItem> WASTE_PLATE_PU239 =
-            depletedFuel("waste_plate_pu239");
-
-    @Deprecated
-    public static final RegistryHandle<DepletedFuelItem> WASTE_PLATE_RA226BE =
-            depletedFuel("waste_plate_ra226be");
-
-    @Deprecated
-    public static final RegistryHandle<DepletedFuelItem> WASTE_PLATE_SA326 =
-            depletedFuel("waste_plate_sa326");
-
-    @Deprecated
-    public static final RegistryHandle<DepletedFuelItem> WASTE_PLATE_PU238BE =
-            depletedFuel("waste_plate_pu238be");
-
-    @Deprecated
     public static final RegistryHandle<PileRodItem> PILE_ROD_URANIUM = rod("pile_rod_uranium");
 
     @Deprecated
@@ -2177,70 +2158,6 @@ public final class ModItems {
                     PileRodMK2Item.RodType.class,
                     PileRodMK2Item::new,
                     Item.Properties::new);
-
-    @Deprecated
-    public static final RegistryHandle<PlateFuelItem> PLATE_FUEL_U233 =
-            plateFuel(
-                    "plate_fuel_u233",
-                    2_200_000,
-                    PlateFuelItem.FunctionEnum.SQUARE_ROOT,
-                    50,
-                    WASTE_PLATE_U233);
-
-    @Deprecated
-    public static final RegistryHandle<PlateFuelItem> PLATE_FUEL_U235 =
-            plateFuel(
-                    "plate_fuel_u235",
-                    2_200_000,
-                    PlateFuelItem.FunctionEnum.SQUARE_ROOT,
-                    40,
-                    WASTE_PLATE_U235);
-
-    @Deprecated
-    public static final RegistryHandle<PlateFuelItem> PLATE_FUEL_MOX =
-            plateFuel(
-                    "plate_fuel_mox",
-                    2_400_000,
-                    PlateFuelItem.FunctionEnum.LOGARITHM,
-                    50,
-                    WASTE_PLATE_MOX);
-
-    @Deprecated
-    public static final RegistryHandle<PlateFuelItem> PLATE_FUEL_PU239 =
-            plateFuel(
-                    "plate_fuel_pu239",
-                    2_000_000,
-                    PlateFuelItem.FunctionEnum.NEGATIVE_QUADRATIC,
-                    50,
-                    WASTE_PLATE_PU239);
-
-    @Deprecated
-    public static final RegistryHandle<PlateFuelItem> PLATE_FUEL_SA326 =
-            plateFuel(
-                    "plate_fuel_sa326",
-                    2_000_000,
-                    PlateFuelItem.FunctionEnum.LINEAR,
-                    80,
-                    WASTE_PLATE_SA326);
-
-    @Deprecated
-    public static final RegistryHandle<PlateFuelItem> PLATE_FUEL_RA226BE =
-            plateFuel(
-                    "plate_fuel_ra226be",
-                    1_300_000,
-                    PlateFuelItem.FunctionEnum.PASSIVE,
-                    30,
-                    WASTE_PLATE_RA226BE);
-
-    @Deprecated
-    public static final RegistryHandle<PlateFuelItem> PLATE_FUEL_PU238BE =
-            plateFuel(
-                    "plate_fuel_pu238be",
-                    1_000_000,
-                    PlateFuelItem.FunctionEnum.PASSIVE,
-                    50,
-                    WASTE_PLATE_PU238BE);
-
     public static final ItemFamily<PWRFuelItem.EnumPWRFuel, PWRFuelStageItem> PWR_FUEL_HOT =
             pwrFuelStage("pwr_fuel_hot", true);
     public static final ItemFamily<PWRFuelItem.EnumPWRFuel, PWRFuelStageItem> PWR_FUEL_DEPLETED =
@@ -2910,6 +2827,13 @@ public final class ModItems {
             Reg.item("settings_tool", SettingsToolItem::new, Item.Properties::new);
     public static final RegistryHandle<RTTYPagerItem> RTTY_PAGER =
             Reg.item("rtty_pager", RTTYPagerItem::new, () -> new Item.Properties().stacksTo(1));
+    public static final RegistryHandle<ItemRTTYDesignator> RTTY_DESIGNATOR =
+            Reg.item(
+                    "rtty_designator",
+                    ItemRTTYDesignator::new,
+                    () -> new Item.Properties().stacksTo(1));
+    public static final RegistryHandle<ItemRTTYCard> RTTY_CARD =
+            Reg.item("rtty_card", ItemRTTYCard::new, () -> new Item.Properties().stacksTo(1));
     public static final RegistryHandle<TurretChipItem> TURRET_CHIP =
             Reg.item("turret_chip", TurretChipItem::new, () -> new Item.Properties().stacksTo(1))
                     .addTo(WEAPON_ALL);
@@ -3072,6 +2996,8 @@ public final class ModItems {
             soyuz(2, "postWar", Rarity.EPIC);
     public static final RegistryHandle<CustomLoreItem> MISSILE_SOYUZ_LANDER =
             missileLore("missile_soyuz_lander");
+    public static final RegistryHandle<Item> MISSILE_LAMBDA =
+            Reg.item("missile_lambda", Item::new, () -> new Item.Properties().stacksTo(1));
 
     public static final RegistryHandle<CustomMissileItem> MISSILE_CUSTOM =
             Reg.item(
@@ -3080,16 +3006,16 @@ public final class ModItems {
                             () -> new Item.Properties().stacksTo(1))
                     .subtypes(ItemSubtype.MISSILE);
 
-    public static final RegistryHandle<SingularityItem> BLACK_HOLE =
-            singularity("black_hole", BlackHoleEntity::new, 1.5F);
-    public static final RegistryHandle<SingularityItem> SINGULARITY =
-            singularity("singularity", VortexEntity::new, 1.5F);
-    public static final RegistryHandle<SingularityItem> SINGULARITY_COUNTER_RESONANT =
-            singularity("singularity_counter_resonant", VortexEntity::new, 2.5F);
-    public static final RegistryHandle<SingularityItem> SINGULARITY_SUPER_HEATED =
-            singularity("singularity_super_heated", VortexEntity::new, 2.5F);
-    public static final RegistryHandle<SingularityItem> SINGULARITY_SPARK =
-            singularity("singularity_spark", RagingVortexEntity::new, 3.5F);
+    public static final ItemFamily<SingularityItem.EnumSingularityType, SingularityItem>
+            SINGULARITY =
+                    dotted(
+                            "singularity",
+                            SingularityItem.EnumSingularityType.class,
+                            SingularityItem::new,
+                            () ->
+                                    new Item.Properties()
+                                            .stacksTo(1)
+                                            .craftRemainder(NUCLEAR_WASTE.get()));
 
     public static final RegistryHandle<AntimatterPelletItem> PELLET_ANTIMATTER =
             Reg.item(
@@ -4991,9 +4917,23 @@ public final class ModItems {
                             SatelliteItem::new,
                             () -> new Item.Properties().stacksTo(1))
                     .addTo(MISSILE_ALL);
+    public static final RegistryHandle<SatelliteItem> SATELLITE_ASAT =
+            Reg.item("satellite_asat", SatelliteItem::new, () -> new Item.Properties().stacksTo(1))
+                    .addTo(MISSILE_ALL);
+    public static final RegistryHandle<SatelliteItem> SATELLITE_ASAT_AMMO =
+            Reg.item(
+                            "satellite_asat_ammo",
+                            SatelliteItem::new,
+                            () -> new Item.Properties().stacksTo(1))
+                    .addTo(MISSILE_ALL);
     public static final RegistryHandle<OrbitalAssemblyItem> ORBITAL_ASSEMBLY =
             Reg.item(
                     "orbital_assembly",
+                    OrbitalAssemblyItem::new,
+                    () -> new Item.Properties().stacksTo(1));
+    public static final RegistryHandle<OrbitalAssemblyItem> ORBITAL_ASSEMBLY_SINGULARITY =
+            Reg.item(
+                    "orbital_assembly_singularity",
                     OrbitalAssemblyItem::new,
                     () -> new Item.Properties().stacksTo(1));
     public static final RegistryHandle<SatelliteChipItem> SAT_MAPPER =
@@ -5029,7 +4969,8 @@ public final class ModItems {
                     .addTo(MISSILE_ALL);
     public static final RegistryHandle<SatelliteChipItem> SAT_RELAY = satChip("sat_relay", null);
     public static final RegistryHandle<CustomLoreItem> AMMO_DGK =
-            Reg.item("ammo_dgk", CustomLoreItem::new, Item.Properties::new).addTo(WEAPON_ALL);
+            Reg.item("ammo_dgk", CustomLoreItem::new, () -> new Item.Properties().stacksTo(4))
+                    .addTo(WEAPON_ALL);
     public static final RegistryHandle<AmmoContainerItem> AMMO_CONTAINER =
             Reg.item(
                     "ammo_container",
@@ -7674,14 +7615,7 @@ public final class ModItems {
                                             props,
                                             null,
                                             false,
-                                            player ->
-                                                    CompositeExplosion.detonate(
-                                                            player.level(),
-                                                            player.getX(),
-                                                            player.getY(),
-                                                            player.getZ(),
-                                                            50F,
-                                                            CompositeExplosion.CLOUD)),
+                                            DrinkEnergyItem::detonateChocolateMilk),
                             () ->
                                     new Item.Properties()
                                             .component(
@@ -7901,6 +7835,14 @@ public final class ModItems {
                         DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST).build());
     }
 
+    public static final RegistryHandle<JetpackModularItem> JETPACK_MODULAR =
+            Reg.item("jetpack_modular", JetpackModularItem::new, ModItems::jetpackProps);
+    public static final ItemFamily<JetpackPartItem.Type, JetpackPartItem> JETPACK_PART =
+            Reg.family(
+                    "jetpack_part",
+                    JetpackPartItem.Type.class,
+                    JetpackPartItem::new,
+                    () -> new Item.Properties().stacksTo(1));
     public static final RegistryHandle<JetpackItem> JETPACK_FLY =
             Reg.item(
                     "jetpack_fly",
@@ -8395,7 +8337,18 @@ public final class ModItems {
     public static final Material[] DUST_MATERIALS =
             MaterialShapeRoster.namedRoster(MaterialShape.DUST, MP_EXCLUDED)
                     .toArray(new Material[0]);
-    private static final Set<Material> MN_EXCLUDED = Set.of(Materials.IRON, Materials.GOLD);
+    private static final Set<Material> MN_EXCLUDED =
+            Set.of(
+                    Materials.IRON,
+                    Materials.GOLD,
+                    Materials.TITANIUM,
+                    Materials.COPPER,
+                    Materials.TUNGSTEN,
+                    Materials.ALUMINUM,
+                    Materials.BORON,
+                    Materials.SODIUM,
+                    Materials.STRONTIUM,
+                    Materials.LITHIUM);
     public static final Material[] NUGGET_MATERIALS =
             MaterialShapeRoster.namedRoster(MaterialShape.NUGGET, MN_EXCLUDED)
                     .toArray(new Material[0]);
@@ -9142,6 +9095,7 @@ public final class ModItems {
     public static RegistryHandle<GunBaseNTItem> GUN_LIGHT_REVOLVER_DANI;
     public static RegistryHandle<GunBaseNTItem> GUN_HENRY;
     public static RegistryHandle<GunBaseNTItem> GUN_HENRY_LINCOLN;
+    public static RegistryHandle<GunCounterItem> GUN_HENRY_COUNTER;
     public static RegistryHandle<GunBaseNTItem> GUN_HEAVY_REVOLVER;
     public static RegistryHandle<GunBaseNTItem> GUN_HEAVY_REVOLVER_LILMAC;
     public static RegistryHandle<GunBaseNTItem> GUN_HEAVY_REVOLVER_PROTEGE;
@@ -9198,13 +9152,16 @@ public final class ModItems {
     public static RegistryHandle<GunBaseNTItem> GUN_COILGUN;
     public static RegistryHandle<GunBaseNTItem> GUN_STINGER;
     public static RegistryHandle<GunBaseNTItem> GUN_QUADRO;
+    public static RegistryHandle<GunBaseNTItem> GUN_FLIEGERFAUST;
     public static RegistryHandle<GunBaseNTItem> GUN_MISSILE_LAUNCHER;
+    public static RegistryHandle<GunBaseNTItem> GUN_MISSILE_LAUNCHER_LASER;
     public static RegistryHandle<GunNI4NIItem> GUN_N_I_4_N_I;
     public static RegistryHandle<GunBaseNTItem> GUN_DOUBLE_BARREL;
     public static RegistryHandle<GunBaseNTItem> GUN_DOUBLE_BARREL_SACRED_DRAGON;
     public static RegistryHandle<GunBaseNTItem> GUN_MINIGUN;
     public static RegistryHandle<GunBaseNTItem> GUN_MINIGUN_LACUNAE;
     public static RegistryHandle<GunBaseNTItem> GUN_MINIGUN_DUAL;
+    public static RegistryHandle<GunBaseNTItem> GUN_MINIGUN_HELL;
     public static RegistryHandle<GunBaseNTItem> GUN_MAS36;
     private static @Nullable Map<Item, ItemLike> fuelMap;
 
@@ -9366,6 +9323,11 @@ public final class ModItems {
         mold(new MoldShape(s, "mechanism", MaterialShape.MECHANISM));
         mold(new MoldShape(s, "stock", MaterialShape.STOCK));
         mold(new MoldShape(s, "grip", MaterialShape.GRIP));
+        for (int size = s; size <= l; size++)
+            for (var definition : ConfiguredMaterials.molds()) {
+                if (definition.size != size) continue;
+                mold(definition);
+            }
     }
 
     static {
@@ -9635,12 +9597,14 @@ public final class ModItems {
         return MaterialShapeRoster.find(MaterialShape.PLATE, material);
     }
 
-    private static void mold(MoldItem.Mold mold) {
-        MOLDS.add(
+    private static Reg.Handle<MoldItem> mold(MoldItem.Mold mold) {
+        Reg.Handle<MoldItem> handle =
                 Reg.item(
-                        "mold_" + mold.name,
+                        "mold_" + mold.name.toLowerCase(Locale.ROOT),
                         props -> new MoldItem(props, mold),
-                        () -> new Item.Properties().stacksTo(1)));
+                        () -> new Item.Properties().stacksTo(1));
+        MOLDS.add(handle);
+        return handle;
     }
 
     public static MoldItem byName(String name) {
@@ -10130,6 +10094,7 @@ public final class ModItems {
                         .vats()
                         .geigerSound()
                         .hardLanding()
+                        .reinforcedChest()
                         .steps(
                                 ModSounds.STEP_POWERED,
                                 ModSounds.STEP_POWERED,
@@ -10199,6 +10164,7 @@ public final class ModItems {
                 ArmorFullSetBonus.builder()
                         .effect(MobEffects.SPEED, 1)
                         .effect(MobEffects.JUMP_BOOST, 0)
+                        .reinforcedChest()
                         .build());
         DamageResistanceHandler.registerSet(
                 ENVSUIT_HELMET.get(),
@@ -10340,6 +10306,7 @@ public final class ModItems {
                 ArmorFullSetBonus.builder()
                         .effect(MobEffects.SPEED, 2)
                         .effect(MobEffects.JUMP_BOOST, 2)
+                        .reinforcedChest()
                         .thermal()
                         .vats()
                         .drain(1L)
@@ -10473,14 +10440,6 @@ public final class ModItems {
         return new Item.Properties()
                 .stacksTo(1)
                 .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-    }
-
-    private static RegistryHandle<SingularityItem> singularity(
-            String name, BiFunction<Level, Float, Entity> factory, float size) {
-        return Reg.item(
-                name,
-                props -> new SingularityItem(factory, size, props),
-                () -> new Item.Properties().stacksTo(1).craftRemainder(NUCLEAR_WASTE.get()));
     }
 
     private static RegistryHandle<CatalystItem> catalyst(String material, int color) {
@@ -10840,21 +10799,6 @@ public final class ModItems {
 
     public static ZirnoxRodItem zirnoxFuel(EnumZirnoxType type) {
         return FUEL[type.ordinal()].get();
-    }
-
-    private static Reg.Handle<PlateFuelItem> plateFuel(
-            String name,
-            int life,
-            PlateFuelItem.FunctionEnum function,
-            int reactivity,
-            RegistryHandle<DepletedFuelItem> spent) {
-        Reg.Handle<PlateFuelItem> handle =
-                Reg.item(
-                        name,
-                        props -> new PlateFuelItem(props, life, function, reactivity, spent::get),
-                        () -> new Item.Properties().stacksTo(1));
-        PLATE_FUELS.add(handle);
-        return handle;
     }
 
     private static Reg.Handle<PileRodItem> rod(String name) {

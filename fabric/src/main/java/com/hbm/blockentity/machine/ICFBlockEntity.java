@@ -37,6 +37,7 @@ import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidFlushSender;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
+import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.api.tile.MachineReadout;
 import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
@@ -73,13 +74,20 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
+import static com.hbm.api.redstoneoverradio.RadioCommandParser.VAL;
+
 public class ICFBlockEntity extends MachineBlockEntity
         implements CapabilityPortProvider,
                 MenuProvider,
                 FluidSettingsHandler,
                 FluidFlushSender,
                 SyncUnitSchema,
-                MachineReadout {
+                MachineReadout,
+                RadioValueProvider {
+
+    private static final String[] ROR = {
+        VAL + "laser", VAL + "heat", VAL + "coldfluid", VAL + "hotfluid", VAL + "stellarflux"
+    };
 
     public static final int SLOT_MAGAZINE_START = 0;
     public static final int SLOT_MAGAZINE_END = 4;
@@ -92,6 +100,7 @@ public class ICFBlockEntity extends MachineBlockEntity
     public static final long maxHeat = 1_000_000_000_000L;
     private static final int[] ACCESSIBLE_SLOTS = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10};
     public final FluidTankNTM[] tanks = new FluidTankNTM[3];
+
     private final FluidPort attachmentPort =
             FluidPort.of(tanks, 1, (1 << 1) | (1 << 2), this::setChanged);
     public long laser;
@@ -291,6 +300,21 @@ public class ICFBlockEntity extends MachineBlockEntity
     @Override
     public int[] getSlotsForFace(Direction side) {
         return ACCESSIBLE_SLOTS;
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return ROR;
+    }
+
+    @Override
+    public String getRadioValue(String name) {
+        if ((VAL + "laser").equals(name)) return Long.toString(laser);
+        if ((VAL + "heat").equals(name)) return Long.toString(heat);
+        if ((VAL + "coldfluid").equals(name)) return Integer.toString(tanks[0].getFill());
+        if ((VAL + "hotfluid").equals(name)) return Integer.toString(tanks[1].getFill());
+        if ((VAL + "stellarflux").equals(name)) return Integer.toString(tanks[2].getFill());
+        return null;
     }
 
     @Override

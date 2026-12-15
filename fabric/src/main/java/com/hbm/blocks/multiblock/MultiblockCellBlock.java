@@ -30,6 +30,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -55,6 +56,7 @@ public class MultiblockCellBlock extends Block implements RigidPistonStructure, 
     public static final BooleanProperty COMPARATOR = BooleanProperty.create("comparator");
 
     private boolean forwardsNeighbors;
+    private boolean forwardsAnimation;
 
     public static MultiblockCellBlock create(CellBuckets.Plain key, Properties properties) {
         return CellBuckets.supportsComparator(key)
@@ -242,17 +244,35 @@ public class MultiblockCellBlock extends Block implements RigidPistonStructure, 
         forwardsNeighbors = true;
     }
 
-    public static void resetNeighborForwarding() {
+    public boolean forwardsAnimation() {
+        return forwardsAnimation;
+    }
+
+    void forwardAnimation() {
+        forwardsAnimation = true;
+    }
+
+    public static void resetForwarding() {
         for (RegistryHandle<? extends Block> handle : ModBlocks.cellHandles()) {
-            if (handle.get() instanceof MultiblockCellBlock cell) cell.forwardsNeighbors = false;
+            if (handle.get() instanceof MultiblockCellBlock cell) {
+                cell.forwardsNeighbors = false;
+                cell.forwardsAnimation = false;
+            }
         }
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!forwardsAnimation) return;
+        MultiblockCoreBlock.FoldedOwner owner = MultiblockCoreBlock.ownerOf(level, pos);
+        if (owner != null) owner.block().animateCell(owner, level, pos, random);
     }
 
     @Override
     protected void affectNeighborsAfterRemoval(
             BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        MultiblockCoreBlock.foldedCellRemoved(level, pos, movedByPiston);
+        MultiblockCoreBlock.foldedCellRemoved(level, pos, state, movedByPiston);
     }
 
     public boolean bulkCellRelevant(BlockState ignoredState) {

@@ -190,6 +190,26 @@ public class Registrar {
         return registers;
     }
 
+    @SuppressWarnings("unchecked")
+    public static <T> RegistryHandle<T> register(
+            ResourceKey<Registry<T>> registry, String name, Supplier<T> factory) {
+        assertOpen("register");
+        Identifier id = RegistryUtil.resolve(name);
+        Registers owner = registers(id);
+        DeferredRegister<T> entries =
+                (DeferredRegister<T>)
+                        owner.additional.computeIfAbsent(
+                                registry,
+                                _ -> {
+                                    DeferredRegister<T> added =
+                                            DeferredRegister.create(registry, id.getNamespace());
+                                    added.register(owner.bus);
+                                    return added;
+                                });
+        DeferredHolder<T, T> entry = entries.register(id.getPath(), factory);
+        return RegistryHandle.of(id, entry);
+    }
+
     public static <B extends Block> RegistryHandle<B> registerBlock(
             String name,
             Function<BlockBehaviour.Properties, ? extends B> factory,
@@ -752,6 +772,8 @@ public class Registrar {
     }
 
     private static final class Registers {
+        final Map<ResourceKey<?>, DeferredRegister<?>> additional = new HashMap<>();
+        IEventBus bus;
         final DeferredRegister.Blocks blocks;
         final DeferredRegister.Items items;
         final DeferredRegister<RecipeType<?>> recipeTypes;
@@ -826,6 +848,7 @@ public class Registrar {
         }
 
         void subscribe(IEventBus modBus) {
+            bus = modBus;
             blocks.register(modBus);
             items.register(modBus);
             recipeTypes.register(modBus);

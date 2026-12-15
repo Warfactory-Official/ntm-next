@@ -29,8 +29,8 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class JetpackDnsLayout {
-    public static final int VARIANT = 7;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 8;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 5;
     public static final int MAX_BODY_BYTES = 5;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
@@ -59,8 +59,8 @@ public final class JetpackDnsLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long playerIdBits = playerId;
-            U.putInt(storageBase, storageAddress, (int) (7L | (playerIdBits << 5)));
-            U.putByte(storageBase, storageAddress + 4L, (byte) (((playerIdBits >>> 27) & 31L)));
+            U.putInt(storageBase, storageAddress, (int) (8L | (playerIdBits << 6)));
+            U.putByte(storageBase, storageAddress + 4L, (byte) (((playerIdBits >>> 26) & 63L)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -79,8 +79,8 @@ public final class JetpackDnsLayout {
         if (bodyBytes != BODY_BYTES) throw new DecoderException("Invalid packet length");
         long playerIdWord = (U.getInt(storageBase, storageAddress) & 0xFFFFFFFFL);
         long playerIdWordPart2 = (U.getByte(storageBase, storageAddress + 4L) & 255L);
-        int playerId = (int) ((playerIdWord >>> 5) | (playerIdWordPart2 << 27));
-        if ((playerIdWordPart2 >>> 5) != 0) throw new DecoderException("Nonzero packet padding");
+        int playerId = (int) ((playerIdWord >>> 6) | (playerIdWordPart2 << 26));
+        if ((playerIdWordPart2 >>> 6) != 0) throw new DecoderException("Nonzero packet padding");
         var player = context.playerOrNull();
         if (player == null) return;
         ClientPacketEvents.jetpackDns(player, playerId);

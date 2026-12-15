@@ -270,6 +270,7 @@ public final class ModSounds {
     public static RegistryHandle<SoundEvent> CHOPPER_FLYING_LOOP;
     public static RegistryHandle<SoundEvent> CHOPPER_CRASHING_LOOP;
     public static RegistryHandle<SoundEvent> UFO_BEAM;
+    public static RegistryHandle<SoundEvent> MASS_SCREAM;
     public static RegistryHandle<SoundEvent> BALLS_LASER;
     public static RegistryHandle<SoundEvent> RICHARD_FIRE;
     public static RegistryHandle<SoundEvent> WEAPON_ROCKET_FLAME;
@@ -554,6 +555,7 @@ public final class ModSounds {
         CHOPPER_FLYING_LOOP = Registrar.registerSound("entity.chopper_flying_loop");
         CHOPPER_CRASHING_LOOP = Registrar.registerSound("entity.chopper_crashing_loop");
         UFO_BEAM = Registrar.registerSound("entity.ufo_beam");
+        MASS_SCREAM = Registrar.registerSound("entity.mass_scream");
         BALLS_LASER = Registrar.registerSound("weapon.balls_laser");
         RICHARD_FIRE = Registrar.registerSound("turret.richard_fire");
         OLD_EXPLOSION = Registrar.registerSound("entity.old_explosion");

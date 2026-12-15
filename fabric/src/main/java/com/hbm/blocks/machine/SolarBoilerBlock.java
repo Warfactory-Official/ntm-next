@@ -82,6 +82,6 @@ public class SolarBoilerBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed().fluidIn().fluidOut();
+        return MachineCaps.blockKeyed().fluidPassthrough().fluidIn().fluidOut();
     }
 }

@@ -37,8 +37,8 @@ import static java.lang.Double.longBitsToDouble;
 import static net.minecraft.core.BlockPos.of;
 
 public final class MarkerLayout {
-    public static final int VARIANT = 28;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 29;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 18;
     public static final int MAX_BODY_BYTES = 1048576;
 
@@ -78,12 +78,12 @@ public final class MarkerLayout {
                 U.putLong(
                         storageBase,
                         storageAddress,
-                        28L | ((colorBits & 0xFFFFFFFFL) << 5) | (ttlMillisBits << 37));
+                        29L | ((colorBits & 0xFFFFFFFFL) << 6) | (ttlMillisBits << 38));
                 U.putLong(
                         storageBase,
                         storageAddress + 8L,
-                        ((ttlMillisBits >>> 27) & 31L) | (maxDistanceBits << 5));
-                U.putByte(storageBase, storageAddress + 16L, (byte) ((maxDistanceBits >>> 59)));
+                        ((ttlMillisBits >>> 26) & 63L) | (maxDistanceBits << 6));
+                U.putByte(storageBase, storageAddress + 16L, (byte) ((maxDistanceBits >>> 58)));
             }
             long markersAddress =
                     PacketValues.putVarInt(storageBase, storageAddress + 17L, markersCount);
@@ -119,11 +119,11 @@ public final class MarkerLayout {
         long colorToTtlMillisWord = U.getLong(storageBase, storageAddress);
         long ttlMillisToMaxDistanceWord = U.getLong(storageBase, storageAddress + 8L);
         long maxDistanceWord = (U.getByte(storageBase, storageAddress + 16L) & 255L);
-        int color = (int) (colorToTtlMillisWord >>> 5);
-        int ttlMillis = (int) ((colorToTtlMillisWord >>> 37) | (ttlMillisToMaxDistanceWord << 27));
+        int color = (int) (colorToTtlMillisWord >>> 6);
+        int ttlMillis = (int) ((colorToTtlMillisWord >>> 38) | (ttlMillisToMaxDistanceWord << 26));
         double maxDistance =
-                longBitsToDouble(((ttlMillisToMaxDistanceWord >>> 5) | (maxDistanceWord << 59)));
-        if ((maxDistanceWord >>> 5) != 0) throw new DecoderException("Nonzero packet padding");
+                longBitsToDouble(((ttlMillisToMaxDistanceWord >>> 6) | (maxDistanceWord << 58)));
+        if ((maxDistanceWord >>> 6) != 0) throw new DecoderException("Nonzero packet padding");
         int markersCount = PacketValues.getVarInt(storageBase, storageAddress + 17L, bodyLimit);
         if ((markersCount & 0xFFFFFFFFL) > 2097151L)
             throw new DecoderException("Invalid collection count");

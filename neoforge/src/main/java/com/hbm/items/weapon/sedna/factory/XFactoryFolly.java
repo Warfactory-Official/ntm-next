@@ -152,8 +152,8 @@ public class XFactoryFolly {
                                                                     beam.config.dmgClass),
                                                             true,
                                                             0D,
-                                                            100F,
-                                                            0.99F),
+                                                            1_000F,
+                                                            1F),
                                                     beam.damage);
                                         else
                                             e.hurtServer(
@@ -180,6 +180,7 @@ public class XFactoryFolly {
                         .addFreshEntity(
                                 NukeExplosionMK5Entity.statFac(
                                         bullet.level(), 100, hit.x, hit.y, hit.z));
+
                 NukeTorexEntity.statFac(bullet.level(), hit.x, hit.y, hit.z, 100);
             };
     public static BiConsumer<ItemStack, LambdaContext> LAMBDA_TOGGLE_AIM =

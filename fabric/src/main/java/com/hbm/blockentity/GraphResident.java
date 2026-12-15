@@ -19,6 +19,7 @@
 
 package com.hbm.blockentity;
 
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -32,5 +33,7 @@ public interface GraphResident {
 
     default void onGraphLoad(ServerLevel server) {}
 
-    default void onGraphDetach(ServerLevel server) {}
+    default void onGraphDetach(ServerLevel server) {
+        FluidPassthrough.detach((BlockEntity) this);
+    }
 }

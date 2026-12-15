@@ -38,6 +38,9 @@ import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.environment.Environment;
 import com.hbm.api.fluidmk2.FluidTankHandler;
+import com.hbm.api.redstoneoverradio.RadioCommandParser;
+import com.hbm.api.redstoneoverradio.RadioControlHandler;
+import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.api.tile.MachineReadout;
 import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
@@ -114,7 +117,18 @@ public class GasFlareBlockEntity extends MachineBlockEntity
                 UpgradeInfoProvider,
                 Tiltable,
                 SyncUnitSchema,
-                MachineReadout {
+                MachineReadout,
+                RadioValueProvider,
+                RadioControlHandler {
+    private static final String[] ROR = {
+        "VAL:flowstate",
+        "VAL:ignitionstate",
+        "VAL:output",
+        "VAL:power",
+        "VAL:fluid",
+        "FUN:setflowstate!state",
+        "FUN:setignitionstate!state"
+    };
 
     public static final int SLOT_BATTERY = 0;
     public static final int SLOT_FLUID_IN = 1;
@@ -402,6 +416,41 @@ public class GasFlareBlockEntity extends MachineBlockEntity
     public AbstractContainerMenu createMenu(
             int containerId, Inventory playerInventory, Player player) {
         return new GasFlareMenu(containerId, playerInventory, this);
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return ROR;
+    }
+
+    @Override
+    public String getRadioValue(String name) {
+        return switch (name) {
+            case "VAL:flowstate" -> valve ? "1" : "0";
+            case "VAL:ignitionstate" -> ignition ? "1" : "0";
+            case "VAL:output" -> Long.toString(output);
+            case "VAL:power" -> Long.toString(power);
+            case "VAL:fluid" -> Integer.toString(tank.getFill());
+            default -> null;
+        };
+    }
+
+    @Override
+    public void runRadioFunction(String name, String[] params) {
+        if ("FUN:setflowstate".equals(name) && params.length == 1) {
+            boolean enabled = RadioCommandParser.boolParam(params[0]);
+            if (valve != enabled) {
+                hbm$syncSet$GasFlareBlockEntity$valve(enabled);
+                markChanged();
+            }
+        }
+        if ("FUN:setignitionstate".equals(name) && params.length == 1) {
+            boolean enabled = RadioCommandParser.boolParam(params[0]);
+            if (ignition != enabled) {
+                hbm$syncSet$GasFlareBlockEntity$ignition(enabled);
+                markChanged();
+            }
+        }
     }
 
     @Override

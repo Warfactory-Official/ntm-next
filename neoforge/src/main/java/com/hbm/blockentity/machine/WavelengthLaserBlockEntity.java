@@ -294,7 +294,8 @@ public class WavelengthLaserBlockEntity extends MachineBlockEntity
                 worldPosition.getZ() + .5F,
                 2F,
                 10F,
-                2F);
+                2F,
+                10);
     }
 
     public void toggleFromControl() {

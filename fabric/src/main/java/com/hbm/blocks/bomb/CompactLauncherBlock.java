@@ -28,7 +28,6 @@ import com.hbm.capability.MachineCaps;
 import com.hbm.interfaces.TriggerHandler;
 import com.hbm.interfaces.TriggerResult;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
@@ -73,14 +72,11 @@ public class CompactLauncherBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.SMALL_LAUNCHER)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .items()
-                .fe()
-                .faces(CompactLauncherBlockEntity.class, (be, side) -> side != Direction.UP)
-                .fluidFaces(
-                        CompactLauncherBlockEntity.class,
-                        (be, face) -> face.side() != Direction.UP);
+                .fe();
     }
 
     @java.lang.Override

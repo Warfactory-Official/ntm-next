@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RadarDispatchEntityLayout {
-    public static final int VARIANT = 134;
+    public static final int VARIANT = 141;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 7;
     public static final int MAX_BODY_BYTES = 7;
@@ -63,7 +63,7 @@ public final class RadarDispatchEntityLayout {
             long containerIdBits = ((long) containerId - 1L);
             long linkSlotBits = (long) linkSlot;
             long entityIdBits = entityId;
-            U.putByte(storageBase, storageAddress, (byte) (134L));
+            U.putByte(storageBase, storageAddress, (byte) (141L));
             U.putInt(
                     storageBase,
                     storageAddress + 1L,

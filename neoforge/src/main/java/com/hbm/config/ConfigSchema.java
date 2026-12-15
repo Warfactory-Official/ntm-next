@@ -97,6 +97,8 @@ public final class ConfigSchema {
                     BlockSelector::valid,
                     "Doors that refuse operation by hand. A door also matched by toolable takes neither list."
                             + DOOR_SELECTORS);
+    public static final ConfigEntry<Boolean> DEBUG_PORT_VIEW =
+            bool(Domain.RUNTIME, "network", "debug_ports", false, "");
 
     public static final ConfigEntry<Boolean> ENABLE_BOMBER_SHORT_MODE =
             bool(
@@ -123,14 +125,6 @@ public final class ConfigSchema {
                     "enabled",
                     false,
                     "Enables Less Bullshit Mode's alternate recipes.");
-
-    public static final ConfigEntry<Boolean> ENABLE_LBSM_FULL_SCHRAB =
-            bool(
-                    Domain.CONTENT,
-                    "lbsm",
-                    "full_schrab",
-                    true,
-                    "When enabled, this will replace schraranium with full schrabidium ingots in the transmutator's output");
 
     public static final ConfigEntry<Boolean> ENABLE_LBSM_SHORTER_DECAY =
             bool(
@@ -606,6 +600,7 @@ public final class ConfigSchema {
 
     public static final List<ConfigEntry<?>> ENTRIES =
             withAddons(
+                    DEBUG_PORT_VIEW,
                     CONVEYOR_CRAM_MAX,
                     CONVEYOR_CRAM_EXPLODE,
                     ULTRA_LARP_MODE,
@@ -615,7 +610,6 @@ public final class ConfigSchema {
                     ENABLE_BOMBER_SHORT_MODE,
                     FAR_TRACKING_RANGE,
                     ENABLE_LBSM,
-                    ENABLE_LBSM_FULL_SCHRAB,
                     ENABLE_LBSM_SHORTER_DECAY,
                     ENABLE_LBSM_SIMPLE_ARMOR_RECIPES,
                     ENABLE_LBSM_SIMPLE_TOOL_RECIPES,

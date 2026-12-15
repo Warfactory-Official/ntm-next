@@ -28,7 +28,6 @@ import com.hbm.registration.Reg;
 import com.hbm.registration.RegistryHandle;
 import com.hbm.util.RegistryUtil;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -168,6 +167,7 @@ public final class MaterialShapeRoster {
     public static List<Material> roster(MaterialShape shape, Set<Material> excluded) {
         List<Material> list = new ArrayList<>();
         for (Material mat : MaterialRegistry.ordered()) {
+            if (mat.isConfigured()) continue;
             if (excluded.contains(mat)) continue;
             if (CLAIMED.contains(mat.name() + "/" + shape.plural())) continue;
             if (mat.declares(shape)) list.add(mat);
@@ -189,7 +189,7 @@ public final class MaterialShapeRoster {
     }
 
     private static final Map<MaterialShape, Map<Material, RegistryHandle<MaterialShapeItem>>>
-            INDEX = new EnumMap<>(MaterialShape.class);
+            INDEX = new IdentityHashMap<>();
 
     private static void index(
             MaterialShape shape, Material material, RegistryHandle<MaterialShapeItem> handle) {

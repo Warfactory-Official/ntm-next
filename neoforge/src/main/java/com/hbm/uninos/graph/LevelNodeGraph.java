@@ -54,6 +54,9 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import org.jspecify.annotations.Nullable;
 
 public class LevelNodeGraph<D> extends SavedData {
+
+    public static final int DATA_VERSION = 6;
+
     public static final long NO_BLOCKER = Long.MIN_VALUE;
     public static final long UNKNOWN = Long.MIN_VALUE + 1;
     public static final long PRESENT = Long.MIN_VALUE + 2;
@@ -84,6 +87,9 @@ public class LevelNodeGraph<D> extends SavedData {
                                             Codec.BOOL
                                                     .optionalFieldOf("owned", false)
                                                     .forGetter(NodeEntry::owned),
+                                            Codec.LONG
+                                                    .optionalFieldOf("owner")
+                                                    .forGetter(NodeEntry::owner),
                                             REMOTE_CODEC.forGetter(NodeEntry::remote))
                                     .apply(i, NodeEntry::new));
     private static final Codec<SegmentEntry> SEGMENT_CODEC =
@@ -99,6 +105,8 @@ public class LevelNodeGraph<D> extends SavedData {
                                                     .forGetter(SegmentEntry::interior))
                                     .apply(i, SegmentEntry::new));
     private static final Consumer<Runnable> COMPILER = defaultCompiler();
+    private static @Nullable LevelNodeGraph<?> round;
+    private static final ArrayList<Runnable> AFTER_ROUND = new ArrayList<>();
     private final GraphProvider<D> provider;
     private final Consumer<Runnable> compiler;
     private final Long2ObjectOpenHashMap<GraphNode<D>> nodesByPos = new Long2ObjectOpenHashMap<>();
@@ -162,6 +170,7 @@ public class LevelNodeGraph<D> extends SavedData {
     }
 
     public static void invalidateEndpointsAt(ServerLevel level, BlockPos pos) {
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$exposureChanged();
         for (LevelNodeGraph<?> graph :
                 ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$graphs()) {
             if (graph != null) graph.invalidateNode(pos.asLong());
@@ -195,6 +204,21 @@ public class LevelNodeGraph<D> extends SavedData {
                 if (graph != null) graph.tick(level);
             }
         }
+    }
+
+    public static void afterRound(Runnable edit) {
+        if (round == null) edit.run();
+        else AFTER_ROUND.add(edit);
+    }
+
+    private void tick(ServerLevel level) {
+        applyCompiledSwaps();
+        if (networks.isEmpty()) return;
+        round = this;
+        provider.tick(level, this);
+        round = null;
+        for (Runnable edit : AFTER_ROUND) edit.run();
+        AFTER_ROUND.clear();
     }
 
     public static long chunkOf(long posKey) {
@@ -348,7 +372,7 @@ public class LevelNodeGraph<D> extends SavedData {
         c.cells = cells;
     }
 
-    public static <D> Kind<D> kind(GraphProvider<D> provider, String name) {
+    public static synchronized <D> Kind<D> kind(GraphProvider<D> provider, String name) {
         Kind<D> kind =
                 new Kind<>(
                         KINDS.size(),
@@ -376,7 +400,7 @@ public class LevelNodeGraph<D> extends SavedData {
         LevelNodeGraph<D> previous = kind.loaded(level);
         if (previous == graph) return;
         if (previous != null) {
-            previous.detachChunks();
+            previous.detach();
             previous.disarmFaces();
         }
         level.getDataStorage().set(kind.type, graph);
@@ -384,6 +408,7 @@ public class LevelNodeGraph<D> extends SavedData {
     }
 
     private static <D> void attach(ServerLevel level, Kind<D> kind, LevelNodeGraph<D> graph) {
+        assert graph.ownerLevel == null;
         LevelNodeGraph<?>[] slots =
                 ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$graphs();
         if (kind.index >= slots.length)
@@ -391,6 +416,9 @@ public class LevelNodeGraph<D> extends SavedData {
                     .hbm$graphs(slots = Arrays.copyOf(slots, KINDS.size()));
         slots[kind.index] = graph;
         graph.ownerLevel = level;
+        for (LongIterator it = graph.nodesByChunk.keySet().iterator(); it.hasNext(); ) {
+            graph.provider.chunkMembership(level, graph, it.nextLong(), true);
+        }
         graph.capabilityChunks =
                 ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$capGraphChunks();
         for (LongIterator it = graph.nodesByChunk.keySet().iterator(); it.hasNext(); ) {
@@ -398,11 +426,28 @@ public class LevelNodeGraph<D> extends SavedData {
         }
     }
 
+    private void detach() {
+        ServerLevel level = ownerLevel;
+        assert level != null;
+        for (LongIterator it = nodesByChunk.keySet().iterator(); it.hasNext(); ) {
+            provider.chunkMembership(level, this, it.nextLong(), false);
+        }
+        ownerLevel = null;
+        Long2IntOpenHashMap chunks = capabilityChunks;
+        if (chunks == null) return;
+        for (LongIterator it = nodesByChunk.keySet().iterator(); it.hasNext(); ) {
+            long chunkKey = it.nextLong();
+            if (chunks.addTo(chunkKey, -1) == 1) chunks.remove(chunkKey);
+        }
+        capabilityChunks = null;
+    }
+
     public static LevelNodeGraph<?>[] emptySlots() {
         return NO_GRAPHS;
     }
 
     public static void invalidateTransportAround(ServerLevel level, BlockPos pos) {
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$exposureChanged();
         for (LevelNodeGraph<?> graph :
                 ((com.hbm.interfaces.injected.ServerLevelExtension) (level)).hbm$graphs()) {
             if (graph != null) graph.invalidateAround(pos.asLong());
@@ -432,7 +477,7 @@ public class LevelNodeGraph<D> extends SavedData {
         return RecordCodecBuilder.create(
                 i ->
                         i.group(
-                                        Codec.INT
+                                        Codec.intRange(1, DATA_VERSION)
                                                 .optionalFieldOf("v", 1)
                                                 .forGetter(GraphData::version),
                                         provider.dataTableCodec()
@@ -464,6 +509,9 @@ public class LevelNodeGraph<D> extends SavedData {
                             di,
                             node.device,
                             node.machineOwned,
+                            node.machineOwnerKnown
+                                    ? Optional.of(node.machineOwner)
+                                    : Optional.empty(),
                             remote));
         }
         List<SegmentEntry> segs = new ArrayList<>();
@@ -479,7 +527,7 @@ public class LevelNodeGraph<D> extends SavedData {
                             dataIndexOf(index, dataTable, s.data),
                             cells));
         }
-        return new GraphData<>(5, dataTable, entries, segs);
+        return new GraphData<>(DATA_VERSION, dataTable, entries, segs);
     }
 
     private static <D> int dataIndexOf(Object2IntOpenHashMap<D> index, List<D> table, D data) {
@@ -496,8 +544,16 @@ public class LevelNodeGraph<D> extends SavedData {
         LevelNodeGraph<D> graph = new LevelNodeGraph<>(provider);
         for (NodeEntry e : gd.nodes()) {
             GraphNode<D> node = new GraphNode<>(e.pos(), gd.data().get(e.dataIdx()), e.mask());
+            assert provider.admits(node.data);
             node.device = e.dev();
             node.machineOwned = e.owned();
+            e.owner()
+                    .ifPresent(
+                            owner -> {
+                                assert node.machineOwned;
+                                node.machineOwner = owner;
+                                node.machineOwnerKnown = true;
+                            });
             if (e.remote().length != 0) node.remoteLinks = new LongOpenHashSet(e.remote());
             graph.nodesByPos.put(e.pos(), node);
             graph.indexCell(e.pos());
@@ -513,6 +569,7 @@ public class LevelNodeGraph<D> extends SavedData {
             GraphSegment<D> s =
                     new GraphSegment<>(
                             endA, endB, e.dirA(), e.dirB(), interior, gd.data().get(e.dataIdx()));
+            assert provider.admits(s.data);
             endA.segments[e.dirA()] = s;
             endB.segments[e.dirB()] = s;
             endA.degree++;
@@ -523,9 +580,6 @@ public class LevelNodeGraph<D> extends SavedData {
             }
         }
         graph.rebuildAllNetworks();
-        if (gd.version() < 2) {
-            for (GraphNode<D> node : new ArrayList<>(graph.nodesByPos.values())) graph.foldAt(node);
-        }
         return graph;
     }
 
@@ -566,25 +620,10 @@ public class LevelNodeGraph<D> extends SavedData {
         provider.onNetTopologyChanged(net);
     }
 
-    private void tick(ServerLevel level) {
-        applyCompiledSwaps();
-        if (!networks.isEmpty()) provider.tick(level, this);
-    }
-
     private void disarmFaces() {
         for (GraphNode<D> node : nodesByPos.values()) {
             if (node.ef != null) node.ef.disarm();
         }
-    }
-
-    private void detachChunks() {
-        Long2IntOpenHashMap chunks = capabilityChunks;
-        if (chunks == null) return;
-        for (LongIterator it = nodesByChunk.keySet().iterator(); it.hasNext(); ) {
-            long chunkKey = it.nextLong();
-            if (chunks.addTo(chunkKey, -1) == 1) chunks.remove(chunkKey);
-        }
-        capabilityChunks = null;
     }
 
     private void park(GraphNode<D> node, long chunkKey) {
@@ -661,11 +700,32 @@ public class LevelNodeGraph<D> extends SavedData {
 
     public GraphNode<D> addMachineNode(
             long posKey, D data, int openConnections, boolean selfEndpoint) {
+        return addMachineNode(posKey, data, openConnections, selfEndpoint, false, 0);
+    }
+
+    public GraphNode<D> addMachineNode(
+            long posKey, D data, int openConnections, boolean selfEndpoint, long owner) {
+        return addMachineNode(posKey, data, openConnections, selfEndpoint, true, owner);
+    }
+
+    private GraphNode<D> addMachineNode(
+            long posKey,
+            D data,
+            int openConnections,
+            boolean selfEndpoint,
+            boolean ownerKnown,
+            long owner) {
         GraphNode<D> node = firstClass(posKey);
         if (node != null) {
             assert node.data.equals(data);
+            assert !ownerKnown || !node.machineOwnerKnown || node.machineOwner == owner;
             if (!node.machineOwned) {
                 node.machineOwned = true;
+                setDirty();
+            }
+            if (node.machineOwnerKnown != ownerKnown) {
+                node.machineOwner = owner;
+                node.machineOwnerKnown = ownerKnown;
                 setDirty();
             }
             updateConnections(node, node.openConnections | openConnections);
@@ -674,12 +734,15 @@ public class LevelNodeGraph<D> extends SavedData {
         }
         node = new GraphNode<>(posKey, data, openConnections);
         node.machineOwned = true;
+        node.machineOwner = owner;
+        node.machineOwnerKnown = ownerKnown;
         node.selfEndpoint = selfEndpoint;
         addNode(node);
         return node;
     }
 
     private void addNode(GraphNode<D> node) {
+        assert provider.admits(node.data);
         long posKey = node.posKey;
         nodesByPos.put(posKey, node);
         indexCell(posKey);
@@ -707,6 +770,7 @@ public class LevelNodeGraph<D> extends SavedData {
             else if (far.net != target) target = unite(target, far.net);
         }
         if (target == null) {
+            assert round != this;
             target = new NodeNetwork<>();
             networks.add(target);
         }
@@ -1034,6 +1098,7 @@ public class LevelNodeGraph<D> extends SavedData {
             if (net.activeFaces != null) net.activeFaces.remove(node);
             if (net.pendingProbe != null) net.pendingProbe.remove(node);
             if (net.nodes.isEmpty()) {
+                assert round != this;
                 networks.remove(net);
             } else {
                 if (node.hasRemoteLinks()) {
@@ -1080,6 +1145,7 @@ public class LevelNodeGraph<D> extends SavedData {
         LongOpenHashSet inChunk = nodesByChunk.get(chunkKey);
         if (inChunk == null) {
             nodesByChunk.put(chunkKey, inChunk = new LongOpenHashSet());
+            if (ownerLevel != null) provider.chunkMembership(ownerLevel, this, chunkKey, true);
             if (capabilityChunks != null) capabilityChunks.addTo(chunkKey, 1);
         }
         inChunk.add(posKey);
@@ -1090,6 +1156,7 @@ public class LevelNodeGraph<D> extends SavedData {
         LongOpenHashSet inChunk = nodesByChunk.get(chunkKey);
         if (inChunk == null || !inChunk.remove(posKey) || !inChunk.isEmpty()) return;
         nodesByChunk.remove(chunkKey);
+        if (ownerLevel != null) provider.chunkMembership(ownerLevel, this, chunkKey, false);
         if (capabilityChunks != null) {
             int previous = capabilityChunks.addTo(chunkKey, -1);
             assert previous > 0;
@@ -1222,8 +1289,8 @@ public class LevelNodeGraph<D> extends SavedData {
     public ReferenceOpenHashSet<GraphNode<D>> drainProbes(
             NodeNetwork<D> net, ServerLevel level, FaceProbe<D> probe) {
         ReferenceOpenHashSet<GraphNode<D>> active = activeFaces(net);
-        drainNodeProbes(net, level, probe, active);
         drainSegmentProbes(net, level, probe);
+        drainNodeProbes(net, level, probe, active);
         return active;
     }
 
@@ -1267,76 +1334,96 @@ public class LevelNodeGraph<D> extends SavedData {
     private void drainSegmentProbes(NodeNetwork<D> net, ServerLevel level, FaceProbe<D> probe) {
         ReferenceOpenHashSet<GraphSegment<D>> pending = net.pendingSegments;
         if (pending == null || pending.isEmpty()) return;
+        ReferenceOpenHashSet<GraphSegment<D>> deferred = null;
+        ReferenceOpenHashSet<GraphSegment<D>> settled = null;
+        ReferenceOpenHashSet<GraphSegment<D>> resettled = null;
         net.pendingSegments = null;
-        for (GraphSegment<D> seg : pending) {
-            if (seg.net != net) continue;
-            int lo = seg.dirtyFrom();
-            int hi = seg.dirtyTo();
-            if (lo >= hi) continue;
-            int mod = seg.structMod;
-            boolean repoll = false;
-            int leftLo = -1;
-            int leftHi = -1;
-            int junctionizeAt = -1;
-            long lastChunkKey = NO_BLOCKER;
-            LevelChunk lastChunk = null;
-            int n = seg.cellCount();
-            for (int i = lo; i < hi && junctionizeAt < 0; i++) {
-                long cell = seg.cellAt(i);
-                long cellChunkKey = chunkOf(cell);
-                LevelChunk cellChunk;
-                if (cellChunkKey == lastChunkKey
-                        && lastChunk != null
-                        && lastChunk.getFullStatus().isOrAfter(FullChunkStatus.FULL)) {
-                    cellChunk = lastChunk;
-                } else {
-                    cellChunk = residentChunk(level, cell);
-                    lastChunkKey = cellChunkKey;
-                    lastChunk = cellChunk;
+        while (pending != null && !pending.isEmpty()) {
+            for (GraphSegment<D> seg : pending) {
+                if (seg.net != net) continue;
+                if (resettled != null && resettled.contains(seg)) {
+                    if (deferred == null) deferred = new ReferenceOpenHashSet<>();
+                    deferred.add(seg);
+                    continue;
                 }
-                boolean left = cellChunk == null;
-                if (!left) {
-                    int runDirA =
-                            directionBetween(cell, i == 0 ? seg.endA.posKey : seg.cellAt(i - 1));
-                    int runDirB =
-                            directionBetween(
-                                    cell, i == n - 1 ? seg.endB.posKey : seg.cellAt(i + 1));
-                    for (int f = 0; f < 6; f++) {
-                        if (f == runDirA || f == runDirB) continue;
-                        if (seg.probed(i, f)) continue;
-                        long verdict = probe.present(level, this, cell, cellChunk, null, f);
-                        if (verdict != PRESENT && verdict != ABSENT) {
-                            assert verdict != NO_BLOCKER;
-                            if (verdict != UNKNOWN) parkSegment(seg, verdict);
-                            else repoll = true;
-                            left = true;
-                            continue;
+                int lo = seg.dirtyFrom();
+                int hi = seg.dirtyTo();
+                if (lo >= hi) continue;
+                int mod = seg.structMod;
+                boolean repoll = false;
+                int leftLo = -1;
+                int leftHi = -1;
+                int junctionizeAt = -1;
+                long lastChunkKey = NO_BLOCKER;
+                LevelChunk lastChunk = null;
+                int n = seg.cellCount();
+                for (int i = lo; i < hi && junctionizeAt < 0; i++) {
+                    long cell = seg.cellAt(i);
+                    long cellChunkKey = chunkOf(cell);
+                    LevelChunk cellChunk;
+                    if (cellChunkKey == lastChunkKey
+                            && lastChunk != null
+                            && lastChunk.getFullStatus().isOrAfter(FullChunkStatus.FULL)) {
+                        cellChunk = lastChunk;
+                    } else {
+                        cellChunk = residentChunk(level, cell);
+                        lastChunkKey = cellChunkKey;
+                        lastChunk = cellChunk;
+                    }
+                    boolean left = cellChunk == null;
+                    if (!left) {
+                        int runDirA =
+                                directionBetween(
+                                        cell, i == 0 ? seg.endA.posKey : seg.cellAt(i - 1));
+                        int runDirB =
+                                directionBetween(
+                                        cell, i == n - 1 ? seg.endB.posKey : seg.cellAt(i + 1));
+                        for (int f = 0; f < 6; f++) {
+                            if (f == runDirA || f == runDirB) continue;
+                            if (seg.probed(i, f)) continue;
+                            long verdict = probe.present(level, this, cell, cellChunk, null, f);
+                            if (verdict != PRESENT && verdict != ABSENT) {
+                                assert verdict != NO_BLOCKER;
+                                if (verdict != UNKNOWN) parkSegment(seg, verdict);
+                                else repoll = true;
+                                left = true;
+                                continue;
+                            }
+                            if (verdict == PRESENT) {
+                                junctionizeAt = i;
+                                break;
+                            }
+                            seg.markProbed(i, f);
                         }
-                        if (verdict == PRESENT) {
-                            junctionizeAt = i;
-                            break;
-                        }
-                        seg.markProbed(i, f);
+                    }
+                    if (left) {
+                        if (leftLo < 0) leftLo = i;
+                        leftHi = i + 1;
                     }
                 }
-                if (left) {
-                    if (leftLo < 0) leftLo = i;
-                    leftHi = i + 1;
+                if (junctionizeAt >= 0) {
+                    GraphNode<D> v = promote(seg, junctionizeAt);
+                    if (v.net != null && v.net.edgeFaces != null) {
+                        v.ef.probedMask = 0;
+                        queue(v.net, v);
+                    }
+                } else {
+                    if (seg.structMod == mod) seg.settleDirty(leftLo, leftHi);
+                    if (repoll || seg.structMod != mod) {
+                        if (deferred == null) deferred = new ReferenceOpenHashSet<>();
+                        deferred.add(seg);
+                    }
+                    if (settled == null) settled = new ReferenceOpenHashSet<>();
+                    if (!settled.add(seg)) {
+                        if (resettled == null) resettled = new ReferenceOpenHashSet<>();
+                        resettled.add(seg);
+                    }
                 }
             }
-            if (junctionizeAt >= 0) {
-                GraphNode<D> v = promote(seg, junctionizeAt);
-                if (v.net != null && v.net.edgeFaces != null) {
-                    v.ef.probedMask = 0;
-                    queue(v.net, v);
-                }
-            } else {
-                if (seg.structMod == mod) seg.settleDirty(leftLo, leftHi);
-                if (repoll || seg.structMod != mod) {
-                    queue(net, seg);
-                }
-            }
+            pending = net.pendingSegments;
+            net.pendingSegments = null;
         }
+        if (deferred != null) for (GraphSegment<D> seg : deferred) queue(net, seg);
     }
 
     public ReferenceOpenHashSet<GraphNode<D>> activeFaces(NodeNetwork<D> net) {
@@ -1502,6 +1589,8 @@ public class LevelNodeGraph<D> extends SavedData {
             GraphNode<D> replacement = new GraphNode<>(posKey, data, mask);
             replacement.device = node.device;
             replacement.machineOwned = node.machineOwned;
+            replacement.machineOwnerKnown = node.machineOwnerKnown;
+            replacement.machineOwner = node.machineOwner;
             replacement.selfEndpoint = node.selfEndpoint;
             removeNode(posKey);
             addNode(replacement);
@@ -1526,6 +1615,19 @@ public class LevelNodeGraph<D> extends SavedData {
         setDirty();
         if (!remoteCompatible(na, nb)) return;
         if (na.net != null && nb.net != null && na.net != nb.net) unite(na.net, nb.net);
+    }
+
+    public void removeRemoteLink(long a, long b) {
+        GraphNode<D> na = nodesByPos.get(a);
+        GraphNode<D> nb = nodesByPos.get(b);
+        if (na != null && na.remoteLinks != null) na.remoteLinks.remove(b);
+        if (nb != null && nb.remoteLinks != null) nb.remoteLinks.remove(a);
+        setDirty();
+        if (na == null || nb == null || na.net == null || na.net != nb.net) return;
+        List<Object> seeds = new ArrayList<>(2);
+        seeds.add(na);
+        seeds.add(nb);
+        splitNet(na.net, seeds);
     }
 
     public void compact() {
@@ -1564,6 +1666,7 @@ public class LevelNodeGraph<D> extends SavedData {
     }
 
     public void rebuildAllNetworks() {
+        assert round != this;
         networks.clear();
         for (GraphNode<D> node : nodesByPos.values()) node.net = null;
         for (GraphSegment<D> s : allSegments()) s.net = null;
@@ -1636,6 +1739,7 @@ public class LevelNodeGraph<D> extends SavedData {
 
     private NodeNetwork<D> unite(NodeNetwork<D> a, NodeNetwork<D> b) {
         if (a == b) return a;
+        assert round != this;
         NodeNetwork<D> keep =
                 a.nodes.size() + a.segments.size() >= b.nodes.size() + b.segments.size() ? a : b;
         NodeNetwork<D> drain = (keep == a) ? b : a;
@@ -1822,6 +1926,7 @@ public class LevelNodeGraph<D> extends SavedData {
     }
 
     private void peel(NodeNetwork<D> net, List<Object> comp) {
+        assert round != this;
         NodeNetwork<D> split = new NodeNetwork<>();
         networks.add(split);
         boolean faces = net.edgeFaces != null;
@@ -2047,7 +2152,13 @@ public class LevelNodeGraph<D> extends SavedData {
     }
 
     private record NodeEntry(
-            long pos, int mask, int dataIdx, boolean dev, boolean owned, long[] remote) {}
+            long pos,
+            int mask,
+            int dataIdx,
+            boolean dev,
+            boolean owned,
+            Optional<Long> owner,
+            long[] remote) {}
 
     private record SegmentEntry(
             long endA, long endB, int dirA, int dirB, int dataIdx, long[] interior) {}

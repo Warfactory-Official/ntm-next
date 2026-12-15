@@ -73,7 +73,10 @@ public final class PlayerState {
                                                     .forGetter(p -> p.fbiMark),
                                             Codec.BOOL
                                                     .optionalFieldOf("radMark", false)
-                                                    .forGetter(p -> p.radMark))
+                                                    .forGetter(p -> p.radMark),
+                                            Codec.INT
+                                                    .optionalFieldOf("globsCollected", 0)
+                                                    .forGetter(p -> p.globsCollected))
                                     .apply(i, PlayerState::decoded));
 
     public float shield;
@@ -87,6 +90,7 @@ public final class PlayerState {
     public long fbiMark;
     public boolean radMark;
     public int maskManTimer;
+    public int globsCollected;
     public int plinkCooldown;
     public int dashCount, dashCooldown, stamina;
     public int grenadeDraw;
@@ -106,7 +110,8 @@ public final class PlayerState {
             boolean crateOpenHeld,
             int maskManTimer,
             long fbiMark,
-            boolean radMark) {
+            boolean radMark,
+            int globsCollected) {
         var state = new PlayerState();
         state.shield = shield;
         state.maxShield = maxShield;
@@ -118,6 +123,7 @@ public final class PlayerState {
         state.maskManTimer = maskManTimer;
         state.fbiMark = fbiMark;
         state.radMark = radMark;
+        state.globsCollected = globsCollected;
         return state;
     }
 
@@ -138,7 +144,8 @@ public final class PlayerState {
                         old.crateOpenHeld,
                         old.maskManTimer,
                         old.fbiMark,
-                        old.radMark);
+                        old.radMark,
+                        old.globsCollected);
         ((Entity) player).setData(ModEntityData.PLAYER_PROPS.get(), fresh);
     }
 

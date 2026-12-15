@@ -21,7 +21,7 @@
     },
     {
       "count": 64,
-      "ingredient": "hbm:item_expensive_bronze_tubes"
+      "ingredient": "hbm:item_expensive_cmb_tubes"
     },
     {
       "count": 64,
@@ -66,7 +66,7 @@
     9
   ],
   "name": "ass.fensusanEx",
-  "order": 9984,
+  "order": 13312,
   "output_items": [
     "hbm:machine_battery_redd"
   ],

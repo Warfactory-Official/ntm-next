@@ -22,7 +22,7 @@
       "ingredient": "hbm:circuit_controller_advanced"
     }
   ],
-  "order": 11520,
+  "order": 14848,
   "output_items": [
     "hbm:dfc_injector"
   ],

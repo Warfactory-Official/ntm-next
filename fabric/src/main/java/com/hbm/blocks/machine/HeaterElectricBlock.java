@@ -20,6 +20,7 @@
 package com.hbm.blocks.machine;
 
 import com.hbm.blockentity.machine.thermal.ElectricHeatBlockEntity;
+import com.hbm.blocks.MachineTag;
 import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.CapabilityBlock;
@@ -29,6 +30,7 @@ import com.hbm.interfaces.LookOverlayProvider;
 import com.hbm.interfaces.ToolInteractionHandler;
 import com.hbm.interfaces.ToolType;
 import com.hbm.util.NumberFormatter;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -44,9 +46,15 @@ public class HeaterElectricBlock extends MultiblockCoreBlock
         implements TickingEntityBlock,
                 CapabilityBlock,
                 ToolInteractionHandler,
-                LookOverlayProvider {
+                LookOverlayProvider,
+                MachineTag.Tagged {
     public HeaterElectricBlock(BlockBehaviour.Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public List<MachineTag> machineTags() {
+        return List.of(MachineTag.HEAT_SOURCE);
     }
 
     @Override

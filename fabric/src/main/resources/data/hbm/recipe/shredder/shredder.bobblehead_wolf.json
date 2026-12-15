@@ -1,0 +1,12 @@
+{
+  "type": "hbm:shredder",
+  "input_items": [
+    {
+      "ingredient": "hbm:bobblehead_wolf"
+    }
+  ],
+  "order": 52992,
+  "output_items": [
+    "hbm:scrap_plastic_graphical_card"
+  ]
+}

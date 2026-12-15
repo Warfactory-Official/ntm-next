@@ -40,6 +40,7 @@ import com.hbm.blockentity.network.RadioReaderBlockEntity;
 import com.hbm.blockentity.network.RadioTorchBlockEntity;
 import com.hbm.blockentity.network.RadioTorchControllerBlockEntity;
 import com.hbm.blockentity.network.RadioTorchReceiverBlockEntity;
+import com.hbm.blockentity.network.RadioTorchRelayBlockEntity;
 import com.hbm.blockentity.network.RadioTorchSenderBlockEntity;
 import com.hbm.inventory.container.ScreenMenu;
 import com.hbm.packet.PacketWire;
@@ -53,6 +54,9 @@ import com.hbm.packet.layout.RadioTorchReaderSettingsLayout;
 import com.hbm.packet.layout.RadioTorchReceiverCustomMapLayout;
 import com.hbm.packet.layout.RadioTorchReceiverPollingLayout;
 import com.hbm.packet.layout.RadioTorchReceiverSettingsLayout;
+import com.hbm.packet.layout.RadioTorchRelayConcatLayout;
+import com.hbm.packet.layout.RadioTorchRelayPollingLayout;
+import com.hbm.packet.layout.RadioTorchRelaySettingsLayout;
 import com.hbm.packet.layout.RadioTorchSenderCustomMapLayout;
 import com.hbm.packet.layout.RadioTorchSenderPollingLayout;
 import com.hbm.packet.layout.RadioTorchSenderSettingsLayout;
@@ -82,6 +86,7 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
     private static final int X_SIZE = 256;
     private static final int FULL_Y_SIZE = 204;
     private static final int CONTROLLER_Y_SIZE = 42;
+    private static final int RELAY_Y_SIZE = 78;
     private static final int MAP_X = 137;
     private static final int POLLING_X = 173;
     private static final int SAVE_X = 209;
@@ -96,6 +101,7 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
     private int guiLeft;
     private int guiTop;
     private @Nullable EditBox channel;
+    private @Nullable EditBox expression;
     private EditBox[] maps = new EditBox[0];
     private EditBox[] readerChannels = new EditBox[0];
     private EditBox[] readerNames = new EditBox[0];
@@ -108,7 +114,12 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
         this.type = typeOf(radio);
         this.texture =
                 RegistryUtil.id("textures/gui/machine/gui_rtty_" + type.textureName + ".png");
-        this.ySize = type == Type.CONTROLLER ? CONTROLLER_Y_SIZE : FULL_Y_SIZE;
+        this.ySize =
+                switch (type) {
+                    case CONTROLLER -> CONTROLLER_Y_SIZE;
+                    case RELAY -> RELAY_Y_SIZE;
+                    default -> FULL_Y_SIZE;
+                };
     }
 
     private static void click() {
@@ -123,6 +134,7 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
         if (radio instanceof RadioLogicBlockEntity) return Type.LOGIC;
         if (radio instanceof RadioReaderBlockEntity) return Type.READER;
         if (radio instanceof RadioTorchControllerBlockEntity) return Type.CONTROLLER;
+        if (radio instanceof RadioTorchRelayBlockEntity) return Type.RELAY;
         throw new IllegalArgumentException("Counter uses ScreenRadioTorchCounter");
     }
 
@@ -173,6 +185,16 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
                 }
             }
             case CONTROLLER -> channel = field(guiLeft + 29, guiTop + 21, 82, radio.channel, 15);
+            case RELAY -> {
+                channel = field(guiLeft + 29, guiTop + 21, 82, radio.channel, 15);
+                expression =
+                        field(
+                                guiLeft + 11,
+                                guiTop + 57,
+                                212,
+                                ((RadioTorchRelayBlockEntity) radio).expression,
+                                100);
+            }
         }
         updateFieldVisibility();
     }
@@ -391,6 +413,45 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
                             256);
                 }
             }
+            case RELAY -> {
+                graphics.blit(
+                        RenderPipelines.GUI_TEXTURED,
+                        texture,
+                        guiLeft,
+                        guiTop,
+                        0F,
+                        0F,
+                        X_SIZE,
+                        RELAY_Y_SIZE,
+                        256,
+                        256);
+                if (radio.polling) {
+                    graphics.blit(
+                            RenderPipelines.GUI_TEXTURED,
+                            texture,
+                            guiLeft + POLLING_X,
+                            guiTop + BUTTON_Y,
+                            0F,
+                            78F,
+                            BUTTON_SIZE,
+                            BUTTON_SIZE,
+                            256,
+                            256);
+                }
+                if (((RadioTorchRelayBlockEntity) radio).concat) {
+                    graphics.blit(
+                            RenderPipelines.GUI_TEXTURED,
+                            texture,
+                            guiLeft + MAP_X,
+                            guiTop + BUTTON_Y,
+                            18F,
+                            78F,
+                            BUTTON_SIZE,
+                            BUTTON_SIZE,
+                            256,
+                            256);
+                }
+            }
         }
     }
 
@@ -430,6 +491,15 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
                                 ((RadioLogicBlockEntity) radio).descending
                                         ? "Descending Order"
                                         : "Ascending Order"),
+                        mouseX,
+                        mouseY);
+            } else if (type == Type.RELAY) {
+                graphics.setTooltipForNextFrame(
+                        font,
+                        Component.literal(
+                                ((RadioTorchRelayBlockEntity) radio).concat
+                                        ? "Concatenate"
+                                        : "Calculate"),
                         mouseX,
                         mouseY);
             }
@@ -496,6 +566,13 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
                 click();
                 return true;
             }
+            if (type == Type.RELAY) {
+                PacketWire.sendToServer(
+                        RadioTorchRelayConcatLayout.encode(
+                                menu.containerId, !((RadioTorchRelayBlockEntity) radio).concat));
+                click();
+                return true;
+            }
         }
 
         if (inButton(mouseX, mouseY, POLLING_X)) {
@@ -556,6 +633,10 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
                     PacketWire.sendToServer(
                             RadioTorchControllerSettingsLayout.encode(
                                     menu.containerId, channel.getValue()));
+            case RELAY ->
+                    PacketWire.sendToServer(
+                            RadioTorchRelaySettingsLayout.encode(
+                                    menu.containerId, channel.getValue(), expression.getValue()));
         }
     }
 
@@ -578,6 +659,9 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
                     PacketWire.sendToServer(
                             RadioTorchControllerPollingLayout.encode(
                                     menu.containerId, !radio.polling));
+            case RELAY ->
+                    PacketWire.sendToServer(
+                            RadioTorchRelayPollingLayout.encode(menu.containerId, !radio.polling));
         }
     }
 
@@ -641,7 +725,8 @@ public final class RadioTorchScreen extends MenuScreen<ScreenMenu<RadioTorchBloc
         RECEIVER("receiver"),
         LOGIC("logic_receiver"),
         READER("reader"),
-        CONTROLLER("controller");
+        CONTROLLER("controller"),
+        RELAY("relay");
 
         private final String textureName;
 

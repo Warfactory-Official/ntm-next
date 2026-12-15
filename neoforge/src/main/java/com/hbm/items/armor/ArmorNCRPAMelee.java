@@ -35,6 +35,7 @@ package com.hbm.items.armor;
 
 import com.hbm.client.HeldItemAnimations;
 import com.hbm.client.model.Meshes;
+import com.hbm.data.GunDamageData;
 import com.hbm.items.armor.ArmorPAMeleeBase;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
@@ -85,6 +86,18 @@ public class ArmorNCRPAMelee extends ArmorPAMeleeBase {
     @Override
     protected boolean hitsLivingOnly() {
         return true;
+    }
+
+    @Override
+    protected float damage(boolean light) {
+        return light
+                ? GunDamageData.MELEE_NCRPA_SWINGS_DAMAGE.get()
+                : GunDamageData.MELEE_NCRPA_SWEEP_DAMAGE.get();
+    }
+
+    @Override
+    protected float largeTargetMultiplier() {
+        return GunDamageData.MELEE_NCRPA_LARGE_MULT.get();
     }
 
     @Override

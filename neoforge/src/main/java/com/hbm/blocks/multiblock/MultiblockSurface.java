@@ -102,6 +102,21 @@ public final class MultiblockSurface {
         void face(BlockPos cell, Direction side);
     }
 
+    public static int fluidPortGroup(BlockEntity owner, BlockPos pos) {
+        BlockState state = owner.getBlockState();
+        if (!(state.getBlock() instanceof MultiblockCoreBlock block)) return 0;
+        Direction facing = state.getValue(MultiblockCoreBlock.FACING);
+        BlockPos core = owner.getBlockPos();
+        int dx = pos.getX() - core.getX();
+        int dy = pos.getY() - core.getY();
+        int dz = pos.getZ() - core.getZ();
+        return block.maskTable(facing)
+                .groupAtLocal(
+                        MultiblockMaskTable.localX(dx, dy, dz, facing),
+                        MultiblockMaskTable.localY(dx, dy, dz, facing),
+                        MultiblockMaskTable.localZ(dx, dy, dz, facing));
+    }
+
     public static boolean hasCore(long packed) {
         return packed != NO_CORE && packed != NO_CORE_TRUNCATED;
     }

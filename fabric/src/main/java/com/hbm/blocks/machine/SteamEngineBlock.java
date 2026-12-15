@@ -43,14 +43,7 @@ public class SteamEngineBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed()
-                .powerOut()
-                .fluidIn()
-                .fluidOut()
-                .fe()
-                .faces(
-                        SteamEngineBlockEntity.class,
-                        (_, side) -> side.getAxis().isHorizontal());
+        return MachineCaps.blockKeyed().fluidPassthrough().powerOut().fluidIn().fluidOut().fe();
     }
 
     @Override

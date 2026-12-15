@@ -58,6 +58,7 @@ public class LargeTurbineBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.INDUSTRIAL_TURBINE)
+                .fluidPassthrough()
                 .powerOut()
                 .fluidIn()
                 .fluidOut()

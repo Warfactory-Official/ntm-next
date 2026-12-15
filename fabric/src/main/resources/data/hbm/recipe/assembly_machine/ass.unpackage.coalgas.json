@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 155136,
+  "order": 158208,
   "output_fluids": [
     {
       "type": "hbm:coalgas",

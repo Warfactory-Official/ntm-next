@@ -30,7 +30,7 @@ import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class GunAnimationLayout {
     public static final int VARIANT = 0;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 21;
     public static final int MAX_BODY_BYTES = 21;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
@@ -67,17 +67,17 @@ public final class GunAnimationLayout {
             U.putLong(
                     storageBase,
                     storageAddress,
-                    ((typeBits & 0xFFFFFFFFL) << 5) | (receiverIndexBits << 37));
+                    ((typeBits & 0xFFFFFFFFL) << 6) | (receiverIndexBits << 38));
             U.putLong(
                     storageBase,
                     storageAddress + 8L,
-                    ((receiverIndexBits >>> 27) & 31L)
-                            | ((itemIndexBits & 0xFFFFFFFFL) << 5)
-                            | (sentSlotBits << 37));
+                    ((receiverIndexBits >>> 26) & 63L)
+                            | ((itemIndexBits & 0xFFFFFFFFL) << 6)
+                            | (sentSlotBits << 38));
             U.putLong(
                     storageBase,
                     storageAddress + 13L,
-                    ((sentSlotBits >>> 3) & 0x1FFFFFFFL) | ((sentItemBits & 0xFFFFFFFFL) << 29));
+                    ((sentSlotBits >>> 2) & 0x3FFFFFFFL) | ((sentItemBits & 0xFFFFFFFFL) << 30));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -97,16 +97,16 @@ public final class GunAnimationLayout {
         long typeToReceiverIndexWord = U.getLong(storageBase, storageAddress);
         long receiverIndexToSentSlotWord = U.getLong(storageBase, storageAddress + 8L);
         long sentSlotToSentItemWord = U.getLong(storageBase, storageAddress + 13L);
-        int type = (int) (typeToReceiverIndexWord >>> 5);
+        int type = (int) (typeToReceiverIndexWord >>> 6);
         int receiverIndex =
-                (int) ((typeToReceiverIndexWord >>> 37) | (receiverIndexToSentSlotWord << 27));
-        int itemIndex = (int) (receiverIndexToSentSlotWord >>> 5);
+                (int) ((typeToReceiverIndexWord >>> 38) | (receiverIndexToSentSlotWord << 26));
+        int itemIndex = (int) (receiverIndexToSentSlotWord >>> 6);
         int sentSlot =
                 (int)
-                        ((receiverIndexToSentSlotWord >>> 37)
-                                | ((sentSlotToSentItemWord >>> 24) << 27));
-        int sentItem = (int) (sentSlotToSentItemWord >>> 29);
-        if ((sentSlotToSentItemWord >>> 61) != 0)
+                        ((receiverIndexToSentSlotWord >>> 38)
+                                | ((sentSlotToSentItemWord >>> 24) << 26));
+        int sentItem = (int) (sentSlotToSentItemWord >>> 30);
+        if ((sentSlotToSentItemWord >>> 62) != 0)
             throw new DecoderException("Nonzero packet padding");
         ClientPacketEvents.gunAnimation(type, receiverIndex, itemIndex, sentSlot, sentItem);
     }

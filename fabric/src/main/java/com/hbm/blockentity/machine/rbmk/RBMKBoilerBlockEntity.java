@@ -33,11 +33,7 @@
 
 package com.hbm.blockentity.machine.rbmk;
 
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
-import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.fluidmk2.FluidTankHandler;
-import com.hbm.api.fluidmk2.FlushLanes;
-import com.hbm.api.fluidmk2.PipeData;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.api.tile.MachineReadout;
 import com.hbm.api.tile.Readout;
@@ -53,8 +49,6 @@ import com.hbm.packet.SyncUnitSchema;
 import com.hbm.packet.layout.RbmkSteamLayout;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.WorldSounds;
-import com.hbm.uninos.graph.LevelNodeGraph;
-import com.hbm.uninos.graph.NodeNetwork;
 import io.netty.buffer.ByteBuf;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -88,7 +82,6 @@ public class RBMKBoilerBlockEntity extends RBMKBaseBlockEntity
     public int consumption;
     public int output;
     private int ventDelay;
-    private final FluidFlushOutputs flush = new FluidFlushOutputs();
 
     public RBMKBoilerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RBMK_BOILER.get(), pos, state, 0);
@@ -170,13 +163,7 @@ public class RBMKBoilerBlockEntity extends RBMKBaseBlockEntity
             if (waterUsed > 0 || steamProduced > 0) markChanged();
         }
 
-        flush.provide((ServerLevel) level, this);
         super.tickServer();
-    }
-
-    @Override
-    public void declareFlush(FlushLanes out) {
-        out.add(steam, COLUMN_OUTPUTS);
     }
 
     private void vent() {
@@ -199,22 +186,6 @@ public class RBMKBoilerBlockEntity extends RBMKBaseBlockEntity
     public void onMelt(int reduce) {
         int count = 1 + level.getRandom().nextInt(2);
         for (int i = 0; i < count; i++) spawnDebris(RBMKDebrisEntity.DebrisType.BLANK);
-        if (MachineData.RBMK_ENABLE_MELTDOWN_OVERPRESSURE.get()) {
-            ServerLevel server = (ServerLevel) level;
-            Fluid type = steam.getTankType();
-            LevelNodeGraph<PipeData> graph = FluidPipeGraph.get(server, type);
-            collectColumnOutputs(
-                    server,
-                    worldPosition,
-                    (at, side) -> {
-                        PipeData data = graph.dataAt(at.asLong());
-                        NodeNetwork<PipeData> net =
-                                data != null && data.fluid() == type
-                                        ? graph.networkAt(at.asLong())
-                                        : null;
-                        if (net != null) pipes.add(net);
-                    });
-        }
         super.onMelt(reduce);
     }
 

@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 132608,
+  "order": 135680,
   "output_fluids": [
     {
       "type": "hbm:oil_coker",

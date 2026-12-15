@@ -27,7 +27,7 @@
   ],
   "name": "precass.upgrade_overdive_ii.recycleEx",
   "name_wrapper": "precass.recycle",
-  "order": 12288,
+  "order": 13824,
   "output_items": [
     {
       "chance": 0.5,

@@ -43,6 +43,7 @@ public final class PUREXBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.PUREX)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

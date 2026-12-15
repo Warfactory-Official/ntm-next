@@ -19,7 +19,10 @@
 
 package com.hbm.blocks.generic;
 
+import com.hbm.NuclearTech;
 import com.hbm.advancement.HbmCriteria;
+import com.hbm.config.HbmConfig;
+import com.hbm.config.RuntimeConfig;
 import com.hbm.items.ModItems;
 import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
@@ -92,6 +95,16 @@ public class KeyholeBlock extends Block {
                     1.0F,
                     1.0F);
             HbmCriteria.ROOM_OPENED.get().trigger((ServerPlayer) player);
+            if (((RuntimeConfig) HbmConfig.RUNTIME).extendedLogging()) {
+                NuclearTech.LOGGER.info(
+                        "[{} ROOM] Opened {} room at {} / {} / {} by {}!",
+                        black ? "BLACK" : "RED",
+                        black ? "black" : "red",
+                        pos.getX(),
+                        pos.getY(),
+                        pos.getZ(),
+                        player.getDisplayName().getString());
+            }
         }
         return InteractionResult.SUCCESS;
     }

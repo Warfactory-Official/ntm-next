@@ -25,6 +25,7 @@ import com.hbm.blocks.network.FluidPipeAnchorBlock;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.loader.HFRWavefrontObject;
 import com.hbm.util.ChunkUtil;
+import com.hbm.util.RegistryUtil;
 import dev.engine_room.flywheel.api.instance.Instance;
 import dev.engine_room.flywheel.api.visual.ShaderLightVisual;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
@@ -37,6 +38,7 @@ import java.util.Arrays;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.Fluid;
@@ -51,16 +53,28 @@ public final class PipeAnchorVisual
     private static final int PIPE = ResourceManager.pipe_anchor.partId("Pipe");
     private static final int RING = ResourceManager.pipe_anchor.partId("Ring");
     private static final HFRWavefrontObject MODEL = ResourceManager.pipe_anchor;
-    private static final MeshPart PIPE_PART =
-            MeshPart.obj(
-                    MODEL.groups[PIPE],
-                    MODEL.smoothing(),
-                    MeshPart.litCutout(ResourceManager.pipe_anchor_tex));
-    private static final MeshPart RING_PART =
-            MeshPart.obj(
-                    MODEL.groups[RING],
-                    MODEL.smoothing(),
-                    MeshPart.litCutout(ResourceManager.pipe_anchor_tex));
+    private static final MeshPart[] PIPE_PARTS = parts(PIPE);
+    private static final MeshPart[] RING_PARTS = parts(RING);
+    private final MeshPart pipePart;
+    private final MeshPart ringPart;
+
+    private static MeshPart[] parts(int group) {
+        Identifier[] textures = {
+            ResourceManager.pipe_anchor_tex,
+            RegistryUtil.id("textures/block/models/network/pipe_anchor_exhaust.png"),
+            RegistryUtil.id("textures/block/models/network/pipe_anchor_pneumatic.png")
+        };
+        MeshPart[] parts = new MeshPart[textures.length];
+        for (int i = 0; i < parts.length; i++) {
+            parts[i] =
+                    MeshPart.obj(
+                            MODEL.groups[group],
+                            MODEL.smoothing(),
+                            MeshPart.litCutout(textures[i]));
+        }
+        return parts;
+    }
+
     private final AABB bodyBounds;
     private TransformedInstance[] pipes = new TransformedInstance[0];
     private TransformedInstance[] rings = new TransformedInstance[0];
@@ -83,6 +97,8 @@ public final class PipeAnchorVisual
     public PipeAnchorVisual(
             VisualizationContext context, PipeAnchorBlockEntity blockEntity, float partialTick) {
         super(context, blockEntity, partialTick);
+        pipePart = PIPE_PARTS[blockEntity.networkType().ordinal()];
+        ringPart = RING_PARTS[blockEntity.networkType().ordinal()];
         Direction facing = blockState.getValue(FluidPipeAnchorBlock.FACING);
         Matrix4f bodyLocal =
                 new Matrix4f()
@@ -177,10 +193,15 @@ public final class PipeAnchorVisual
     private void collectRuns() {
         runCount = 0;
         if (blockEntity.fluid == Fluids.EMPTY && blockEntity.connections.length == 0) return;
-        int color = lighten(ARGB.transparent(FluidPipeTintData.colorFor(blockEntity.fluid)), .25D);
+        int color =
+                blockEntity.networkType() == FluidPipeAnchorBlock.NetworkType.FLUID
+                        ? lighten(
+                                ARGB.transparent(FluidPipeTintData.colorFor(blockEntity.fluid)),
+                                .25D)
+                        : 0xffffff;
         for (int i = 0; i < lastConnections.length; i++) {
             PipeAnchorBlockEntity other = lastPeers[i];
-            if (other == null || lastPeerFluids[i] != lastFluid) continue;
+            if (other == null || other.networkType() != blockEntity.networkType()) continue;
             BlockPos otherPos = BlockPos.of(lastConnections[i]);
             if (!dominant(pos, otherPos)) continue;
             double dx = otherPos.getX() - pos.getX(), dy = otherPos.getY() - pos.getY();
@@ -207,11 +228,11 @@ public final class PipeAnchorVisual
         for (int i = old; i < count; i++) {
             pipes[i] =
                     instancerProvider()
-                            .instancer(InstanceTypes.TRANSFORMED, PIPE_PART.model())
+                            .instancer(InstanceTypes.TRANSFORMED, pipePart.model())
                             .createInstance();
             rings[i] =
                     instancerProvider()
-                            .instancer(InstanceTypes.TRANSFORMED, RING_PART.model())
+                            .instancer(InstanceTypes.TRANSFORMED, ringPart.model())
                             .createInstance();
             pipes[i].setVisible(false);
             rings[i].setVisible(false);

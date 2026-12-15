@@ -42,6 +42,7 @@ import com.hbm.blockentity.PollutingMachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.port.CapabilityPortProvider;
+import com.hbm.capability.port.FluidPort;
 import com.hbm.capability.port.ItemPort;
 import com.hbm.capability.port.ItemPortCache;
 import com.hbm.handler.FuelHandler;
@@ -132,8 +133,12 @@ public class RotaryFurnaceBlockEntity extends PollutingMachineBlockEntity
     private final FluidFlushOutputs flush = new FluidFlushOutputs();
     private final FluidTankNTM[] receiving;
     private final FluidTankNTM[] sending;
+    private final FluidPort steamPort;
+    private final FluidPort fuelPort;
+    private final FluidPort smokePort;
 
     public RotaryFurnaceBlockEntity(BlockPos pos, BlockState state) {
+
         super(ModBlockEntities.ROTARY_FURNACE.get(), pos, state, SLOT_COUNT, 50);
         hbm$syncArraySet$RotaryFurnaceBlockEntity$tanks(
                 tanks, 0, new FluidTankNTM(NTMFluids.NONE, 16_000));
@@ -143,6 +148,22 @@ public class RotaryFurnaceBlockEntity extends PollutingMachineBlockEntity
                 tanks, 2, new FluidTankNTM(NTMFluids.SPENTSTEAM, 120));
         receiving = new FluidTankNTM[] {tanks[0], tanks[1]};
         sending = new FluidTankNTM[] {tanks[2], smoke};
+        steamPort = FluidPort.of(tanks, 1 << 1, 1 << 2, this::markChanged);
+        fuelPort = FluidPort.of(tanks, 1, 0, this::markChanged);
+        smokePort = FluidPort.of(new FluidTankNTM[] {smoke}, 0, 1, this::markChanged);
+    }
+
+    @Override
+    public @Nullable FluidPort fluidAccess(BlockPos cell, Direction side) {
+        Direction facing = coreFacing();
+        Direction lateral = facing.getCounterClockWise();
+        BlockPos back = worldPosition.relative(facing.getOpposite());
+        if (cell.equals(back.relative(lateral, -2)) || cell.equals(back.relative(lateral, -1)))
+            return steamPort;
+        if (cell.equals(worldPosition.relative(facing).relative(lateral, 2))
+                || cell.equals(back.relative(lateral, 2))) return fuelPort;
+        if (cell.equals(worldPosition.relative(lateral).above(4))) return smokePort;
+        return null;
     }
 
     @Override
@@ -175,7 +196,11 @@ public class RotaryFurnaceBlockEntity extends PollutingMachineBlockEntity
 
     @Override
     public void tickServer() {
-        float prevProgress = this.progress;
+        float previousProgress = progress;
+        int previousBurnTime = burnTime;
+        int previousSteamUsed = steamUsed;
+        MaterialStack previousOutput = output;
+        int previousAmount = output == null ? 0 : output.amount;
         this.hbm$syncSet$RotaryFurnaceBlockEntity$pourColor(-1);
         int x = worldPosition.getX(), y = worldPosition.getY(), z = worldPosition.getZ();
 
@@ -209,7 +234,10 @@ public class RotaryFurnaceBlockEntity extends PollutingMachineBlockEntity
 
         RotaryFurnaceRecipe recipe =
                 RotaryFurnaceRecipes.getRecipe(
-                        inventory.get(0), inventory.get(1), inventory.get(2));
+                        tanks[0].getTankType(),
+                        inventory.get(0),
+                        inventory.get(1),
+                        inventory.get(2));
         this.hbm$syncSet$RotaryFurnaceBlockEntity$isProgressing(false);
 
         if (recipe != null) {
@@ -270,7 +298,11 @@ public class RotaryFurnaceBlockEntity extends PollutingMachineBlockEntity
         } else {
             this.hbm$syncSet$RotaryFurnaceBlockEntity$progress(0);
         }
-        if (this.progress != prevProgress) markChanged();
+        if (progress != previousProgress
+                || burnTime != previousBurnTime
+                || steamUsed != previousSteamUsed
+                || previousOutput != output
+                || output != null && output.amount != previousAmount) markChanged();
 
         this.networkPackNT(50);
     }
@@ -364,18 +396,7 @@ public class RotaryFurnaceBlockEntity extends PollutingMachineBlockEntity
     }
 
     @Override
-    public void pollute(PollutionType type, float amount) {
-        FluidTankNTM tank =
-                type == PollutionType.SOOT
-                        ? smoke
-                        : type == PollutionType.HEAVYMETAL ? smokeLeaded : smokePoison;
-        int fluidAmount = (int) Math.ceil(amount * 100);
-        int overflow = fluidAmount - tank.fill(tank.getTankType(), fluidAmount, true);
-        if (overflow < fluidAmount) markChanged();
-        if (overflow > 0) {
-            PollutionHandler.add(level, worldPosition, type, overflow / 100F);
-        }
-    }
+    protected void vent() {}
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {

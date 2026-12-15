@@ -117,6 +117,18 @@ public class Registrar {
     public static final Set<CreativeModeTab> SEARCH_TABS =
             Collections.newSetFromMap(new IdentityHashMap<>());
 
+    @SuppressWarnings("unchecked")
+    public static <T> RegistryHandle<T> register(
+            ResourceKey<Registry<T>> registry, String name, Supplier<T> factory) {
+        assertOpen("register");
+        Identifier id = RegistryUtil.resolve(name);
+        Registry<T> entries =
+                (Registry<T>) BuiltInRegistries.REGISTRY.getValue(registry.identifier());
+        T entry = factory.get();
+        Registry.register(entries, id, entry);
+        return RegistryHandle.bound(id, entry);
+    }
+
     public static <B extends Block> RegistryHandle<B> registerBlock(
             String name,
             Function<BlockBehaviour.Properties, ? extends B> factory,

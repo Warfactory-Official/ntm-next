@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKConsoleCycleScreenLayout {
-    public static final int VARIANT = 9;
+    public static final int VARIANT = 7;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 3;
@@ -61,7 +61,7 @@ public final class RBMKConsoleCycleScreenLayout {
             }
             long containerIdBits = ((long) containerId - 1L);
             long slotBits = (long) slot;
-            U.putByte(storageBase, storageAddress, (byte) (9L));
+            U.putByte(storageBase, storageAddress, (byte) (7L));
             U.putShort(
                     storageBase, storageAddress + 1L, (short) (containerIdBits | (slotBits << 7)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);

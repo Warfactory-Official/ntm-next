@@ -21,7 +21,12 @@ package com.hbm.mixin;
 
 import com.hbm.hazard.HazardSystem;
 import com.hbm.interfaces.DroppedItemUpdateHandler;
+import com.hbm.items.weapon.sedna.CorruptedWeapons;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -38,5 +43,17 @@ public class MixinItemEntity {
                 && item.updateDroppedItem(self)) {
             ci.cancel();
         }
+    }
+
+    @WrapOperation(
+            method = "playerTouch",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/world/entity/player/Inventory;add(Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean hbm$absorbGlob(Inventory inventory, ItemStack stack, Operation<Boolean> add) {
+        return !CorruptedWeapons.absorbGlob((ItemEntity) (Object) this, inventory.player)
+                && add.call(inventory, stack);
     }
 }

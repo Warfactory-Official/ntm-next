@@ -60,7 +60,8 @@ public class FluidDuctPaintableExhaustBlock extends FluidDuctPaintableBlock {
     @Override
     protected void destroyNodes(ServerLevel level, BlockPos pos) {
         for (Fluid smoke : FluidPipeGraph.smokes()) {
-            FluidPipeGraph.get(level, smoke).removeNode(pos.asLong());
+            var graph = FluidPipeGraph.existing(level, smoke);
+            if (graph != null) graph.removeNode(pos.asLong());
         }
     }
 

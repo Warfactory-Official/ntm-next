@@ -134,7 +134,11 @@ public final class CraneGrabberBlockEntity extends CraneBaseBlockEntity
         for (var rider : riders) {
             if (!rider.isAlive()) continue;
             var stack = rider.getItemStack();
-            if (stack.isEmpty() || !matchesFilter(stack)) continue;
+            if (stack.isEmpty()) {
+                rider.discard();
+                continue;
+            }
+            if (!matchesFilter(stack)) continue;
             noteAttempt(now);
             if (outputBelt != null) {
                 var point = outputBelt.getSnappingPosition(level, destinationPos, destinationNear);

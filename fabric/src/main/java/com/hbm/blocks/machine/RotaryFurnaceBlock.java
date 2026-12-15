@@ -83,6 +83,7 @@ public class RotaryFurnaceBlock extends MultiblockCoreBlock
         }
 
         if (hit.equals(front.relative(rot, 2)) || hit.equals(back.relative(rot, 2))) {
+
             Fluid recipe = furnace.tanks[0].getTankType();
             info.row(
                     LookOverlay.inflow(
@@ -112,6 +113,7 @@ public class RotaryFurnaceBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.ROTARY_FURNACE)
+                .fluidPassthrough()
                 .fluidIn()
                 .fluidOut()
                 .items()

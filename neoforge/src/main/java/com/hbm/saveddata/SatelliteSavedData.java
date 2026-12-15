@@ -26,9 +26,11 @@ import com.hbm.util.RegistryUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
+import java.util.SequencedMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -58,10 +60,17 @@ public class SatelliteSavedData extends SavedData {
             new SavedDataType<>(
                     RegistryUtil.id("satellites"), SatelliteSavedData::new, CODEC, null);
 
-    public final Map<Integer, Satellite> sats = new HashMap<>();
+    public final SequencedMap<Integer, Satellite> sats = new LinkedHashMap<>();
+    private ServerLevel level;
 
     public static SatelliteSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(TYPE);
+        var data = level.getDataStorage().computeIfAbsent(TYPE);
+        data.level = level;
+        return data;
+    }
+
+    public ServerLevel level() {
+        return level;
     }
 
     public static final OverridePoint<Locator> AT =
@@ -109,6 +118,14 @@ public class SatelliteSavedData extends SavedData {
 
     public @Nullable Satellite getSatFromFreq(int freq) {
         return sats.get(freq);
+    }
+
+    public OptionalInt frequencyAt(String positionData) {
+        for (Map.Entry<Integer, Satellite> sat : sats.entrySet()) {
+            if (sat.getValue().positionData().equals(positionData))
+                return OptionalInt.of(sat.getKey());
+        }
+        return OptionalInt.empty();
     }
 
     public void put(int freq, Satellite sat) {

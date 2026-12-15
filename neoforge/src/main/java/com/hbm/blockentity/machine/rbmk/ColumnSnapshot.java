@@ -136,8 +136,12 @@ public abstract sealed class ColumnSnapshot implements SyncSource
         return (int) (value * 10) / 10D;
     }
 
-    private static double thousandths(double value) {
-        return (int) (value * 1000) / 1000D;
+    private static double roundedTenths(double value) {
+        return (int) Math.round(value * 10) / 10D;
+    }
+
+    private static double roundedThousandths(double value) {
+        return (int) Math.round(value * 1000) / 1000D;
     }
 
     public static final class Plain extends ColumnSnapshot {
@@ -182,18 +186,18 @@ public abstract sealed class ColumnSnapshot implements SyncSource
             lines.add(
                     Component.translatable(
                                     "rbmk.rod.depletion",
-                                    (int) ((1 - enrichment) * 100000) / 1000D + "%")
+                                    (int) Math.round((1 - enrichment) * 100000) / 1000D + "%")
                             .withStyle(ChatFormatting.GREEN));
             lines.add(
-                    Component.translatable("rbmk.rod.xenon", thousandths(xenon) + "%")
+                    Component.translatable("rbmk.rod.xenon", roundedThousandths(xenon) + "%")
                             .withStyle(ChatFormatting.DARK_PURPLE));
             lines.add(
-                    Component.translatable("rbmk.rod.coreTemp", tenths(coreHeat) + CELSIUS)
+                    Component.translatable("rbmk.rod.coreTemp", roundedTenths(coreHeat) + CELSIUS)
                             .withStyle(ChatFormatting.DARK_RED));
             lines.add(
                     Component.translatable(
                                     "rbmk.rod.skinTemp",
-                                    tenths(hullHeat) + CELSIUS,
+                                    roundedTenths(hullHeat) + CELSIUS,
                                     tenths(hullMeltingPoint) + CELSIUS)
                             .withStyle(ChatFormatting.RED));
         }
@@ -366,7 +370,8 @@ public abstract sealed class ColumnSnapshot implements SyncSource
                         Component.translatable(RodGroup.VALUES[dye].langKey())
                                 .withStyle(ChatFormatting.YELLOW));
             lines.add(
-                    Component.translatable("rbmk.control.level", (int) (extraction * 100) + "%")
+                    Component.translatable(
+                                    "rbmk.control.level", (int) Math.round(extraction * 100) + "%")
                             .withStyle(ChatFormatting.YELLOW));
         }
 

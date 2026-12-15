@@ -1,6 +1,7 @@
 {
   "values": [
     "hbm:barricade",
+    "hbm:dirt_swamp",
     "hbm:block_graphite",
     "hbm:block_coke_coal",
     "hbm:block_coke_lignite",

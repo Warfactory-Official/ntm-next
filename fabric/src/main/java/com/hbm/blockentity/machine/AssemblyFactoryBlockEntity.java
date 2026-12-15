@@ -214,7 +214,11 @@ public class AssemblyFactoryBlockEntity extends MachineBlockEntity
     }
 
     private static boolean isCoolantCell(int local) {
-        return local != OFF_RING && Math.abs(forward(local)) == 2 && Math.abs(lateral(local)) == 1;
+        return local != OFF_RING && isCoolantCell(forward(local), lateral(local));
+    }
+
+    public static boolean isCoolantCell(int forward, int lateral) {
+        return Math.abs(forward) == 2 && Math.abs(lateral) == 1;
     }
 
     private static boolean isIoCell(int local) {

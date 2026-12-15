@@ -24,7 +24,7 @@
     }
   ],
   "name": "chem.polymerPressurized",
-  "order": 9984,
+  "order": 10240,
   "output_items": [
     {
       "count": 4,

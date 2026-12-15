@@ -25,7 +25,7 @@
     }
   ],
   "name": "chem.rocketfuelPressurized",
-  "order": 17920,
+  "order": 18688,
   "output_items": [
     {
       "count": 4,

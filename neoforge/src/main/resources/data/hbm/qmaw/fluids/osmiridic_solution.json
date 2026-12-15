@@ -1,0 +1,31 @@
+{
+  "content": {
+    "en_us": "Osmiridic solution is a post-gerald fluid that can be made from paleogenite powder and other materials in a [[chemical plant|Chemical Plant]]. It may be split with gamma waves in a [[SILEX]] to obtain impure osmiridium powder.",
+    "ru_ru": "Раствор осмиридия — жидкость, которую невозможно создать без запуска (\"Геральда\"), которую можно получить из порошка палеогенита и других материалов в [[химической установке|Chemical Plant]]. Его можно расщепить гамма-излучением в [[SILEX]], чтобы получить неочищенный порошок осмиридия."
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:death",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -9340280
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Osmiridic Solution",
+  "title": {
+    "en_us": "Osmiridic Solution",
+    "ru_ru": "Осмиридиевый раствор"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:death"
+    }
+  }
+}

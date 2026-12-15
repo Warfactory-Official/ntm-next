@@ -1,0 +1,27 @@
+{
+  "type": "hbm:hydrotreater",
+  "duration": 2,
+  "input_fluids": [
+    {
+      "type": "hbm:carbondioxide",
+      "amount": 100
+    },
+    {
+      "type": "hbm:hydrogen",
+      "amount": 10,
+      "pressure": 1
+    }
+  ],
+  "order": 1792,
+  "output_fluids": [
+    {
+      "type": "hbm:spentsteam",
+      "amount": 50
+    },
+    {
+      "type": "hbm:petroleum",
+      "amount": 25
+    }
+  ],
+  "power": 20000
+}

@@ -918,7 +918,7 @@ public final class FalloutJournal {
             if (updates != null) updates.drain(deadline);
             int remaining = ready.size();
             while (remaining-- > 0
-                    && (pool == null || active.size() < pool.getParallelism() * 2)
+                    && (updates == null || active.size() < updates.capacity())
                     && System.nanoTime() < deadline) {
                 long key = ready.removeFirstLong();
                 if (active.contains(key)) {
@@ -947,6 +947,7 @@ public final class FalloutJournal {
                             new BulkSectionUpdates(
                                     level,
                                     pool,
+                                    BombConfig.chunksInFlight(),
                                     failure -> {
                                         throw new IllegalStateException(
                                                 "Fallout journal catch-up failed", failure);

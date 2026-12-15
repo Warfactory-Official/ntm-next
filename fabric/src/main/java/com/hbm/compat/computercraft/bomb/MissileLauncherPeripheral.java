@@ -28,6 +28,7 @@ import com.hbm.items.weapon.MissileItem;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
+import net.minecraft.world.entity.Entity;
 
 public final class MissileLauncherPeripheral extends SnapshotPeripheral<LaunchPlatformBlockEntity> {
 
@@ -102,6 +103,15 @@ public final class MissileLauncherPeripheral extends SnapshotPeripheral<LaunchPl
         var x = args.getInt(0);
         var z = args.getInt(1);
         return new Object[] {machine.launchAt(x, z) == TriggerResult.LAUNCHED};
+    }
+
+    @LuaFunction(mainThread = true)
+    public final Object[] launchEntity(int id) throws LuaException {
+        LaunchPlatformBlockEntity machine = machine();
+        Entity entity = machine.getLevel().getEntity(id);
+        if (!machine.launchReady() || entity == null || !entity.isAlive())
+            return new Object[] {false};
+        return new Object[] {machine.strike(entity)};
     }
 
     @LuaFunction

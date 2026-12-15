@@ -5,7 +5,7 @@
       "ingredient": "#c:dusts/strontium"
     }
   ],
-  "order": 64512,
+  "order": 64768,
   "output_items": [
     "hbm:dust"
   ]

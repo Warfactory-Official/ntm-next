@@ -33,9 +33,7 @@
 
 package com.hbm.blockentity.machine.rbmk;
 
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
-import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.blockentity.PeerSlots;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.fluid.NTMFluids;
@@ -60,7 +58,6 @@ public final class RBMKCoolerBlockEntity extends RBMKBaseBlockEntity
     private final FluidTankNTM[] tanks = {coolant, product};
     private final PeerSlots<RBMKBaseBlockEntity> columns = new PeerSlots<>(25);
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-    private final FluidFlushOutputs delivery = new FluidFlushOutputs();
     private int discoveryDelay;
 
     public RBMKCoolerBlockEntity(BlockPos pos, BlockState state) {
@@ -103,7 +100,6 @@ public final class RBMKCoolerBlockEntity extends RBMKBaseBlockEntity
                 column.setChanged();
             }
         }
-        delivery.provide(server, this);
         super.tickServer();
     }
 
@@ -131,11 +127,6 @@ public final class RBMKCoolerBlockEntity extends RBMKBaseBlockEntity
     @Override
     public FluidTankNTM tank(int index) {
         return tanks[index];
-    }
-
-    @Override
-    public void declareFlush(FlushLanes out) {
-        out.add(product, COLUMN_OUTPUTS);
     }
 
     @Override

@@ -31,9 +31,16 @@ public final class PlacementExtraShape extends VoxelShape {
     private static final DoubleList COORDINATES = DoubleArrayList.wrap(new double[] {0D});
 
     private final double x0, y0, z0, x1, y1, z1;
+    private final boolean flatPort;
 
     public PlacementExtraShape(double x0, double y0, double z0, double x1, double y1, double z1) {
+        this(x0, y0, z0, x1, y1, z1, false);
+    }
+
+    public PlacementExtraShape(
+            double x0, double y0, double z0, double x1, double y1, double z1, boolean flatPort) {
         super(EMPTY);
+        this.flatPort = flatPort;
         this.x0 = x0;
         this.y0 = y0;
         this.z0 = z0;
@@ -49,6 +56,26 @@ public final class PlacementExtraShape extends VoxelShape {
 
     @Override
     public void forAllEdges(Shapes.DoubleLineConsumer visitor) {
+        if (flatPort) {
+            if (x0 == x1) {
+                edge(visitor, x0, y0, z0, x0, y1, z0);
+                edge(visitor, x0, y1, z0, x0, y1, z1);
+                edge(visitor, x0, y1, z1, x0, y0, z1);
+                edge(visitor, x0, y0, z1, x0, y0, z0);
+            } else if (y0 == y1) {
+                edge(visitor, x0, y0, z0, x1, y0, z0);
+                edge(visitor, x1, y0, z0, x1, y0, z1);
+                edge(visitor, x1, y0, z1, x0, y0, z1);
+                edge(visitor, x0, y0, z1, x0, y0, z0);
+            } else {
+                assert z0 == z1;
+                edge(visitor, x0, y0, z0, x1, y0, z0);
+                edge(visitor, x1, y0, z0, x1, y1, z0);
+                edge(visitor, x1, y1, z0, x0, y1, z0);
+                edge(visitor, x0, y1, z0, x0, y0, z0);
+            }
+            return;
+        }
         edge(visitor, x0, y0, z0, x0, y0, z1);
         edge(visitor, x1, y0, z0, x1, y0, z1);
         edge(visitor, x0, y0, z0, x1, y0, z0);

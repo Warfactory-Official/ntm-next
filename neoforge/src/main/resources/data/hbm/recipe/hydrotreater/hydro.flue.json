@@ -1,0 +1,27 @@
+{
+  "type": "hbm:hydrotreater",
+  "duration": 2,
+  "input_fluids": [
+    {
+      "type": "hbm:flue",
+      "amount": 100
+    },
+    {
+      "type": "hbm:hydrogen",
+      "amount": 10,
+      "pressure": 1
+    }
+  ],
+  "order": 1536,
+  "output_fluids": [
+    {
+      "type": "hbm:carbondioxide",
+      "amount": 50
+    },
+    {
+      "type": "hbm:sourgas",
+      "amount": 30
+    }
+  ],
+  "power": 20000
+}

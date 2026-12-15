@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 166400,
+  "order": 169472,
   "output_fluids": [
     {
       "type": "hbm:radiosolvent",

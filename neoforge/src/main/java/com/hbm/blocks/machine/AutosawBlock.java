@@ -140,8 +140,6 @@ public class AutosawBlock extends Block
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.AUTOSAW)
-                .fluidIn()
-                .faces(AutosawBlockEntity.class, AutosawBlockEntity::acceptsFace);
+        return MachineCaps.of(ModBlockEntities.AUTOSAW).fluidIn();
     }
 }

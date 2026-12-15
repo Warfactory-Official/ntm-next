@@ -34,13 +34,17 @@
 package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.client.ClientPlayerAccess;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.effect.FireLingeringEntity;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
+import com.hbm.entity.projectile.BulletBeamBaseEntity;
 import com.hbm.explosion.vanillant.ComposableExplosion;
 import com.hbm.explosion.vanillant.standard.*;
+import com.hbm.handler.threading.TargetPoint;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.*;
 import com.hbm.items.weapon.sedna.*;
+import com.hbm.items.weapon.sedna.GunBaseNTItem.GunState;
 import com.hbm.items.weapon.sedna.GunBaseNTItem.LambdaContext;
 import com.hbm.items.weapon.sedna.GunBaseNTItem.WeaponQuality;
 import com.hbm.items.weapon.sedna.factory.GunAnimationActions;
@@ -50,27 +54,34 @@ import com.hbm.items.weapon.sedna.mags.MagazineFullReload;
 import com.hbm.items.weapon.sedna.mags.MagazineSingleReload;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.lib.ModifiedDamageSource;
+import com.hbm.packet.PacketWire;
+import com.hbm.packet.layout.PlasmaBlastLayout;
 import com.hbm.platform.Platform;
 import com.hbm.registration.Registrar;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
 import com.hbm.render.anim.AnimationSequence;
 import com.hbm.render.anim.BusAnimation;
 import com.hbm.render.anim.BusAnimationKeyframe.IType;
+import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
+import com.hbm.sound.WorldSounds;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -84,6 +95,10 @@ public class XFactoryRocket {
     public static BulletConfig[] rocket_ml;
     public static BulletConfig[] rocket_ncrpa;
     public static BulletConfig[] rocket_ncrpa_steer;
+
+    public static BulletConfig laser;
+
+    public static BulletConfig rocket_ff;
 
     public static Consumer<Entity> LAMBDA_STANDARD_ACCELERATE =
             (entity) -> {
@@ -108,10 +123,19 @@ public class XFactoryRocket {
             (entity) -> {
                 steeringAccelerate(entity, false);
             };
+
     public static BiConsumer<BulletBaseMK4Entity, HitResult> LAMBDA_STANDARD_EXPLODE =
             (bullet, mop) -> {
                 if (mop instanceof EntityHitResult && bullet.tickCount < 3) return;
                 Lego.standardExplode(bullet, mop, 5F);
+                bullet.discard();
+            };
+    public static BiConsumer<BulletBaseMK4Entity, HitResult> LAMBDA_MICRO_EXPLODE =
+            (bullet, mop) -> {
+                if (mop instanceof EntityHitResult entityHit
+                        && bullet.tickCount < 3
+                        && entityHit.getEntity() == bullet.getThrower()) return;
+                Lego.tinyExplode(bullet, mop, 1.5F);
                 bullet.discard();
             };
     public static BiConsumer<BulletBaseMK4Entity, HitResult> LAMBDA_STANDARD_EXPLODE_HEAT =
@@ -182,6 +206,99 @@ public class XFactoryRocket {
     public static BiConsumer<ItemStack, LambdaContext> LAMBDA_STINGER_SECONDARY_RELEASE =
             (stack, ctx) -> {
                 GunStingerItem.setIsLockingOn(stack, false);
+            };
+    public static BiConsumer<BulletBeamBaseEntity, HitResult> LAMBDA_LASER_HIT =
+            (beam, mop) -> {
+                Vec3 hit = mop.getLocation();
+                if (mop instanceof BlockHitResult blockHit) {
+                    Direction dir = blockHit.getDirection();
+                    hit = hit.add(dir.getStepX() * 0.5, dir.getStepY() * 0.5, dir.getStepZ() * 0.5);
+                }
+
+                ComposableExplosion vnt =
+                        new ComposableExplosion(
+                                beam.level(), hit.x, hit.y, hit.z, 1F, beam.getThrower());
+                vnt.entityProcessor(
+                        new WeaponExplosionEntityProcessor(1, beam.damage)
+                                .damageType(beam.config.dmgClass));
+                vnt.explode();
+                WorldSounds.play(
+                        beam.level(),
+                        null,
+                        hit.x,
+                        hit.y,
+                        hit.z,
+                        ModSounds.UFO_BLAST.get(),
+                        SoundSource.PLAYERS,
+                        5.0F,
+                        0.6F + beam.level().getRandom().nextFloat() * 0.2F);
+
+                if (!(beam.level() instanceof ServerLevel server)) return;
+                float yaw = server.getRandom().nextFloat() * 180F;
+                for (int i = 0; i < 3; i++) {
+                    PacketWire.sendToAllAround(
+                            PlasmaBlastLayout.encode(
+                                    hit.x,
+                                    hit.y,
+                                    hit.z,
+                                    1.0F,
+                                    0.25F,
+                                    0.0F,
+                                    -60F + 60F * i,
+                                    yaw,
+                                    2F),
+                            new TargetPoint(server, hit.x, hit.y, hit.z, 100));
+                }
+            };
+    public static BiConsumer<ItemStack, LambdaContext> LAMBDA_FLIEGERFAUST_SECONDARY =
+            (stack, ctx) -> {
+                LivingEntity entity = ctx.entity();
+                Player player = ctx.getPlayer();
+                Receiver rec = ctx.config().getReceivers(stack).get(0);
+                int index = ctx.configIndex();
+                GunState state = GunBaseNTItem.getState(stack, index);
+
+                if (state == GunState.IDLE) {
+                    boolean soundPlayed = false;
+
+                    for (int i = 0; i < 9; i++) {
+                        if (rec.getCanFire(stack).apply(stack, ctx)) {
+                            rec.getOnFire(stack).accept(stack, ctx);
+
+                            if (rec.getFireSound(stack) != null && !soundPlayed) {
+                                EntitySounds.play(
+                                        entity,
+                                        entity.getX(),
+                                        entity.getY(),
+                                        entity.getZ(),
+                                        rec.getFireSound(stack).get(),
+                                        SoundSource.PLAYERS,
+                                        rec.getFireVolume(stack),
+                                        rec.getFirePitch(stack));
+                                soundPlayed = true;
+                            }
+                        } else if (rec.getDoesDryFire(stack)) {
+                            GunBaseNTItem.playAnimation(
+                                    player, stack, GunAnimation.CYCLE_DRY, index);
+                            GunBaseNTItem.setState(
+                                    stack,
+                                    index,
+                                    rec.getRefireAfterDry(stack)
+                                            ? GunState.COOLDOWN
+                                            : GunState.DRAWING);
+                            GunBaseNTItem.setTimer(stack, index, rec.getDelayAfterDryFire(stack));
+                        }
+                    }
+
+                    if (soundPlayed) {
+                        GunBaseNTItem.setState(stack, index, GunState.COOLDOWN);
+                        GunBaseNTItem.setTimer(stack, index, rec.getDelayAfterFire(stack));
+                    }
+                }
+
+                if (state == GunState.RELOADING) {
+                    GunBaseNTItem.setReloadCancel(stack, true);
+                }
             };
     public static BiConsumer<ItemStack, LambdaContext> LAMBDA_MISSILE_LAUNCHER_PRIMARY_PRESS =
             (stack, ctx) -> {
@@ -289,6 +406,111 @@ public class XFactoryRocket {
                                                 .to(0, 0, 60, 750, IType.SIN_FULL)
                                                 .to(0, 0, 60, 500)
                                                 .to(0, 0, 0, 750, IType.SIN_FULL));
+                }
+                return null;
+            };
+
+    @SuppressWarnings("incomplete-switch")
+    public static BiFunction<ItemStack, GunAnimation, BusAnimation> LAMBDA_FLIEGERFAUST_ANIMS =
+            (stack, type) -> {
+                boolean empty =
+                        ((GunBaseNTItem) stack.getItem())
+                                        .getConfig(stack, 0)
+                                        .getReceivers(stack)
+                                        .get(0)
+                                        .getMagazine(stack)
+                                        .getAmount(
+                                                stack, ClientPlayerAccess.player().getInventory())
+                                <= 0;
+                switch (type) {
+                    case EQUIP:
+                        return new BusAnimation()
+                                .addBus(
+                                        "EQUIP",
+                                        new AnimationSequence()
+                                                .to(60, 0, 0, 0)
+                                                .to(0, 0, 0, 500, IType.SIN_DOWN));
+                    case CYCLE:
+                        return new BusAnimation()
+                                .addBus(
+                                        "RECOIL",
+                                        new AnimationSequence()
+                                                .to(0, 0, -0.125, 50, IType.SIN_DOWN)
+                                                .to(0, 0, 0, 150, IType.SIN_FULL));
+                    case RELOAD:
+                        return new BusAnimation()
+                                .addBus(
+                                        "RELOAD",
+                                        new AnimationSequence()
+                                                .to(75, 0, 0, 750, IType.SIN_FULL)
+                                                .stay(2750)
+                                                .to(0, 0, 0, 750, IType.SIN_FULL))
+                                .addBus(
+                                        "DRUM",
+                                        new AnimationSequence()
+                                                .stay(1000)
+                                                .to(0, 0, -1, 500, IType.SIN_FULL)
+                                                .to(0, -4, -1, 500, IType.SIN_UP)
+                                                .stay(500)
+                                                .to(0, 0, -1, 500, IType.SIN_DOWN)
+                                                .to(0, 0, 0, 250, IType.SIN_UP))
+                                .addBus(
+                                        "DRUMROT",
+                                        new AnimationSequence()
+                                                .stay(1500)
+                                                .to(-90, 0, 0, 500, IType.SIN_UP)
+                                                .stay(500)
+                                                .to(0, 0, 0, 500, IType.SIN_DOWN))
+                                .addBus(
+                                        "RECOIL",
+                                        new AnimationSequence()
+                                                .stay(3250)
+                                                .to(0, 0, 0.25, 150, IType.SIN_DOWN)
+                                                .to(0, 0, 0, 100, IType.SIN_FULL))
+                                .addBus(
+                                        "UNLOADING",
+                                        new AnimationSequence()
+                                                .jump(1, 0, 0)
+                                                .stay(2500)
+                                                .jump(0, 0, 0));
+                    case JAMMED:
+                        return new BusAnimation()
+                                .addBus(
+                                        "RELOAD",
+                                        new AnimationSequence()
+                                                .stay(500)
+                                                .to(75, 0, 0, 500, IType.SIN_FULL)
+                                                .stay(1500)
+                                                .to(0, 0, 0, 500, IType.SIN_FULL))
+                                .addBus(
+                                        "DRUM",
+                                        new AnimationSequence()
+                                                .stay(1250)
+                                                .to(0, 0, -1, 250, IType.SIN_FULL)
+                                                .to(0, 0, 0, 250, IType.SIN_UP))
+                                .addBus(
+                                        "RECOIL",
+                                        new AnimationSequence()
+                                                .stay(1750)
+                                                .to(0, 0, 0.25, 150, IType.SIN_DOWN)
+                                                .to(0, 0, 0, 100, IType.SIN_FULL))
+                                .addBus(
+                                        "UNLOADING",
+                                        new AnimationSequence()
+                                                .jump(1, 0, 0)
+                                                .stay(1750)
+                                                .jump(0, 0, 0));
+                    case INSPECT:
+                        return new BusAnimation()
+                                .addBus(
+                                        "RELOAD",
+                                        new AnimationSequence()
+                                                .to(75, 0, 0, 750, IType.SIN_FULL)
+                                                .stay(500)
+                                                .to(0, 0, 0, 750, IType.SIN_FULL))
+                                .addBus(
+                                        "ROCKET",
+                                        new AnimationSequence().to(0, empty ? -3 : 0, 0, 0));
                 }
                 return null;
             };
@@ -493,6 +715,26 @@ public class XFactoryRocket {
             rocket_ncrpa[i] = makeRPZB(rocket_template[i]);
         }
 
+        rocket_ff =
+                baseRocket
+                        .clone()
+                        .setItem(EnumAmmo.ROCKET_MICRO)
+                        .setOnUpdate(null)
+                        .setVel(7F)
+                        .setOnImpact(LAMBDA_MICRO_EXPLODE);
+
+        laser =
+                new BulletConfig()
+                        .setItem(() -> Items.REDSTONE)
+                        .setupDamageClass(ModDamageTypes.SUBATOMIC)
+                        .setBeam()
+                        .setSpread(0.0F)
+                        .setLife(5)
+                        .setRenderRotations(false)
+                        .setDoesPenetrate(true)
+                        .setOnBeamImpact(LAMBDA_LASER_HIT)
+                        .setCorrupted(true);
+
         ModItems.GUN_PANZERSCHRECK =
                 Registrar.registerItem(
                         "gun_panzerschreck",
@@ -507,7 +749,9 @@ public class XFactoryRocket {
                                                         .crosshair(Crosshair.L_CIRCUMFLEX)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(25F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_PANZERSCHRECK_DAMAGE)
                                                                         .delay(5)
                                                                         .reload(50)
                                                                         .jam(40)
@@ -551,7 +795,9 @@ public class XFactoryRocket {
                                                         .crosshair(Crosshair.L_BOX_OUTLINE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(35F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_STINGER_DAMAGE)
                                                                         .delay(5)
                                                                         .reload(50)
                                                                         .jam(40)
@@ -598,7 +844,9 @@ public class XFactoryRocket {
                                                         .hideCrosshair(false)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(40F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_QUADRO_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(10)
                                                                         .reload(55)
@@ -629,6 +877,61 @@ public class XFactoryRocket {
                                         .setDefaultAmmo(EnumAmmo.ROCKET_HE, 4),
                         Item.Properties::new);
 
+        ModItems.GUN_FLIEGERFAUST =
+                Registrar.registerItem(
+                        "gun_fliegerfaust",
+                        props ->
+                                new GunBaseNTItem(
+                                                WeaponQuality.SPECIAL,
+                                                props,
+                                                GunConfig.builder()
+                                                        .dura(9 * 25)
+                                                        .draw(7)
+                                                        .inspect(40)
+                                                        .crosshair(Crosshair.L_CIRCUMFLEX)
+                                                        .rec(
+                                                                Receiver.builder()
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_FLIEGERFAUST_DAMAGE)
+                                                                        .spread(0.015F)
+                                                                        .spreadHipfire(0.015F)
+                                                                        .auto(true)
+                                                                        .delay(4)
+                                                                        .reload(85)
+                                                                        .jam(60)
+                                                                        .sound(
+                                                                                () ->
+                                                                                        ModSounds
+                                                                                                .WEAPON_ROCKET_FLAME
+                                                                                                .get(),
+                                                                                1.0F,
+                                                                                1.0F)
+                                                                        .mag(
+                                                                                new MagazineFullReload(
+                                                                                                0,
+                                                                                                9)
+                                                                                        .addConfigs(
+                                                                                                rocket_ff))
+                                                                        .offset(
+                                                                                1,
+                                                                                -0.0625 * 1.5,
+                                                                                -0.1875D)
+                                                                        .offsetScoped(
+                                                                                1,
+                                                                                -0.0625 * 1.5,
+                                                                                -0.125D)
+                                                                        .setupStandardFire()
+                                                                        .recoil(
+                                                                                LAMBDA_RECOIL_ROCKET))
+                                                        .setupStandardConfiguration()
+                                                        .ps(LAMBDA_FLIEGERFAUST_SECONDARY)
+                                                        .anim(LAMBDA_FLIEGERFAUST_ANIMS)
+                                                        .orchestra(
+                                                                GunAnimationActions.FLIEGERFAUST))
+                                        .setDefaultAmmo(EnumAmmo.ROCKET_MICRO, 9),
+                        Item.Properties::new);
+
         ModItems.GUN_MISSILE_LAUNCHER =
                 Registrar.registerItem(
                         "gun_missile_launcher",
@@ -644,7 +947,9 @@ public class XFactoryRocket {
                                                         .hideCrosshair(false)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(50F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_MISSILE_LAUNCHER_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(5)
                                                                         .reload(48)
@@ -676,6 +981,46 @@ public class XFactoryRocket {
                                                                 GunAnimationActions
                                                                         .MISSILE_LAUNCHER))
                                         .setDefaultAmmo(EnumAmmo.ROCKET_HEAT, 5),
+                        Item.Properties::new);
+
+        ModItems.GUN_MISSILE_LAUNCHER_LASER =
+                Registrar.registerItem(
+                        "gun_missile_launcher_laser",
+                        props ->
+                                new GunBaseNTItem(
+                                        WeaponQuality.CORRUPTED,
+                                        props,
+                                        GunConfig.builder()
+                                                .dura(50_000)
+                                                .draw(20)
+                                                .inspect(40)
+                                                .crosshair(Crosshair.L_CIRCUMFLEX)
+                                                .hideCrosshair(false)
+                                                .rec(
+                                                        Receiver.builder()
+                                                                .dmg(GunDamageData.GUN_LASER_DAMAGE)
+                                                                .spreadHipfire(0F)
+                                                                .delay(20)
+                                                                .reload(48)
+                                                                .jam(33)
+                                                                .sound(
+                                                                        () ->
+                                                                                ModSounds
+                                                                                        .GUN_ROCKET_FIRE
+                                                                                        .get(),
+                                                                        1.0F,
+                                                                        2.0F)
+                                                                .mag(
+                                                                        new MagazineFullReload(
+                                                                                        0, 20)
+                                                                                .addConfigs(laser))
+                                                                .offset(1, -0.0625 * 1.5, -0.1875D)
+                                                                .setupStandardFire()
+                                                                .recoil(LAMBDA_RECOIL_ROCKET))
+                                                .setupStandardConfiguration()
+                                                .pp(LAMBDA_MISSILE_LAUNCHER_PRIMARY_PRESS)
+                                                .anim(LAMBDA_MISSILE_LAUNCHER_ANIMS)
+                                                .orchestra(GunAnimationActions.MISSILE_LAUNCHER)),
                         Item.Properties::new);
     }
 }

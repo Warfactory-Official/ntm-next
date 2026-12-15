@@ -51,12 +51,14 @@ import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.BatteryItem;
 import com.hbm.items.tool.GuideBookItem.BookType;
+import com.hbm.items.weapon.sedna.GunBaseNTItem;
 import com.hbm.util.RegistryUtil;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
@@ -598,6 +600,8 @@ public final class RecipePages {
                                 .orElseThrow()));
         for (var member : ModItems.INGOT_METAL) hidden.add(new ItemStack(member.get()));
         if (InteractionConfig.recipeViewerHidesSecrets) {
+            for (Item gun : GunBaseNTItem.secrets) hidden.add(new ItemStack(gun));
+            for (var member : ModItems.AMMO_SECRET) hidden.add(new ItemStack(member.get()));
             for (var member : ModItems.ITEM_SECRET) hidden.add(new ItemStack(member.get()));
         }
         return hidden;

@@ -56,6 +56,7 @@ public class CraneSplitterBlock extends MultiblockCoreBlock
     }
 
     public CraneSplitterBlock(Properties properties) {
+
         super(properties);
     }
 

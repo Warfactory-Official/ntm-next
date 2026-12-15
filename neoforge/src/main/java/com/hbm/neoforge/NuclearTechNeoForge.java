@@ -42,6 +42,7 @@ import com.hbm.inventory.WornAccessories;
 import com.hbm.inventory.fluid.FluidPropertyReloadListener;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.recipes.ingredient.*;
+import com.hbm.items.StatTracker;
 import com.hbm.items.armor.ArmorDamageHandler;
 import com.hbm.items.armor.ModTwoKickItem;
 import com.hbm.items.tool.BoltgunItem;
@@ -196,6 +197,7 @@ public final class NuclearTechNeoForge {
                 (LivingDeathEvent event) -> {
                     if (event.getEntity() instanceof ServerPlayer player)
                         DeadManDetonatorItem.onOwnerDeath(player);
+                    StatTracker.credit(event.getEntity(), event.getSource());
                 });
         NeoForge.EVENT_BUS.addListener(
                 (LivingDropsEvent event) -> {

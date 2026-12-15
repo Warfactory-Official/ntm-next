@@ -73,6 +73,7 @@ public class SolidifierBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.SOLIDIFIER)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .items()

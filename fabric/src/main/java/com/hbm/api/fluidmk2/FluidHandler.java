@@ -19,6 +19,7 @@
 
 package com.hbm.api.fluidmk2;
 
+import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.uninos.BufferedEndpoint;
 import com.hbm.uninos.ConnectionPriority;
@@ -85,5 +86,93 @@ public interface FluidHandler extends BufferedEndpoint {
 
     default @Nullable FluidForwarder forwardingEndpoint() {
         return null;
+    }
+
+    default boolean canAccessTank(
+            FluidTankNTM target, Fluid type, int pressure, boolean receiving) {
+        return aggregateTankAccess(target, type, DataComponentPatch.EMPTY, pressure, receiving);
+    }
+
+    default boolean canAccessTank(
+            FluidTankNTM target,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            boolean receiving) {
+        return components.isEmpty()
+                ? canAccessTank(target, type, pressure, receiving)
+                : aggregateTankAccess(target, type, components, pressure, receiving);
+    }
+
+    private boolean aggregateTankAccess(
+            FluidTankNTM target,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            boolean receiving) {
+        if (!matches(target, type, components, pressure, receiving)) return false;
+        boolean found = false;
+        boolean shared = false;
+        FluidTankNTM[] sending =
+                !receiving && this instanceof FluidFlushSender sender
+                        ? sender.getSendingTanks()
+                        : null;
+        FluidTankAccess storage = FluidTankAccess.of(this);
+        int count = sending != null ? sending.length : storage.tankCount();
+        for (int i = 0; i < count; i++) {
+            FluidTankNTM tank = sending != null ? sending[i] : storage.tank(i);
+            if (!matches(tank, type, components, pressure, receiving)) continue;
+            if (tank == target) found = true;
+            else shared = true;
+        }
+        assert !found || !shared
+                : getClass().getName() + " routes an indexed tank through its aggregate";
+        return found && !shared;
+    }
+
+    private static boolean matches(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            boolean receiving) {
+        return tank.getPressure() == pressure
+                && (receiving ? tank.accepts(type, components) : tank.provides(type, components));
+    }
+
+    default long transferFluid(FluidTankNTM tank, Fluid type, int pressure, long amount) {
+        if (!canAccessTank(tank, type, pressure, true)) return amount;
+        return transferFluid(type, DataComponentPatch.EMPTY, pressure, amount);
+    }
+
+    default long transferFluid(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            long amount) {
+        if (components.isEmpty()) return transferFluid(tank, type, pressure, amount);
+        if (!canAccessTank(tank, type, components, pressure, true)) return amount;
+        return transferFluid(type, components, pressure, amount);
+    }
+
+    default long extractFluid(FluidTankNTM tank, Fluid type, int pressure, long amount) {
+        if (!canAccessTank(tank, type, pressure, false)) return 0;
+        int previous = tank.getFill();
+        useUpFluid(type, DataComponentPatch.EMPTY, pressure, Math.min(amount, previous));
+        return previous - tank.getFill();
+    }
+
+    default long extractFluid(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            long amount) {
+        if (components.isEmpty()) return extractFluid(tank, type, pressure, amount);
+        if (!canAccessTank(tank, type, components, pressure, false)) return 0;
+        int previous = tank.getFill();
+        useUpFluid(type, components, pressure, Math.min(amount, previous));
+        return previous - tank.getFill();
     }
 }

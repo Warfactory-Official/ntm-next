@@ -29,24 +29,20 @@ import com.hbm.capability.MachineCaps;
 import com.hbm.inventory.BlockMenus;
 import com.hbm.inventory.fluid.FluidStackNTM;
 import com.hbm.inventory.fluid.NTMFluidProperties;
+import com.hbm.items.FluidStorageBlockItem;
 import com.hbm.items.ModDataComponents;
-import com.hbm.items.PersistentInfoBlockItem;
 import com.hbm.items.machine.FluidIdentifierData;
 import com.hbm.items.machine.FluidIdentifierItem;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -151,6 +147,7 @@ public class FluidBarrelBlock extends Block implements PersistentItemTooltipProv
         @Override
         protected InteractionResult useWithoutItem(
                 BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+
             if (player.isSecondaryUseActive()) return InteractionResult.SUCCESS;
             if (!level.isClientSide()
                     && level.getBlockEntity(pos) instanceof MenuProvider provider) {
@@ -232,28 +229,10 @@ public class FluidBarrelBlock extends Block implements PersistentItemTooltipProv
         }
     }
 
-    public static class BarrelBlockItem extends PersistentInfoBlockItem {
+    public static class BarrelBlockItem extends FluidStorageBlockItem {
 
         public BarrelBlockItem(FluidBarrelBlock block, Properties props) {
-            super(block, props);
-        }
-
-        @Override
-        public void appendHoverText(
-                ItemStack stack,
-                Item.TooltipContext context,
-                TooltipDisplay display,
-                Consumer<Component> adder,
-                TooltipFlag flag) {
-            FluidBarrelBlock barrel = (FluidBarrelBlock) getBlock();
-            String key = "desc.hbm." + BuiltInRegistries.BLOCK.getKey(barrel).getPath();
-            adder.accept(
-                    Component.translatable(key + ".capacity", String.format("%,d", barrel.capacity))
-                            .withStyle(ChatFormatting.AQUA));
-            for (int i = 1; i <= barrel.descLines; i++) {
-                adder.accept(Component.translatable(key + ".line" + i));
-            }
-            super.appendHoverText(stack, context, display, adder, flag);
+            super(block, props, block.capacity, block.descLines);
         }
     }
 
@@ -262,5 +241,30 @@ public class FluidBarrelBlock extends Block implements PersistentItemTooltipProv
         FluidStackNTM content = stack.get(ModDataComponents.FLUID_CONTENT.get());
         if (content == null) return;
         adder.accept(PersistentItemTooltipProvider.tankLine(content, capacity));
+    }
+
+    public static class Corroded extends Functional {
+
+        public Corroded(Properties props, int capacity, int descLines) {
+            super(props, capacity, descLines);
+        }
+
+        @Override
+        protected InteractionResult useItemOn(
+                ItemStack stack,
+                BlockState state,
+                Level level,
+                BlockPos pos,
+                Player player,
+                InteractionHand hand,
+                BlockHitResult hit) {
+            return InteractionResult.PASS;
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(
+                BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            return InteractionResult.PASS;
+        }
     }
 }

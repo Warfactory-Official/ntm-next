@@ -38,6 +38,7 @@ import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
+import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.BlockEntityTicks;
 import com.hbm.blockentity.GraphResident;
@@ -100,7 +101,9 @@ public final class FusionMHDTBlockEntity extends BlockEntity
                 Mufflable,
                 PlasmaReceiver,
                 EnergyHandler,
-                FluidTankHandler {
+                FluidTankHandler,
+                RadioValueProvider {
+    private static final String[] ROR = {"VAL:output"};
     public static final double PLASMA_EFFICIENCY = 1.35D;
     public static Consumer<FusionMHDTBlockEntity> CLIENT_SOUND;
     private static final int COOLANT_PER_TICK = 50;
@@ -246,6 +249,16 @@ public final class FusionMHDTBlockEntity extends BlockEntity
         hbm$syncSet$FusionMHDTBlockEntity$muffled(true);
         setChanged();
         syncToTracking();
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return ROR;
+    }
+
+    @Override
+    public String getRadioValue(String name) {
+        return "VAL:output".equals(name) ? Long.toString(power) : null;
     }
 
     @Override

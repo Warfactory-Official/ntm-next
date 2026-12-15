@@ -73,6 +73,9 @@ final class OptionalMixinTargets {
                     out,
                     "com.witchica.compactstorage.block.entity.base.BaseCompactStorageBlockEntity",
                     "com.witchica.compactstorage.block.entity.base.BaseItemDrumBlockEntity");
+        if (!installed.test("computercraft"))
+            Collections.addAll(
+                    out, "dan200.computercraft.shared.pocket.core.PocketBrain$UpgradeAccess");
         if (!installed.test("effortlessbuilding"))
             Collections.addAll(
                     out,

@@ -33,6 +33,7 @@ import org.lwjgl.system.MemoryUtil;
 
 public final class InstanceParticle extends BillboardInstance {
     public static final InstanceType<InstanceParticle> TYPE = type("particle", "particle");
+    public static final InstanceType<InstanceParticle> DEBUG = type("particle_debug", "particle");
     public static final InstanceType<InstanceParticle> GROW_IN =
             type("particle_grow_in", "particle");
     public static final InstanceType<InstanceParticle> HADRON =

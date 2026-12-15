@@ -93,7 +93,7 @@ public final class RocketFlameEffect implements Effect {
     }
 
     double interpX(float partialTick) {
-        return prevX + (x - prevX) * partialTick;
+        return prevX + (float) (0.25 * baseScale) + (x - prevX) * partialTick;
     }
 
     double interpY(float partialTick) {
@@ -101,7 +101,7 @@ public final class RocketFlameEffect implements Effect {
     }
 
     double interpZ(float partialTick) {
-        return prevZ + (z - prevZ) * partialTick;
+        return prevZ + (float) (0.25 * baseScale) + (z - prevZ) * partialTick;
     }
 
     boolean expired() {

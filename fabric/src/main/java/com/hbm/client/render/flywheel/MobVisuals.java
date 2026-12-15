@@ -30,6 +30,7 @@ import com.hbm.entity.mob.CyberCrabEntity;
 import com.hbm.entity.mob.DuckEntity;
 import com.hbm.entity.mob.FBIDroneEntity;
 import com.hbm.entity.mob.MaskManEntity;
+import com.hbm.entity.mob.MassEntity;
 import com.hbm.entity.mob.ParasiteMaggotEntity;
 import com.hbm.entity.mob.PigeonEntity;
 import com.hbm.entity.mob.PlasticBagEntity;
@@ -554,6 +555,11 @@ public final class MobVisuals {
                 .factory(
                         (ctx, entity, partialTick) -> new CyberCrabVisual(ctx, entity, partialTick))
                 .skipVanillaRender(crabDrawn)
+                .apply();
+        Predicate<MassEntity> massDrawn = unvanished(always());
+        SimpleEntityVisualizer.builder(ModEntities.MASS.get())
+                .factory((ctx, entity, partialTick) -> new MassVisual(ctx, entity, partialTick))
+                .skipVanillaRender(massDrawn)
                 .apply();
         Predicate<PigeonEntity> pigeonDrawn = unvanished(always());
         SimpleEntityVisualizer.builder(ModEntities.PIGEON.get())

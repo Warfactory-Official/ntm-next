@@ -27,7 +27,7 @@
       "ingredient": "hbm:circuit_controller"
     }
   ],
-  "order": 107520,
+  "order": 109824,
   "output_items": [
     "hbm:satellite_scanner"
   ],

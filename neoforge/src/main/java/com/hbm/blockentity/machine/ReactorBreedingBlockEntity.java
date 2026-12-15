@@ -21,10 +21,7 @@ package com.hbm.blockentity.machine;
 
 import com.hbm.api.tile.MachineReadout;
 import com.hbm.blockentity.MachineBlockEntity;
-import com.hbm.blockentity.machine.reactor.ResearchReactorBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
-import com.hbm.blocks.ModBlocks;
-import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.inventory.container.ReactorBreedingMenu;
 import com.hbm.inventory.recipes.BreederRecipe;
 import com.hbm.inventory.recipes.BreederRecipes;
@@ -64,9 +61,6 @@ public class ReactorBreedingBlockEntity extends MachineBlockEntity
 
     @Override
     public void tickServer() {
-        hbm$syncSet$ReactorBreedingBlockEntity$flux(0);
-        gatherFlux();
-
         BreederRecipe recipe = BreederRecipes.getOutput(inventory.get(SLOT_INPUT));
 
         if (canProcess(recipe)) {
@@ -85,27 +79,6 @@ public class ReactorBreedingBlockEntity extends MachineBlockEntity
         }
 
         networkPackNT(20);
-    }
-
-    private void gatherFlux() {
-        for (Direction dir : Direction.Plane.HORIZONTAL) {
-            BlockPos side = worldPosition.relative(dir);
-            if (!level.isLoaded(side)) continue;
-
-            BlockPos reactorCore = null;
-            if (level.getBlockState(side).getBlock() == ModBlocks.REACTOR_RESEARCH.get()) {
-                reactorCore = side;
-            } else {
-                MultiblockCoreBlock.FoldedOwner owner = MultiblockCoreBlock.ownerOf(level, side);
-                if (owner != null && owner.block() == ModBlocks.REACTOR_RESEARCH.get())
-                    reactorCore = owner.pos();
-            }
-
-            if (reactorCore == null) continue;
-            if (level.getBlockEntity(reactorCore) instanceof ResearchReactorBlockEntity reactor) {
-                hbm$syncSet$ReactorBreedingBlockEntity$flux((int) (flux + (reactor.totalFlux)));
-            }
-        }
     }
 
     @Override

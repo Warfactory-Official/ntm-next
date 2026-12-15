@@ -30,5 +30,6 @@ public final class TorexVisuals {
         SimpleEntityVisualizer.builder(ModEntities.NUKE_TOREX.get())
                 .factory(TorexVisual::new)
                 .apply();
+        GpuSimulationWarmup.register(TorexGpuSimulation::simulations);
     }
 }

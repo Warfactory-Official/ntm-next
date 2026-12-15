@@ -19,7 +19,6 @@
 
 package com.hbm.saveddata.satellites;
 
-import com.hbm.advancement.HbmCriteria;
 import com.hbm.api.redstoneoverradio.RadioCommandException;
 import com.hbm.api.redstoneoverradio.RadioCommandParser;
 import com.hbm.handler.radio.RadioSystem;
@@ -28,9 +27,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class SatelliteRelay extends Satellite {
@@ -42,14 +38,6 @@ public class SatelliteRelay extends Satellite {
     @Override
     public SatelliteType kind() {
         return SatelliteType.RELAY;
-    }
-
-    @Override
-    public void enterOrbit(ServerLevel level, double x, double y, double z) {
-        super.enterOrbit(level, x, y, z);
-        ItemStack chip = new ItemStack(kind().item());
-        for (ServerPlayer player : level.getPlayers(EntitySelector.NO_SPECTATORS))
-            HbmCriteria.orbit(player, chip);
     }
 
     @Override

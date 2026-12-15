@@ -34,6 +34,7 @@
 package com.hbm.blockentity.turret;
 
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.data.GunDamageData;
 import com.hbm.inventory.container.TurretBaseMenu;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.XFactoryTurret;
@@ -63,6 +64,11 @@ public class TurretJeremyBlockEntity extends TurretBaseNTBlockEntity {
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_JEREMY_DAMAGE.get();
+    }
+
+    @Override
     protected List<BulletConfig> getAmmoList() {
         return Rounds.SHELLS;
     }
@@ -88,7 +94,7 @@ public class TurretJeremyBlockEntity extends TurretBaseNTBlockEntity {
         if (!beat(SHOT_PERIOD)) return;
         BulletConfig round = getFirstConfigLoaded();
         if (round == null) return;
-        fire(round, 50F, ModSounds.TURRET_JEREMY_FIRE.get(), 4.0F);
+        fire(round, ModSounds.TURRET_JEREMY_FIRE.get(), 4.0F);
         breech = BREECH_TICKS;
         muzzleFlash(barrelTip(), 0F, 5);
     }

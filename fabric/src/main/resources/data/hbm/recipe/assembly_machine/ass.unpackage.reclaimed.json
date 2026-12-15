@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 142848,
+  "order": 145920,
   "output_fluids": [
     {
       "type": "hbm:reclaimed",

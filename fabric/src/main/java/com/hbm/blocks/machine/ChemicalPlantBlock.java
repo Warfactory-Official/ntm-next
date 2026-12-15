@@ -43,6 +43,7 @@ public final class ChemicalPlantBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.CHEMICALPLANT)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

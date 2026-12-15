@@ -77,6 +77,21 @@ public final class MaterialRegistry {
         return BY_NAME.get(name);
     }
 
+    public static void alias(String name, Material material) {
+        Material previous = BY_NAME.putIfAbsent(name, material);
+        if (previous != null && previous != material)
+            throw new IllegalArgumentException("Ambiguous material name " + name);
+    }
+
+    static void addShape(MaterialShape shape) {
+        for (var material : ORDER) {
+            material.addShape(shape);
+            if (shape.hasTags() && shape.quanta() > 0) {
+                BINDINGS.putIfAbsent(material.tag(shape), new ShapeBinding(material, shape));
+            }
+        }
+    }
+
     public static List<Material> ordered() {
         return ORDERED;
     }
@@ -89,8 +104,10 @@ public final class MaterialRegistry {
         List<ShapeBinding> all = new ArrayList<>(ORDER.size() * MaterialShape.ALL.size());
         for (Material material : ORDER) {
             for (MaterialShape shape : MaterialShape.ALL) {
-                if (shape.hasTags() && shape.quanta() > 0)
-                    all.add(BINDINGS.get(material.tag(shape)));
+                if (shape.hasTags() && shape.quanta() > 0) {
+                    var binding = BINDINGS.get(material.tag(shape));
+                    if (binding.shape() == shape) all.add(binding);
+                }
             }
         }
         return all;
@@ -108,7 +125,7 @@ public final class MaterialRegistry {
         ORDER.add(at, material);
         for (MaterialShape shape : MaterialShape.ALL) {
             if (shape.hasTags() && shape.quanta() > 0) {
-                BINDINGS.put(material.tag(shape), new ShapeBinding(material, shape));
+                BINDINGS.putIfAbsent(material.tag(shape), new ShapeBinding(material, shape));
             }
         }
     }

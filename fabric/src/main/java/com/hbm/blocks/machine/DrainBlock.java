@@ -32,7 +32,6 @@ import com.hbm.items.machine.FluidIdentifierData;
 import com.hbm.items.machine.FluidIdentifierItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -113,11 +112,6 @@ public class DrainBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed()
-                .fluidIn()
-                .fluidFaces(
-                        DrainBlockEntity.class,
-                        (be, face) ->
-                                face.side() == null || face.side().getAxis() != Direction.Axis.Y);
+        return MachineCaps.blockKeyed().fluidIn();
     }
 }

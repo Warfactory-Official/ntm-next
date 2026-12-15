@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class LaunchTablePadSizeLayout {
-    public static final int VARIANT = 35;
+    public static final int VARIANT = 33;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 6;
     public static final int MAX_BODY_BYTES = 6;
@@ -63,7 +63,7 @@ public final class LaunchTablePadSizeLayout {
             U.putInt(
                     storageBase,
                     storageAddress,
-                    (int) (35L | (containerIdBits << 8) | (sizeBits << 15)));
+                    (int) (33L | (containerIdBits << 8) | (sizeBits << 15)));
             U.putShort(storageBase, storageAddress + 4L, (short) (((sizeBits >>> 17) & 0x7FFFL)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;

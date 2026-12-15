@@ -22,10 +22,14 @@ package com.hbm.items.tool;
 import com.hbm.blockentity.BedrockOreBlockEntity;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.items.ModItems;
+import com.hbm.packet.PacketWire;
+import com.hbm.packet.layout.MarkerLayout;
+import com.hbm.util.ChunkUtil;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -67,7 +71,12 @@ public final class SurveyScannerItem extends Item {
         }
     }
 
-    public record Survey(Set<Deposit> deposits, ItemStack bedrockOre, List<Component> lines) {}
+    public record Survey(
+            Set<Deposit> deposits,
+            ItemStack bedrockOre,
+            List<Component> lines,
+            Map<BlockPos, Component> oilMarkers,
+            Map<BlockPos, Component> oreMarkers) {}
 
     private record Alias(Supplier<? extends Block> block, Deposit deposit) {}
 
@@ -132,6 +141,8 @@ public final class SurveyScannerItem extends Item {
     public static Survey scan(ServerLevel level, BlockPos origin) {
         var lookup = classification();
         var deposits = EnumSet.noneOf(Deposit.class);
+        Map<BlockPos, Component> oilMarkers = new LinkedHashMap<>();
+        Map<BlockPos, Component> oreMarkers = new LinkedHashMap<>();
         boolean[] foundLines = new boolean[lookup.messages().size()];
         var cursor = new BlockPos.MutableBlockPos();
         int lowerBound = level.getMinY() + 1;
@@ -149,7 +160,8 @@ public final class SurveyScannerItem extends Item {
                     int z = origin.getZ() + zIndex * 5;
                     cursor.set(x, firstY, z);
                     if (!level.isInValidBounds(cursor)) continue;
-                    var chunk = level.getChunk(x >> 4, z >> 4);
+                    var chunk = ChunkUtil.chunkIfLoaded(level, x >> 4, z >> 4);
+                    if (chunk == null) continue;
                     for (int y = firstY; y > lowerBound; ) {
                         var section = chunk.getSection(chunk.getSectionIndex(y));
                         if (section.hasOnlyAir()) {
@@ -162,6 +174,12 @@ public final class SurveyScannerItem extends Item {
                         if (deposit != null) deposits.add(deposit);
                         var line = lookup.lines().get(block);
                         if (line != null) foundLines[line] = true;
+                        if (block == ModBlocks.ORE_BEDROCK_OIL.get()) {
+                            oilMarkers.put(
+                                    new BlockPos(x, y, z),
+                                    Component.translatable("marker.hbm.bedrock_oil"));
+                            break;
+                        }
                         y -= 2;
                     }
                 }
@@ -169,20 +187,30 @@ public final class SurveyScannerItem extends Item {
         }
 
         ItemStack bedrockOre = ItemStack.EMPTY;
-        for (int xIndex = -5; xIndex <= 5; xIndex++) {
-            for (int zIndex = -5; zIndex <= 5; zIndex++) {
-                cursor.set(origin.getX() + xIndex * 2, level.getMinY(), origin.getZ() + zIndex * 2);
-                if (level.getBlockState(cursor).is(ModBlocks.ORE_BEDROCK.get())) {
-                    bedrockOre = ((BedrockOreBlockEntity) level.getBlockEntity(cursor)).resource;
-                }
+        int centerX = ((origin.getX() >> 4) << 4) + 8;
+        int centerZ = ((origin.getZ() >> 4) << 4) + 8;
+        for (int x = -2; x <= 2; x++)
+            for (int z = -2; z <= 2; z++) {
+                BlockPos node = new BlockPos(centerX + x, level.getMinY(), centerZ + z);
+                var state = ChunkUtil.blockStateIfLoaded(level, node);
+                if (state == null || !state.is(ModBlocks.ORE_BEDROCK.get())) continue;
+                oreMarkers.put(node, ModBlocks.ORE_BEDROCK.get().getName());
+                bedrockOre =
+                        ChunkUtil.blockEntityIfLoaded(level, node)
+                                        instanceof BedrockOreBlockEntity ore
+                                ? ore.resource
+                                : ItemStack.EMPTY;
             }
-        }
         var messages = new ArrayList<Component>();
         for (int index = 0; index < foundLines.length; index++) {
             if (foundLines[index]) messages.add(lookup.messages().get(index));
         }
         return new Survey(
-                Collections.unmodifiableSet(deposits), bedrockOre.copy(), List.copyOf(messages));
+                Collections.unmodifiableSet(deposits),
+                bedrockOre.copy(),
+                List.copyOf(messages),
+                Collections.unmodifiableMap(oilMarkers),
+                Collections.unmodifiableMap(oreMarkers));
     }
 
     @Override
@@ -190,6 +218,16 @@ public final class SurveyScannerItem extends Item {
         if (player.isSpectator()) return InteractionResult.PASS;
         if (level instanceof ServerLevel serverLevel) {
             var result = scan(serverLevel, player.blockPosition());
+            if (player instanceof ServerPlayer serverPlayer) {
+                if (!result.oilMarkers().isEmpty())
+                    PacketWire.sendTo(
+                            MarkerLayout.encode(0, 15_000, 300D, result.oilMarkers()),
+                            serverPlayer);
+                if (!result.oreMarkers().isEmpty())
+                    PacketWire.sendTo(
+                            MarkerLayout.encode(0xff0000, 15_000, 300D, result.oreMarkers()),
+                            serverPlayer);
+            }
             if (result.deposits().contains(Deposit.OIL))
                 player.sendSystemMessage(Deposit.OIL.message());
             for (var line : result.lines()) player.sendSystemMessage(line);

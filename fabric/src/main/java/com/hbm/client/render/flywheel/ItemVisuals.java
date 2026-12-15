@@ -58,6 +58,7 @@ public final class ItemVisuals implements ItemStackVisualizer {
                     "grenade",
                     "gun",
                     "gun_b92",
+                    "jetpack_modular",
                     "lantern",
                     "mesh",
                     "missile_custom",

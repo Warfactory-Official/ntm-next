@@ -33,10 +33,7 @@
 
 package com.hbm.blockentity.machine.rbmk;
 
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
-import com.hbm.api.fluidmk2.FlushFaces;
-import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.data.MachineData;
 import com.hbm.entity.projectile.RBMKDebrisEntity.DebrisType;
@@ -52,7 +49,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -69,17 +65,11 @@ public class RBMKIrradiationColumnBlockEntity extends RBMKBaseBlockEntity
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_OUTPUT = 1;
     private static final int[] SLOTS = {SLOT_INPUT, SLOT_OUTPUT};
-    private static final FlushFaces OUTPUTS =
-            (level, core, out) -> {
-                if (!collectColumnOutputs(level, core, out))
-                    out.contact(core.below(), Direction.UP);
-            };
 
     public final FluidTankNTM gas = new FluidTankNTM(NTMFluids.TRITIUM, 64000);
     public double progress;
     public int threshold = OutgasserRecipes.DURATION;
     private final FluidTankNTM[] sending = {gas};
-    private final FluidFlushOutputs flush = new FluidFlushOutputs();
     private @Nullable ItemStack recipeInput;
     private int recipeCount;
     private @Nullable Object recipeTable;
@@ -154,7 +144,6 @@ public class RBMKIrradiationColumnBlockEntity extends RBMKBaseBlockEntity
             hbm$syncSet$RBMKIrradiationColumnBlockEntity$progress(0);
             markChanged();
         }
-        flush.provide((ServerLevel) level, this);
         super.tickServer();
     }
 
@@ -194,11 +183,6 @@ public class RBMKIrradiationColumnBlockEntity extends RBMKBaseBlockEntity
     @Override
     public FluidTankNTM[] getSendingTanks() {
         return sending;
-    }
-
-    @Override
-    public void declareFlush(FlushLanes out) {
-        out.add(gas, OUTPUTS);
     }
 
     @Override

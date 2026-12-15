@@ -20,11 +20,13 @@
 package com.hbm.client.render.flywheel;
 
 import com.hbm.client.model.Meshes;
+import com.hbm.client.render.SoyuzCapsulePose;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.item.ParachuteCrateEntity;
 import com.hbm.entity.logic.BomberEntity;
 import com.hbm.entity.logic.C130Entity;
 import com.hbm.entity.missile.BobmazonEntity;
+import com.hbm.entity.missile.EntityRocketLambda;
 import com.hbm.entity.missile.SatellitePod;
 import com.hbm.entity.missile.SoyuzCapsule;
 import com.hbm.entity.missile.SoyuzEntity;
@@ -82,7 +84,14 @@ public final class VehicleVisuals {
         SimpleEntityVisualizer.builder(ModEntities.SOYUZ.get())
                 .factory(
                         (ctx, entity, partialTick) ->
-                                new CraftVisual<>(ctx, entity, partialTick, Rigs::soyuz))
+                                new RocketVisual<>(
+                                        ctx, entity, partialTick, Rigs::soyuz, 1.5F, 1.5F, 5))
+                .apply();
+        SimpleEntityVisualizer.builder(ModEntities.LAMBDA_ROCKET.get())
+                .factory(
+                        (ctx, entity, partialTick) ->
+                                new RocketVisual<>(
+                                        ctx, entity, partialTick, e -> Rigs.LAMBDA, 1F, 2F, 1))
                 .apply();
         SimpleEntityVisualizer.builder(ModEntities.SOYUZ_CAPSULE.get())
                 .factory(
@@ -222,7 +231,9 @@ public final class VehicleVisuals {
         static final CraftVisual.Rig<C130Entity> C130 = c130();
         static final CraftVisual.Rig<SoyuzCapsule> SOYUZ_CAPSULE =
                 new CraftVisual.Rig<>(
-                        (pose, entity, partialTick) -> swing(pose, entity.level().getGameTime()),
+                        (pose, entity, partialTick) ->
+                                SoyuzCapsulePose.apply(
+                                        pose, entity.level().getGameTime(), partialTick),
                         List.of(
                                 CraftVisual.Part.of(
                                         ResourceManager.soyuz_lander,
@@ -277,6 +288,14 @@ public final class VehicleVisuals {
                                                 (pose, entity, partialTick) ->
                                                         pose.translate(0F, -1F, 0F))));
         private static final List<CraftVisual.Rig<SoyuzEntity>> SOYUZ = soyuzRigs();
+        private static final CraftVisual.Rig<EntityRocketLambda> LAMBDA =
+                new CraftVisual.Rig<>(
+                        null,
+                        List.of(
+                                CraftVisual.Part.of(
+                                        ResourceManager.lambda_rocket,
+                                        "Circle",
+                                        ResourceManager.lambda_rocket_tex)));
         private static final CraftVisual.Rig<BomberEntity>[] BOMBER = bomberRigs();
         private static final CraftVisual.Rig<RBMKDebrisEntity>[] RBMK =
                 new CraftVisual.Rig[RBMKDebrisEntity.DebrisType.VALUES.length];

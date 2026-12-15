@@ -38,16 +38,19 @@ import com.hbm.inventory.container.OilburnerMenu;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.trait.FlammableTrait;
 import com.hbm.packet.PacketWire;
+import com.hbm.packet.layout.OilburnerBurnRateLayout;
 import com.hbm.packet.layout.OilburnerToggleLayout;
 import com.hbm.util.RegistryUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluid;
 
@@ -61,11 +64,14 @@ public class OilburnerScreen extends InfoContainerScreen<OilburnerMenu> {
     private static final int FLAME_X = 79, FLAME_Y = 34, FLAME_W = 18, FLAME_H = 18;
     private static final int ON_X = 70, ON_Y = 54, ON_W = 35, ON_H = 14;
     private static final int TOGGLE_X = 80, TOGGLE_Y = 54, TOGGLE_W = 16, TOGGLE_H = 14;
+    private int burnRate;
+    private boolean usingSlider;
 
     public OilburnerScreen(OilburnerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 203);
         this.titleLabelY = 6;
         this.inventoryLabelY = this.imageHeight - 96 + 2;
+        burnRate = menu.blockEntity().burnRate;
     }
 
     @Override
@@ -84,7 +90,20 @@ public class OilburnerScreen extends InfoContainerScreen<OilburnerMenu> {
 
         HeaterOilburnerBlockEntity be = burner();
 
-        int i = be.heatEnergy * HEAT_H / HeaterOilburnerBlockEntity.MAX_HEAT_ENERGY;
+        if (!usingSlider || burnRate > be.maxBurnRate) burnRate = be.burnRate;
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                TEXTURE,
+                71 + (burnRate - 1) * 32 / (be.maxBurnRate - 1),
+                23,
+                210,
+                14,
+                4,
+                8,
+                256,
+                256);
+
+        int i = be.heatEnergy * HEAT_H / be.maxHeatEnergy;
         if (i > 0) {
             graphics.blit(
                     RenderPipelines.GUI_TEXTURED,
@@ -142,18 +161,14 @@ public class OilburnerScreen extends InfoContainerScreen<OilburnerMenu> {
                     HEAT_W,
                     HEAT_H,
                     List.of(
-                            Component.literal(
-                                    String.format(Locale.ROOT, "%,d", be.heatEnergy)
-                                            + " / "
-                                            + String.format(
-                                                    Locale.ROOT,
-                                                    "%,d",
-                                                    HeaterOilburnerBlockEntity.MAX_HEAT_ENERGY)
-                                            + " TU")));
+                            Component.translatable(
+                                    "tooltip.hbm.heat.stored",
+                                    String.format(Locale.ROOT, "%,d", be.heatEnergy),
+                                    String.format(Locale.ROOT, "%,d", be.maxHeatEnergy))));
         }
 
         if (trait != null && checkClick(mouseX, mouseY, FLAME_X, FLAME_Y, FLAME_W, FLAME_H)) {
-            int heat = (int) (trait.heatPerBucket() * be.setting / 1000L);
+            int heat = (int) (trait.heatPerBucket() * burnRate / 1000L);
             drawCustomInfoStat(
                     graphics,
                     mouseX,
@@ -163,15 +178,44 @@ public class OilburnerScreen extends InfoContainerScreen<OilburnerMenu> {
                     FLAME_W,
                     FLAME_H,
                     List.of(
-                            Component.literal(be.setting + " mB/t"),
-                            Component.literal(heat + " TU/t")));
+                            Component.translatable(
+                                            "tooltip.hbm.heat.per_tick",
+                                            String.format(Locale.ROOT, "%,d", heat))
+                                    .withStyle(ChatFormatting.YELLOW),
+                            Component.translatable(
+                                            "tooltip.hbm.heat.per_second",
+                                            String.format(Locale.ROOT, "%,d", heat * 20))
+                                    .withStyle(ChatFormatting.YELLOW)));
         }
+
+        if (usingSlider || checkClick(mouseX, mouseY, 70, 23, 36, 8))
+            graphics.setComponentTooltipForNextFrame(
+                    font,
+                    List.of(Component.translatable("tooltip.hbm.fluid.burn_rate", burnRate)),
+                    Mth.clamp(mouseX, leftPos + 70, leftPos + 106),
+                    Mth.clamp(mouseY, topPos + 23, topPos + 31));
+        drawCustomInfoStat(
+                graphics,
+                mouseX,
+                mouseY,
+                ON_X,
+                ON_Y,
+                ON_W,
+                15,
+                List.of(Component.translatable("desc.gui.machineCombustionEngine.ignition")));
 
         super.extractLabels(graphics, mouseX, mouseY);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
+                && checkClick((int) event.x(), (int) event.y(), 70, 23, 36, 8)) {
+            usingSlider = true;
+            updateBurnRate(event.x());
+            playClick();
+            return true;
+        }
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && checkClick(
                         (int) event.x(), (int) event.y(), TOGGLE_X, TOGGLE_Y, TOGGLE_W, TOGGLE_H)) {
@@ -180,6 +224,35 @@ public class OilburnerScreen extends InfoContainerScreen<OilburnerMenu> {
             return true;
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (usingSlider) {
+            updateBurnRate(event.x());
+            return true;
+        }
+        return super.mouseDragged(event, dragX, dragY);
+    }
+
+    private void updateBurnRate(double mouseX) {
+        int rate =
+                Mth.clamp(
+                        ((int) mouseX - leftPos - 70) * burner().maxBurnRate / 32,
+                        1,
+                        burner().maxBurnRate);
+        if (rate == burnRate) return;
+        burnRate = rate;
+        PacketWire.sendToServer(OilburnerBurnRateLayout.encode(menu.containerId, rate));
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (usingSlider) {
+            usingSlider = false;
+            return true;
+        }
+        return super.mouseReleased(event);
     }
 
     private HeaterOilburnerBlockEntity burner() {

@@ -10,7 +10,6 @@
     "react": 3
   },
   "shares": "#c:sodium",
-  "symbol": "NONE",
   "temperature": 400,
   "traits": {
     "heatable": {

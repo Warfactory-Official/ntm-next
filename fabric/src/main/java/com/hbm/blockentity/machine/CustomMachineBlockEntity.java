@@ -22,20 +22,21 @@ package com.hbm.blockentity.machine;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidFlushOutputs;
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.tile.HeatHandler;
 import com.hbm.blockentity.PersistentDrop;
 import com.hbm.blockentity.PollutingMachineBlockEntity;
-import com.hbm.blockentity.machine.reactor.ResearchReactorBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.CMPortBlock;
 import com.hbm.blocks.machine.CustomMachineBlock;
 import com.hbm.blocks.machine.CustomMachinePorts;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
-import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.capability.CapabilityDomains;
+import com.hbm.capability.MachineCaps;
 import com.hbm.capability.NtmContracts;
 import com.hbm.handler.pollution.PollutionHandler;
 import com.hbm.handler.radiation.RadiationSystemNT;
@@ -50,6 +51,10 @@ import com.hbm.module.ModulePatternMatcher;
 import com.hbm.packet.SyncUnitSchema;
 import com.hbm.packet.codec.PacketBuffers;
 import com.hbm.platform.BlockLookupCache;
+import com.hbm.platform.Caps;
+import com.hbm.uninos.graph.EndpointRegistry;
+import com.hbm.uninos.graph.LevelNodeGraph;
+import com.hbm.uninos.graph.PhysicalGraph;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -80,7 +85,12 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
-        implements EnergyHandler, FluidTankHandler, MenuProvider, PersistentDrop, SyncUnitSchema {
+        implements EnergyHandler,
+                FluidTankHandler,
+                MenuProvider,
+                PersistentDrop,
+                SyncUnitSchema,
+                CapabilityDomains {
 
     public static final int INVENTORY_SIZE = 22;
     public static final int BATTERY_SLOT = 0;
@@ -93,7 +103,6 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
     private static final int STRUCTURE_INTERVAL = 300;
     private static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
     private static final int[] NO_SLOTS = new int[0];
-    private static final BlockPos[] NO_POSITIONS = new BlockPos[0];
 
     @SuppressWarnings("unchecked")
     private static final BlockLookupCache<HeatHandler>[] NO_HEAT_LOOKUPS = new BlockLookupCache[0];
@@ -148,10 +157,8 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
     private int structureDelay;
     private CustomMachineRecipe prepaidRecipe;
     private List<BlockPos> portCells = List.of();
-    private List<BlockPos> fluxCells = List.of();
     private List<BlockPos> heatCells = List.of();
     private final LongOpenHashSet portMembership = new LongOpenHashSet();
-    private BlockPos[] fluxProbes = NO_POSITIONS;
     private BlockLookupCache<HeatHandler>[] heatLookups = NO_HEAT_LOOKUPS;
     private List<CustomMachineRecipe> identityGeneration;
     private boolean identityKnown;
@@ -162,14 +169,12 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
     private final FluidFlushOutputs delivery = new FluidFlushOutputs();
     private final FlushFaces deliveryContacts =
             (world, origin, contacts) -> {
-                for (var face : FACE_ORDER) {
-                    contacts.contact(origin.relative(face), face.getOpposite());
-                }
-                for (var port : portCells) {
-                    for (var face : FACE_ORDER) {
-                        contacts.contact(port.relative(face), face.getOpposite());
-                    }
-                }
+                visitFluidContactCells(
+                        cell -> {
+                            for (var face : FACE_ORDER) {
+                                contacts.contact(cell.relative(face), face.getOpposite());
+                            }
+                        });
             };
 
     public CustomMachineBlockEntity(BlockPos position, BlockState state) {
@@ -178,6 +183,7 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
     }
 
     public void assignDefinition(ResourceKey<CustomMachineDefinition> key) {
+        var previous = FluidPassthrough.beforeChange(this);
         boolean changed = !Objects.equals(definitionKey, key);
         var world = getLevel();
         CustomMachineDefinition resolved = null;
@@ -187,9 +193,12 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
             resolved = definition;
         }
         applyDefinition(key, resolved);
-        if (changed && world instanceof ServerLevel) {
-            setChanged();
+        if (world instanceof ServerLevel) {
+            assemble();
+            refreshCoreDomains();
+            if (changed) setChanged();
         }
+        FluidPassthrough.afterChange(this, previous);
     }
 
     public void initialize() {
@@ -225,9 +234,7 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
         definition = resolved;
         hbm$syncSet$CustomMachineBlockEntity$assembled(false);
         structureDelay = 0;
-        fluxCells = List.of();
         heatCells = List.of();
-        fluxProbes = NO_POSITIONS;
         clearHeatLookups();
         identityGeneration = null;
         identityKnown = false;
@@ -327,7 +334,6 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
 
         boolean environmentalPhase = TickPhase.every(this, 20);
         if (environmentalPhase) {
-            sampleFlux(world);
             sampleHeat();
         }
         delivery.provide(world, this);
@@ -603,7 +609,6 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
         }
         structureDelay = STRUCTURE_INTERVAL;
         var ports = new ArrayList<BlockPos>();
-        var fluxSources = new ArrayList<BlockPos>();
         var heatSources = new ArrayList<BlockPos>();
         if (definition == null) {
             rejectAssembly();
@@ -630,25 +635,19 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
             if (state.getBlock() instanceof CMPortBlock) {
                 ports.add(position);
             }
-            if (state.is(ModBlocks.CM_FLUX.get())) {
-                fluxSources.add(position);
-            }
             if (state.is(ModBlocks.CM_HEAT.get())) {
                 heatSources.add(position);
             }
         }
         boolean portsChanged = !portCells.equals(ports);
         boolean publishPorts = portsChanged || !assembled;
+        var previous = publishPorts ? FluidPassthrough.beforeChange(this) : null;
         if (portsChanged) {
             retireClaims();
             portCells = List.copyOf(ports);
             for (var position : portCells) {
                 portMembership.add(position.asLong());
             }
-        }
-        if (!fluxCells.equals(fluxSources)) {
-            fluxCells = List.copyOf(fluxSources);
-            fluxProbes = probePositions(fluxCells, 0);
         }
         if (!heatCells.equals(heatSources)) {
             heatCells = List.copyOf(heatSources);
@@ -658,17 +657,43 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
         if (publishPorts) {
             CustomMachinePorts.index(world, getBlockPos(), portCells);
             delivery.invalidate();
+            refreshCoreDomains();
         }
+        FluidPassthrough.afterChange(this, previous);
         return true;
     }
 
     private void rejectAssembly() {
+        var previous = FluidPassthrough.beforeChange(this);
+        boolean wasAssembled = assembled;
         retireClaims();
-        fluxCells = List.of();
         heatCells = List.of();
-        fluxProbes = NO_POSITIONS;
         clearHeatLookups();
         hbm$syncSet$CustomMachineBlockEntity$assembled(false);
+        if (wasAssembled) refreshCoreDomains();
+        FluidPassthrough.afterChange(this, previous);
+    }
+
+    private void refreshCoreDomains() {
+        var world = (ServerLevel) getLevel();
+        EndpointRegistry.declareSelfIfEndpoint(world, this);
+        Caps.invalidateCaps(world, worldPosition);
+        LevelNodeGraph.invalidateTransportAround(world, worldPosition);
+        PhysicalGraph.refreshAround(world, worldPosition);
+    }
+
+    @Override
+    public int capabilityDomains() {
+        if (definition == null || !assembled) return 0;
+        return MachineCaps.ITEMS
+                | MachineCaps.FLUID_IN
+                | MachineCaps.FLUID_OUT
+                | (definition.generatorMode() ? MachineCaps.POWER_OUT : MachineCaps.POWER_IN);
+    }
+
+    public void visitFluidContactCells(Consumer<BlockPos> visitor) {
+        visitor.accept(worldPosition);
+        portCells.forEach(visitor);
     }
 
     private void retireClaims() {
@@ -720,16 +745,6 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
         heatLookups = new BlockLookupCache[positions.length];
         for (int index = 0; index < positions.length; index++) {
             heatLookups[index] = NtmContracts.HEAT_SOURCE.cacheAt(world, positions[index]);
-        }
-    }
-
-    private void sampleFlux(ServerLevel world) {
-        for (var position : fluxProbes) {
-            var state = world.getBlockState(position);
-            var owner = MultiblockSurface.resolveOwner(world, position, state, null);
-            if (owner instanceof ResearchReactorBlockEntity research) {
-                hbm$syncSet$CustomMachineBlockEntity$flux(research.totalFlux);
-            }
         }
     }
 
@@ -788,8 +803,8 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
 
     @Override
     public void preRemoveSideEffects(BlockPos position, BlockState state) {
-        retireClaims();
         super.preRemoveSideEffects(position, state);
+        retireClaims();
     }
 
     @Override
@@ -819,7 +834,7 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
 
     @Override
     public long transferPower(long amount) {
-        if (definition != null && definition.generatorMode()) {
+        if (!assembled || definition == null || definition.generatorMode()) {
             return amount;
         }
         return EnergyHandler.super.transferPower(amount);
@@ -827,12 +842,12 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
 
     @Override
     public long getReceiveRate() {
-        return definition != null && definition.generatorMode() ? 0 : getMaxPower();
+        return assembled && definition != null && !definition.generatorMode() ? getMaxPower() : 0;
     }
 
     @Override
     public long getSendRate() {
-        return definition != null && definition.generatorMode() ? getMaxPower() : 0;
+        return assembled && definition != null && definition.generatorMode() ? getMaxPower() : 0;
     }
 
     @Override
@@ -852,12 +867,12 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
 
     @Override
     public FluidTankNTM[] getReceivingTanks() {
-        return fluidInputs;
+        return assembled ? fluidInputs : NO_TANKS;
     }
 
     @Override
     public FluidTankNTM[] getSendingTanks() {
-        return sendingTanks;
+        return assembled ? sendingTanks : NO_TANKS;
     }
 
     @Override
@@ -872,19 +887,26 @@ public class CustomMachineBlockEntity extends PollutingMachineBlockEntity
 
     @Override
     public void declareFlush(FlushLanes lanes) {
-        for (var tank : sendingTanks) {
+        for (var tank : getSendingTanks()) {
             lanes.add(this, tank, deliveryContacts);
         }
     }
 
     @Override
     public int[] getSlotsForFace(Direction side) {
-        return automationSlots;
+        return (capabilityDomains() & MachineCaps.ITEMS) != 0 ? automationSlots : NO_SLOTS;
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return slot >= OUTPUT_START && slot < OUTPUT_START + ITEM_COLUMNS;
+        return (capabilityDomains() & MachineCaps.ITEMS) != 0
+                && slot >= OUTPUT_START
+                && slot < OUTPUT_START + ITEM_COLUMNS;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return (capabilityDomains() & MachineCaps.ITEMS) != 0 && canPlaceItem(slot, stack);
     }
 
     @Override

@@ -36,12 +36,13 @@ package com.hbm.render.item.weapon.sedna;
 import com.hbm.main.ResourceManager;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 public class MissileLauncherItemRenderer extends AnimatedGunItemRenderer {
     private static final String LABEL = "AUTO";
 
-    public MissileLauncherItemRenderer() {
+    public MissileLauncherItemRenderer(Identifier texture) {
         super(
                 GunRenderDefinition.on(Rig.RIG)
                         .shift(0, 0, 0.875)
@@ -55,7 +56,7 @@ public class MissileLauncherItemRenderer extends AnimatedGunItemRenderer {
                         .body()
                         .size(0.5)
                         .mesh(ResourceManager.missile_launcher)
-                        .skin(ResourceManager.missile_launcher_tex)
+                        .skin(texture)
                         .hinge(0, -2, -2, Axis.XP, Rig.DRAW)
                         .part("Launcher")
                         .group(

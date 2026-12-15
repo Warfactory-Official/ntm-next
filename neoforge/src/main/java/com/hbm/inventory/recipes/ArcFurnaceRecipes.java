@@ -265,7 +265,8 @@ public class ArcFurnaceRecipes extends GenericRecipes<ArcFurnaceRecipe, ArcFurna
                 Material convert = material.smeltsInto();
                 if (convert.behaviour() != SmeltingBehavior.SMELTABLE) continue;
                 for (MaterialShape shape : MaterialShape.ALL) {
-                    if (!shape.hasTags() || shape.quanta() == 0) continue;
+                    if (shape == MaterialShape.TINY || !shape.hasTags() || shape.quanta() == 0)
+                        continue;
                     TagKey<Item> tag = material.tag(shape);
                     Optional<HolderSet.Named<Item>> members = BuiltInRegistries.ITEM.get(tag);
                     if (members.isEmpty() || members.get().size() == 0) continue;

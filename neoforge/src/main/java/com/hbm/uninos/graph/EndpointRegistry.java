@@ -22,6 +22,7 @@ package com.hbm.uninos.graph;
 import com.hbm.blockentity.TransitionWatch;
 import com.hbm.blocks.CapabilityDependentShape;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
+import com.hbm.capability.CapabilityDomains;
 import com.hbm.capability.MachineCaps;
 import com.hbm.platform.ServerEvents;
 import com.hbm.util.ChunkPositionIndex;
@@ -29,6 +30,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -71,7 +73,10 @@ public final class EndpointRegistry {
                             domains,
                             be.getBlockState().getBlock()
                                     instanceof CapabilityDependentShape.Endpoint);
-        }
+        } else
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$endpoints()
+                    .withdraw(be.getBlockPos());
     }
 
     public static boolean isSelfEndpoint(BlockEntity be) {
@@ -172,7 +177,12 @@ public final class EndpointRegistry {
         if ((ep.domains() & domains) == 0) return null;
         if (face != null && !ep.isOpen(face)) return null;
         BlockEntity cached = ep.resolved;
-        if (cached != null) return cached;
+        if (cached != null) {
+            return cached instanceof CapabilityDomains
+                            && (MachineCaps.declaredDomains(cached) & domains) == 0
+                    ? null
+                    : cached;
+        }
         BlockPos owner = BlockPos.of(ep.owner());
         LevelChunk chunk = MultiblockCoreBlock.readableChunk(level, owner.getX(), owner.getZ());
         if (chunk == null) return null;
@@ -182,7 +192,9 @@ public final class EndpointRegistry {
         ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
                 .hbm$transitions()
                 .watch(ep.owner, ep);
-        return be;
+        return be instanceof CapabilityDomains && (MachineCaps.declaredDomains(be) & domains) == 0
+                ? null
+                : be;
     }
 
     public @Nullable LongOpenHashSet cellsInChunk(long chunkKey) {
@@ -210,6 +222,14 @@ public final class EndpointRegistry {
 
     public int size() {
         return byCell.size();
+    }
+
+    public void forEachOwner(ServerLevel level, int domains, Consumer<BlockEntity> visitor) {
+        for (var entry : byCell.long2ObjectEntrySet()) {
+            if ((entry.getValue().domains() & domains) == 0) continue;
+            BlockEntity owner = resolve(level, entry.getLongKey(), null, domains);
+            if (owner != null) visitor.accept(owner);
+        }
     }
 
     public static final class Endpoint implements TransitionWatch.Watcher {

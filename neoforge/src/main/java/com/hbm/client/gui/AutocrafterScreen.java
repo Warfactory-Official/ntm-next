@@ -21,19 +21,15 @@ package com.hbm.client.gui;
 
 import com.hbm.blockentity.machine.TemplateCrafterBlockEntity;
 import com.hbm.inventory.container.AutocrafterMenu;
-import com.hbm.packet.PacketWire;
-import com.hbm.packet.layout.GhostFilterStackLayout;
 import com.hbm.util.RegistryUtil;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 
 public class AutocrafterScreen extends InfoContainerScreen<AutocrafterMenu> {
 
@@ -104,14 +100,5 @@ public class AutocrafterScreen extends InfoContainerScreen<AutocrafterMenu> {
                         .withStyle(ChatFormatting.RED),
                 Component.literal((be.selectedRecipeIndex() + 1) + " / " + be.candidateCount())
                         .withStyle(ChatFormatting.YELLOW));
-    }
-
-    public Rect2i patternArea(int index) {
-        Slot slot = menu.getSlot(index);
-        return new Rect2i(leftPos + slot.x, topPos + slot.y, 16, 16);
-    }
-
-    public void sendPattern(int index, ItemStack stack) {
-        PacketWire.sendToServer(GhostFilterStackLayout.encode(menu.containerId, index, stack));
     }
 }

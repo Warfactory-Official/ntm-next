@@ -34,7 +34,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKConsoleRodColorLayout {
-    public static final int VARIANT = 11;
+    public static final int VARIANT = 9;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 4;
     public static final int MAX_BODY_BYTES = 229;
@@ -70,7 +70,7 @@ public final class RBMKConsoleRodColorLayout {
             }
             long containerIdBits = ((long) containerId - 1L);
             long colorBits = (long) color;
-            U.putByte(storageBase, storageAddress, (byte) (11L));
+            U.putByte(storageBase, storageAddress, (byte) (9L));
             U.putShort(
                     storageBase, storageAddress + 1L, (short) (containerIdBits | (colorBits << 7)));
             U.putByte(storageBase, storageAddress + 3L, (byte) (columnsCount));

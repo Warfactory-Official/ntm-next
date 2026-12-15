@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 168960,
+  "order": 172032,
   "output_fluids": [
     {
       "type": "hbm:pain",

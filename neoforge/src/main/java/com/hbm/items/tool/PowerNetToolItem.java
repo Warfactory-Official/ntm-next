@@ -28,6 +28,7 @@ import com.hbm.uninos.graph.GraphNode;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.NetCensus;
 import com.hbm.uninos.graph.NodeNetwork;
+import com.hbm.util.NumberFormatter;
 import com.hbm.util.TooltipStyle;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -44,6 +45,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 public class PowerNetToolItem extends Item {
+
     private static final int RADIUS = 20;
     private static final int LABEL_COLOR = 0xFFFF00;
     private static final float LABEL_SCALE = 0.5F;
@@ -85,6 +87,11 @@ public class PowerNetToolItem extends Item {
             report(player, "desc.powerNetTool.links", census.links());
             report(player, "desc.powerNetTool.providers", census.providers());
             report(player, "desc.powerNetTool.receivers", census.receivers());
+            player.sendSystemMessage(
+                    Component.translatable(
+                                    "desc.powerNetTool.lastFlow",
+                                    NumberFormatter.formatGrouped(census.transfer()))
+                            .withStyle(ChatFormatting.YELLOW));
             player.sendSystemMessage(
                     Component.translatable("desc.powerNetTool.end", id)
                             .withStyle(ChatFormatting.GOLD));

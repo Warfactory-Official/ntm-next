@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class SoyuzLauncherModeLayout {
-    public static final int VARIANT = 71;
+    public static final int VARIANT = 72;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 6;
     public static final int MAX_BODY_BYTES = 6;
@@ -63,7 +63,7 @@ public final class SoyuzLauncherModeLayout {
             U.putInt(
                     storageBase,
                     storageAddress,
-                    (int) (71L | (containerIdBits << 8) | (modeBits << 15)));
+                    (int) (72L | (containerIdBits << 8) | (modeBits << 15)));
             U.putShort(storageBase, storageAddress + 4L, (short) (((modeBits >>> 17) & 0x7FFFL)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;

@@ -70,7 +70,7 @@ public final class PacketFamilyClientEvents {
             storageBase = null;
             storageAddress = decodedBuffer.memoryAddress() + bufferStart;
         }
-        switch (U.getByte(storageBase, storageAddress) & 31) {
+        switch (U.getByte(storageBase, storageAddress) & 63) {
             case 0 ->
                     GunAnimationLayout.receiveFields(
                             decodedBuffer,
@@ -112,7 +112,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 5 ->
-                    GlyphidPathLayout.receiveFields(
+                    DebugParticleLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -120,7 +120,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 6 ->
-                    GasFlameLayout.receiveFields(
+                    GlyphidPathLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -128,7 +128,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 7 ->
-                    JetpackDnsLayout.receiveFields(
+                    GasFlameLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -136,7 +136,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 8 ->
-                    JetpackBjLayout.receiveFields(
+                    JetpackDnsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -144,7 +144,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 9 ->
-                    JetpackRegularLayout.receiveFields(
+                    JetpackBjLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -152,7 +152,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 10 ->
-                    JetpackVectorLayout.receiveFields(
+                    JetpackRegularLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -160,7 +160,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 11 ->
-                    EffectRadFogLayout.receiveFields(
+                    JetpackVectorLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -168,7 +168,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 12 ->
-                    EffectExplosionSmallLayout.receiveFields(
+                    EffectRadFogLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -176,7 +176,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 13 ->
-                    EffectExplosionStandardLayout.receiveFields(
+                    EffectExplosionSmallLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -184,7 +184,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 14 ->
-                    EffectExplosionLargeLayout.receiveFields(
+                    EffectExplosionStandardLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -192,7 +192,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 15 ->
-                    RBMKMushLayout.receiveFields(
+                    EffectExplosionLargeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -200,7 +200,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 16 ->
-                    EffectGasFlameLayout.receiveFields(
+                    RBMKMushLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -208,7 +208,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 17 ->
-                    EffectGasFlameFlareLayout.receiveFields(
+                    EffectGasFlameLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -216,7 +216,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 18 ->
-                    EffectHadronLayout.receiveFields(
+                    EffectGasFlameFlareLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -224,7 +224,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 19 ->
-                    EffectAnnihilatorFlameLayout.receiveFields(
+                    EffectHadronLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -232,7 +232,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 20 ->
-                    EffectGasFlameVentLayout.receiveFields(
+                    EffectAnnihilatorFlameLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -240,7 +240,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 21 ->
-                    HbmPlayerSyncLayout.receiveFields(
+                    EffectGasFlameVentLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -248,7 +248,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 22 ->
-                    ImpactSyncLayout.receiveFields(
+                    HbmPlayerSyncLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -256,7 +256,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 23 ->
-                    PollutionSyncLayout.receiveFields(
+                    ImpactSyncLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -264,7 +264,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 24 ->
-                    PlayerAppearanceLayout.receiveFields(
+                    PollutionSyncLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -272,7 +272,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 25 ->
-                    OcclusionRefreshLayout.receiveFields(
+                    PlayerAppearanceLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -280,7 +280,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 26 ->
-                    FallingMultiblockLayout.receiveFields(
+                    OcclusionRefreshLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -288,7 +288,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 27 ->
-                    FallingBlockBatchLayout.receiveFields(
+                    FallingMultiblockLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -296,7 +296,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 28 ->
-                    MarkerLayout.receiveFields(
+                    FallingBlockBatchLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -304,7 +304,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 29 ->
-                    PlayerInformLayout.receiveFields(
+                    MarkerLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -312,7 +312,7 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 30 ->
-                    OreDensityLayout.receiveFields(
+                    PlayerInformLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -320,6 +320,22 @@ public final class PacketFamilyClientEvents {
                             bufferStart,
                             bodyBytes);
             case 31 ->
+                    OreDensityLayout.receiveFields(
+                            decodedBuffer,
+                            context,
+                            storageBase,
+                            storageAddress,
+                            bufferStart,
+                            bodyBytes);
+            case 32 ->
+                    AsatLayout.receiveFields(
+                            decodedBuffer,
+                            context,
+                            storageBase,
+                            storageAddress,
+                            bufferStart,
+                            bodyBytes);
+            case 33 ->
                     PlayerPropsLayout.receiveFields(
                             decodedBuffer,
                             context,

@@ -30,7 +30,7 @@ import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class MuzzleFlashLayout {
     public static final int VARIANT = 3;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 5;
     public static final int MAX_BODY_BYTES = 5;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
@@ -59,8 +59,8 @@ public final class MuzzleFlashLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long entityIdBits = entityId;
-            U.putInt(storageBase, storageAddress, (int) (3L | (entityIdBits << 5)));
-            U.putByte(storageBase, storageAddress + 4L, (byte) (((entityIdBits >>> 27) & 31L)));
+            U.putInt(storageBase, storageAddress, (int) (3L | (entityIdBits << 6)));
+            U.putByte(storageBase, storageAddress + 4L, (byte) (((entityIdBits >>> 26) & 63L)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -79,8 +79,8 @@ public final class MuzzleFlashLayout {
         if (bodyBytes != BODY_BYTES) throw new DecoderException("Invalid packet length");
         long entityIdWord = (U.getInt(storageBase, storageAddress) & 0xFFFFFFFFL);
         long entityIdWordPart2 = (U.getByte(storageBase, storageAddress + 4L) & 255L);
-        int entityId = (int) ((entityIdWord >>> 5) | (entityIdWordPart2 << 27));
-        if ((entityIdWordPart2 >>> 5) != 0) throw new DecoderException("Nonzero packet padding");
+        int entityId = (int) ((entityIdWord >>> 6) | (entityIdWordPart2 << 26));
+        if ((entityIdWordPart2 >>> 6) != 0) throw new DecoderException("Nonzero packet padding");
         ClientPacketEvents.muzzleFlash(entityId);
     }
 }

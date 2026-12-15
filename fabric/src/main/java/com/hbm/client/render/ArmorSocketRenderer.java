@@ -35,6 +35,7 @@ package com.hbm.client.render;
 
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.items.armor.JetpackItem;
+import com.hbm.items.armor.JetpackModularItem;
 import com.hbm.items.armor.ModGasmaskItem;
 import com.hbm.items.armor.ModTeslaItem;
 import com.hbm.items.armor.WingsItem;
@@ -157,6 +158,29 @@ public final class ArmorSocketRenderer {
         };
     }
 
+    private static void submitModular(
+            PoseStack pose,
+            SubmitNodeCollector collector,
+            int light,
+            ModelPart body,
+            HumanoidRenderState state,
+            ItemStack pack) {
+        JetpackModularItemRenderer.visit(
+                JetpackModularItem.loadout(pack),
+                false,
+                (group, texture, _) ->
+                        ArmorWorldRenderer.submitGroup(
+                                pose,
+                                collector,
+                                light,
+                                JetpackModularItemRenderer.MESH,
+                                body,
+                                ArmorWorldRenderer.Bone.BODY,
+                                state,
+                                texture,
+                                group));
+    }
+
     public static boolean wingsGrounded(HumanoidRenderState state) {
         return ((com.hbm.client.render.MotionRenderState) (state)).hbm$onGround();
     }
@@ -258,7 +282,9 @@ public final class ArmorSocketRenderer {
     }
 
     public static boolean drawsBare(ItemStack chest) {
-        return chest.getItem() instanceof JetpackItem || chest.getItem() instanceof WingsItem;
+        return chest.getItem() instanceof JetpackItem
+                || chest.getItem() instanceof JetpackModularItem
+                || chest.getItem() instanceof WingsItem;
     }
 
     public static void submit(
@@ -274,6 +300,13 @@ public final class ArmorSocketRenderer {
             pose.pushPose();
             model.root().translateAndRotate(pose);
             submitJetpack(pose, collector, light, model.body, state, bare, armor, outlineColor);
+            pose.popPose();
+            return;
+        }
+        if (slot == EquipmentSlot.CHEST && armor.getItem() instanceof JetpackModularItem) {
+            pose.pushPose();
+            model.root().translateAndRotate(pose);
+            submitModular(pose, collector, light, model.body, state, armor);
             pose.popPose();
             return;
         }
@@ -325,6 +358,12 @@ public final class ArmorSocketRenderer {
                     model.root().translateAndRotate(pose);
                     submitJetpack(
                             pose, collector, light, model.body, state, jetpack, mod, outlineColor);
+                    pose.popPose();
+                }
+                if (mod.getItem() instanceof JetpackModularItem) {
+                    pose.pushPose();
+                    model.root().translateAndRotate(pose);
+                    submitModular(pose, collector, light, model.body, state, mod);
                     pose.popPose();
                 }
                 if (mod.getItem() instanceof WingsItem wings) {

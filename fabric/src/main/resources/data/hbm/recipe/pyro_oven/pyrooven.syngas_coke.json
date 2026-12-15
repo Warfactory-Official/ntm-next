@@ -12,7 +12,7 @@
       "ingredient": "#hbm:gems/any_coke"
     }
   ],
-  "order": 15360,
+  "order": 15104,
   "output_fluids": [
     {
       "type": "hbm:syngas",

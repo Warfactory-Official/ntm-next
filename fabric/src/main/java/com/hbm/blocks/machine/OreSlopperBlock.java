@@ -58,6 +58,7 @@ public class OreSlopperBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.ORE_SLOPPER)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

@@ -49,6 +49,8 @@ public interface RadiationBackend extends AutoCloseable {
 
     void chunkUnloaded(int cx, int cz);
 
+    void chunkRemoved(int cx, int cz);
+
     void emitRad(BlockPos pos, double emission, double saturation);
 
     void addRad(BlockPos pos, double amount);

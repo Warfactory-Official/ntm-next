@@ -33,10 +33,15 @@
 
 package com.hbm.items.weapon.sedna.factory;
 
+import com.hbm.api.entity.DamageResistanceProvider.Protection;
 import com.hbm.client.ClientPlayerAccess;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
+import com.hbm.inventory.material.MaterialShape;
 import com.hbm.inventory.material.Materials;
+import com.hbm.items.MaterialShapeRoster;
 import com.hbm.items.ModItems;
+import com.hbm.items.ProtectiveItem;
 import com.hbm.items.variant.CasingType;
 import com.hbm.items.weapon.sedna.*;
 import com.hbm.items.weapon.sedna.*;
@@ -75,6 +80,12 @@ public class XFactory762mm {
     public static BulletConfig energy_lacunae;
     public static BulletConfig energy_lacunae_overcharge;
     public static BulletConfig energy_lacunae_ir;
+
+    public static BulletConfig hell_pellet;
+
+    public static final ProtectiveItem HELL_PROTECTION_MODULE =
+            (stack, entity, source, amount, pierceThreshold, pierceResistance) ->
+                    new Protection(30F, 0F);
 
     public static BiConsumer<BulletBaseMK4Entity, HitResult> LAMBDA_TINY_EXPLODE =
             (bullet, mop) -> {
@@ -592,6 +603,22 @@ public class XFactory762mm {
                         .setOnImpact(LAMBDA_TINY_EXPLODE)
                         .setCasing(casing762.copy().tints(Casing.MAGNUM_44).register("r762he"));
 
+        hell_pellet =
+                new BulletConfig()
+                        .setItem(
+                                () ->
+                                        MaterialShapeRoster.require(
+                                                MaterialShape.NUGGET, Materials.LEAD))
+                        .setupDamageClass(ModDamageTypes.ELECTRIC)
+                        .setCasing(CasingType.SMALL_STEEL, 6)
+                        .setVel(0.5F)
+                        .setSpread(0.02F)
+                        .setThresholdNegation(25F)
+                        .setArmorPiercing(0.5F)
+                        .setCorrupted(true)
+                        .setLife(200)
+                        .setCasing(casing762.copy().tints(Casing.MAGNUM_44).register("r762hell"));
+
         energy_lacunae =
                 new BulletConfig()
                         .setItem(EnumAmmo.CAPACITOR)
@@ -646,7 +673,9 @@ public class XFactory762mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(15F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_CARBINE_DAMAGE)
                                                                         .delay(5)
                                                                         .dry(15)
                                                                         .spread(0.0F)
@@ -698,7 +727,9 @@ public class XFactory762mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(6F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_MINIGUN_DAMAGE)
                                                                         .delay(1)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -746,7 +777,9 @@ public class XFactory762mm {
                                                         .crosshair(Crosshair.L_CIRCLE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(12F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_LACUNAE_DAMAGE)
                                                                         .delay(1)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -795,7 +828,9 @@ public class XFactory762mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(6F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_MINIGUN_DUAL_LEFT_DAMAGE)
                                                                         .delay(1)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -839,7 +874,9 @@ public class XFactory762mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(6F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_MINIGUN_DUAL_RIGHT_DAMAGE)
                                                                         .delay(1)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -876,6 +913,48 @@ public class XFactory762mm {
                                         .setDefaultAmmo(EnumAmmo.R762_SP, 50),
                         Item.Properties::new);
 
+        ModItems.GUN_MINIGUN_HELL =
+                Registrar.registerItem(
+                        "gun_minigun_hell",
+                        props ->
+                                new GunBaseNTItem(
+                                        WeaponQuality.CORRUPTED,
+                                        props,
+                                        GunConfig.builder()
+                                                .dura(500_000)
+                                                .draw(20)
+                                                .inspect(20)
+                                                .crosshair(Crosshair.L_CIRCLE)
+                                                .smoke(LAMBDA_SMOKE)
+                                                .rec(
+                                                        Receiver.builder()
+                                                                .dmg(
+                                                                        GunDamageData
+                                                                                .GUN_MINIGUN_HELL_DAMAGE)
+                                                                .delay(2)
+                                                                .auto(true)
+                                                                .dry(15)
+                                                                .spread(0.01F)
+                                                                .sound(
+                                                                        () ->
+                                                                                ModSounds
+                                                                                        .GUN_MINIGUN_FIRE
+                                                                                        .get(),
+                                                                        1.0F,
+                                                                        1.5F)
+                                                                .mag(
+                                                                        new MagazineBelt()
+                                                                                .addConfigs(
+                                                                                        hell_pellet))
+                                                                .offset(1, -0.0625 * 2.5, -0.25D)
+                                                                .setupStandardFire()
+                                                                .recoil(LAMBDA_RECOIL_MINIGUN))
+                                                .setupStandardConfiguration()
+                                                .resistance(HELL_PROTECTION_MODULE)
+                                                .anim(LAMBDA_MINIGUN_ANIMS)
+                                                .orchestra(GunAnimationActions.MINIGUN)),
+                        Item.Properties::new);
+
         ModItems.GUN_MAS36 =
                 Registrar.registerItem(
                         "gun_mas36",
@@ -892,7 +971,9 @@ public class XFactory762mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(30F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_SOUTH_STAR_DAMAGE)
                                                                         .delay(25)
                                                                         .dry(25)
                                                                         .spread(0.0F)

@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKManualColorLayout {
-    public static final int VARIANT = 3;
+    public static final int VARIANT = 1;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 3;
@@ -61,7 +61,7 @@ public final class RBMKManualColorLayout {
             }
             long containerIdBits = ((long) containerId - 1L);
             long colorBits = (long) color;
-            U.putByte(storageBase, storageAddress, (byte) (3L));
+            U.putByte(storageBase, storageAddress, (byte) (1L));
             U.putShort(
                     storageBase, storageAddress + 1L, (short) (containerIdBits | (colorBits << 7)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);

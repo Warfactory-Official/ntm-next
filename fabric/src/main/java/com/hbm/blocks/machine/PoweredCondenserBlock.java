@@ -34,7 +34,6 @@
 package com.hbm.blocks.machine;
 
 import com.hbm.blockentity.machine.thermal.PoweredCondenserBlockEntity;
-import com.hbm.blockentity.machine.thermal.PoweredCondenserBlockEntity;
 import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.CapabilityBlock;
@@ -73,6 +72,7 @@ public class PoweredCondenserBlock extends MultiblockCoreBlock
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
+
         return RenderShape.MODEL;
     }
 

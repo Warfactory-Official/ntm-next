@@ -21,7 +21,7 @@
       "ingredient": "#hbm:ingots/any_plastic"
     }
   ],
-  "order": 7680,
+  "order": 7936,
   "output_items": [
     "hbm:battery_pack_battery_lithium"
   ],

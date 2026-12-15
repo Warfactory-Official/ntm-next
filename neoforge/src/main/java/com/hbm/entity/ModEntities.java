@@ -58,6 +58,7 @@ import com.hbm.entity.logic.TomBlastEntity;
 import com.hbm.entity.logic.WaypointEntity;
 import com.hbm.entity.missile.BobmazonEntity;
 import com.hbm.entity.missile.CustomMissile;
+import com.hbm.entity.missile.EntityRocketLambda;
 import com.hbm.entity.missile.Missile;
 import com.hbm.entity.missile.MissileAntiBallisticEntity;
 import com.hbm.entity.missile.MissileTier0Entity.EntityMissileBHole;
@@ -86,6 +87,7 @@ import com.hbm.entity.mob.FBIEntity;
 import com.hbm.entity.mob.GhostEntity;
 import com.hbm.entity.mob.HunterChopperEntity;
 import com.hbm.entity.mob.MaskManEntity;
+import com.hbm.entity.mob.MassEntity;
 import com.hbm.entity.mob.ParasiteMaggotEntity;
 import com.hbm.entity.mob.PigeonEntity;
 import com.hbm.entity.mob.PlasticBagEntity;
@@ -266,6 +268,7 @@ public final class ModEntities {
     public static RegistryHandle<EntityType<UFOEntity>> UFO;
     public static RegistryHandle<EntityType<BOTPrimeHeadEntity>> BALLS_O_TRON;
     public static RegistryHandle<EntityType<BOTPrimeBodyEntity>> BALLS_O_TRON_SEG;
+    public static RegistryHandle<EntityType<MassEntity>> MASS;
     public static RegistryHandle<EntityType<HunterChopperEntity>> HUNTER_CHOPPER;
     public static RegistryHandle<EntityType<MinecartPowderEntity>> CART_POWDER;
     public static RegistryHandle<EntityType<MinecartSemtexEntity>> CART_SEMTEX;
@@ -299,6 +302,7 @@ public final class ModEntities {
     public static RegistryHandle<EntityType<ChemicalEntity>> CHEMICAL;
 
     public static RegistryHandle<EntityType<SoyuzEntity>> SOYUZ;
+    public static RegistryHandle<EntityType<EntityRocketLambda>> LAMBDA_ROCKET;
     public static RegistryHandle<EntityType<SoyuzCapsule>> SOYUZ_CAPSULE;
     public static RegistryHandle<EntityType<SatellitePod>> SATELLITE_POD;
     public static RegistryHandle<EntityType<ChopperMineEntity>> CHOPPER_MINE;
@@ -1486,6 +1490,22 @@ public final class ModEntities {
                                                         RegistryUtil.id(
                                                                 "entity_balls_o_tron_seg"))));
         Registrar.registerLivingAttributes(BALLS_O_TRON_SEG, BOTPrimeBodyEntity::createAttributes);
+        MASS =
+                Reg.entity(
+                        "entity_mass",
+                        () ->
+                                EntityType.Builder.<MassEntity>of(
+                                                MassEntity::new, MobCategory.MONSTER)
+                                        .noLootTable()
+                                        .sized(3.0F, 3.0F)
+                                        .eyeHeight(1.5F)
+                                        .clientTrackingRange(63)
+                                        .updateInterval(1)
+                                        .build(
+                                                ResourceKey.create(
+                                                        Registries.ENTITY_TYPE,
+                                                        RegistryUtil.id("entity_mass"))));
+        Registrar.registerLivingAttributes(MASS, MassEntity::createAttributes);
         HUNTER_CHOPPER =
                 Reg.entity(
                         "entity_mob_hunter_chopper",
@@ -1842,7 +1862,7 @@ public final class ModEntities {
                                                 SatellitePod::new, MobCategory.MISC)
                                         .noLootTable()
                                         .fireImmune()
-                                        .sized(0.95F, 3.75F)
+                                        .sized(0.95F, 5.25F)
                                         .clientTrackingRange(63)
                                         .updateInterval(1)
                                         .build(
@@ -2167,6 +2187,19 @@ public final class ModEntities {
                                                 ResourceKey.create(
                                                         Registries.ENTITY_TYPE,
                                                         RegistryUtil.id("entity_soyuz"))));
+        LAMBDA_ROCKET =
+                Reg.entity(
+                        "entity_lambda_rocket",
+                        () ->
+                                EntityType.Builder.of(EntityRocketLambda::new, MobCategory.MISC)
+                                        .noLootTable()
+                                        .sized(0.6F, 1.8F)
+                                        .clientTrackingRange(63)
+                                        .updateInterval(1)
+                                        .build(
+                                                ResourceKey.create(
+                                                        Registries.ENTITY_TYPE,
+                                                        RegistryUtil.id("entity_lambda_rocket"))));
         SOYUZ_CAPSULE =
                 Reg.entity(
                         "entity_soyuz_capsule",

@@ -40,11 +40,12 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public class PowerRoomPiece extends NtmBranchingPiece {
 
     private static final int WIDTH = 12, HEIGHT = 6, DEPTH = 12;
+    private static final BlockPos DIODE_POSITION = new BlockPos(1, 2, 2);
     static final BlockPos SWITCH_POSITION = new BlockPos(1, 2, 5);
     static final BlockPos DETECTOR_POSITION = new BlockPos(6, 2, 1);
-    private static final long[] SWITCH = {SWITCH_POSITION.asLong()};
-    private static final long[] SWITCH_AND_DETECTOR = {
-        SWITCH_POSITION.asLong(), DETECTOR_POSITION.asLong()
+    private static final long[] CONDUCTORS = {DIODE_POSITION.asLong(), SWITCH_POSITION.asLong()};
+    private static final long[] CONDUCTORS_WITH_DETECTOR = {
+        DIODE_POSITION.asLong(), SWITCH_POSITION.asLong(), DETECTOR_POSITION.asLong()
     };
     private final int powerType;
     private boolean path;
@@ -114,6 +115,6 @@ public class PowerRoomPiece extends NtmBranchingPiece {
                 getWorldPos(0, 0, 0),
                 legacyRotation(getOrientation()),
                 chunkBB,
-                powerType == 1 ? SWITCH_AND_DETECTOR : SWITCH);
+                powerType == 1 ? CONDUCTORS_WITH_DETECTOR : CONDUCTORS);
     }
 }

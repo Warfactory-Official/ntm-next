@@ -19,6 +19,7 @@
 
 package com.hbm.blocks.multiblock;
 
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.uninos.graph.EndpointRegistry;
 import it.unimi.dsi.fastutil.longs.LongCollection;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -28,6 +29,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -38,6 +40,7 @@ public final class AssembledMembers {
     private AssembledMembers() {}
 
     public static void assemble(ServerLevel level, BlockPos owner, Collection<BlockPos> members) {
+        FluidPassthrough.retireChangedClaims(level, owner, members);
         MultiblockCoreBlock.claimCells(level, owner, members, MultiblockCoreIndex.MEMBER);
         for (BlockPos member : members) {
             BlockState state = level.getBlockState(member);
@@ -45,15 +48,32 @@ public final class AssembledMembers {
             MultiblockCoreBlock.notifyCell(level, member);
             MultiblockCoreBlock.renotifyNeighbours(level, member);
         }
+        LevelChunk ownerChunk =
+                MultiblockCoreBlock.readableChunk(level, owner.getX(), owner.getZ());
+        BlockEntity carrier = ownerChunk == null ? null : ownerChunk.getBlockEntities().get(owner);
+        if (carrier != null) FluidPassthrough.refresh(carrier, members);
     }
 
     public static void claimBulk(ServerLevel level, BlockPos owner, LongCollection members) {
+        long core = owner.asLong();
+        var pos = new BlockPos.MutableBlockPos();
+        for (long cell : members) {
+            pos.set(cell);
+            long previous =
+                    MultiblockSurface.recordedCorePacked(level, pos.getX(), pos.getY(), pos.getZ());
+            if (MultiblockSurface.hasCore(previous) && previous != core) {
+                FluidPassthrough.retireContact(level, pos, previous);
+            }
+        }
         MultiblockCoreBlock.claimBulkCells(level, owner, members, MultiblockCoreIndex.MEMBER);
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (long cell : members) {
             pos.set(cell);
             declare(level, pos, level.getBlockState(pos), owner);
         }
+        LevelChunk ownerChunk =
+                MultiblockCoreBlock.readableChunk(level, owner.getX(), owner.getZ());
+        BlockEntity carrier = ownerChunk == null ? null : ownerChunk.getBlockEntities().get(owner);
+        if (carrier != null) FluidPassthrough.refresh(carrier);
     }
 
     private static boolean declare(
@@ -72,11 +92,22 @@ public final class AssembledMembers {
     }
 
     public static void release(ServerLevel level, BlockPos member) {
+        BlockPos owning = owner(level, member);
+        LevelChunk chunk =
+                owning == null
+                        ? null
+                        : MultiblockCoreBlock.readableChunk(level, owning.getX(), owning.getZ());
+        BlockEntity carrier = chunk == null ? null : chunk.getBlockEntity(owning);
+        FluidPassthrough.Snapshot previous =
+                carrier == null ? null : FluidPassthrough.beforeChange(carrier);
+        if (owning != null) FluidPassthrough.retireContact(level, member, owning.asLong());
         MultiblockCoreBlock.unindexCell(level, member);
         EndpointRegistry endpoints = EndpointRegistry.of(level);
-        if (endpoints.declared(member.asLong()) == null) return;
-        endpoints.withdraw(member);
-        MultiblockCoreBlock.notifyCell(level, member);
+        if (endpoints.declared(member.asLong()) != null) {
+            endpoints.withdraw(member);
+            MultiblockCoreBlock.notifyCell(level, member);
+        }
+        if (carrier != null) FluidPassthrough.afterChange(carrier, previous);
     }
 
     public static List<BlockPos> members(ServerLevel level, BlockPos owner, BoundingBox bounds) {
@@ -84,7 +115,7 @@ public final class AssembledMembers {
         long ownerPacked = owner.asLong();
         for (int cx = bounds.minX() >> 4; cx <= bounds.maxX() >> 4; cx++) {
             for (int cz = bounds.minZ() >> 4; cz <= bounds.maxZ() >> 4; cz++) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                LevelChunk chunk = MultiblockCoreBlock.readableChunk(level, cx << 4, cz << 4);
                 if (chunk == null) continue;
                 long[] entries =
                         ((com.hbm.interfaces.injected.ChunkExtension) (chunk)).hbm$coreIndex();
@@ -149,13 +180,15 @@ public final class AssembledMembers {
     }
 
     private static void check(ServerLevel level, BlockPos pos) {
-        LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        LevelChunk chunk = MultiblockCoreBlock.readableChunk(level, pos.getX(), pos.getZ());
         if (chunk == null) return;
         BlockState state = chunk.getBlockState(pos);
         if (!(state.getBlock() instanceof Member member)) return;
         BlockPos owner = owner(level, pos);
         if (owner == null) return;
-        if (level.getChunkSource().getChunkNow(owner.getX() >> 4, owner.getZ() >> 4) == null) {
+        LevelChunk ownerChunk =
+                MultiblockCoreBlock.readableChunk(level, owner.getX(), owner.getZ());
+        if (ownerChunk == null) {
             ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
                     .hbm$waitingMembers()
                     .computeIfAbsent(
@@ -164,6 +197,8 @@ public final class AssembledMembers {
             return;
         }
         member.verify(level, pos, state, owner);
+        BlockEntity carrier = ownerChunk.getBlockEntity(owner);
+        if (carrier != null) FluidPassthrough.refresh(carrier);
     }
 
     public static int awaiting(ServerLevel level, long chunkKey) {

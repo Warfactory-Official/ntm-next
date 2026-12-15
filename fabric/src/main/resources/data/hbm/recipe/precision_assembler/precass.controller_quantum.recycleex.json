@@ -27,7 +27,7 @@
   ],
   "name": "precass.controller_quantum.recycleEx",
   "name_wrapper": "precass.recycle",
-  "order": 5632,
+  "order": 7168,
   "output_fluids": [
     {
       "type": "hbm:perfluoromethyl_cold",

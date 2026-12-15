@@ -46,6 +46,7 @@ public class DeuteriumExtractorBlock extends Block
     }
 
     static void buildOverlay(DeuteriumExtractorBlockEntity be, Block block, LookOverlay info) {
+
         info.title(Component.empty().append(Component.translatable(block.getDescriptionId())));
         boolean starved = be.energy < be.getMaxPower() / 20;
         info.row(
@@ -54,6 +55,7 @@ public class DeuteriumExtractorBlock extends Block
                 starved ? 0xFF5555 : 0x55FF55);
         for (int i = 0; i < be.tankCount(); i++) {
             FluidTankNTM tank = be.tank(i);
+
             String arrow = i < 1 ? ChatFormatting.GREEN + "-> " : ChatFormatting.RED + "<- ";
             info.row(
                     Component.literal(arrow)

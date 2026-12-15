@@ -26,7 +26,7 @@
     }
   ],
   "name": "plsm.icfcapacitorEx",
-  "order": 5120,
+  "order": 8192,
   "output_items": [
     "hbm:icf_capacitor"
   ],

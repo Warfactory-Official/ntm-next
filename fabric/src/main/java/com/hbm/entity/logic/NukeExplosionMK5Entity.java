@@ -56,12 +56,14 @@ import java.util.concurrent.ForkJoinPool;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
@@ -204,6 +206,14 @@ public class NukeExplosionMK5Entity extends ExplosionChunkloadingEntity
                 FalloutRainEntity.statFac(level(), falloutScale, getX(), getY(), getZ());
         if (falloutLayer != null) rain.falloutLayer(falloutLayer);
         if (level().addFreshEntity(rain) && !rain.isRemoved()) rain.holdGenerationTracking();
+    }
+
+    @Override
+    protected @Nullable BoundingBox rewrittenBounds() {
+        if (explosion == null) return null;
+        int x = Mth.floor(getX()), y = Mth.floor(getY()), z = Mth.floor(getZ());
+        int reach = radius + 1;
+        return new BoundingBox(x - reach, y - reach, z - reach, x + reach, y + reach, z + reach);
     }
 
     @Override

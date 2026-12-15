@@ -66,6 +66,7 @@ public class MassStorageRenderer
         implements BlockEntityRenderer<MassStorageBlockEntity, MassStorageRenderer.State>,
                 ConcurrentRenderStateExtraction {
     public static final int TEXT_COLOR = 0xFF00FF00;
+    public static final int OUTPUT_TEXT_COLOR = 0xFFFF0000;
     public static final int VIEW_DISTANCE = 32;
 
     private final ItemModelResolver itemModelResolver;
@@ -91,6 +92,10 @@ public class MassStorageRenderer
     private static void barVertex(
             VertexConsumer buf, PoseStack.Pose pose, float x, float y, int color) {
         Vertices.emit(buf, pose, x, y, 0F, color, 0F, 0F, LightCoordsUtil.FULL_BRIGHT, 0F, 0F, 1F);
+    }
+
+    public static int textColor(boolean output) {
+        return output ? OUTPUT_TEXT_COLOR : TEXT_COLOR;
     }
 
     public static float panelAngle(Direction facing) {
@@ -159,6 +164,7 @@ public class MassStorageRenderer
                 countText(
                         storage.getStockpile(),
                         Minecraft.getInstance().options.forceUnicodeFont().get());
+        state.textColor = textColor(storage.isOutput());
     }
 
     @Override
@@ -192,7 +198,7 @@ public class MassStorageRenderer
                 true,
                 Font.DisplayMode.NORMAL,
                 LightCoordsUtil.FULL_BRIGHT,
-                TEXT_COLOR,
+                state.textColor,
                 0,
                 0);
         poseStack.popPose();
@@ -217,6 +223,7 @@ public class MassStorageRenderer
         public Direction facing = Direction.NORTH;
         public float fraction;
         public String count = "0";
+        public int textColor = TEXT_COLOR;
         public boolean iconOnly;
     }
 }

@@ -33,7 +33,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RadioTelexTransmitBufferLayout {
-    public static final int VARIANT = 98;
+    public static final int VARIANT = 102;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 7;
     public static final int MAX_BODY_BYTES = 679;
@@ -69,7 +69,7 @@ public final class RadioTelexTransmitBufferLayout {
             }
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (98L | (containerIdBits << 8)));
+                U.putShort(storageBase, storageAddress, (short) (102L | (containerIdBits << 8)));
             }
             long elementAddress = storageAddress + 2L;
             for (int elementIndex = 0; elementIndex < 5; elementIndex++) {

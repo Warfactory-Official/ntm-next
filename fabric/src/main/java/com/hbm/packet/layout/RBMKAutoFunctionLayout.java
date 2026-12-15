@@ -33,7 +33,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKAutoFunctionLayout {
-    public static final int VARIANT = 4;
+    public static final int VARIANT = 2;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 3;
@@ -67,7 +67,7 @@ public final class RBMKAutoFunctionLayout {
             }
             long containerIdBits = ((long) containerId - 1L);
             long functionBits = function.ordinal();
-            U.putByte(storageBase, storageAddress, (byte) (4L));
+            U.putByte(storageBase, storageAddress, (byte) (2L));
             U.putShort(
                     storageBase,
                     storageAddress + 1L,

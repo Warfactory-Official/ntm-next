@@ -31,7 +31,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class ToolKeyLayout {
-    public static final int VARIANT = 17;
+    public static final int VARIANT = 19;
     public static final int VARIANT_BITS = 5;
     public static final int MIN_BODY_BYTES = 1;
     public static final int MAX_BODY_BYTES = 1;
@@ -71,7 +71,7 @@ public final class ToolKeyLayout {
             U.putByte(
                     storageBase,
                     storageAddress,
-                    (byte) (17L | (keyBits << 5) | (pressedBits << 6)));
+                    (byte) (19L | (keyBits << 5) | (pressedBits << 6)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {

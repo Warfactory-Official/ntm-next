@@ -69,8 +69,11 @@ public class PneumoStorageExporterBlockEntity extends PneumaticMachineBaseBlockE
         implements RadioControlHandler, GhostFilters, SyncUnitSchema {
 
     public static final int SLOT_DELAY = 10;
+
     public static final int MODE_AS_MUCH_AS_POSSIBLE = 0;
+
     public static final int MODE_FULL_STACK = 1;
+
     public static final int MODE_FULL_REQUEST = 2;
     public static final int SLOT_COUNT = 18;
     private static final GhostFilters.Window FILTERS = new GhostFilters.Window(0, 9);
@@ -403,6 +406,12 @@ public class PneumoStorageExporterBlockEntity extends PneumaticMachineBaseBlockE
     }
 
     @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        for (int slot = 0; slot < 9; slot++) inventory.set(slot, ItemStack.EMPTY);
+        super.preRemoveSideEffects(pos, state);
+    }
+
+    @Override
     public String[] getFunctionInfo() {
         return new String[] {
             FUN + "setfilter" + NAME_SEP + "slot" + PARAM_SEP + "itemid" + PARAM_SEP + "amount",
@@ -432,10 +441,8 @@ public class PneumoStorageExporterBlockEntity extends PneumaticMachineBaseBlockE
         }
 
         if ((FUN + "setcontinuous").equals(name) && params.length == 1) {
-            if ("on".equals(params[0]))
-                this.hbm$syncSet$PneumoStorageExporterBlockEntity$continuousRequest(true);
-            if ("off".equals(params[0]))
-                this.hbm$syncSet$PneumoStorageExporterBlockEntity$continuousRequest(false);
+            this.hbm$syncSet$PneumoStorageExporterBlockEntity$continuousRequest(
+                    RadioCommandParser.boolParam(params[0]));
             this.markChanged();
             return;
         }

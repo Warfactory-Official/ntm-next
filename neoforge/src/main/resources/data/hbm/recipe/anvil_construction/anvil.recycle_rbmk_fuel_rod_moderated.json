@@ -11,7 +11,7 @@
       "ingredient": "hbm:rbmk_fuel_rod_moderated"
     }
   ],
-  "order": 63488,
+  "order": 64000,
   "output_items": [
     "hbm:rbmk_fuel_rod",
     {

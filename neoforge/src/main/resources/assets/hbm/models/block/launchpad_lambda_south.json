@@ -1,0 +1,48 @@
+{
+  "groups": [
+    {
+      "matrix": [
+        0.0,
+        0.0,
+        -1.0,
+        0.5,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parts": [
+        "Silo"
+      ],
+      "texture": "launchpad_lambda"
+    }
+  ],
+  "hidden": [
+    "DoorRight",
+    "DoorLeft",
+    "Rotor",
+    "PivotUpper2",
+    "PivotLower2",
+    "PivotLower1",
+    "PivotUpper1",
+    "ClampUpper1",
+    "ClampUpper2",
+    "ClampLower2",
+    "ClampLower1",
+    "Erector"
+  ],
+  "loader": "hbm:obj",
+  "model": "hbm:models/machines/launchpad_lambda.obj",
+  "textures": {
+    "launchpad_lambda": "hbm:block/models/machines/launchpad_lambda",
+    "particle": "hbm:block/block_steel"
+  }
+}

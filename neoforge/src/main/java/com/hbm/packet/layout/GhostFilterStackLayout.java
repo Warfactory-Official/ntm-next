@@ -34,7 +34,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class GhostFilterStackLayout {
-    public static final int VARIANT = 128;
+    public static final int VARIANT = 135;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 7;
     public static final int MAX_BODY_BYTES = 32767;
@@ -66,7 +66,7 @@ public final class GhostFilterStackLayout {
                 U.putInt(
                         storageBase,
                         storageAddress,
-                        (int) (128L | (containerIdBits << 8) | (slotBits << 15)));
+                        (int) (135L | (containerIdBits << 8) | (slotBits << 15)));
                 U.putShort(
                         storageBase, storageAddress + 4L, (short) (((slotBits >>> 17) & 0x7FFFL)));
             }

@@ -289,7 +289,7 @@ public class DfcEmitterBlockEntity extends MachineBlockEntity
             case "FUN:toggle" -> toggle();
             case "FUN:switch" -> {
                 if (params.length == 0) return;
-                if (params[0].equals("on") && !isOn || params[0].equals("off") && isOn) toggle();
+                if (isOn != RadioCommandParser.boolParam(params[0])) toggle();
             }
         }
     }

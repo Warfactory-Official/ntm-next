@@ -23,7 +23,6 @@ import com.hbm.blockentity.machine.LockStateData;
 import com.hbm.blockentity.machine.oil.DrillContents;
 import com.hbm.blockentity.machine.oil.RefineryContents;
 import com.hbm.blockentity.machine.storage.BatteryCharge;
-import com.hbm.blockentity.machine.storage.CapacitorCharge;
 import com.hbm.blockentity.machine.storage.FluidTankContents;
 import com.hbm.blockentity.machine.storage.LockedContents;
 import com.hbm.blockentity.machine.storage.TransferMode;
@@ -33,10 +32,12 @@ import com.hbm.inventory.BlockItemContents;
 import com.hbm.inventory.fluid.FluidStackNTM;
 import com.hbm.inventory.machine.CustomMachineDefinition;
 import com.hbm.items.armor.ArmorMods;
+import com.hbm.items.armor.JetpackModularItem;
 import com.hbm.items.machine.FluidIdentifierData;
 import com.hbm.items.machine.ICFPelletData;
 import com.hbm.items.machine.RBMKFuelData;
 import com.hbm.items.machine.RBMKPelletItem;
+import com.hbm.items.machine.RttyCardState;
 import com.hbm.items.machine.ScrapsItem;
 import com.hbm.items.special.BedrockOreNewItem;
 import com.hbm.items.special.BedrockOreSample;
@@ -113,8 +114,6 @@ public final class ModDataComponents {
 
     public static RegistryHandle<DataComponentType<BatteryCharge>> MACHINE_BATTERY_STATE;
 
-    public static RegistryHandle<DataComponentType<CapacitorCharge>> CAPACITOR_STATE;
-
     public static RegistryHandle<DataComponentType<DrillContents>> DRILL_CONTENTS;
 
     public static RegistryHandle<DataComponentType<RefineryContents>> REFINERY_CONTENTS;
@@ -136,6 +135,8 @@ public final class ModDataComponents {
     public static RegistryHandle<DataComponentType<Integer>> MASS_STOCKPILE;
 
     public static RegistryHandle<DataComponentType<GunStateData>> GUN_STATE;
+
+    public static RegistryHandle<DataComponentType<Unit>> GLOB_BOUND;
 
     public static RegistryHandle<DataComponentType<Boolean>> AKIMBO_GHOST;
 
@@ -169,6 +170,7 @@ public final class ModDataComponents {
 
     public static RegistryHandle<DataComponentType<FluidStackNTM>> FLUID_CONTENT;
     public static RegistryHandle<DataComponentType<TransferMode>> TRANSFER_MODE;
+    public static RegistryHandle<DataComponentType<JetpackModularItem.Loadout>> JETPACK_LOADOUT;
 
     public static RegistryHandle<DataComponentType<Long>> TARGET_DESIGNATOR;
 
@@ -198,8 +200,6 @@ public final class ModDataComponents {
 
     public static RegistryHandle<DataComponentType<Integer>> ZIRNOX_LIFE;
 
-    public static RegistryHandle<DataComponentType<Integer>> PLATE_FUEL_LIFE;
-
     public static RegistryHandle<DataComponentType<Double>> WATZ_YIELD;
 
     public static RegistryHandle<DataComponentType<ScrapsItem.ScrapData>> SCRAP;
@@ -222,6 +222,7 @@ public final class ModDataComponents {
     public static RegistryHandle<DataComponentType<List<String>>> TURRET_WHITELIST;
 
     public static RegistryHandle<DataComponentType<String>> RTTY_PAGER_CHANNEL;
+    public static RegistryHandle<DataComponentType<RttyCardState>> RTTY_CARD_STATE;
 
     public static RegistryHandle<DataComponentType<Long>> TABLET_SEED;
     public static RegistryHandle<DataComponentType<String>> LORE_BOOK_KEY;
@@ -447,6 +448,13 @@ public final class ModDataComponents {
                                 .persistent(GunStateData.CODEC)
                                 .ignoreSwapAnimation()
                                 .build());
+        GLOB_BOUND =
+                Registrar.registerDataComponent(
+                        "glob_bound",
+                        DataComponentType.<Unit>builder()
+                                .persistent(Unit.CODEC)
+                                .networkSynchronized(StreamCodec.unit(Unit.INSTANCE))
+                                .build());
         AKIMBO_GHOST =
                 Registrar.registerDataComponent(
                         "akimbo_ghost",
@@ -601,13 +609,6 @@ public final class ModDataComponents {
                                 .persistent(Codec.FLOAT)
                                 .networkSynchronized(ByteBufCodecs.FLOAT)
                                 .build());
-        CAPACITOR_STATE =
-                Registrar.registerDataComponent(
-                        "capacitor_state",
-                        DataComponentType.<CapacitorCharge>builder()
-                                .persistent(CapacitorCharge.CODEC)
-                                .networkSynchronized(CapacitorCharge.STREAM_CODEC)
-                                .build());
         DRILL_CONTENTS =
                 Registrar.registerDataComponent(
                         "drill_contents",
@@ -664,6 +665,13 @@ public final class ModDataComponents {
                         DataComponentType.<TransferMode>builder()
                                 .persistent(TransferMode.CODEC)
                                 .networkSynchronized(TransferMode.STREAM_CODEC)
+                                .build());
+        JETPACK_LOADOUT =
+                Registrar.registerDataComponent(
+                        "jetpack_loadout",
+                        DataComponentType.<JetpackModularItem.Loadout>builder()
+                                .persistent(JetpackModularItem.Loadout.CODEC)
+                                .networkSynchronized(JetpackModularItem.Loadout.STREAM_CODEC)
                                 .build());
         TARGET_DESIGNATOR =
                 Registrar.registerDataComponent(
@@ -773,13 +781,6 @@ public final class ModDataComponents {
                                 .persistent(Codec.INT)
                                 .networkSynchronized(ByteBufCodecs.VAR_INT)
                                 .build());
-        PLATE_FUEL_LIFE =
-                Registrar.registerDataComponent(
-                        "plate_fuel_life",
-                        DataComponentType.<Integer>builder()
-                                .persistent(Codec.INT)
-                                .networkSynchronized(ByteBufCodecs.VAR_INT)
-                                .build());
         WATZ_YIELD =
                 Registrar.registerDataComponent(
                         "watz_yield",
@@ -856,6 +857,13 @@ public final class ModDataComponents {
                         DataComponentType.<String>builder()
                                 .persistent(Codec.STRING)
                                 .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                                .build());
+        RTTY_CARD_STATE =
+                Registrar.registerDataComponent(
+                        "rtty_card_state",
+                        DataComponentType.<RttyCardState>builder()
+                                .persistent(RttyCardState.CODEC)
+                                .networkSynchronized(RttyCardState.STREAM_CODEC)
                                 .build());
         TABLET_SEED =
                 Registrar.registerDataComponent(

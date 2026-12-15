@@ -34,6 +34,7 @@
 package com.hbm.blockentity.turret;
 
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.data.GunDamageData;
 import com.hbm.inventory.container.TurretBaseMenu;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.XFactoryAccelerator;
@@ -65,6 +66,11 @@ public class TurretTauonBlockEntity extends TurretBaseNTBlockEntity {
 
     public TurretTauonBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_TAUON.get(), pos, state);
+    }
+
+    @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_TAUON_DAMAGE.get();
     }
 
     @Override
@@ -148,8 +154,8 @@ public class TurretTauonBlockEntity extends TurretBaseNTBlockEntity {
             if (conf != null && target != null && level instanceof ServerLevel server) {
                 target.hurtServer(
                         server,
-                        level.damageSources().source(ModDamageTypes.ELECTRICITY),
-                        30F + level.getRandom().nextInt(11));
+                        BulletConfig.getDamage(level, ModDamageTypes.SUBATOMIC),
+                        getBaseDamage() * (1 + level.getRandom().nextFloat() / 3F));
                 consumeAmmo(conf);
                 WorldSounds.machine(
                         level,

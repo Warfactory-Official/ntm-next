@@ -58,6 +58,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import static com.hbm.api.redstoneoverradio.RadioCommandParser.*;
+
 public class TurretHIMARSBlockEntity extends TurretBaseArtilleryBlockEntity {
 
     private static final float CRANE_STEP = 0.0125F;
@@ -198,13 +200,30 @@ public class TurretHIMARSBlockEntity extends TurretBaseArtilleryBlockEntity {
     }
 
     @Override
-    public void handleButtonPacket(int meta) {
-        if (meta != 5) {
-            super.handleButtonPacket(meta);
-            return;
-        }
-        hbm$syncSet$TurretHIMARSBlockEntity$manual(!manual);
+    public String[] getFunctionInfo() {
+        List<String> commands = new ArrayList<>(List.of(super.getFunctionInfo()));
+        commands.add(1, FUN + "setmanual" + NAME_SEP + "enabled (0 or 1)");
+        return commands.toArray(String[]::new);
+    }
+
+    @Override
+    public void runRadioFunction(String name, String[] params) {
+        super.runRadioFunction(name, params);
+        if ((FUN + "setmanual").equals(name) && params.length == 1)
+            setManual(intParam(params[0], 0, 1) == 1);
+    }
+
+    private void setManual(boolean requested) {
+        if (manual == requested) return;
+        hbm$syncSet$TurretHIMARSBlockEntity$manual(requested);
         abandonEngagement();
+        markChanged();
+    }
+
+    @Override
+    public void handleButtonPacket(int meta) {
+        if (meta == 5) setManual(!manual);
+        else super.handleButtonPacket(meta);
     }
 
     @Override

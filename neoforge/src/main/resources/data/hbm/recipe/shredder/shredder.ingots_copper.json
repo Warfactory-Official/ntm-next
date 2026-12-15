@@ -5,7 +5,7 @@
       "ingredient": "#c:ingots/copper"
     }
   ],
-  "order": 73472,
+  "order": 73728,
   "output_items": [
     "hbm:powder_copper"
   ]

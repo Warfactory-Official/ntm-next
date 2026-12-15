@@ -129,7 +129,7 @@ public class RBMKControlScreen extends InfoContainerScreen<RBMKControlMenu> {
                 29,
                 16,
                 56,
-                List.of(Component.literal((int) (level * 100) + "%")));
+                List.of(Component.literal((int) Math.round(level * 100) + "%")));
 
         if (be instanceof RBMKManualControlBlockEntity m && m.group != null) {
             int color = m.group.ordinal();

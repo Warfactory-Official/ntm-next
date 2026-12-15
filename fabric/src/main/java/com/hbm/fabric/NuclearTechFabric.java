@@ -41,6 +41,7 @@ import com.hbm.hazard.HazardSystem;
 import com.hbm.inventory.fluid.FluidPropertyReloadListener;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.recipes.ingredient.*;
+import com.hbm.items.StatTracker;
 import com.hbm.items.armor.ModTwoKickItem;
 import com.hbm.items.tool.BoltgunItem;
 import com.hbm.items.tool.SettingsToolItem;
@@ -174,6 +175,7 @@ public final class NuclearTechFabric implements ModInitializer {
                         ArmorModHandler.onKilledByPlayer(entity);
                     }
                     ContagionUtil.onDeath(entity);
+                    StatTracker.credit(entity, source);
                 });
         LootTableEvents.MODIFY_DROPS.register(
                 (holder, context, drops) -> {

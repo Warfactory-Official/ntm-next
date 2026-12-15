@@ -21,7 +21,7 @@ package com.hbm.blockentity.machine;
 
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
-import com.hbm.api.fluidmk2.PlainFluidReceiver;
+import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.item.TargetDesignator;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.MachineBlockEntity;
@@ -54,7 +54,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -64,7 +63,7 @@ public class SoyuzLauncherBlockEntity extends MachineBlockEntity
         implements SyncUnitSchema,
                 MenuProvider,
                 EnergyHandler,
-                PlainFluidReceiver,
+                FluidTankHandler,
                 FluidTankAccess,
                 AudioLoop {
 
@@ -104,6 +103,13 @@ public class SoyuzLauncherBlockEntity extends MachineBlockEntity
 
     public final FluidTankNTM fuelTank = new FluidTankNTM(NTMFluids.KEROSENE, TANK_CAPACITY);
     public final FluidTankNTM oxidizerTank = new FluidTankNTM(NTMFluids.OXYGEN, TANK_CAPACITY);
+
+    private final FluidTankNTM[] receiving = {fuelTank, oxidizerTank};
+
+    @Override
+    public FluidTankNTM[] getReceivingTanks() {
+        return receiving;
+    }
 
     public SoyuzLauncherBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SOYUZ_LAUNCHER.get(), pos, state, SLOT_COUNT);
@@ -344,41 +350,6 @@ public class SoyuzLauncherBlockEntity extends MachineBlockEntity
             case 1 -> oxidizerTank;
             default -> throw new IndexOutOfBoundsException(index);
         };
-    }
-
-    @Override
-    public void forEachTank(Consumer<FluidTankNTM> visitor) {
-        visitor.accept(fuelTank);
-        visitor.accept(oxidizerTank);
-    }
-
-    @Override
-    public boolean canReceiveFluid(Fluid type) {
-        return fuelTank.joins(type) || oxidizerTank.joins(type);
-    }
-
-    @Override
-    public long getDemand(Fluid type, int pressure) {
-        if (pressure != 0) return 0L;
-        long demand = 0L;
-        if (fuelTank.accepts(type)) demand += fuelTank.getMaxFill() - fuelTank.getFill();
-        if (oxidizerTank.accepts(type))
-            demand += oxidizerTank.getMaxFill() - oxidizerTank.getFill();
-        return demand;
-    }
-
-    @Override
-    public long transferFluid(Fluid type, int pressure, long amount) {
-        if (pressure != 0) return amount;
-        long refused = amount;
-        if (fuelTank.accepts(type)) {
-            refused -= fuelTank.receive(type, (int) Math.min(refused, Integer.MAX_VALUE));
-        }
-        if (oxidizerTank.accepts(type)) {
-            refused -= oxidizerTank.receive(type, (int) Math.min(refused, Integer.MAX_VALUE));
-        }
-        if (refused != amount) setChanged();
-        return refused;
     }
 
     @Override

@@ -84,10 +84,11 @@ public final class CellBuckets {
                     Plain.of(10F, 12F, MapColor.STONE),
                     Plain.of(10F, 12F, MapColor.COLOR_GRAY),
                     Plain.of(10F, 12F, MapColor.TERRACOTTA_YELLOW),
+                    Plain.of(10F, 12F, MapColor.TERRACOTTA_CYAN),
                     Plain.of(10F, 12F, MapColor.DEEPSLATE),
                     Plain.of(10F, 60F, MapColor.TERRACOTTA_BROWN),
                     Plain.of(10F, 60F, MapColor.TERRACOTTA_GREEN),
-                    Plain.of(10F, 450F, MapColor.QUARTZ),
+                    Plain.of(10F, 450F, MapColor.METAL),
                     Plain.of(10F, 600F, MapColor.COLOR_GRAY),
                     Plain.of(10F, 600F, MapColor.COLOR_LIGHT_GRAY),
                     Plain.of(10F, 600F, MapColor.TERRACOTTA_CYAN),
@@ -143,12 +144,15 @@ public final class CellBuckets {
                             GeometryCellPartition.DOOR,
                             Plain.of(10F, 60F, MapColor.TERRACOTTA_GREEN),
                             2),
-                    Geometry.of(
-                            GeometryCellPartition.DOOR, Plain.of(10F, 450F, MapColor.QUARTZ), 3),
+                    Geometry.of(GeometryCellPartition.DOOR, Plain.of(10F, 450F, MapColor.METAL), 3),
                     Geometry.of(
                             GeometryCellPartition.DOOR,
                             Plain.of(10F, 600F, MapColor.COLOR_GRAY),
                             4),
+                    Geometry.of(
+                            GeometryCellPartition.DOOR,
+                            Plain.of(10F, 600F, MapColor.TERRACOTTA_CYAN),
+                            8),
                     Geometry.of(
                             GeometryCellPartition.DOOR, Plain.of(10F, 600F, MapColor.DEEPSLATE), 8),
                     Geometry.of(

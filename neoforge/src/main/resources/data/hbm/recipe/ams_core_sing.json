@@ -11,7 +11,7 @@
   "key": {
     "A": "hbm:cell_anti_schrabidium",
     "E": "hbm:plate_euphemium",
-    "S": "hbm:singularity"
+    "S": "hbm:singularity_standard"
   },
   "pattern": [
     "EAE",

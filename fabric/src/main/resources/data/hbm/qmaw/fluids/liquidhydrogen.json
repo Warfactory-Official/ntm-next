@@ -1,0 +1,29 @@
+{
+  "content": {
+    "en_us": "Extremely cold liquid. Usable as a combustion fuel, as well as in many recipes, such as [[bedrock ore processing|Bedrock Ore Processing]], in the [[hydrotreater|Hydrotreater]] or in the [[particle accelerator|Particle Accelerator]]. Can be made from water, either in a [[chemical plant|Chemical Plant]] or [[electrolyzer|Electrolysis Machine]]."
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:hydrogen",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -12417292
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Liquid Hydrogen",
+  "title": {
+    "en_us": "Liquid Hydrogen"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:hydrogen"
+    }
+  }
+}

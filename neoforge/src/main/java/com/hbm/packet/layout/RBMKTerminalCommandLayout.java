@@ -33,7 +33,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKTerminalCommandLayout {
-    public static final int VARIANT = 19;
+    public static final int VARIANT = 17;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 205;
@@ -62,7 +62,7 @@ public final class RBMKTerminalCommandLayout {
             }
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (19L | (containerIdBits << 8)));
+                U.putShort(storageBase, storageAddress, (short) (17L | (containerIdBits << 8)));
             }
             PacketValues.putUtf8(storageBase, storageAddress + 2L, command, commandBytes);
             encodedBuffer.writerIndex(bufferStart + bodyBytes);

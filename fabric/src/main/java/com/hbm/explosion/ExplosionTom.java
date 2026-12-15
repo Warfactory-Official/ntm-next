@@ -182,7 +182,7 @@ public final class ExplosionTom {
     }
 
     private void gather() {
-        int reach = radius + SPREAD + 1;
+        int reach = reach(radius);
         long reach2 = (long) reach * reach;
         int c0x = (posX - reach) >> 4;
         int c1x = (posX + reach) >> 4;
@@ -336,6 +336,10 @@ public final class ExplosionTom {
                         + (int) (columnBits(dx, dz) & 1);
         double cB = cA + Math.pow(Math.E, -Math.pow(planar - 200, 2) / 400) * 13;
         return (int) (cB + Math.pow(Math.E, -Math.pow(planar - 500, 2) / 2000) * 37);
+    }
+
+    public static int reach(int radius) {
+        return radius + SPREAD + 1;
     }
 
     private boolean needsWashing(long ck) {

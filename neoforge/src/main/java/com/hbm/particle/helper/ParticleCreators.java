@@ -21,6 +21,7 @@ package com.hbm.particle.helper;
 
 import com.hbm.handler.threading.TargetPoint;
 import com.hbm.packet.PacketWire;
+import com.hbm.packet.layout.AsatLayout;
 import com.hbm.packet.layout.AshesLayout;
 import com.hbm.packet.layout.BlackPowderLayout;
 import com.hbm.packet.layout.DebugLetterLayout;
@@ -177,6 +178,10 @@ public final class ParticleCreators {
     public static void fireworkLetter(
             Level level, double x, double y, double z, int color, char c) {
         send(level, x, y, z, 300, DebugLetterLayout.encode(x, y, z, color, c));
+    }
+
+    public static void asat(ServerLevel level) {
+        PacketWire.sendToDimension(AsatLayout.encode(), level);
     }
 
     private static void send(

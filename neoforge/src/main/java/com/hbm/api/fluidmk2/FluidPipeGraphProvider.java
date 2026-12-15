@@ -24,12 +24,17 @@ import com.hbm.uninos.graph.LevelNodeGraph;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.material.Fluid;
+import org.jspecify.annotations.Nullable;
 
 public final class FluidPipeGraphProvider implements GraphProvider<PipeData> {
+    public static final FluidPipeGraphProvider INSTANCE = new FluidPipeGraphProvider(null);
 
-    public static final FluidPipeGraphProvider INSTANCE = new FluidPipeGraphProvider();
+    private final @Nullable Fluid fluid;
 
-    private FluidPipeGraphProvider() {}
+    FluidPipeGraphProvider(@Nullable Fluid fluid) {
+        this.fluid = fluid;
+    }
 
     @Override
     public boolean dataCompatible(PipeData a, PipeData b) {
@@ -44,5 +49,18 @@ public final class FluidPipeGraphProvider implements GraphProvider<PipeData> {
     @Override
     public void tick(ServerLevel level, LevelNodeGraph<PipeData> graph) {
         FluidNetwork.tick(level, graph);
+    }
+
+    @Override
+    public boolean admits(PipeData data) {
+        return fluid == null || data.fluid() == fluid;
+    }
+
+    @Override
+    public void chunkMembership(
+            ServerLevel level, LevelNodeGraph<PipeData> graph, long chunkKey, boolean present) {
+        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                .hbm$fluidGraphs()
+                .chunkMembership(graph, chunkKey, present);
     }
 }

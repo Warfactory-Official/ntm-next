@@ -19,6 +19,7 @@
 
 package com.hbm.util;
 
+import com.hbm.capability.NtmCapabilities;
 import com.hbm.capability.NtmContracts;
 import com.hbm.inventory.recipes.anvil.AnvilConstructionRecipe.AnvilOutput;
 import com.hbm.inventory.recipes.ingredient.CountIngredient;
@@ -56,9 +57,11 @@ public final class InventoryUtil {
         BlockState state = chunk.getBlockState(pos);
         if (state.getBlock() instanceof WorldlyContainerHolder holder)
             return holder.getContainer(state, level, pos);
-        return state.hasBlockEntity() && chunk.getBlockEntity(pos) instanceof Container container
-                ? container
-                : null;
+        if (!state.hasBlockEntity()) return null;
+        var owner = chunk.getBlockEntity(pos);
+        if (!(owner instanceof Container container) || !NtmCapabilities.itemsAvailable(owner))
+            return null;
+        return container;
     }
 
     public static @Nullable Container whole(Level level, BlockPos pos, @Nullable Container anchor) {

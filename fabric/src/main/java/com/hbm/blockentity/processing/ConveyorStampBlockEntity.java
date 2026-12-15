@@ -133,14 +133,11 @@ public final class ConveyorStampBlockEntity extends MachineBlockEntity
         networkPackNT(50);
         if (pause > 0) {
             pause--;
-        } else if (power >= 100 && (retracting || press > 0 || admit())) {
+        } else if (power >= 100 && (retracting || admit())) {
             hbm$syncSet$ConveyorStampBlockEntity$power((long) (power - (100)));
             if (retracting) {
                 hbm$syncSet$ConveyorStampBlockEntity$press(Math.max(0, press - 0.125));
-                if (press == 0) {
-                    retracting = false;
-                    pause = 5;
-                }
+                if (press == 0) retracting = false;
             } else {
                 hbm$syncSet$ConveyorStampBlockEntity$press(Math.min(1, press + 0.125));
                 if (press == 1) {

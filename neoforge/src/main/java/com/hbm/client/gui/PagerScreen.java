@@ -20,8 +20,10 @@
 package com.hbm.client.gui;
 
 import com.hbm.inventory.container.HeldItemMenu;
+import com.hbm.inventory.container.ModMenus;
 import com.hbm.items.tool.RTTYPagerItem;
 import com.hbm.packet.PacketWire;
+import com.hbm.packet.layout.RTTYDesignatorChannelLayout;
 import com.hbm.packet.layout.RTTYPagerChannelLayout;
 import com.hbm.util.RegistryUtil;
 import net.minecraft.client.Minecraft;
@@ -47,6 +49,7 @@ public final class PagerScreen extends MenuScreen<HeldItemMenu> {
     private static final int BUTTON_SIZE = 18;
 
     private final String startingChannel;
+    private final Identifier texture;
     private int guiLeft;
     private int guiTop;
     private EditBox channel;
@@ -54,6 +57,10 @@ public final class PagerScreen extends MenuScreen<HeldItemMenu> {
     public PagerScreen(HeldItemMenu menu, Inventory inventory, Component title) {
         super(menu, title);
         startingChannel = RTTYPagerItem.channel(menu.stack());
+        texture =
+                menu.getType() == ModMenus.RTTY_DESIGNATOR.get()
+                        ? RegistryUtil.id("textures/gui/machine/gui_rtty_designator.png")
+                        : TEXTURE;
     }
 
     @Override
@@ -61,14 +68,7 @@ public final class PagerScreen extends MenuScreen<HeldItemMenu> {
         guiLeft = (width - X_SIZE) / 2;
         guiTop = (height - Y_SIZE) / 2;
 
-        channel =
-                new EditBox(
-                        font,
-                        guiLeft + 27 + 4,
-                        guiTop + 19 + 4,
-                        90 - 8,
-                        14,
-                        Component.translatable("container.rttyPager"));
+        channel = new EditBox(font, guiLeft + 27 + 4, guiTop + 19 + 4, 90 - 8, 14, getTitle());
         channel.setTextColor(0xFF00FF00);
         channel.setTextColorUneditable(0xFF00FF00);
         channel.setBordered(false);
@@ -83,7 +83,7 @@ public final class PagerScreen extends MenuScreen<HeldItemMenu> {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
-                TEXTURE,
+                texture,
                 guiLeft,
                 guiTop,
                 0.0F,
@@ -98,7 +98,7 @@ public final class PagerScreen extends MenuScreen<HeldItemMenu> {
     public void extractRenderState(
             GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        Component title = Component.translatable("container.rttyPager");
+        Component title = getTitle();
         graphics.text(
                 font,
                 title,
@@ -115,7 +115,10 @@ public final class PagerScreen extends MenuScreen<HeldItemMenu> {
                     .getSoundManager()
                     .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             PacketWire.sendToServer(
-                    RTTYPagerChannelLayout.encode(menu.containerId, channel.getValue()));
+                    menu.getType() == ModMenus.RTTY_DESIGNATOR.get()
+                            ? RTTYDesignatorChannelLayout.encode(
+                                    menu.containerId, channel.getValue())
+                            : RTTYPagerChannelLayout.encode(menu.containerId, channel.getValue()));
             return true;
         }
         return super.mouseClicked(event, doubleClick);

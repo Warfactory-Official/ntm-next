@@ -14,7 +14,7 @@
       "ingredient": "hbm:machine_condenser"
     }
   ],
-  "order": 20992,
+  "order": 21504,
   "output_items": [
     "hbm:machine_tower_small"
   ],

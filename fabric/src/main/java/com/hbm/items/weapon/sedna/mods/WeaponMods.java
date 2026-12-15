@@ -33,6 +33,7 @@
 
 package com.hbm.items.weapon.sedna.mods;
 
+import com.hbm.data.GunDamageData;
 import com.hbm.extprop.LivingHazards;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.items.weapon.sedna.BulletConfig;
@@ -701,12 +702,16 @@ abstract class WeaponModBayonet extends WeaponModBase {
         super(0, Slot.BAYONET);
     }
 
-    private static void stab(Player player, LivingEntity entity) {
+    protected abstract float damage();
+
+    private void stab(Player player, LivingEntity entity) {
         var hit = EntityTargeting.getMouseOver(player, 3D);
         if (hit instanceof EntityHitResult entityHit) {
             var victim = entityHit.getEntity();
             victim.hurtServer(
-                    (ServerLevel) entity.level(), player.damageSources().playerAttack(player), 15F);
+                    (ServerLevel) entity.level(),
+                    player.damageSources().playerAttack(player),
+                    damage());
             victim.setDeltaMovement(victim.getDeltaMovement().multiply(2D, 1D, 2D));
             EntitySounds.play(
                     victim,
@@ -758,6 +763,11 @@ abstract class WeaponModBayonet extends WeaponModBase {
 }
 
 final class WeaponModCarbineBayonet extends WeaponModBayonet {
+    @Override
+    protected float damage() {
+        return GunDamageData.GUN_CARBINE_BAYONET_DAMAGE.get();
+    }
+
     static final BiFunction<ItemStack, GunAnimation, BusAnimation> LAMBDA_CARBINE_ANIMS =
             (stack, type) -> {
                 if (type == GunAnimation.INSPECT) return stabAnimation();
@@ -788,6 +798,11 @@ final class WeaponModCarbineBayonet extends WeaponModBayonet {
 }
 
 final class WeaponModMASBayonet extends WeaponModBayonet {
+    @Override
+    protected float damage() {
+        return GunDamageData.GUN_SOUTH_STAR_BAYONET_DAMAGE.get();
+    }
+
     static final BiFunction<ItemStack, GunAnimation, BusAnimation> LAMBDA_MAS36_ANIMS =
             (stack, type) -> {
                 if (type == GunAnimation.INSPECT) return WeaponModCarbineBayonet.stabAnimation();

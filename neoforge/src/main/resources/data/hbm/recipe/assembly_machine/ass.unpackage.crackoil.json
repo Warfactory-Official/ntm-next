@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 131072,
+  "order": 134144,
   "output_fluids": [
     {
       "type": "hbm:crackoil",

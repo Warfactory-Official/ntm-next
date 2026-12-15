@@ -24,7 +24,7 @@
       "ingredient": "#hbm:plates_cast/any_bismoid_bronze"
     }
   ],
-  "order": 8192,
+  "order": 11520,
   "output_items": [
     "hbm:icf_component_structure"
   ],

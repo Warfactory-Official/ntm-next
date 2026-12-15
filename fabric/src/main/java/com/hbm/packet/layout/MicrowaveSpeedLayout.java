@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class MicrowaveSpeedLayout {
-    public static final int VARIANT = 68;
+    public static final int VARIANT = 69;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 2;
     public static final int MAX_BODY_BYTES = 2;
@@ -65,7 +65,7 @@ public final class MicrowaveSpeedLayout {
             U.putShort(
                     storageBase,
                     storageAddress,
-                    (short) (68L | (containerIdBits << 8) | (buttonBits << 15)));
+                    (short) (69L | (containerIdBits << 8) | (buttonBits << 15)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {

@@ -70,10 +70,7 @@ public class ConveyorPressBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.CONVEYOR_PRESS)
-                .powerIn()
-                .fe()
-                .faces(ConveyorStampBlockEntity.class, (be, side) -> side != Direction.DOWN);
+        return MachineCaps.of(ModBlockEntities.CONVEYOR_PRESS).powerIn().fe();
     }
 
     private @Nullable ConveyorStampBlockEntity pressUnder(Level level, BlockPos beltPos) {

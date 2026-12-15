@@ -21,6 +21,7 @@ package com.hbm.client.render;
 
 import com.hbm.blockentity.door.DoorBlockEntity;
 import com.hbm.main.ResourceManager;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 public final class SlidingBlastDoorRenderer implements DoorMotion {
@@ -30,10 +31,16 @@ public final class SlidingBlastDoorRenderer implements DoorMotion {
     private static final int LEFT_LOCK = ResourceManager.pheo_blast_door.partId("LeftLock");
     private static final int RIGHT_LOCK = ResourceManager.pheo_blast_door.partId("RightLock");
 
-    private static void leaf(DoorFrame frame, float travel, int door, int lockPart, double lock) {
+    private static void leaf(
+            DoorFrame frame,
+            Identifier texture,
+            float travel,
+            int door,
+            int lockPart,
+            double lock) {
         frame.push()
                 .obj(ResourceManager.pheo_blast_door, door)
-                .texture(ResourceManager.pheo_blast_door_tex)
+                .texture(texture)
                 .slide(0F, 0F, travel)
                 .slab(0F, 0F, 1F, 2.5F);
 
@@ -42,7 +49,7 @@ public final class SlidingBlastDoorRenderer implements DoorMotion {
         DoorFrame.Part pin =
                 frame.push()
                         .obj(ResourceManager.pheo_blast_door, lockPart)
-                        .texture(ResourceManager.pheo_blast_door_tex)
+                        .texture(texture)
                         .slide(0F, -1.8125F, 0F)
                         .halfspace(
                                 0F,
@@ -73,7 +80,8 @@ public final class SlidingBlastDoorRenderer implements DoorMotion {
         }
 
         float travel = (float) Mth.clamp(open, 0D, maxOpen);
-        leaf(frame, travel, LEFT_DOOR, RIGHT_LOCK, lock);
-        leaf(frame, -travel, RIGHT_DOOR, LEFT_LOCK, lock);
+        Identifier texture = state.look.getSkin(state.skinIndex);
+        leaf(frame, texture, travel, LEFT_DOOR, RIGHT_LOCK, lock);
+        leaf(frame, texture, -travel, RIGHT_DOOR, LEFT_LOCK, lock);
     }
 }

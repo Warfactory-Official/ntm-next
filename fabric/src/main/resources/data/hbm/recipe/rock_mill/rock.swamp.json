@@ -1,0 +1,37 @@
+{
+  "type": "hbm:rock_mill",
+  "auto_switch_group": "autoswitch.crushing",
+  "duration": 100,
+  "icon_from_input": true,
+  "input_items": [
+    {
+      "ingredient": "hbm:dirt_swamp"
+    }
+  ],
+  "name_wrapper": "rock.crushing",
+  "order": 2048,
+  "output_items": [
+    [
+      {
+        "data": {
+          "count": 4,
+          "id": "hbm:briquette_peat"
+        },
+        "weight": 150
+      },
+      {
+        "data": {
+          "id": "minecraft:dirt"
+        },
+        "weight": 49
+      },
+      {
+        "data": {
+          "id": "hbm:bacteria_anthrax_inert"
+        },
+        "weight": 1
+      }
+    ]
+  ],
+  "power": 25
+}

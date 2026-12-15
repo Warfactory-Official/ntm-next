@@ -25,6 +25,7 @@ import com.hbm.client.render.ConveyorPreviewRenderer;
 import com.hbm.client.render.GlyphidPathRenderer;
 import com.hbm.client.render.NTMSkybox;
 import com.hbm.client.render.flywheel.VisualTextures;
+import com.hbm.client.render.sky.SkyEffects;
 import com.hbm.items.weapon.sedna.factory.XFactoryDrill;
 import com.hbm.items.weapon.sedna.impl.GunDrillItem;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -67,6 +68,21 @@ public class MixinLevelRenderer {
                             task.run();
                             NTMSkybox.renderExtras();
                         });
+    }
+
+    @Inject(
+            method = "submitFeatures",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/renderer/LevelRenderer;finalizeGizmoCollection()V"))
+    private void hbm$skyEffects(
+            LevelRenderState levelRenderState,
+            SubmitNodeCollector submitNodeCollector,
+            boolean renderOutline,
+            CallbackInfo ci) {
+        SkyEffects.submit(Minecraft.getInstance().level, submitNodeCollector);
     }
 
     @Inject(method = "submitBlockOutline", at = @At("HEAD"))

@@ -238,23 +238,13 @@ public final class TorexGpuSimulation implements NukeTorexEntity.ClientSimulatio
             }
         }
         var provider = context.instancerProvider();
-        var simulation =
-                new GpuSimulation(
-                        recipe.initializeShader(),
-                        recipe.tickShader(),
-                        recipe.frameShader(),
-                        STATE_STRIDE,
-                        128,
-                        256,
-                        IMPORT_OFFSET + initialCount * STATE_STRIDE,
-                        128,
-                        MAX_TICKS_PER_FRAME,
-                        true,
-                        defines(recipe),
-                        recipe.viewDepthSorted());
         cloud =
                 provider.gpuPopulation(
-                        entity, InstanceTypes.BILLBOARD, cloudModel, simulation, CAPACITY);
+                        entity,
+                        InstanceTypes.BILLBOARD,
+                        cloudModel,
+                        cloudSimulation(recipe, initialCount),
+                        CAPACITY);
         cloud.initialize(initialTick);
         if (entity.age() < flareEndAge) {
             flare =
@@ -301,6 +291,35 @@ public final class TorexGpuSimulation implements NukeTorexEntity.ClientSimulatio
 
     private static List<String> defines(Recipe recipe) {
         return recipe.defines();
+    }
+
+    static List<GpuSimulation> simulations() {
+        var simulations = new ArrayList<GpuSimulation>();
+        addSimulations(simulations, BASE_RECIPE);
+        for (var entry : RECIPES) addSimulations(simulations, entry.recipe);
+        return simulations;
+    }
+
+    private static void addSimulations(List<GpuSimulation> simulations, Recipe recipe) {
+        simulations.add(cloudSimulation(recipe, 0));
+        simulations.add(effectSimulation("flare_frame.comp", recipe.effectsTickShader()));
+        simulations.add(effectSimulation("flash_frame.comp", recipe.effectsTickShader()));
+    }
+
+    private static GpuSimulation cloudSimulation(Recipe recipe, int initialCount) {
+        return new GpuSimulation(
+                recipe.initializeShader(),
+                recipe.tickShader(),
+                recipe.frameShader(),
+                STATE_STRIDE,
+                128,
+                256,
+                IMPORT_OFFSET + initialCount * STATE_STRIDE,
+                128,
+                MAX_TICKS_PER_FRAME,
+                true,
+                defines(recipe),
+                recipe.viewDepthSorted());
     }
 
     private static GpuSimulation effectSimulation(String frameShader, Identifier tickShader) {

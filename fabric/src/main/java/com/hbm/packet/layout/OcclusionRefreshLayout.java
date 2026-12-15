@@ -29,8 +29,8 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class OcclusionRefreshLayout {
-    public static final int VARIANT = 25;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 26;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 9;
     public static final int MAX_BODY_BYTES = 9;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
@@ -59,8 +59,8 @@ public final class OcclusionRefreshLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long packedChunkPosBits = packedChunkPos;
-            U.putLong(storageBase, storageAddress, 25L | (packedChunkPosBits << 5));
-            U.putByte(storageBase, storageAddress + 8L, (byte) ((packedChunkPosBits >>> 59)));
+            U.putLong(storageBase, storageAddress, 26L | (packedChunkPosBits << 6));
+            U.putByte(storageBase, storageAddress + 8L, (byte) ((packedChunkPosBits >>> 58)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -79,8 +79,8 @@ public final class OcclusionRefreshLayout {
         if (bodyBytes != BODY_BYTES) throw new DecoderException("Invalid packet length");
         long packedChunkPosWord = U.getLong(storageBase, storageAddress);
         long packedChunkPosWordPart2 = (U.getByte(storageBase, storageAddress + 8L) & 255L);
-        long packedChunkPos = ((packedChunkPosWord >>> 5) | (packedChunkPosWordPart2 << 59));
-        if ((packedChunkPosWordPart2 >>> 5) != 0)
+        long packedChunkPos = ((packedChunkPosWord >>> 6) | (packedChunkPosWordPart2 << 58));
+        if ((packedChunkPosWordPart2 >>> 6) != 0)
             throw new DecoderException("Nonzero packet padding");
         ClientPacketEvents.occlusionRefresh(packedChunkPos);
     }

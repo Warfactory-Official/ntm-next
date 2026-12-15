@@ -182,4 +182,105 @@ public interface FluidTankHandler
     default void onFluidMoved() {
         if (this instanceof BlockEntity be) ChunkUtil.markUnsaved(be);
     }
+
+    @Override
+    default boolean canAccessTank(FluidTankNTM tank, Fluid type, int pressure, boolean receiving) {
+        return endpointTankAccess(tank, type, DataComponentPatch.EMPTY, pressure, receiving);
+    }
+
+    @Override
+    default boolean canAccessTank(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            boolean receiving) {
+        return components.isEmpty()
+                ? canAccessTank(tank, type, pressure, receiving)
+                : endpointTankAccess(tank, type, components, pressure, receiving);
+    }
+
+    private boolean endpointTankAccess(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            boolean receiving) {
+        return receiving
+                ? contains(getReceivingTanks(), tank) && takes(tank, type, components, pressure)
+                : contains(getSendingTanks(), tank) && gives(tank, type, components, pressure);
+    }
+
+    @Override
+    default long transferFluid(FluidTankNTM tank, Fluid type, int pressure, long amount) {
+        return receiveIndexed(tank, type, DataComponentPatch.EMPTY, pressure, amount);
+    }
+
+    @Override
+    default long transferFluid(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            long amount) {
+        return components.isEmpty()
+                ? transferFluid(tank, type, pressure, amount)
+                : receiveIndexed(tank, type, components, pressure, amount);
+    }
+
+    private long receiveIndexed(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            long amount) {
+        if (!canAccessTank(tank, type, components, pressure, true)) return amount;
+        int accepted = tank.receive(type, components, (int) Math.min(amount, Integer.MAX_VALUE));
+        if (accepted > 0) onFluidMoved();
+        return amount - accepted;
+    }
+
+    @Override
+    default long extractFluid(FluidTankNTM tank, Fluid type, int pressure, long amount) {
+        return extractIndexed(tank, type, DataComponentPatch.EMPTY, pressure, amount);
+    }
+
+    @Override
+    default long extractFluid(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            long amount) {
+        return components.isEmpty()
+                ? extractFluid(tank, type, pressure, amount)
+                : extractIndexed(tank, type, components, pressure, amount);
+    }
+
+    private long extractIndexed(
+            FluidTankNTM tank,
+            Fluid type,
+            DataComponentPatch components,
+            int pressure,
+            long amount) {
+        if (!canAccessTank(tank, type, components, pressure, false)) return 0;
+        int extracted = tank.drain((int) Math.min(amount, Integer.MAX_VALUE), true);
+        if (extracted > 0) onFluidMoved();
+        return extracted;
+    }
+
+    private static boolean contains(FluidTankNTM[] tanks, FluidTankNTM target) {
+        for (var tank : tanks) if (tank == target) return true;
+        return false;
+    }
+
+    private static boolean takes(
+            FluidTankNTM tank, Fluid type, DataComponentPatch components, int pressure) {
+        return tank.getPressure() == pressure && tank.accepts(type, components);
+    }
+
+    private static boolean gives(
+            FluidTankNTM tank, Fluid type, DataComponentPatch components, int pressure) {
+        return tank.getPressure() == pressure && tank.provides(type, components);
+    }
 }

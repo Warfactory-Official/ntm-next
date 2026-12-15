@@ -33,8 +33,8 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class OreDensityLayout {
-    public static final int VARIANT = 30;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 31;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 11;
     public static final int MAX_BODY_BYTES = 1048576;
 
@@ -66,8 +66,8 @@ public final class OreDensityLayout {
                 U.putLong(
                         storageBase,
                         storageAddress,
-                        30L | ((firstIdBits & 0xFFFFFFFFL) << 5) | (millisBits << 37));
-                U.putByte(storageBase, storageAddress + 8L, (byte) (((millisBits >>> 27) & 31L)));
+                        31L | ((firstIdBits & 0xFFFFFFFFL) << 6) | (millisBits << 38));
+                U.putByte(storageBase, storageAddress + 8L, (byte) (((millisBits >>> 26) & 63L)));
             }
             long rowsAddress = PacketValues.putVarInt(storageBase, storageAddress + 9L, rowsCount);
             encodedBuffer.writerIndex(bufferStart + (int) (rowsAddress - storageAddress));
@@ -95,9 +95,9 @@ public final class OreDensityLayout {
         long bodyLimit = storageAddress + bodyBytes;
         long firstIdToMillisWord = U.getLong(storageBase, storageAddress);
         long millisWord = (U.getByte(storageBase, storageAddress + 8L) & 255L);
-        int firstId = (int) (firstIdToMillisWord >>> 5);
-        int millis = (int) ((firstIdToMillisWord >>> 37) | (millisWord << 27));
-        if ((millisWord >>> 5) != 0) throw new DecoderException("Nonzero packet padding");
+        int firstId = (int) (firstIdToMillisWord >>> 6);
+        int millis = (int) ((firstIdToMillisWord >>> 38) | (millisWord << 26));
+        if ((millisWord >>> 6) != 0) throw new DecoderException("Nonzero packet padding");
         int rowsCount = PacketValues.getVarInt(storageBase, storageAddress + 9L, bodyLimit);
         if ((rowsCount & 0xFFFFFFFFL) > 2097151L)
             throw new DecoderException("Invalid collection count");

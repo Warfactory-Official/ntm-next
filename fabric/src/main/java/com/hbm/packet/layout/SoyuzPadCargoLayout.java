@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class SoyuzPadCargoLayout {
-    public static final int VARIANT = 43;
+    public static final int VARIANT = 44;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 2;
     public static final int MAX_BODY_BYTES = 2;
@@ -63,7 +63,7 @@ public final class SoyuzPadCargoLayout {
             U.putShort(
                     storageBase,
                     storageAddress,
-                    (short) (43L | (containerIdBits << 8) | (cargoBits << 15)));
+                    (short) (44L | (containerIdBits << 8) | (cargoBits << 15)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {

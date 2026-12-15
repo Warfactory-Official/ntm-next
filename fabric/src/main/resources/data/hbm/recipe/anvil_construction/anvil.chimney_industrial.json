@@ -18,7 +18,7 @@
       "ingredient": "hbm:filter_coal"
     }
   ],
-  "order": 23040,
+  "order": 23552,
   "output_items": [
     "hbm:chimney_industrial"
   ],

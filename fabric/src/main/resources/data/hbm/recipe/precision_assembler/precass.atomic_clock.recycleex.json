@@ -27,7 +27,7 @@
   ],
   "name": "precass.atomic_clock.recycleEx",
   "name_wrapper": "precass.recycle",
-  "order": 3328,
+  "order": 4864,
   "output_items": [
     {
       "chance": 0.5,

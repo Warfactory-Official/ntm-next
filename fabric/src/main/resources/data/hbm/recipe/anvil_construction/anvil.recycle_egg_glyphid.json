@@ -5,7 +5,7 @@
       "ingredient": "hbm:egg_glyphid"
     }
   ],
-  "order": 65280,
+  "order": 65536,
   "output_items": [
     {
       "count": 2,

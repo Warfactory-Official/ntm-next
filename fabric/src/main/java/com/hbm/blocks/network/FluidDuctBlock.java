@@ -81,8 +81,8 @@ public abstract class FluidDuctBlock extends Block
         if (level.isClientSide()) {
             return FluidPipeTintData.fluidAtIfKnown(level, pos) == fluid;
         }
-        PipeData data = FluidPipeGraph.get((ServerLevel) level, fluid).dataAt(pos.asLong());
-        return data != null && data.fluid() == fluid;
+        LevelNodeGraph<PipeData> graph = FluidPipeGraph.existing((ServerLevel) level, fluid);
+        return graph != null && graph.containsCell(pos.asLong());
     }
 
     @Override
@@ -97,8 +97,8 @@ public abstract class FluidDuctBlock extends Block
         Fluid fluid = FluidPipeBlock.pipeFluidAt(level, pos);
         if (fluid == Fluids.EMPTY) return null;
 
-        LevelNodeGraph<PipeData> graph = FluidPipeGraph.get(sl, fluid);
-        NodeNetwork<PipeData> net = graph.networkAt(pos.asLong());
+        LevelNodeGraph<PipeData> graph = FluidPipeGraph.existing(sl, fluid);
+        NodeNetwork<PipeData> net = graph == null ? null : graph.networkAt(pos.asLong());
         if (net == null) return null;
 
         NetCensus census = FluidNetwork.census(sl, graph, net);
@@ -214,8 +214,10 @@ public abstract class FluidDuctBlock extends Block
                         ? node.remoteLinks.toLongArray()
                         : new long[0];
         graph.removeNode(key);
-        for (LevelNodeGraph<PipeData> other : FluidPipeGraph.all(level)) {
-            if (other != graph) for (long peer : links) other.forgetLink(peer, key);
+        for (long peer : links) {
+            for (LevelNodeGraph<PipeData> other : FluidPipeGraph.candidates(level, peer)) {
+                if (other != graph) other.forgetLink(peer, key);
+            }
         }
     }
 

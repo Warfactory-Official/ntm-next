@@ -20,6 +20,9 @@
     },
     "face=6": {
       "model": "hbm:block/brick_red_6"
+    },
+    "face=7": {
+      "model": "hbm:block/brick_red_6"
     }
   }
 }

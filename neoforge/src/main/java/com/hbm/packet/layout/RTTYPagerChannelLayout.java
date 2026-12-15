@@ -31,7 +31,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RTTYPagerChannelLayout {
-    public static final int VARIANT = 15;
+    public static final int VARIANT = 17;
     public static final int VARIANT_BITS = 5;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 49;
@@ -65,7 +65,7 @@ public final class RTTYPagerChannelLayout {
             }
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (15L | (containerIdBits << 5)));
+                U.putShort(storageBase, storageAddress, (short) (17L | (containerIdBits << 5)));
             }
             PacketValues.putUtf8(storageBase, storageAddress + 2L, channel, channelBytes);
             encodedBuffer.writerIndex(bufferStart + bodyBytes);

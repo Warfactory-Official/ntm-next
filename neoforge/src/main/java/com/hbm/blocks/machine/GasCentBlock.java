@@ -44,8 +44,10 @@ public class GasCentBlock extends MultiblockCoreBlock
     @Override
     protected InteractionResult useAtCore(
             BlockState coreState, Level level, BlockPos core, Player player, BlockHitResult hit) {
+
         if (player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
+
         if (level.getBlockEntity(core) instanceof MenuProvider menu) {
             openCoreMenu(player, core, menu);
         }

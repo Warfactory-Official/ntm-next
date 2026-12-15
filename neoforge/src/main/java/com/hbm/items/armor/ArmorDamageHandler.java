@@ -69,6 +69,7 @@ public final class ArmorDamageHandler {
         if (entity instanceof Player player) amount = PlayerShield.absorb(player, amount);
         LivingHazards props = LivingHazards.getIfPresent(entity);
         if (props != null && props.contagion() > 0 && amount < 100F) amount *= 2F;
+        if (props != null && props.hasAnthrax()) amount *= 1.5F;
         amount = ArmorModHandler.modifyDamage(entity, source, amount);
         amount = filterHurt(entity, source, amount);
         if (source.is(ModDamageTypes.ELECTRIC)

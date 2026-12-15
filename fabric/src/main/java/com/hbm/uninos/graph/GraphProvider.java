@@ -33,4 +33,11 @@ public interface GraphProvider<D> {
     default void onNetTopologyChanged(NodeNetwork<D> net) {}
 
     default void tick(ServerLevel level, LevelNodeGraph<D> graph) {}
+
+    default boolean admits(D data) {
+        return true;
+    }
+
+    default void chunkMembership(
+            ServerLevel level, LevelNodeGraph<D> graph, long chunkKey, boolean present) {}
 }

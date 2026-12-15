@@ -1,0 +1,29 @@
+{
+  "type": "hbm:pedestal",
+  "key": {
+    "A": {
+      "ingredient": "hbm:item_secret_selenium_steel"
+    },
+    "B": {
+      "ingredient": "hbm:item_secret_selenium_steel"
+    },
+    "C": {
+      "ingredient": "hbm:key_red_cracked"
+    },
+    "D": {
+      "ingredient": "hbm:item_secret_selenium_steel"
+    },
+    "E": {
+      "ingredient": "hbm:gem_alexandrite"
+    }
+  },
+  "order": 0,
+  "output_items": [
+    "hbm:key_red"
+  ],
+  "pattern": [
+    " A ",
+    "BCD",
+    " E "
+  ]
+}

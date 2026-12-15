@@ -175,6 +175,15 @@ public final class SatelliteType {
                     ScienceSatellite::new,
                     ScienceSatellite.CODEC,
                     null);
+    public static final SatelliteType ASAT =
+            ntm(
+                    "asat",
+                    "satellite_asat",
+                    "ORBITAL_MISSILE_PLATFORM",
+                    "SatelliteASAT",
+                    AsatSatellite::new,
+                    AsatSatellite.CODEC,
+                    null);
 
     public static final Codec<SatelliteType> CODEC = REGISTRY.codec();
     public static final StreamCodec<ByteBuf, SatelliteType> STREAM_CODEC = REGISTRY.streamCodec();

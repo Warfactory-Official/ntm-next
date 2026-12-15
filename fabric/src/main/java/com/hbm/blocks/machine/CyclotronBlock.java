@@ -85,6 +85,7 @@ public class CyclotronBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.CYCLOTRON)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

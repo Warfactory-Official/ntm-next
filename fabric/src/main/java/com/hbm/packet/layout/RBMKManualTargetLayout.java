@@ -34,7 +34,7 @@ import static java.lang.Double.doubleToRawLongBits;
 import static java.lang.Double.longBitsToDouble;
 
 public final class RBMKManualTargetLayout {
-    public static final int VARIANT = 2;
+    public static final int VARIANT = 0;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 10;
     public static final int MAX_BODY_BYTES = 10;
@@ -63,7 +63,7 @@ public final class RBMKManualTargetLayout {
             }
             long containerIdBits = ((long) containerId - 1L);
             long levelBits = doubleToRawLongBits(level);
-            U.putLong(storageBase, storageAddress, 2L | (containerIdBits << 8) | (levelBits << 15));
+            U.putLong(storageBase, storageAddress, (containerIdBits << 8) | (levelBits << 15));
             U.putShort(storageBase, storageAddress + 8L, (short) ((levelBits >>> 49)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;

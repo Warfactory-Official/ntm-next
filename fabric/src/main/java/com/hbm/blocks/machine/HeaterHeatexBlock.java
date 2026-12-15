@@ -34,6 +34,7 @@
 package com.hbm.blocks.machine;
 
 import com.hbm.blockentity.machine.thermal.CoolingHeatBlockEntity;
+import com.hbm.blocks.MachineTag;
 import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.CapabilityBlock;
@@ -44,6 +45,7 @@ import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.machine.FluidIdentifierData;
 import com.hbm.items.machine.FluidIdentifierItem;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -61,9 +63,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public class HeaterHeatexBlock extends MultiblockCoreBlock
-        implements TickingEntityBlock, LookOverlayProvider, CapabilityBlock {
+        implements TickingEntityBlock, LookOverlayProvider, CapabilityBlock, MachineTag.Tagged {
     public HeaterHeatexBlock(Properties props) {
         super(props);
+    }
+
+    @Override
+    public List<MachineTag> machineTags() {
+        return List.of(MachineTag.HEAT_SOURCE);
     }
 
     @Override
@@ -122,14 +129,6 @@ public class HeaterHeatexBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed()
-                .fluidIn()
-                .fluidOut()
-                .fluidFaces(
-                        CoolingHeatBlockEntity.class,
-                        (be, face) ->
-                                face.side() == null
-                                        || face.side().getAxis()
-                                                == be.getBlockState().getValue(FACING).getAxis());
+        return MachineCaps.blockKeyed().fluidPassthrough().fluidIn().fluidOut();
     }
 }

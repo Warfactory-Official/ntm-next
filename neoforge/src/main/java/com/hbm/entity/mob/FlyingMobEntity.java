@@ -77,7 +77,10 @@ public abstract class FlyingMobEntity extends Mob {
     }
 
     protected final Vec3 offsetFrom(Entity prey) {
-        return new Vec3(getX() - prey.getX(), 0, getZ() - prey.getZ());
+        double x = getX() - prey.getX();
+        double z = getZ() - prey.getZ();
+        if (x == 0D && z == 0D) x = 1D;
+        return new Vec3(x, 0, z);
     }
 
     protected final void setWaypointPast(

@@ -19,6 +19,7 @@
 
 package com.hbm.compat.computercraft;
 
+import com.hbm.compat.computercraft.rtty.RttyUpgrades;
 import com.hbm.platform.Platform;
 import com.hbm.registration.Registrar;
 import com.hbm.registration.RegistryHandle;
@@ -35,7 +36,10 @@ public final class ComputerCraft {
     private ComputerCraft() {}
 
     public static void init() {
-        if (LOADED) Peripherals.init();
+        if (LOADED) {
+            RttyUpgrades.init();
+            Peripherals.init();
+        }
     }
 
     public static void declare(List<RegistryHandle<? extends Block>> roster) {

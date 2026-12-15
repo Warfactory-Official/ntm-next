@@ -6,7 +6,7 @@
       "ingredient": "hbm:oil_tar_wax"
     }
   ],
-  "order": 4608,
+  "order": 4864,
   "output_fluids": [
     {
       "type": "hbm:radiosolvent",

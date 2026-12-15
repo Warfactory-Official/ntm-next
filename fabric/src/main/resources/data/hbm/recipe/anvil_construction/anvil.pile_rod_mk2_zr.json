@@ -2,13 +2,15 @@
   "type": "hbm:anvil_construction",
   "input_items": [
     {
-      "count": 3,
       "ingredient": "#hbm:billets/zirconium"
     }
   ],
-  "order": 60160,
+  "order": 60672,
   "output_items": [
-    "hbm:pile_rod_mk2_zr"
+    {
+      "count": 3,
+      "id": "hbm:pile_rod_mk2_zr"
+    }
   ],
   "overlay": "construction",
   "tier": 2

@@ -45,39 +45,39 @@ public class ParseMSES1Ext1 extends ParseMSES1 {
         String lower = line.toLowerCase(Locale.ROOT);
 
         if (lower.startsWith("splitter ")) {
-            if (line.length() <= 9) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 9) return StatementResult.PARAMETER_MISSING;
             ctx.splitString = substitute(ctx, line.substring(9), false);
             return StatementResult.OK;
         }
 
         if (lower.startsWith("split ")) {
-            if (line.length() <= 6) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 6) return StatementResult.PARAMETER_MISSING;
             try {
                 int index = Integer.parseInt(substitute(ctx, line.substring(6), true));
-                if (index < 1) return StatementResult.PARAMETER_ERROR;
+                if (index < 1) return StatementResult.PARAMETER_OOB;
                 String[] frags = ctx.readBuffer().split(Pattern.quote(ctx.splitString));
-                if (index > frags.length) return StatementResult.PARAMETER_ERROR;
+                if (index > frags.length) return StatementResult.PARAMETER_OOB;
                 ctx.writeBuffer(frags[index - 1]);
                 return StatementResult.OK;
             } catch (Throwable ex) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.PARAMETER_PARSE_ERROR;
             }
         }
 
         if (lower.equals("splitcount")) {
-            if (ctx.readBuffer().isEmpty()) return StatementResult.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             String[] frags = ctx.readBuffer().split(Pattern.quote(ctx.splitString));
             ctx.writeBuffer(frags.length + "");
             return StatementResult.OK;
         }
 
         if (lower.equals("push")) {
-            if (ctx.readBuffer().isEmpty()) return StatementResult.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             return ctx.push(ctx.readBuffer()) ? StatementResult.OK : StatementResult.STACK_EXCEEDED;
         }
 
         if (lower.startsWith("push ")) {
-            if (line.length() <= 5) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 5) return StatementResult.PARAMETER_MISSING;
             return ctx.push(substitute(ctx, line.substring(5), false))
                     ? StatementResult.OK
                     : StatementResult.STACK_EXCEEDED;
@@ -103,7 +103,7 @@ public class ParseMSES1Ext1 extends ParseMSES1 {
         }
 
         if (lower.startsWith("first ")) {
-            if (line.length() <= 6) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 6) return StatementResult.PARAMETER_MISSING;
             try {
                 int length = Integer.parseInt(substitute(ctx, line.substring(6), true));
                 int max = ctx.readBuffer().length();
@@ -111,12 +111,12 @@ public class ParseMSES1Ext1 extends ParseMSES1 {
                 ctx.writeBuffer(ctx.readBuffer().substring(0, length));
                 return StatementResult.OK;
             } catch (Exception x) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.PARAMETER_PARSE_ERROR;
             }
         }
 
         if (lower.startsWith("last ")) {
-            if (line.length() <= 5) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 5) return StatementResult.PARAMETER_MISSING;
             try {
                 int length = Integer.parseInt(substitute(ctx, line.substring(5), true));
                 int max = ctx.readBuffer().length();
@@ -124,12 +124,12 @@ public class ParseMSES1Ext1 extends ParseMSES1 {
                 ctx.writeBuffer(ctx.readBuffer().substring(max - length, max));
                 return StatementResult.OK;
             } catch (Exception x) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.PARAMETER_PARSE_ERROR;
             }
         }
 
         if (lower.startsWith("poll ")) {
-            if (line.length() <= 5) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 5) return StatementResult.PARAMETER_MISSING;
             RadioChannel chan =
                     RadioSystem.read(ctx.world, substitute(ctx, line.substring(5), false));
             if (chan != null && chan.stamp() >= ctx.world.getGameTime() - 1)

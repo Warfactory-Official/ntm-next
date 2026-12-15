@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.LongStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -40,9 +41,12 @@ public final class CellDataFixContext {
     public static CompletableFuture<Optional<CompoundTag>> prepare(
             Optional<CompoundTag> value,
             Function<ChunkPos, CompletableFuture<Optional<CompoundTag>>> reader) {
-        if (value.isEmpty() || value.get().getIntOr(HbmDataFixers.VERSION_KEY, 0) >= 14)
-            return CompletableFuture.completedFuture(value);
+        if (value.isEmpty()) return CompletableFuture.completedFuture(value);
         var chunk = value.get();
+        int version = chunk.getIntOr(HbmDataFixers.VERSION_KEY, 0);
+        if (version >= HbmDataFixers.CURRENT) return CompletableFuture.completedFuture(value);
+        Predicate<String> owned =
+                version >= 14 ? CellLayouts15::stale : MultiblockCellLayoutFix::shared;
         long[] rows = rows(chunk);
         if (rows.length == 0) return CompletableFuture.completedFuture(value);
         int chunkX = chunk.getIntOr("xPos", 0), chunkZ = chunk.getIntOr("zPos", 0);
@@ -57,8 +61,7 @@ public final class CellDataFixContext {
             int x = (chunkX << 4) + (key >>> 16),
                     z = (chunkZ << 4) + ((key >>> 12) & 15),
                     y = minY + (key & 4095);
-            if (!MultiblockCellLayoutFix.shared(
-                    cells.state(x, y, z).getStringOr("Name", "minecraft:air"))) continue;
+            if (!owned.test(cells.state(x, y, z).getStringOr("Name", "minecraft:air"))) continue;
             var core = core(row, x, y, z);
             long ownerChunk = ChunkPos.pack(core);
             if (ownerChunk != chunkKey)

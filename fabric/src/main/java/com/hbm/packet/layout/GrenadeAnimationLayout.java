@@ -31,7 +31,7 @@ import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class GrenadeAnimationLayout {
     public static final int VARIANT = 2;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 1;
     public static final int MAX_BODY_BYTES = 1;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
@@ -66,7 +66,7 @@ public final class GrenadeAnimationLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long shellBits = shell.ordinal();
-            U.putByte(storageBase, storageAddress, (byte) (2L | (shellBits << 5)));
+            U.putByte(storageBase, storageAddress, (byte) (2L | (shellBits << 6)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -84,8 +84,7 @@ public final class GrenadeAnimationLayout {
             int bodyBytes) {
         if (bodyBytes != BODY_BYTES) throw new DecoderException("Invalid packet length");
         long shellWord = (U.getByte(storageBase, storageAddress) & 255L);
-        EnumGrenadeShell shell = shellValues[(int) ((shellWord >>> 5) & 3L)];
-        if ((shellWord >>> 7) != 0) throw new DecoderException("Nonzero packet padding");
+        EnumGrenadeShell shell = shellValues[(int) (shellWord >>> 6)];
         ClientPacketEvents.grenadeAnimation(shell);
     }
 }

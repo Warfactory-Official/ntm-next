@@ -1,0 +1,31 @@
+{
+  "content": {
+    "en_us": "Wood oil can be obtained by as a byproduct from logs, saplings, or sawdust briquettes in a [[combination oven|Combination Oven]]. It may be used to produce additional [[heating oil|Heating Oil]] and [[aromatic hydrocarbons|Aromatic Hydrocarbons]] through [[cracking|Catalytic Cracking Tower]] or [[radiolysis|Radiolysis Chamber]]. It can also be mixed with [[fish oil|Fish Oil]] or [[sunflower seed oil|Sunflower Seed Oil]] to make [[biofuel|Biofuel]].",
+    "ru_ru": "Древесное масло можно получить в качестве побочного продукта из бревен, саженцев или брикетов из опилок в [[коксовой печи|Combination Oven]]. Его можно использовать для производства дополнительного [[мазута|Heating Oil]] и [[ароматических углеводородов|Aromatic Hydrocarbons]] путем [[крекинга|Catalytic Cracking Tower]] или [[радиолиза|Radiolysis Chamber]]. Его также можно смешать с [[рыбьим жиром|Fish Oil]] или [[подсолнечным маслом|Sunflower Seed Oil]] для получения [[биотоплива|Biofuel]]."
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:woodoil",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -8094380
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Wood Oil",
+  "title": {
+    "en_us": "Wood Oil",
+    "ru_ru": "Древесное масло"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:woodoil"
+    }
+  }
+}

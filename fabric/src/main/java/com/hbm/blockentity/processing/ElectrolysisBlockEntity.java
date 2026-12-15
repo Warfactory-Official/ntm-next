@@ -35,7 +35,6 @@ package com.hbm.blockentity.processing;
 
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidFlushSender;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
@@ -79,7 +78,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -176,7 +174,6 @@ public class ElectrolysisBlockEntity extends MachineBlockEntity
     private final List<MaterialStack> leftPour = Arrays.asList(new MaterialStack[1]);
     private final List<MaterialStack> rightPour = Arrays.asList(new MaterialStack[1]);
     private final UpgradeManager upgrades = new UpgradeManager(this);
-    private final FluidFlushOutputs flush = new FluidFlushOutputs();
 
     public ElectrolysisBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ELECTROLYSER.get(), pos, state, SLOT_COUNT);
@@ -263,7 +260,6 @@ public class ElectrolysisBlockEntity extends MachineBlockEntity
             markSyncEvent();
             setChanged();
         }
-        flush.provide((ServerLevel) level, this);
         if (power != previousPower
                 || progressFluid != previousFluidProgress
                 || progressOre != previousOreProgress
@@ -475,6 +471,34 @@ public class ElectrolysisBlockEntity extends MachineBlockEntity
     }
 
     @Override
+    public boolean canAccessTank(FluidTankNTM tank, Fluid type, int pressure, boolean receiving) {
+        boolean member =
+                receiving
+                        ? tank == tanks[0] || tank == tanks[3]
+                        : tank == tanks[1] || tank == tanks[2];
+        return member
+                && (!receiving || pressure == 0)
+                && tank.getPressure() == pressure
+                && (receiving ? tank.accepts(type) : tank.provides(type));
+    }
+
+    @Override
+    public long transferFluid(FluidTankNTM tank, Fluid type, int pressure, long amount) {
+        if (!canAccessTank(tank, type, pressure, true)) return amount;
+        int accepted = tank.receive(type, (int) Math.min(amount, Integer.MAX_VALUE));
+        if (accepted > 0) setChanged();
+        return amount - accepted;
+    }
+
+    @Override
+    public long extractFluid(FluidTankNTM tank, Fluid type, int pressure, long amount) {
+        if (!canAccessTank(tank, type, pressure, false)) return 0;
+        int extracted = tank.drain((int) Math.min(amount, Integer.MAX_VALUE), true);
+        if (extracted > 0) setChanged();
+        return extracted;
+    }
+
+    @Override
     public FluidTankNTM[] getSendingTanks() {
         return sending;
     }
@@ -506,8 +530,7 @@ public class ElectrolysisBlockEntity extends MachineBlockEntity
 
     @Override
     public void declareFlush(FlushLanes lanes) {
-        var faces = FlushFaces.activePlane();
-        for (var tank : sending) lanes.add(tank, faces, 20);
+        for (var tank : sending) lanes.add(tank, FlushFaces.own(), 20);
     }
 
     @Override

@@ -122,6 +122,10 @@ public class FractionTowerBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.FRACTION_TOWER).fluidIn().fluidOut().items();
+        return MachineCaps.of(ModBlockEntities.FRACTION_TOWER)
+                .fluidPassthrough()
+                .fluidIn()
+                .fluidOut()
+                .items();
     }
 }

@@ -40,7 +40,7 @@ import com.hbm.api.fluidmk2.FluidCaps;
 import com.hbm.api.fluidmk2.FluidFace;
 import com.hbm.api.fluidmk2.FluidHandler;
 import com.hbm.api.fluidmk2.FluidPipeGraph;
-import com.hbm.api.fluidmk2.FlushFaces;
+import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.PipeData;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blockentity.PeerSlots;
@@ -50,16 +50,22 @@ import com.hbm.blocks.machine.rbmk.RBMKBlock;
 import com.hbm.blocks.machine.rbmk.RBMKLoaderBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.blocks.network.FluidPipeBlock;
+import com.hbm.capability.MachineCaps;
+import com.hbm.capability.NtmCapabilities;
+import com.hbm.capability.port.FluidPort;
 import com.hbm.data.MachineData;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.effect.SpearEntity;
 import com.hbm.entity.projectile.RBMKDebrisEntity;
 import com.hbm.interfaces.OverpressureHandler;
 import com.hbm.inventory.fluid.NTMFluids;
+import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.particle.helper.ExplosionCreator;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.WorldSounds;
+import com.hbm.uninos.graph.EdgeFaces;
 import com.hbm.uninos.graph.GraphNode;
 import com.hbm.uninos.graph.GraphSegment;
 import com.hbm.uninos.graph.LevelNodeGraph;
@@ -67,7 +73,8 @@ import com.hbm.uninos.graph.NodeNetwork;
 import com.hbm.util.ChunkUtil;
 import com.hbm.util.Frame;
 import io.netty.buffer.ByteBuf;
-import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -84,6 +91,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -96,8 +104,6 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
     public static final ReferenceOpenHashSet<RBMKBaseBlockEntity> columns =
             new ReferenceOpenHashSet<>();
 
-    public static final ReferenceOpenHashSet<NodeNetwork<PipeData>> pipes =
-            new ReferenceOpenHashSet<>();
     private static final Direction[] neighborDirs = {
         Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST
     };
@@ -265,15 +271,11 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
     public void setRemoved() {
         super.setRemoved();
         neighborCache.clear();
-        if (level instanceof ServerLevel server)
-            RBMKLoaderBlock.refreshBelow(server, worldPosition, null);
     }
 
     @Override
-    public void clearRemoved() {
-        super.clearRemoved();
-        if (level instanceof ServerLevel server)
-            RBMKLoaderBlock.refreshBelow(server, worldPosition, this);
+    public void onGraphLoad(ServerLevel server) {
+        RBMKLoaderBlock.refreshBelow(server, this);
     }
 
     public FluxRole fluxRole() {
@@ -360,7 +362,6 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
     public void meltdown() {
         RBMKBlock.dropLids = false;
         columns.clear();
-        pipes.clear();
         getFF(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
 
         int minX = worldPosition.getX(), maxX = minX, minZ = worldPosition.getZ(), maxZ = minZ;
@@ -372,6 +373,11 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
             if (p.getZ() > maxZ) maxZ = p.getZ();
         }
 
+        Overpressure pressure =
+                level instanceof ServerLevel server
+                                && MachineData.RBMK_ENABLE_MELTDOWN_OVERPRESSURE.get()
+                        ? collectOverpressure(server)
+                        : null;
         final int minX2 = minX, maxX2 = maxX, minZ2 = minZ, maxZ2 = maxZ;
         MultiblockCoreBlock.withoutTeardown(
                 () -> {
@@ -413,11 +419,7 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
                     50,
                     p -> HbmCriteria.detonation(p, DetonationTrigger.Kind.RBMK));
         }
-        if (MachineData.RBMK_ENABLE_MELTDOWN_OVERPRESSURE.get()
-                && !pipes.isEmpty()
-                && level instanceof ServerLevel serverLevel) {
-            overpressure(serverLevel);
-        }
+        if (pressure != null) overpressure((ServerLevel) level, pressure);
         if (RBMKBlock.digamma) {
             RBMKBlock.digamma = false;
             SpearEntity spear = new SpearEntity(ModEntities.SPEAR.get(), level);
@@ -426,7 +428,6 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
         }
         RBMKBlock.dropLids = true;
         columns.clear();
-        pipes.clear();
     }
 
     private void spreadHotDebris() {
@@ -455,78 +456,158 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
         }
     }
 
-    private void overpressure(ServerLevel level) {
-        LevelNodeGraph<PipeData> graph = FluidPipeGraph.get(level);
-        LongArrayList cells = new LongArrayList();
+    private Overpressure collectOverpressure(ServerLevel level) {
+        LongOpenHashSet pipes = new LongOpenHashSet();
         ReferenceOpenHashSet<BlockEntity> receivers = new ReferenceOpenHashSet<>();
-        for (NodeNetwork<PipeData> net : pipes) {
-            for (GraphNode<PipeData> node : net.nodes)
-                collect(level, graph, node.posKey, cells, receivers);
-            for (GraphSegment<PipeData> run : net.segments) {
-                for (int i = 0; i < run.cellCount(); i++)
-                    collect(level, graph, run.cellAt(i), cells, receivers);
+        ReferenceOpenHashSet<NodeNetwork<PipeData>> seen = new ReferenceOpenHashSet<>();
+        for (RBMKBaseBlockEntity column : columns) {
+            if (!(column instanceof RBMKBoilerBlockEntity boiler)) continue;
+            Fluid fluid = boiler.steam.getTankType();
+            if (fluid == null || fluid == Fluids.EMPTY) continue;
+            LevelNodeGraph<PipeData> graph = FluidPipeGraph.existing(level, fluid);
+            if (graph == null) continue;
+            RBMKLoaderBlock.visitFluidContacts(
+                    level,
+                    column.getBlockPos(),
+                    true,
+                    (cell, side) -> {
+                        NodeNetwork<PipeData> network =
+                                graph.networkAt(cell.relative(side).asLong());
+                        if (network == null || !seen.add(network)) return;
+                        for (GraphNode<PipeData> node : network.nodes) {
+                            collectOverpressureCell(
+                                    level, graph, fluid, node.posKey, pipes, receivers);
+                            int self = 1 << EdgeFaces.SELF;
+                            if (node.machineOwnerKnown
+                                    && node.selfEndpoint
+                                    && node.ef != null
+                                    && (node.ef.activeMask & self) != 0
+                                    && (node.ef.roleB & self) != 0) {
+                                BlockEntity owner =
+                                        ChunkUtil.blockEntityIfLoaded(
+                                                level, BlockPos.of(node.machineOwner));
+                                if (owner instanceof FluidHandler receiver
+                                        && receivesOverpressure(receiver, fluid)) {
+                                    receivers.add(owner);
+                                }
+                            }
+                        }
+                        for (GraphSegment<PipeData> segment : network.segments) {
+                            for (int i = 0; i < segment.cellCount(); i++) {
+                                collectOverpressureCell(
+                                        level, graph, fluid, segment.cellAt(i), pipes, receivers);
+                            }
+                        }
+                    });
+        }
+        return new Overpressure(pipes, receivers);
+    }
+
+    private static void collectOverpressureCell(
+            ServerLevel level,
+            LevelNodeGraph<PipeData> graph,
+            Fluid fluid,
+            long key,
+            LongOpenHashSet pipes,
+            ReferenceOpenHashSet<BlockEntity> receivers) {
+        BlockPos cell = BlockPos.of(key);
+        BlockState state = ChunkUtil.blockStateIfLoaded(level, cell);
+        if (state != null && state.getBlock() instanceof FluidPipeBlock) pipes.add(key);
+        for (Direction side : Direction.VALUES) {
+            if (!graph.isOpenAt(key, side)) continue;
+            BlockPos pos = cell.relative(side);
+            if (graph.containsCell(pos.asLong())) continue;
+            BlockState target = ChunkUtil.blockStateIfLoaded(level, pos);
+            if (target == null) continue;
+            Direction face = side.getOpposite();
+            FluidHandler receiver;
+            BlockEntity owner;
+            if (MultiblockSurface.isSurface(target)) {
+                receiver =
+                        NtmCapabilities.coreCap(
+                                level,
+                                pos,
+                                target,
+                                face,
+                                FluidHandler.class,
+                                NtmCapabilities.CapRole.FLUID_IN);
+                owner =
+                        receiver instanceof BlockEntity be
+                                ? be
+                                : MultiblockSurface.resolveOwner(level, pos, target, face);
+            } else {
+                var endpoint =
+                        ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                .hbm$endpoints()
+                                .declared(pos.asLong());
+                owner =
+                        endpoint == null
+                                ? null
+                                : ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                                        .hbm$endpoints()
+                                        .resolve(level, pos.asLong(), face, MachineCaps.FLUID_IN);
+                if (endpoint != null && owner == null) continue;
+                if (owner == null && !target.hasBlockEntity()) continue;
+                receiver =
+                        FluidCaps.RECEIVER.getCapability(
+                                (Level) level, pos, null, null, FluidFace.of(face, fluid));
+                if (receiver instanceof BlockEntity be) owner = be;
+                else if (owner == null) owner = ChunkUtil.blockEntityIfLoaded(level, pos);
+            }
+            if (owner != null && receiver != null && receivesOverpressure(receiver, fluid)) {
+                receivers.add(owner);
             }
         }
+    }
 
-        int max = Math.min(cells.size() / 5, 100);
-        for (int i = 0; i < max; i++) {
-            level.setBlock(BlockPos.of(cells.getLong(i)), Blocks.AIR.defaultBlockState(), 3);
+    private static boolean receivesOverpressure(FluidHandler receiver, Fluid fluid) {
+        if (!receiver.netSubscribed()) return false;
+        FluidTankNTM[] tanks =
+                receiver instanceof FluidTankHandler endpoint ? endpoint.getReceivingTanks() : null;
+        FluidTankAccess storage = FluidTankAccess.of(receiver);
+        int count = tanks != null ? tanks.length : storage.tankCount();
+        for (int i = 0; i < count; i++) {
+            FluidTankNTM tank = tanks != null ? tanks[i] : storage.tank(i);
+            if (!tank.accepts(fluid) || receiver.getReceiverSpeed(fluid, tank.getPressure()) <= 0)
+                continue;
+            if (!(receiver instanceof FluidPort port)
+                    || port.canAccessTank(tank, fluid, tank.getPressure(), true)) return true;
         }
-        for (BlockEntity be : receivers) {
-            BlockPos p = be.getBlockPos();
-            if (be instanceof OverpressureHandler op) {
-                op.explode(level, p);
+        if (count != 0) return false;
+        int mask = receiver.receivingPressureMask(fluid, DataComponentPatch.EMPTY);
+        for (int p = 0; p <= FluidTankHandler.TOP_LANE; p++) {
+            if ((mask & (1 << p)) == 0) continue;
+            if (receiver.getDemand(fluid, DataComponentPatch.EMPTY, p) > 0
+                    && receiver.getReceiverSpeed(fluid, p) > 0) return true;
+        }
+        return false;
+    }
+
+    private static void overpressure(ServerLevel level, Overpressure pressure) {
+        int max = Math.min(pressure.pipes().size() / 5, 100);
+        int count = 0;
+        for (LongIterator it = pressure.pipes().iterator(); it.hasNext() && count < max; count++) {
+            level.setBlock(BlockPos.of(it.nextLong()), Blocks.AIR.defaultBlockState(), 3);
+        }
+        for (BlockEntity receiver : pressure.receivers()) {
+            BlockPos pos = receiver.getBlockPos();
+            if (receiver instanceof OverpressureHandler op) {
+                op.explode(level, pos);
             } else {
-                level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
                 level.explode(
                         null,
-                        p.getX() + 0.5,
-                        p.getY() + 0.5,
-                        p.getZ() + 0.5,
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.5,
+                        pos.getZ() + 0.5,
                         5F,
                         Level.ExplosionInteraction.NONE);
             }
         }
     }
 
-    private static void collect(
-            ServerLevel level,
-            LevelNodeGraph<PipeData> graph,
-            long cell,
-            LongArrayList cells,
-            ReferenceOpenHashSet<BlockEntity> receivers) {
-        if (!LevelNodeGraph.resident(level, cell)) return;
-        cells.add(cell);
-        Fluid fluid = graph.dataAt(cell).fluid();
-        BlockPos at = BlockPos.of(cell);
-        for (Direction dir : Direction.VALUES) {
-            if (!graph.isOpenAt(cell, dir)) continue;
-            BlockPos n = at.relative(dir);
-            BlockState state = ChunkUtil.blockStateIfLoaded(level, n);
-            if (state == null) continue;
-            FluidHandler receiver =
-                    FluidCaps.RECEIVER.getCapability(
-                            (Level) level, n, null, null, FluidFace.of(dir.getOpposite(), fluid));
-            if (receiver == null || !subscribed(receiver, fluid)) continue;
-            BlockEntity owner = receiver instanceof BlockEntity be ? be : null;
-            if (owner == null) {
-                BlockPos core = MultiblockSurface.coreOfAny(level, n, state);
-                owner = ChunkUtil.blockEntityIfLoaded(level, core != null ? core : n);
-            }
-            if (owner != null) receivers.add(owner);
-        }
-    }
-
-    private static boolean subscribed(FluidHandler receiver, Fluid fluid) {
-        if (!receiver.netSubscribed() || !receiver.canReceiveFluid(fluid)) return false;
-        for (int lanes = receiver.receivingPressureMask(fluid, DataComponentPatch.EMPTY);
-                lanes != 0;
-                lanes &= lanes - 1) {
-            if (receiver.getReceiverSpeed(fluid, Integer.numberOfTrailingZeros(lanes)) > 0)
-                return true;
-        }
-        return false;
-    }
+    private record Overpressure(
+            LongOpenHashSet pipes, ReferenceOpenHashSet<BlockEntity> receivers) {}
 
     private void getFF(int x, int y, int z) {
         Queue<BlockPos> queue = new ArrayDeque<>();
@@ -579,25 +660,6 @@ public abstract class RBMKBaseBlockEntity extends MachineBlockEntity {
 
     private void readCraneIndicator(ByteBuf input) {
         hbm$syncSet$RBMKBaseBlockEntity$craneIndicator(input.readByte());
-    }
-
-    protected static final FlushFaces COLUMN_OUTPUTS = RBMKBaseBlockEntity::collectColumnOutputs;
-
-    protected static boolean collectColumnOutputs(
-            ServerLevel level, BlockPos core, FlushFaces.Visitor out) {
-        out.contact(core.above(RbmkParams.heightAboveCore() + 1), Direction.DOWN);
-        for (int down = 1; down <= 2; down++) {
-            BlockPos at = core.below(down);
-            BlockState state = ChunkUtil.blockStateIfLoaded(level, at);
-            if (state == null || !(state.getBlock() instanceof RBMKLoaderBlock)) continue;
-            out.contact(at.east(), Direction.WEST);
-            out.contact(at.west(), Direction.EAST);
-            out.contact(at.south(), Direction.NORTH);
-            out.contact(at.north(), Direction.SOUTH);
-            out.contact(at.below(), Direction.UP);
-            return true;
-        }
-        return false;
     }
 
     public long syncUnitMask() {

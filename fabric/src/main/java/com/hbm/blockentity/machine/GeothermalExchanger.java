@@ -64,9 +64,14 @@ public final class GeothermalExchanger extends MachineBlockEntity
     private final FluidFlushOutputs flush = new FluidFlushOutputs();
     private final int[] layerHeat = new int[10];
     private final Block volcanicLava = ModBlocks.VOLCANIC_LAVA_BLOCK.get();
+    private final Block radLava = ModBlocks.RAD_LAVA_BLOCK.get();
     private final Block fissure = ModBlocks.ORE_VOLCANO.get();
     private final Predicate<BlockState> heatSources =
-            state -> state.is(Blocks.LAVA) || state.is(volcanicLava) || state.is(fissure);
+            state ->
+                    state.is(Blocks.LAVA)
+                            || state.is(volcanicLava)
+                            || state.is(radLava)
+                            || state.is(fissure);
     private long lastFissureTick;
 
     public GeothermalExchanger(BlockPos pos, BlockState state) {
@@ -128,7 +133,7 @@ public final class GeothermalExchanger extends MachineBlockEntity
                         if (state.is(fissure)) {
                             heat += 300;
                             lastFissureTick = now;
-                        } else if (state.is(volcanicLava)) {
+                        } else if (state.is(volcanicLava) || state.is(radLava)) {
                             heat += 150;
                         } else if (state.is(Blocks.LAVA)) {
                             heat += 5;

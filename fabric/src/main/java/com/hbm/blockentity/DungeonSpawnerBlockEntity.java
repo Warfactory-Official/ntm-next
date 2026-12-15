@@ -33,11 +33,13 @@
 
 package com.hbm.blockentity;
 
+import com.hbm.blockentity.prop.PedestalBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.mob.UndeadSoldierEntity;
 import com.hbm.items.ModItems;
 import com.hbm.items.variant.SecretPartType;
+import com.hbm.particle.helper.ExplosionSmallCreator;
 import com.hbm.platform.Platform;
 import com.hbm.util.TickPhase;
 import net.minecraft.core.BlockPos;
@@ -55,28 +57,39 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 public final class DungeonSpawnerBlockEntity extends BlockEntity implements BlockEntityTicks {
+    public enum Type {
+        SPIRE,
+        ALTAR;
+
+        static final Type[] VALUES = values();
+    }
 
     private static final int WAVES = 2;
     private static final int SOLDIERS = 10;
+    private static final int SPAWN_TRIES = 7;
     private static final int WAVE_GRACE = 60;
     private static final int CHECK_PERIOD = 20;
     private static final int HOLDER_HEIGHT = 18;
-    private static final double[][] RING = new double[SOLDIERS][];
+    private static final double[][] SPIRE_RING = ring(10);
+    private static final double[][] ALTAR_RING = ring(5);
 
-    static {
-        double x = 10;
+    private static double[][] ring(double radius) {
+        double[][] ring = new double[SOLDIERS][];
+        double x = radius;
         double z = 0;
         double radians = 36D / 180D * Math.PI;
         double cos = Math.cos(radians);
         double sin = Math.sin(radians);
         for (int i = 0; i < SOLDIERS; i++) {
-            RING[i] = new double[] {x, z};
+            ring[i] = new double[] {x, z};
             double turned = x * cos + z * sin;
             z = z * cos - x * sin;
             x = turned;
         }
+        return ring;
     }
 
+    private Type type = Type.SPIRE;
     private int phase;
     private int timer;
 
@@ -87,10 +100,16 @@ public final class DungeonSpawnerBlockEntity extends BlockEntity implements Bloc
     @Override
     public void tickServer() {
         var level = (ServerLevel) this.level;
-        if (phase > WAVES) leaveReward(level);
-        else if (phase > 0 && timer == 0) callWave(level);
+        if (type == Type.SPIRE) {
+            if (phase > WAVES) leaveReward(level);
+            else if (phase > 0 && timer == 0) callWave(level, SPIRE_RING);
+        } else if (phase == 1) {
+            bait(level);
+        } else if (phase == 3) {
+            spring(level);
+        }
 
-        if (readyToAdvance(level)) {
+        if (type == Type.SPIRE ? spireReady(level) : altarReady(level)) {
             phase++;
             timer = 0;
             level.blockEntityChanged(worldPosition);
@@ -100,56 +119,62 @@ public final class DungeonSpawnerBlockEntity extends BlockEntity implements Bloc
         }
     }
 
-    private boolean readyToAdvance(ServerLevel level) {
+    private boolean spireReady(ServerLevel level) {
         if (level.getDifficulty() == Difficulty.PEACEFUL
                 || phase > WAVES
                 || !TickPhase.every(this, CHECK_PERIOD)) {
             return false;
         }
-        if (phase == 0) return !level.getEntitiesOfClass(Player.class, wakeBox()).isEmpty();
+        if (phase == 0) return !level.getEntitiesOfClass(Player.class, around(20, 10)).isEmpty();
         return timer >= WAVE_GRACE
-                && level.getEntitiesOfClass(UndeadSoldierEntity.class, waveBox()).isEmpty();
+                && level.getEntitiesOfClass(UndeadSoldierEntity.class, around(50, 20)).isEmpty();
     }
 
-    private AABB wakeBox() {
+    private AABB around(int horizontal, int vertical) {
         return new AABB(
-                worldPosition.getX() - 20,
-                worldPosition.getY() - 10,
-                worldPosition.getZ() - 20,
-                worldPosition.getX() + 21,
-                worldPosition.getY() + 8,
-                worldPosition.getZ() + 21);
+                worldPosition.getX() - horizontal,
+                worldPosition.getY() - vertical,
+                worldPosition.getZ() - horizontal,
+                worldPosition.getX() + 1 + horizontal,
+                worldPosition.getY() - 2 + vertical,
+                worldPosition.getZ() + 1 + horizontal);
     }
 
-    private AABB waveBox() {
-        return new AABB(
-                worldPosition.getX() - 50,
-                worldPosition.getY() - 20,
-                worldPosition.getZ() - 50,
-                worldPosition.getX() + 48,
-                worldPosition.getY() + 21,
-                worldPosition.getZ() + 51);
+    private boolean altarReady(ServerLevel level) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
+        if (phase == 0)
+            return !level.getEntitiesOfClass(Player.class, aboveAltar(100, 20)).isEmpty();
+        if (phase == 2)
+            return !level.getEntitiesOfClass(Player.class, aboveAltar(25, 15)).isEmpty();
+        return false;
     }
 
-    private void callWave(ServerLevel level) {
+    private AABB aboveAltar(int horizontal, int vertical) {
+        return new AABB(worldPosition.above(2)).inflate(horizontal, vertical, horizontal);
+    }
+
+    private void callWave(ServerLevel level, double[][] ring) {
         for (int i = 0; i < SOLDIERS; i++) {
             UndeadSoldierEntity soldier =
                     ModEntities.UNDEAD_SOLDIER.get().create(level, EntitySpawnReason.EVENT);
             if (soldier == null) return;
-            soldier.snapTo(
-                    worldPosition.getX() + 0.5D + RING[i][0],
-                    worldPosition.getY() - 5D,
-                    worldPosition.getZ() + 0.5D + RING[i][1],
-                    i * 36F,
-                    0F);
-            if (!soldier.canSpawnAtCurrentPosition()) continue;
-            Platform.finalizeSpawn(
-                    soldier,
-                    level,
-                    level.getCurrentDifficultyAt(soldier.blockPosition()),
-                    EntitySpawnReason.EVENT,
-                    null);
-            level.addFreshEntity(soldier);
+            for (int j = 0; j < SPAWN_TRIES; j++) {
+                soldier.snapTo(
+                        worldPosition.getX() + 0.5D + ring[i][0],
+                        worldPosition.getY() - 3 + j,
+                        worldPosition.getZ() + 0.5D + ring[i][1],
+                        i * 36F,
+                        0F);
+                if (!soldier.canSpawnAtCurrentPosition()) continue;
+                Platform.finalizeSpawn(
+                        soldier,
+                        level,
+                        level.getCurrentDifficultyAt(soldier.blockPosition()),
+                        EntitySpawnReason.EVENT,
+                        null);
+                level.addFreshEntity(soldier);
+                break;
+            }
         }
     }
 
@@ -167,12 +192,49 @@ public final class DungeonSpawnerBlockEntity extends BlockEntity implements Bloc
         level.setBlockAndUpdate(worldPosition, Blocks.OBSIDIAN.defaultBlockState());
     }
 
+    private void bait(ServerLevel level) {
+        BlockPos top = worldPosition.above();
+        if (!(level.getBlockEntity(top) instanceof PedestalBlockEntity pedestal)) return;
+        pedestal.hbm$syncSet$PedestalBlockEntity$display(
+                ModItems.ITEM_SECRET.stack(
+                        level.getRandom().nextBoolean()
+                                ? SecretPartType.FOLLY
+                                : SecretPartType.ABERRATOR));
+        showPedestal(level, top, pedestal);
+        phase++;
+    }
+
+    private void spring(ServerLevel level) {
+        BlockPos top = worldPosition.above();
+        if (level.getBlockEntity(top) instanceof PedestalBlockEntity pedestal) {
+            pedestal.hbm$syncSet$PedestalBlockEntity$display(ItemStack.EMPTY);
+            showPedestal(level, top, pedestal);
+            ExplosionSmallCreator.composeEffect(
+                    level,
+                    worldPosition.getX() + 0.5,
+                    worldPosition.getY() + 2.5,
+                    worldPosition.getZ() + 0.5,
+                    5,
+                    1F,
+                    0.5F);
+            callWave(level, ALTAR_RING);
+        }
+        level.setBlockAndUpdate(worldPosition, Blocks.OBSIDIAN.defaultBlockState());
+    }
+
+    private static void showPedestal(
+            ServerLevel level, BlockPos pos, PedestalBlockEntity pedestal) {
+        pedestal.setChanged();
+        BlockState state = level.getBlockState(pos);
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+    }
+
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putInt("phase", phase);
         output.putInt("timer", timer);
-        output.putByte("type", (byte) 0);
+        output.putByte("type", (byte) type.ordinal());
     }
 
     @Override
@@ -180,5 +242,6 @@ public final class DungeonSpawnerBlockEntity extends BlockEntity implements Bloc
         super.loadAdditional(input);
         phase = input.getIntOr("phase", 0);
         timer = input.getIntOr("timer", 0);
+        type = Type.VALUES[input.getByteOr("type", (byte) 0)];
     }
 }

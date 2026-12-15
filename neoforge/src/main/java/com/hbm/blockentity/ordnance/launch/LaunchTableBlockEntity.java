@@ -55,7 +55,6 @@ public final class LaunchTableBlockEntity extends MissileAssemblyLauncherBlockEn
                 TANK_CAPACITY,
                 4,
                 0.65F,
-                false,
                 4);
     }
 

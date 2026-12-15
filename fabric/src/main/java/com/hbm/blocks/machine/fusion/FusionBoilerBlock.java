@@ -86,7 +86,7 @@ public class FusionBoilerBlock extends FusionMachineBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed().fluidIn().fluidOut();
+        return MachineCaps.blockKeyed().fluidPassthrough().fluidIn().fluidOut();
     }
 
     @Override

@@ -39,6 +39,7 @@ public class CompactCompressorBlock extends MultiblockCoreBlock
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
+
         return RenderShape.MODEL;
     }
 
@@ -50,6 +51,7 @@ public class CompactCompressorBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.COMPRESSOR_COMPACT)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

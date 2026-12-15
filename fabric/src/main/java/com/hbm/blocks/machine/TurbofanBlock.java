@@ -81,6 +81,7 @@ public class TurbofanBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.MACHINE_TURBOFAN)
+                .fluidPassthrough()
                 .powerOut()
                 .fluidIn()
                 .fluidOut()

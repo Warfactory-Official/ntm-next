@@ -11,7 +11,7 @@
       "ingredient": "#hbm:ingots/any_plastic"
     }
   ],
-  "order": 110592,
+  "order": 113664,
   "output_items": [
     "hbm:fluid_pack"
   ],

@@ -1,5 +1,6 @@
 {
   "values": [
+    "hbm:nugget_raw_boron",
     "hbm:fragment_boron"
   ]
 }

@@ -20,6 +20,8 @@
 package com.hbm.mixin;
 
 import com.hbm.api.environment.LevelWeather;
+import com.hbm.api.fluidmk2.FluidPassthrough;
+import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.fluidmk2.FlushIndex;
 import com.hbm.blockentity.ChunkPublication;
 import com.hbm.blockentity.StructureAssemblyBlockEntity;
@@ -64,6 +66,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -77,6 +80,8 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
 
     @Unique private @Nullable EndpointRegistry hbm$endpoints;
     @Unique private LevelNodeGraph<?>[] hbm$graphs = LevelNodeGraph.emptySlots();
+    @Unique private FluidPipeGraph.@Nullable State hbm$fluidGraphs;
+    @Unique private long hbm$exposureEpoch;
     @Unique private NtmWorldgenFields hbm$worldgenFields;
     @Unique private @Nullable ResolvedCapCache hbm$resolvedCaps;
 
@@ -307,6 +312,10 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
         hbm$worldgenFields = new NtmWorldgenFields(level.getSeed(), level.dimension().identifier());
     }
 
+    public void setBlocksDirty(BlockPos pos, BlockState previous, BlockState current) {
+        FluidPassthrough.stateChanged((ServerLevel) (Object) this, pos, previous, current);
+    }
+
     @Override
     public EndpointRegistry hbm$endpoints() {
         EndpointRegistry registry = hbm$endpoints;
@@ -329,6 +338,26 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
     @Override
     public void hbm$graphs(LevelNodeGraph<?>[] graphs) {
         hbm$graphs = graphs;
+    }
+
+    @Override
+    public FluidPipeGraph.State hbm$fluidGraphs() {
+        FluidPipeGraph.State state = hbm$fluidGraphs;
+        if (state == null) {
+            hbm$fluidGraphs = state = new FluidPipeGraph.State();
+            hbm$transitions.watchChunks(state);
+        }
+        return state;
+    }
+
+    @Override
+    public long hbm$exposureEpoch() {
+        return hbm$exposureEpoch;
+    }
+
+    @Override
+    public void hbm$exposureChanged() {
+        hbm$exposureEpoch++;
     }
 
     @Override
@@ -359,7 +388,9 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
 
     @Inject(method = "invalidateCapabilities(Lnet/minecraft/core/BlockPos;)V", at = @At("TAIL"))
     private void hbm$capabilityPositionInvalidated(BlockPos pos, CallbackInfo ci) {
-        if (hbm$graphs.length == 0 && hbm$endpoints == null) return;
+        if (hbm$graphs.length == 0 && hbm$endpoints == null
+                || !((ServerLevel) (Object) this).getServer().isSameThread()) return;
+        hbm$exposureEpoch++;
         long posKey = pos.asLong();
         int neighbours =
                 CapabilityInvalidation.invalidatePosition(
@@ -375,7 +406,9 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
             method = "invalidateCapabilities(Lnet/minecraft/world/level/ChunkPos;)V",
             at = @At("TAIL"))
     private void hbm$capabilityChunkInvalidated(ChunkPos pos, CallbackInfo ci) {
-        if (hbm$graphs.length == 0 && hbm$endpoints == null) return;
+        if (hbm$graphs.length == 0 && hbm$endpoints == null
+                || !((ServerLevel) (Object) this).getServer().isSameThread()) return;
+        hbm$exposureEpoch++;
         FlushIndex.invalidateChunk((ServerLevel) (Object) this, pos.pack());
         if (!CapabilityInvalidation.hasConsumers(hbm$capGraphChunks, hbm$endpoints)) return;
         CapabilityInvalidation.invalidateChunk(

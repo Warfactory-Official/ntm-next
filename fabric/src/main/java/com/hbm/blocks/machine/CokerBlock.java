@@ -42,7 +42,12 @@ public final class CokerBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.COKER).fluidIn().fluidOut().items().itemsAtCells();
+        return MachineCaps.of(ModBlockEntities.COKER)
+                .fluidPassthrough()
+                .fluidIn()
+                .fluidOut()
+                .items()
+                .itemsAtCells();
     }
 
     @java.lang.Override

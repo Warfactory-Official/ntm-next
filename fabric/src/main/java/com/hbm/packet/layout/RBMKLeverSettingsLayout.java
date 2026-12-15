@@ -33,7 +33,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKLeverSettingsLayout {
-    public static final int VARIANT = 17;
+    public static final int VARIANT = 15;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 11;
     public static final int MAX_BODY_BYTES = 776;
@@ -97,7 +97,7 @@ public final class RBMKLeverSettingsLayout {
             }
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (17L | (containerIdBits << 8)));
+                U.putShort(storageBase, storageAddress, (short) (15L | (containerIdBits << 8)));
             }
             long rowAddress = storageAddress + 2L;
             for (int rowIndex = 0; rowIndex < 2; rowIndex++) {

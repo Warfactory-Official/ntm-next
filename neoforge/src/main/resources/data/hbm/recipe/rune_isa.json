@@ -3,13 +3,8 @@
   "ingredients": [
     "hbm:rune_blank",
     "hbm:powder_spark_mix",
-    "hbm:singularity_counter_resonant"
+    "hbm:crystal_xen"
   ],
-  "input_state": {
-    "2": {
-      "preserve": "remainder"
-    }
-  },
   "result": {
     "id": "hbm:rune_isa"
   }

@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class PWRRodTargetLayout {
-    public static final int VARIANT = 22;
+    public static final int VARIANT = 20;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 6;
     public static final int MAX_BODY_BYTES = 6;
@@ -63,7 +63,7 @@ public final class PWRRodTargetLayout {
             U.putInt(
                     storageBase,
                     storageAddress,
-                    (int) (22L | (containerIdBits << 8) | (controlBits << 15)));
+                    (int) (20L | (containerIdBits << 8) | (controlBits << 15)));
             U.putShort(
                     storageBase, storageAddress + 4L, (short) (((controlBits >>> 17) & 0x7FFFL)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);

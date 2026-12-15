@@ -21,7 +21,7 @@
       "ingredient": "hbm:sawblade"
     }
   ],
-  "order": 20480,
+  "order": 20992,
   "output_items": [
     "hbm:machine_autosaw"
   ],

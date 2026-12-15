@@ -44,6 +44,7 @@ public class AssemblyMachineBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.ASSEMBLYMACHINE)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

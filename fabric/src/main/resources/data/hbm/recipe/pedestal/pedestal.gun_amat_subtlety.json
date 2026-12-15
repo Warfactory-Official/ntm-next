@@ -32,7 +32,7 @@
       "ingredient": "#c:ingots/starmetal"
     }
   },
-  "order": 1024,
+  "order": 1280,
   "output_items": [
     "hbm:gun_amat_subtlety"
   ],

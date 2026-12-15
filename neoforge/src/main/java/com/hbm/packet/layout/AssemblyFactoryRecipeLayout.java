@@ -34,7 +34,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class AssemblyFactoryRecipeLayout {
-    public static final int VARIANT = 48;
+    public static final int VARIANT = 49;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 7;
     public static final int MAX_BODY_BYTES = 32767;
@@ -69,7 +69,7 @@ public final class AssemblyFactoryRecipeLayout {
                 U.putInt(
                         storageBase,
                         storageAddress,
-                        (int) (48L | (containerIdBits << 8) | (indexBits << 15)));
+                        (int) (49L | (containerIdBits << 8) | (indexBits << 15)));
                 U.putShort(
                         storageBase, storageAddress + 4L, (short) (((indexBits >>> 17) & 0x7FFFL)));
             }

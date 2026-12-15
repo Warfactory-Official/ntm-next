@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class CompressorSettingLayout {
-    public static final int VARIANT = 53;
+    public static final int VARIANT = 54;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 3;
@@ -62,7 +62,7 @@ public final class CompressorSettingLayout {
             }
             long containerIdBits = ((long) containerId - 1L);
             long compressionBits = (long) compression;
-            U.putByte(storageBase, storageAddress, (byte) (53L));
+            U.putByte(storageBase, storageAddress, (byte) (54L));
             U.putShort(
                     storageBase,
                     storageAddress + 1L,

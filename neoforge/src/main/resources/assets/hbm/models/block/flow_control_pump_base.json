@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "all": "hbm:block/models/network/flow_control_pump",
+    "particle": "hbm:block/models/network/flow_control_pump"
+  }
+}

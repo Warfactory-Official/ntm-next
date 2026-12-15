@@ -33,8 +33,8 @@ import static java.lang.Float.floatToRawIntBits;
 import static java.lang.Float.intBitsToFloat;
 
 public final class RBMKMushLayout {
-    public static final int VARIANT = 15;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 16;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 29;
     public static final int MAX_BODY_BYTES = 29;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
@@ -66,13 +66,13 @@ public final class RBMKMushLayout {
             long yBits = doubleToRawLongBits(y);
             long zBits = doubleToRawLongBits(z);
             long scaleBits = floatToRawIntBits(scale);
-            U.putLong(storageBase, storageAddress, 15L | (xBits << 5));
-            U.putLong(storageBase, storageAddress + 8L, (xBits >>> 59) | (yBits << 5));
-            U.putLong(storageBase, storageAddress + 16L, (yBits >>> 59) | (zBits << 5));
+            U.putLong(storageBase, storageAddress, 16L | (xBits << 6));
+            U.putLong(storageBase, storageAddress + 8L, (xBits >>> 58) | (yBits << 6));
+            U.putLong(storageBase, storageAddress + 16L, (yBits >>> 58) | (zBits << 6));
             U.putLong(
                     storageBase,
                     storageAddress + 21L,
-                    (zBits >>> 35) | ((scaleBits & 0xFFFFFFFFL) << 29));
+                    (zBits >>> 34) | ((scaleBits & 0xFFFFFFFFL) << 30));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -93,11 +93,11 @@ public final class RBMKMushLayout {
         long xToYWord = U.getLong(storageBase, storageAddress + 8L);
         long yToZWord = U.getLong(storageBase, storageAddress + 16L);
         long zToScaleWord = U.getLong(storageBase, storageAddress + 21L);
-        double x = longBitsToDouble(((xWord >>> 5) | (xToYWord << 59)));
-        double y = longBitsToDouble(((xToYWord >>> 5) | (yToZWord << 59)));
-        double z = longBitsToDouble(((yToZWord >>> 5) | ((zToScaleWord >>> 24) << 59)));
-        float scale = intBitsToFloat((int) (zToScaleWord >>> 29));
-        if ((zToScaleWord >>> 61) != 0) throw new DecoderException("Nonzero packet padding");
+        double x = longBitsToDouble(((xWord >>> 6) | (xToYWord << 58)));
+        double y = longBitsToDouble(((xToYWord >>> 6) | (yToZWord << 58)));
+        double z = longBitsToDouble(((yToZWord >>> 6) | ((zToScaleWord >>> 24) << 58)));
+        float scale = intBitsToFloat((int) (zToScaleWord >>> 30));
+        if ((zToScaleWord >>> 62) != 0) throw new DecoderException("Nonzero packet padding");
         var player = context.playerOrNull();
         if (player == null) return;
         ClientPacketEvents.effectRBMKMush(player, x, y, z, scale);

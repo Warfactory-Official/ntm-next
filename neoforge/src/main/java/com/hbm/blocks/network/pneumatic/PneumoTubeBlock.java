@@ -26,6 +26,7 @@ import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.blocks.network.FluidPipeAnchorBlock;
 import com.hbm.blocks.network.TransportBlockData;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
@@ -116,8 +117,14 @@ public non-sealed class PneumoTubeBlock extends Block
     }
 
     public static boolean canConnectTo(BlockGetter level, BlockPos pos, Direction direction) {
-        return level.getBlockState(pos.relative(direction)).getBlock()
-                instanceof PneumaticConnection;
+        return canConnectTo(level.getBlockState(pos.relative(direction)), direction.getOpposite());
+    }
+
+    private static boolean canConnectTo(BlockState state, Direction side) {
+        if (state.getBlock() instanceof FluidPipeAnchorBlock anchor) {
+            return anchor.canConnectPneumatic(state, side);
+        }
+        return state.getBlock() instanceof PneumaticConnection;
     }
 
     public static boolean canConnectToAir(LevelReader level, BlockPos pos, Direction direction) {
@@ -189,7 +196,7 @@ public non-sealed class PneumoTubeBlock extends Block
             if (neighborState == null) {
                 pneumatic = state.getValue(property);
             } else {
-                pneumatic = neighborState.getBlock() instanceof PneumaticConnection;
+                pneumatic = canConnectTo(neighborState, direction.getOpposite());
             }
             updated = updated.setValue(property, pneumatic || air);
         }
@@ -234,6 +241,7 @@ public non-sealed class PneumoTubeBlock extends Block
         if (level.isClientSide()) return true;
         if (!(level.getBlockEntity(pos) instanceof PneumaticTubeBlockEntity tube)) return false;
 
+        boolean previousCompressor = tube.hasIntake();
         boolean changeOutlet = player != null && player.isShiftKeyDown();
         Direction previous;
         Direction other;
@@ -263,7 +271,11 @@ public non-sealed class PneumoTubeBlock extends Block
             tube.hbm$syncSet$PneumaticTubeBlockEntity$intakeFace(selected);
         }
         tube.setChanged();
-        if (level instanceof ServerLevel server) MultiblockCoreBlock.notifyCell(server, pos);
+        if (level instanceof ServerLevel server) {
+            MultiblockCoreBlock.notifyCell(server, pos);
+            if (previousCompressor != tube.hasIntake())
+                LevelNodeGraph.invalidateTransportAround(server, pos);
+        }
 
         BlockState state = level.getBlockState(pos);
         level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
@@ -309,7 +321,7 @@ public non-sealed class PneumoTubeBlock extends Block
 
         var property = faceProperty(direction);
         if (level.isClientSide()) {
-            boolean pneumatic = neighborState.getBlock() instanceof PneumaticConnection;
+            boolean pneumatic = canConnectTo(neighborState, direction.getOpposite());
             return PhysicalGraph.predictArm(state, property, neighborState, pneumatic);
         }
 
@@ -431,8 +443,9 @@ public non-sealed class PneumoTubeBlock extends Block
                 .fluidFaces(
                         PneumaticTubeBlockEntity.class,
                         (tube, face) ->
-                                face.fluid() == null
-                                        || tube.acceptsFluid(face.fluid(), face.side()));
+                                tube.hasIntake()
+                                        && (face.fluid() == null
+                                                || tube.gasTank.accepts(face.fluid())));
     }
 
     @java.lang.Override

@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 111104,
+  "order": 114176,
   "output_fluids": [
     {
       "type": "hbm:air",

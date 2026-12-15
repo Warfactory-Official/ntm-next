@@ -33,7 +33,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class CableDiodeSettingsLayout {
-    public static final int VARIANT = 85;
+    public static final int VARIANT = 87;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 11;
@@ -71,7 +71,7 @@ public final class CableDiodeSettingsLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long containerIdBits = ((long) containerId - 1L);
-            U.putByte(storageBase, storageAddress, (byte) (85L));
+            U.putByte(storageBase, storageAddress, (byte) (87L));
             long settingsWord = containerIdBits | ((limitPresent ? 1L : 0L) << 7);
             long settingsWordPart2 = 0L;
             if (limitPresent) {

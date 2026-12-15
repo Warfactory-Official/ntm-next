@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "hbm:jetpack_modular",
+    "base": "hbm:item/jetpack_modular_base"
+  }
+}

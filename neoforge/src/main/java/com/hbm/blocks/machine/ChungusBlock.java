@@ -31,7 +31,6 @@ import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.trait.CoolableTrait;
 import com.hbm.util.NumberFormatter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -106,14 +105,6 @@ public class ChungusBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed()
-                .powerOut()
-                .fluidIn()
-                .fluidOut()
-                .fe()
-                .faces(
-                        LeviathanTurbineBlockEntity.class,
-                        (_, side) ->
-                                side != Direction.UP && side != Direction.DOWN);
+        return MachineCaps.blockKeyed().fluidPassthrough().powerOut().fluidIn().fluidOut().fe();
     }
 }

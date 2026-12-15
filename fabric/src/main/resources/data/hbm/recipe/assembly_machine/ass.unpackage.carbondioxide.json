@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 116224,
+  "order": 119296,
   "output_fluids": [
     {
       "type": "hbm:carbondioxide",

@@ -8,7 +8,7 @@
     }
   ],
   "name_wrapper": "purex.recycle",
-  "order": 12544,
+  "order": 10752,
   "output_fluids": [
     {
       "type": "hbm:helium4",

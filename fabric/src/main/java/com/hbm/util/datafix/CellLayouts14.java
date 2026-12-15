@@ -21,18 +21,12 @@ package com.hbm.util.datafix;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.function.LongConsumer;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
-import net.minecraft.nbt.NbtIo;
 import org.jspecify.annotations.Nullable;
 
 final class CellLayouts14 {
@@ -51,11 +45,23 @@ final class CellLayouts14 {
         }
     }
 
+    static void visit(String coreName, String facing, LongConsumer visitor) {
+        for (long offset : Tables.DATA.layouts().get(coreName).facings().get(facing).keySet())
+            visitor.accept(offset);
+    }
+
     private static Long2ObjectMap<Cell> cells(Layout layout, CompoundTag core) {
         return layout.facings()
                 .getOrDefault(
                         core.getCompoundOrEmpty("Properties").getStringOr("facing", ""),
                         layout.facings().get("north"));
+    }
+
+    static @Nullable CompoundTag state(String coreName, String facing, long offset) {
+        var layout = Tables.DATA.layouts().get(coreName);
+        var cells = layout == null ? null : layout.facings().get(facing);
+        var cell = cells == null ? null : cells.get(offset);
+        return cell == null ? null : cell.state();
     }
 
     static boolean isMember(String blockName) {
@@ -132,42 +138,12 @@ final class CellLayouts14 {
     }
 
     private static Data load() {
-        var snapshots = new TreeMap<String, CompoundTag>();
-        try {
-            var module = CellLayouts14.class.getModule();
-            if (module.isNamed()) {
-                for (var owner : module.getLayer().modules()) {
-                    try (var in = owner.getResourceAsStream(RESOURCE)) {
-                        if (in != null)
-                            addSnapshot(
-                                    snapshots,
-                                    NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap()));
-                    }
-                }
-            } else {
-                var resources = CellLayouts14.class.getClassLoader().getResources(RESOURCE);
-                while (resources.hasMoreElements()) {
-                    try (var in = resources.nextElement().openStream()) {
-                        addSnapshot(
-                                snapshots, NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap()));
-                    }
-                }
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException("reading " + RESOURCE, e);
-        }
-        var base = snapshots.remove("hbm");
-        if (base == null)
-            throw new IllegalStateException("missing frozen v14 cell layouts at " + RESOURCE);
-        var ordered = new ArrayList<CompoundTag>();
-        ordered.add(base);
-        ordered.addAll(snapshots.values());
         var layouts = new HashMap<String, Layout>();
         var reshaped = new HashMap<String, String>();
         var members = new HashSet<String>();
         var ports = new HashSet<String>();
         var states = new HashMap<CompoundTag, CompoundTag>();
-        for (var snapshot : ordered) {
+        for (var snapshot : FrozenSnapshots.load(RESOURCE)) {
             String namespace = snapshot.getString("namespace").orElseThrow();
             snapshot.getList("members")
                     .orElseThrow()
@@ -189,12 +165,6 @@ final class CellLayouts14 {
             }
         }
         return new Data(Map.copyOf(layouts), Set.copyOf(members), Set.copyOf(ports));
-    }
-
-    private static void addSnapshot(Map<String, CompoundTag> snapshots, CompoundTag snapshot) {
-        String namespace = snapshot.getString("namespace").orElseThrow();
-        if (snapshots.putIfAbsent(namespace, snapshot) != null)
-            throw new IllegalStateException("duplicate v14 cell layouts for " + namespace);
     }
 
     private static Layout read(CompoundTag tag, Map<CompoundTag, CompoundTag> states) {

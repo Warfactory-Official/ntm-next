@@ -25,6 +25,7 @@ import com.hbm.entity.missile.SatellitePod;
 import com.hbm.handler.radio.RadioSystem;
 import com.hbm.items.machine.DriveType;
 import com.hbm.saveddata.SatelliteSavedData;
+import com.hbm.util.ChunkUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -34,8 +35,10 @@ import java.util.Optional;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
 
 public abstract class Satellite {
@@ -58,6 +61,15 @@ public abstract class Satellite {
                                                     Codec.STRING
                                                             .optionalFieldOf("tx", "")
                                                             .forGetter(State::reply),
+                                                    Codec.INT
+                                                            .fieldOf("posX")
+                                                            .forGetter(State::posX),
+                                                    Codec.INT
+                                                            .fieldOf("posY")
+                                                            .forGetter(State::posY),
+                                                    Codec.INT
+                                                            .fieldOf("posZ")
+                                                            .forGetter(State::posZ),
                                                     DriveType.CODEC
                                                             .optionalFieldOf("driveInput")
                                                             .forGetter(State::driveInput),
@@ -88,6 +100,9 @@ public abstract class Satellite {
     private int targetX;
     private int targetZ;
     private String reply = "";
+    private int posX;
+    private int posY;
+    private int posZ;
     private @Nullable DriveOffer offer;
     private final List<ItemStack> cargo = new ArrayList<>();
     private DataComponentMap carried = DataComponentMap.EMPTY;
@@ -109,6 +124,14 @@ public abstract class Satellite {
         owner.setDirty();
     }
 
+    protected final SatelliteSavedData registry() {
+        return owner;
+    }
+
+    public boolean trackable() {
+        return true;
+    }
+
     public final int targetX() {
         return targetX;
     }
@@ -120,6 +143,28 @@ public abstract class Satellite {
     public final void aim(int x, int z) {
         targetX = x;
         targetZ = z;
+    }
+
+    public final int posX() {
+        return posX;
+    }
+
+    public final int posY() {
+        return posY;
+    }
+
+    public final int posZ() {
+        return posZ;
+    }
+
+    public final String positionData() {
+        return posX + "-" + posY + "-" + posZ;
+    }
+
+    final void position(RandomSource random) {
+        posX = random.nextInt(100_000);
+        posY = random.nextInt(100_000);
+        posZ = random.nextInt(100_000);
     }
 
     public final String reply() {
@@ -143,10 +188,11 @@ public abstract class Satellite {
     }
 
     public final boolean requestPod(ServerLevel level, int x, int y, int z) {
-        if (cargo.isEmpty()) return false;
+        if (cargo.isEmpty() || ChunkUtil.liveChunkNow(level, ChunkPos.pack(x >> 4, z >> 4)) == null)
+            return false;
         var pod = new SatellitePod(ModEntities.SATELLITE_POD.get(), level).deliver(y, cargo);
         pod.setPos(x + 0.5D, POD_DROP_Y, z + 0.5D);
-        level.addFreshEntity(pod);
+        if (!level.addFreshEntity(pod)) return false;
         cargo.clear();
         changed();
         return true;
@@ -164,6 +210,7 @@ public abstract class Satellite {
             case "gettarget" -> reply = targetX + ";" + targetZ;
             case "gettargetx" -> reply = Integer.toString(targetX);
             case "gettargetz" -> reply = Integer.toString(targetZ);
+            case "getpositiondata" -> reply = positionData();
             default -> {}
         }
         kindCommand(level, tokens);
@@ -222,13 +269,16 @@ public abstract class Satellite {
         var pending = offer;
         var input = pending == null ? Optional.<DriveType>empty() : Optional.of(pending.input());
         var output = pending == null ? Optional.<DriveType>empty() : Optional.of(pending.output());
-        return new State(targetX, targetZ, reply, input, output, cargo, carried);
+        return new State(targetX, targetZ, reply, posX, posY, posZ, input, output, cargo, carried);
     }
 
     static Satellite restored(Satellite satellite, State state) {
         satellite.targetX = state.targetX();
         satellite.targetZ = state.targetZ();
         satellite.reply = state.reply();
+        satellite.posX = state.posX();
+        satellite.posY = state.posY();
+        satellite.posZ = state.posZ();
         satellite.offer =
                 state.driveInput().isEmpty()
                         ? null
@@ -245,6 +295,9 @@ public abstract class Satellite {
             int targetX,
             int targetZ,
             String reply,
+            int posX,
+            int posY,
+            int posZ,
             Optional<DriveType> driveInput,
             Optional<DriveType> driveOutput,
             List<ItemStack> cargo,

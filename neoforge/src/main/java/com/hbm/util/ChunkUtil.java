@@ -19,6 +19,7 @@
 
 package com.hbm.util;
 
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.handler.threading.BombForkJoinPool;
 import com.hbm.interfaces.BitMask;
@@ -32,9 +33,11 @@ import com.hbm.registration.RegistryHandle;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongCollection;
 import it.unimi.dsi.fastutil.longs.LongList;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -88,6 +91,9 @@ public final class ChunkUtil {
             ThreadLocal.withInitial(() -> new BlockState[4096]);
     private static final ThreadLocal<int[]> TL_CARVED =
             ThreadLocal.withInitial(() -> new int[4096]);
+    private static final int SECTION_WORDS = 4096 >> 6;
+    private static final ThreadLocal<long[]> TL_ENCLOSED =
+            ThreadLocal.withInitial(() -> new long[SECTION_WORDS]);
     public static RegistryHandle<TicketType> BLAST_LOAD;
     public static RegistryHandle<TicketType> ENTITY_HOLD;
     public static final int HOLD_RADIUS = ServerPlayer.ENDER_PEARL_TICKET_RADIUS;
@@ -309,7 +315,57 @@ public final class ChunkUtil {
             ServerLevel level, BlockPos pos, BlockState oldState, BlockState newState) {
         Block newBlock = newState.getBlock();
         if (!oldState.is(newBlock) || newBlock instanceof BaseRailBlock) {
+            FluidPassthrough.detachAt(level, pos, oldState);
             oldState.affectNeighborsAfterRemoval(level, pos, false);
+        }
+    }
+
+    public static boolean lightsUnsubmitted(ServerLevel level) {
+        return level.getChunkSource().getLightEngine() instanceof BulkLightEngine bulk
+                && bulk.hbm$lightsUnsubmitted();
+    }
+
+    public static long[] lightless(LevelChunkSection section) {
+        long[] cells = new long[SECTION_WORDS];
+        if (section.hasOnlyAir()) return cells;
+        for (int index = 0; index < 4096; index++) {
+            BlockState state =
+                    section.getBlockState(
+                            LocalBlockIndex.x(index),
+                            LocalBlockIndex.y(index),
+                            LocalBlockIndex.z(index));
+            if (state.getLightDampening() == LightEngine.MAX_LEVEL
+                    && state.getLightEmission() == 0
+                    && !state.hasDynamicLightEmission()) cells[index >>> 6] |= 1L << index;
+        }
+        return cells;
+    }
+
+    public static void lightSeeds(
+            Long2ObjectMap<BlockState> removed,
+            long[] lightless,
+            long @Nullable [] below,
+            long @Nullable [] above,
+            LongSet seeds) {
+        long[] enclosed = TL_ENCLOSED.get();
+        for (int word = 0; word < SECTION_WORDS; word++) {
+            long cells = lightless[word];
+            int row = word & 3;
+            long east = cells >>> 1 & 0x7FFF7FFF7FFF7FFFL;
+            long west = cells << 1 & 0xFFFEFFFEFFFEFFFEL;
+            long south = cells >>> 16 | (row == 3 ? 0 : lightless[word + 1] << 48);
+            long north = cells << 16 | (row == 0 ? 0 : lightless[word - 1] >>> 48);
+            long up =
+                    word < SECTION_WORDS - 4 ? lightless[word + 4] : above == null ? 0 : above[row];
+            long down =
+                    word >= 4
+                            ? lightless[word - 4]
+                            : below == null ? 0 : below[SECTION_WORDS - 4 + row];
+            enclosed[word] = cells & east & west & south & north & up & down;
+        }
+        for (var entry : Long2ObjectMaps.fastIterable(removed)) {
+            int index = LocalBlockIndex.fromBlockPos(entry.getLongKey());
+            if ((enclosed[index >>> 6] & 1L << index) == 0) seeds.add(entry.getLongKey());
         }
     }
 

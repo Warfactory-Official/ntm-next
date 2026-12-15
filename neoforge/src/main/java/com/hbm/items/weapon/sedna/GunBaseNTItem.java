@@ -33,6 +33,7 @@
 
 package com.hbm.items.weapon.sedna;
 
+import com.hbm.api.entity.DamageResistanceProvider.Protection;
 import com.hbm.client.ClientPlayerAccess;
 import com.hbm.client.weapon.GunClientState;
 import com.hbm.config.GunVisualConfig;
@@ -41,6 +42,7 @@ import com.hbm.handler.KeybindType;
 import com.hbm.items.EquipmentChangeListener;
 import com.hbm.items.KeybindHandler;
 import com.hbm.items.ModDataComponents;
+import com.hbm.items.ProtectiveItem;
 import com.hbm.items.armor.ArmorSuitEffects;
 import com.hbm.items.armor.ModArmorItem;
 import com.hbm.items.weapon.sedna.AkimboGhost;
@@ -77,6 +79,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -87,7 +90,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import org.jetbrains.annotations.Nullable;
 
-public class GunBaseNTItem extends Item implements KeybindHandler, EquipmentChangeListener {
+public class GunBaseNTItem extends Item
+        implements KeybindHandler, EquipmentChangeListener, ProtectiveItem {
 
     private static final int[] EMPTY_INTS = new int[0];
 
@@ -124,8 +128,9 @@ public class GunBaseNTItem extends Item implements KeybindHandler, EquipmentChan
         this.specs = new GunConfig[specs.length];
         for (int i = 0; i < specs.length; i++) this.specs[i] = specs[i].build(i);
         this.quality = quality;
-        if (quality == WeaponQuality.LEGENDARY || quality == WeaponQuality.SECRET)
-            secrets.add(this);
+        if (quality == WeaponQuality.LEGENDARY
+                || quality == WeaponQuality.SECRET
+                || quality == WeaponQuality.CORRUPTED) secrets.add(this);
     }
 
     public static void setupRecoil(float vertical, float horizontal, float decay, float rebound) {
@@ -483,7 +488,7 @@ public class GunBaseNTItem extends Item implements KeybindHandler, EquipmentChan
                 list.accept(
                         Component.translatable("gui.weapon.baseDamage")
                                 .append(": " + FORMAT_DMG.format(dmg)));
-                if (mag.getType(stack, player.getInventory()) instanceof BulletConfig bullet) {
+                if (mag.peekType(stack, player.getInventory()) instanceof BulletConfig bullet) {
                     int min = (int) (bullet.projectilesMin * rec.getSplitProjectiles(stack));
                     int max = (int) (bullet.projectilesMax * rec.getSplitProjectiles(stack));
                     list.accept(
@@ -538,6 +543,14 @@ public class GunBaseNTItem extends Item implements KeybindHandler, EquipmentChan
                         Component.translatable("gui.weapon.quality.utility")
                                 .withStyle(ChatFormatting.GREEN));
                 break;
+            case CORRUPTED:
+                list.accept(
+                        Component.translatable("gui.weapon.quality.corrupted")
+                                .withStyle(
+                                        Blink.lit()
+                                                ? ChatFormatting.DARK_PURPLE
+                                                : ChatFormatting.LIGHT_PURPLE));
+                break;
             case SECRET:
                 list.accept(
                         Component.translatable("gui.weapon.quality.secret")
@@ -584,6 +597,7 @@ public class GunBaseNTItem extends Item implements KeybindHandler, EquipmentChan
             KeybindType keybind,
             boolean newState) {
         if (!ItemData.ENABLE_GUNS.get()) return;
+        if (CorruptedWeapons.isDormant(stack)) return;
 
         int configs = this.specs.length;
 
@@ -724,12 +738,35 @@ public class GunBaseNTItem extends Item implements KeybindHandler, EquipmentChan
         }
     }
 
+    @Override
+    public Protection protectionAgainst(
+            ItemStack stack,
+            LivingEntity entity,
+            DamageSource source,
+            float amount,
+            float pierceThreshold,
+            float pierceResistance) {
+        float threshold = 0F;
+        float resistance = 0F;
+        for (int i = 0; i < this.specs.length; i++) {
+            for (ProtectiveItem handler : getConfig(stack, i).getResistanceHandlers(stack)) {
+                Protection protection =
+                        handler.protectionAgainst(
+                                stack, entity, source, amount, pierceThreshold, pierceResistance);
+                threshold += protection.threshold();
+                resistance += protection.resistance();
+            }
+        }
+        return new Protection(threshold, resistance);
+    }
+
     public enum WeaponQuality {
         A_SIDE,
         B_SIDE,
         LEGENDARY,
         SPECIAL,
         UTILITY,
+        CORRUPTED,
         SECRET,
         DEBUG
     }

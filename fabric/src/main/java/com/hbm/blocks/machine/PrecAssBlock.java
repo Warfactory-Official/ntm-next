@@ -41,6 +41,7 @@ public class PrecAssBlock extends AssemblyMachineBlock {
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.PRECASS)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

@@ -19,14 +19,20 @@
 
 package com.hbm.blocks.machine;
 
+import com.hbm.api.fluidmk2.PortDiagnostics;
 import com.hbm.blockentity.machine.radio.EnervationBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
+import com.hbm.config.HbmConfig;
+import com.hbm.config.RuntimeConfig;
 import com.hbm.items.ModItems;
 import com.hbm.sound.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -136,5 +142,34 @@ public class RadioboxBlock extends HorizontalMachineBlock implements CapabilityB
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.RADIOBOX).powerIn().fe();
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!((RuntimeConfig) HbmConfig.RUNTIME).debugPorts() || state.getValue(ACTIVE)) return;
+        var chunk = MultiblockCoreBlock.readableChunk(level, pos.getX(), pos.getZ());
+        if (chunk == null
+                || !(chunk.getBlockEntities().get(pos) instanceof EnervationBlockEntity owner))
+            return;
+        PortDiagnostics.tick(owner);
+        level.scheduleTick(pos, this, 1);
+    }
+
+    @Override
+    protected void onPlace(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            BlockState previous,
+            boolean movedByPiston) {
+        super.onPlace(state, level, pos, previous, movedByPiston);
+        if (level instanceof ServerLevel server) scheduleDiagnostics(server, pos, state);
+    }
+
+    public static void scheduleDiagnostics(ServerLevel level, BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof RadioboxBlock block
+                && !state.getValue(ACTIVE)
+                && ((RuntimeConfig) HbmConfig.RUNTIME).debugPorts())
+            level.scheduleTick(pos, block, 1);
     }
 }

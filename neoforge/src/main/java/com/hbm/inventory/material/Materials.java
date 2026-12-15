@@ -142,8 +142,8 @@ public final class Materials {
                     .register();
     public static final Material GOLD =
             Material.define(7900, MaterialTagRegistry.GOLD, SMELTABLE, 0xFFFF8B, 0xC26E00, 0xE8D754)
-                    .autoShapes(FRAGMENT, FINE_WIRE, NUGGET, DUST, DENSE_WIRE, CAST_PLATE, BLOCK)
-                    .memberShapes(INGOT, PLATE, ORE)
+                    .autoShapes(FRAGMENT, FINE_WIRE, DUST, DENSE_WIRE, CAST_PLATE, BLOCK)
+                    .memberShapes(INGOT, PLATE, ORE, NUGGET)
                     .namedId(DUST, "powder_gold")
                     .namedId(PLATE, "plate_gold")
                     .register();
@@ -229,11 +229,22 @@ public final class Materials {
                     .autoShapes(FRAGMENT)
                     .memberShapes(CRYSTAL)
                     .register();
+    public static final Material ILMENITE =
+            Material.define(
+                            2201,
+                            MaterialTagRegistry.ILMENITE,
+                            NOT_SMELTABLE,
+                            0x868686,
+                            0x1F1F1F,
+                            0x666666)
+                    .autoShapes(FRAGMENT)
+                    .memberShapes(INGOT)
+                    .register();
     public static final Material URANIUM =
             Material.define(9200, MaterialTagRegistry.U, SMELTABLE, 0xC1C7BD, 0x2B3227, 0x9AA196)
                     .radiation(HazardRegistry.u)
-                    .autoShapes(FRAGMENT, NUGGET, BILLET, DUST, BLOCK)
-                    .memberShapes(INGOT, ORE)
+                    .autoShapes(FRAGMENT, BILLET, DUST, BLOCK)
+                    .memberShapes(INGOT, ORE, NUGGET)
                     .namedId(INGOT, "ingot_uranium")
                     .namedId(DUST, "powder_uranium")
                     .namedId(NUGGET, "nugget_uranium")
@@ -242,8 +253,8 @@ public final class Materials {
     public static final Material URANIUM_233 =
             Material.define(9233, MaterialTagRegistry.U233, SMELTABLE, 0xC1C7BD, 0x2B3227, 0x9AA196)
                     .radiation(HazardRegistry.u233)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_u233")
                     .namedId(NUGGET, "nugget_u233")
                     .namedId(BILLET, "billet_u233")
@@ -251,8 +262,8 @@ public final class Materials {
     public static final Material URANIUM_235 =
             Material.define(9235, MaterialTagRegistry.U235, SMELTABLE, 0xC1C7BD, 0x2B3227, 0x9AA196)
                     .radiation(HazardRegistry.u235)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_u235")
                     .namedId(NUGGET, "nugget_u235")
                     .namedId(BILLET, "billet_u235")
@@ -260,8 +271,8 @@ public final class Materials {
     public static final Material URANIUM_238 =
             Material.define(9238, MaterialTagRegistry.U238, SMELTABLE, 0xC1C7BD, 0x2B3227, 0x9AA196)
                     .radiation(HazardRegistry.u238)
-                    .autoShapes(FRAGMENT, NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(FRAGMENT, BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_u238")
                     .namedId(NUGGET, "nugget_u238")
                     .namedId(BILLET, "billet_u238")
@@ -275,8 +286,8 @@ public final class Materials {
                             0x1C0000,
                             0xBF825F)
                     .radiation(HazardRegistry.th232)
-                    .autoShapes(FRAGMENT, NUGGET, BILLET, DUST, BLOCK)
-                    .memberShapes(INGOT, ORE)
+                    .autoShapes(FRAGMENT, BILLET, DUST, BLOCK)
+                    .memberShapes(INGOT, ORE, NUGGET)
                     .namedId(INGOT, "ingot_th232")
                     .namedId(DUST, "powder_thorium")
                     .namedId(NUGGET, "nugget_th232")
@@ -285,8 +296,8 @@ public final class Materials {
     public static final Material PLUTONIUM =
             Material.define(9400, MaterialTagRegistry.PU, SMELTABLE, 0x9AA3A0, 0x111A17, 0x78817E)
                     .radiation(HazardRegistry.pu)
-                    .autoShapes(NUGGET, BILLET, DUST, BLOCK)
-                    .memberShapes(INGOT, ORE)
+                    .autoShapes(BILLET, DUST, BLOCK)
+                    .memberShapes(INGOT, ORE, NUGGET)
                     .namedId(INGOT, "ingot_plutonium")
                     .namedId(DUST, "powder_plutonium")
                     .namedId(NUGGET, "nugget_plutonium")
@@ -295,8 +306,8 @@ public final class Materials {
     public static final Material PLUTONIUM_RG =
             Material.define(9401, MaterialTagRegistry.PURG, SMELTABLE, 0x9AA3A0, 0x111A17, 0x78817E)
                     .radiation(HazardRegistry.purg)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_pu_mix")
                     .namedId(NUGGET, "nugget_pu_mix")
                     .namedId(BILLET, "billet_pu_mix")
@@ -311,8 +322,8 @@ public final class Materials {
                             0x78817E)
                     .radiation(HazardRegistry.pu238)
                     .hot(3.0)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_pu238")
                     .namedId(NUGGET, "nugget_pu238")
                     .namedId(BILLET, "billet_pu238")
@@ -326,8 +337,8 @@ public final class Materials {
                             0x111A17,
                             0x78817E)
                     .radiation(HazardRegistry.pu239)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_pu239")
                     .namedId(NUGGET, "nugget_pu239")
                     .namedId(BILLET, "billet_pu239")
@@ -341,8 +352,8 @@ public final class Materials {
                             0x111A17,
                             0x78817E)
                     .radiation(HazardRegistry.pu240)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_pu240")
                     .namedId(NUGGET, "nugget_pu240")
                     .namedId(BILLET, "billet_pu240")
@@ -356,8 +367,8 @@ public final class Materials {
                             0x111A17,
                             0x78817E)
                     .radiation(HazardRegistry.pu241)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_pu241")
                     .namedId(NUGGET, "nugget_pu241")
                     .namedId(BILLET, "billet_pu241")
@@ -365,8 +376,8 @@ public final class Materials {
     public static final Material AMERICIUM_RG =
             Material.define(9501, MaterialTagRegistry.AMRG, SMELTABLE, 0xCEB3B9, 0x3A1C21, 0x93767B)
                     .radiation(HazardRegistry.amrg)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_am_mix")
                     .namedId(NUGGET, "nugget_am_mix")
                     .namedId(BILLET, "billet_am_mix")
@@ -380,8 +391,8 @@ public final class Materials {
                             0x3A1C21,
                             0x93767B)
                     .radiation(HazardRegistry.am241)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_am241")
                     .namedId(NUGGET, "nugget_am241")
                     .namedId(BILLET, "billet_am241")
@@ -395,8 +406,8 @@ public final class Materials {
                             0x3A1C21,
                             0x93767B)
                     .radiation(HazardRegistry.am242)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_am242")
                     .namedId(NUGGET, "nugget_am242")
                     .namedId(BILLET, "billet_am242")
@@ -410,8 +421,8 @@ public final class Materials {
                             0x030F03,
                             0x647064)
                     .radiation(HazardRegistry.np237)
-                    .autoShapes(NUGGET, BILLET, DUST, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, DUST, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_neptunium")
                     .namedId(DUST, "powder_neptunium")
                     .namedId(NUGGET, "nugget_neptunium")
@@ -427,8 +438,8 @@ public final class Materials {
                             0x715E4A)
                     .radiation(HazardRegistry.po210)
                     .hot(3.0)
-                    .autoShapes(FRAGMENT, NUGGET, BILLET, DUST, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(FRAGMENT, BILLET, DUST, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_polonium")
                     .namedId(DUST, "powder_polonium")
                     .namedId(NUGGET, "nugget_polonium")
@@ -437,8 +448,8 @@ public final class Materials {
     public static final Material TECHNETIUM_99 =
             Material.define(4399, MaterialTagRegistry.TC99, SMELTABLE, 0xFAFFFF, 0x576C6C, 0xCADFDF)
                     .radiation(HazardRegistry.tc99)
-                    .autoShapes(FRAGMENT, NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(FRAGMENT, BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_technetium")
                     .namedId(NUGGET, "nugget_technetium")
                     .namedId(BILLET, "billet_technetium")
@@ -452,8 +463,8 @@ public final class Materials {
                             0xADBFBA,
                             0xE9FAF6)
                     .radiation(HazardRegistry.ra226)
-                    .autoShapes(FRAGMENT, NUGGET, BILLET, DUST, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(FRAGMENT, BILLET, DUST, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_ra226")
                     .namedId(DUST, "powder_ra226")
                     .namedId(NUGGET, "nugget_ra226")
@@ -468,8 +479,8 @@ public final class Materials {
                             0x221616,
                             0x958989)
                     .radiation(HazardRegistry.ac227)
-                    .autoShapes(NUGGET, BILLET)
-                    .memberShapes(INGOT, DUST, BLOCK, TINY_DUST)
+                    .autoShapes(BILLET)
+                    .memberShapes(INGOT, DUST, BLOCK, TINY_DUST, NUGGET)
                     .namedId(INGOT, "ingot_actinium")
                     .namedId(DUST, "powder_actinium")
                     .namedId(NUGGET, "nugget_actinium")
@@ -479,8 +490,8 @@ public final class Materials {
             Material.define(2760, MaterialTagRegistry.CO60, SMELTABLE, 0xC2D1EE, 0x353554, 0x8F72AE)
                     .radiation(HazardRegistry.co60)
                     .hot(1.0)
-                    .autoShapes(NUGGET, BILLET, DUST)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, DUST)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_co60")
                     .namedId(DUST, "powder_co60")
                     .namedId(NUGGET, "nugget_co60")
@@ -496,8 +507,8 @@ public final class Materials {
                             0xE8D754)
                     .radiation(HazardRegistry.au198)
                     .hot(5.0)
-                    .autoShapes(NUGGET, BILLET, DUST)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, DUST)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_au198")
                     .namedId(DUST, "powder_au198")
                     .namedId(NUGGET, "nugget_au198")
@@ -514,8 +525,8 @@ public final class Materials {
                     .radiation(HazardRegistry.pb209)
                     .hot(7.0)
                     .blinding(50.0)
-                    .autoShapes(NUGGET, BILLET)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_pb209")
                     .namedId(NUGGET, "nugget_pb209")
                     .namedId(BILLET, "billet_pb209")
@@ -530,9 +541,8 @@ public final class Materials {
                             0x32FFFF)
                     .radiation(HazardRegistry.sa326)
                     .blinding(50.0)
-                    .autoShapes(
-                            NUGGET, FINE_WIRE, BILLET, DUST, DENSE_WIRE, PLATE, CAST_PLATE, BLOCK)
-                    .memberShapes(INGOT, ORE)
+                    .autoShapes(FINE_WIRE, BILLET, DUST, DENSE_WIRE, PLATE, CAST_PLATE, BLOCK)
+                    .memberShapes(INGOT, ORE, NUGGET)
                     .namedId(INGOT, "ingot_schrabidium")
                     .namedId(DUST, "powder_schrabidium")
                     .namedId(NUGGET, "nugget_schrabidium")
@@ -549,8 +559,8 @@ public final class Materials {
                             0x72B6B0)
                     .radiation(HazardRegistry.sa327)
                     .blinding(50.0)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_solinium")
                     .namedId(NUGGET, "nugget_solinium")
                     .namedId(BILLET, "billet_solinium")
@@ -581,8 +591,8 @@ public final class Materials {
                             0x2A3306,
                             0xC6C6A1)
                     .radiation(HazardRegistry.gh336)
-                    .autoShapes(NUGGET, BILLET, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(BILLET, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_gh336")
                     .namedId(NUGGET, "nugget_gh336")
                     .namedId(BILLET, "billet_gh336")
@@ -590,6 +600,7 @@ public final class Materials {
     public static final Material TITANIUM =
             Material.define(2200, MaterialTagRegistry.TI, SMELTABLE, 0xF7F3F2, 0x4F4C4B, 0xA99E79)
                     .autoShapes(
+                            NUGGET,
                             FRAGMENT,
                             DUST,
                             PLATE,
@@ -606,6 +617,7 @@ public final class Materials {
     public static final Material COPPER =
             Material.define(2900, MaterialTagRegistry.CU, SMELTABLE, 0xFDCA88, 0x601E0D, 0xC18336)
                     .autoShapes(
+                            NUGGET,
                             FRAGMENT,
                             FINE_WIRE,
                             DUST,
@@ -623,6 +635,7 @@ public final class Materials {
     public static final Material TUNGSTEN =
             Material.define(7400, MaterialTagRegistry.W, SMELTABLE, 0x868686, 0x000000, 0x977474)
                     .autoShapes(
+                            NUGGET,
                             FRAGMENT,
                             FINE_WIRE,
                             BOLT,
@@ -638,6 +651,7 @@ public final class Materials {
     public static final Material ALUMINUM =
             Material.define(1300, MaterialTagRegistry.AL, SMELTABLE, 0xFFFFFF, 0x344550, 0xD0B8EB)
                     .autoShapes(
+                            NUGGET,
                             FRAGMENT,
                             FINE_WIRE,
                             DUST,
@@ -654,9 +668,8 @@ public final class Materials {
                     .register();
     public static final Material LEAD =
             Material.define(8200, MaterialTagRegistry.PB, SMELTABLE, 0xA6A6B2, 0x03030F, 0x646470)
-                    .autoShapes(
-                            FRAGMENT, NUGGET, FINE_WIRE, BOLT, DUST, PLATE, CAST_PLATE, PIPE, BLOCK)
-                    .memberShapes(INGOT, ORE)
+                    .autoShapes(FRAGMENT, FINE_WIRE, BOLT, DUST, PLATE, CAST_PLATE, PIPE, BLOCK)
+                    .memberShapes(INGOT, ORE, NUGGET)
                     .namedId(INGOT, "ingot_lead")
                     .namedId(DUST, "powder_lead")
                     .namedId(NUGGET, "nugget_lead")
@@ -664,8 +677,8 @@ public final class Materials {
                     .register();
     public static final Material BISMUTH =
             Material.define(8300, MaterialTagRegistry.BI, SMELTABLE, 0xB200FF, 0xB200FF, 0xB200FF)
-                    .autoShapes(FRAGMENT, NUGGET, BILLET, DUST, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(FRAGMENT, BILLET, DUST, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_bismuth")
                     .namedId(DUST, "powder_bismuth")
                     .namedId(NUGGET, "nugget_bismuth")
@@ -673,37 +686,37 @@ public final class Materials {
                     .register();
     public static final Material ARSENIC =
             Material.define(3300, MaterialTagRegistry.AS, SMELTABLE, 0x6CBABA, 0x242525, 0x558080)
-                    .autoShapes(NUGGET)
-                    .memberShapes(INGOT)
+                    .autoShapes()
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_arsenic")
                     .namedId(NUGGET, "nugget_arsenic")
                     .register();
     public static final Material TANTALUM =
             Material.define(7300, MaterialTagRegistry.TA, SMELTABLE, 0xFFFFFF, 0x1D1D36, 0xA89B74)
-                    .autoShapes(FRAGMENT, NUGGET, DUST, BLOCK)
-                    .memberShapes(GEM, INGOT)
+                    .autoShapes(FRAGMENT, DUST, BLOCK)
+                    .memberShapes(GEM, INGOT, NUGGET)
                     .namedId(INGOT, "ingot_tantalium")
                     .namedId(DUST, "powder_tantalium")
                     .namedId(NUGGET, "nugget_tantalium")
                     .register();
     public static final Material NEODYMIUM =
             Material.define(6000, MaterialTagRegistry.ND, SMELTABLE, 0xE6E6B6, 0x1C1C00, 0x8F8F5F)
-                    .autoShapes(FRAGMENT, NUGGET, TINY_DUST, INGOT, DUST, DENSE_WIRE, BLOCK)
-                    .memberShapes(ORE)
+                    .autoShapes(FRAGMENT, TINY_DUST, INGOT, DUST, DENSE_WIRE, BLOCK)
+                    .memberShapes(ORE, NUGGET)
                     .namedId(DUST, "powder_neodymium")
                     .register();
     public static final Material NIOBIUM =
             Material.define(4100, MaterialTagRegistry.NB, SMELTABLE, 0xB76EC9, 0x2F2D42, 0xD576B1)
-                    .autoShapes(FRAGMENT, NUGGET, TINY_DUST, DUST, DENSE_WIRE, BLOCK)
-                    .memberShapes(INGOT)
+                    .autoShapes(FRAGMENT, TINY_DUST, DUST, DENSE_WIRE, BLOCK)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_niobium")
                     .namedId(DUST, "powder_niobium")
                     .namedId(NUGGET, "nugget_niobium")
                     .register();
     public static final Material BERYLLIUM =
             Material.define(400, MaterialTagRegistry.BE, SMELTABLE, 0xB2B2A6, 0x0F0F03, 0xAE9572)
-                    .autoShapes(FRAGMENT, NUGGET, DUST, BLOCK)
-                    .memberShapes(BILLET, INGOT, ORE)
+                    .autoShapes(FRAGMENT, DUST, BLOCK)
+                    .memberShapes(BILLET, INGOT, ORE, NUGGET)
                     .namedId(INGOT, "ingot_beryllium")
                     .namedId(DUST, "powder_beryllium")
                     .namedId(NUGGET, "nugget_beryllium")
@@ -724,8 +737,8 @@ public final class Materials {
                     .register();
     public static final Material COBALT =
             Material.define(2700, MaterialTagRegistry.CO, SMELTABLE, 0xC2D1EE, 0x353554, 0x8F72AE)
-                    .autoShapes(FRAGMENT, NUGGET, TINY_DUST, BILLET, DUST, BLOCK)
-                    .memberShapes(INGOT, ORE)
+                    .autoShapes(FRAGMENT, TINY_DUST, BILLET, DUST, BLOCK)
+                    .memberShapes(INGOT, ORE, NUGGET)
                     .namedId(INGOT, "ingot_cobalt")
                     .namedId(DUST, "powder_cobalt")
                     .namedId(NUGGET, "nugget_cobalt")
@@ -733,8 +746,8 @@ public final class Materials {
                     .register();
     public static final Material BORON =
             Material.define(500, MaterialTagRegistry.B, SMELTABLE, 0xBDC8D2, 0x29343E, 0xAD72AE)
-                    .autoShapes(FRAGMENT, TINY_DUST, DUST, BLOCK)
-                    .memberShapes(NUGGET, INGOT)
+                    .autoShapes(NUGGET, FRAGMENT, TINY_DUST, DUST, BLOCK)
+                    .memberShapes(INGOT)
                     .namedId(INGOT, "ingot_boron")
                     .namedId(DUST, "powder_boron")
                     .register();
@@ -753,16 +766,8 @@ public final class Materials {
                     .register();
     public static final Material ZIRCONIUM =
             Material.define(4000, MaterialTagRegistry.ZR, SMELTABLE, 0xE3DCBE, 0x3E3719, 0xADA688)
-                    .autoShapes(
-                            FRAGMENT,
-                            NUGGET,
-                            FINE_WIRE,
-                            BILLET,
-                            DUST,
-                            CAST_PLATE,
-                            WELDED_PLATE,
-                            BLOCK)
-                    .memberShapes(INGOT, ORE)
+                    .autoShapes(FRAGMENT, FINE_WIRE, BILLET, DUST, CAST_PLATE, WELDED_PLATE, BLOCK)
+                    .memberShapes(INGOT, ORE, NUGGET)
                     .namedId(INGOT, "ingot_zirconium")
                     .namedId(DUST, "powder_zirconium")
                     .namedId(NUGGET, "nugget_zirconium")
@@ -770,7 +775,7 @@ public final class Materials {
                     .register();
     public static final Material SODIUM =
             Material.define(1100, MaterialTagRegistry.NA, SMELTABLE, 0xD3BF9E, 0x3A5A6B, 0x7E9493)
-                    .autoShapes(FRAGMENT, INGOT, DUST)
+                    .autoShapes(NUGGET, FRAGMENT, INGOT, DUST)
                     .namedId(DUST, "powder_sodium")
                     .register();
     public static final Material SODALITE =
@@ -785,7 +790,7 @@ public final class Materials {
                     .register();
     public static final Material STRONTIUM =
             Material.define(3800, MaterialTagRegistry.ST, SMELTABLE, 0xF1E8BA, 0x271E00, 0xCAC193)
-                    .autoShapes(FRAGMENT, INGOT, DUST)
+                    .autoShapes(NUGGET, FRAGMENT, INGOT, DUST)
                     .namedId(DUST, "powder_strontium")
                     .register();
     public static final Material CALCIUM =
@@ -797,7 +802,7 @@ public final class Materials {
                     .register();
     public static final Material LITHIUM =
             Material.define(300, MaterialTagRegistry.LI, SMELTABLE, 0xFFFFFF, 0x818181, 0xD6D6D6)
-                    .autoShapes(FRAGMENT, DUST, BLOCK)
+                    .autoShapes(NUGGET, FRAGMENT, DUST, BLOCK)
                     .memberShapes(INGOT, TINY_DUST, ORE)
                     .namedId(DUST, "powder_lithium")
                     .register();
@@ -882,8 +887,8 @@ public final class Materials {
                     .register();
     public static final Material SILICON =
             Material.define(1400, MaterialTagRegistry.SI, SMELTABLE, 0xD1D7DF, 0x1A1A3D, 0x878B9E)
-                    .autoShapes(FRAGMENT, NUGGET, BILLET)
-                    .memberShapes(INGOT)
+                    .autoShapes(FRAGMENT, BILLET)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_silicon")
                     .namedId(NUGGET, "nugget_silicon")
                     .namedId(BILLET, "billet_silicon")
@@ -910,8 +915,8 @@ public final class Materials {
                             0xDBE3EF,
                             0x7891BE,
                             0xACBDD9)
-                    .autoShapes(NUGGET, CAST_PLATE, WELDED_PLATE)
-                    .memberShapes(INGOT)
+                    .autoShapes(CAST_PLATE, WELDED_PLATE)
+                    .memberShapes(INGOT, NUGGET)
                     .namedId(INGOT, "ingot_osmiridium")
                     .namedId(NUGGET, "nugget_osmiridium")
                     .register();

@@ -35,6 +35,7 @@ package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.client.HeldItemAnimations;
+import com.hbm.data.GunDamageData;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.Crosshair;
@@ -191,7 +192,7 @@ public class XFactoryDrill {
                                                 .crosshair(Crosshair.L_CIRCUMFLEX)
                                                 .rec(
                                                         Receiver.builder()
-                                                                .dmg(10F)
+                                                                .dmg(GunDamageData.GUN_DRILL_DAMAGE)
                                                                 .delay(20)
                                                                 .dry(30)
                                                                 .auto(true)

@@ -42,7 +42,7 @@ public final class SealDoorRenderer implements DoorMotion {
         DoorFrame.Part door =
                 frame.push()
                         .obj(ResourceManager.pheo_seal_door, DOOR)
-                        .texture(ResourceManager.pheo_seal_door_tex)
+                        .texture(state.look.getSkin(state.skinIndex))
                         .slide(0F, 0F, travel)
                         .halfspace(0F, 0F, 1F, 0.5001F);
         door.pose.translate(0.5F, 0F, 0F);

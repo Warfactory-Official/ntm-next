@@ -43,6 +43,7 @@ public class ElectrolyserBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.ELECTROLYSER)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

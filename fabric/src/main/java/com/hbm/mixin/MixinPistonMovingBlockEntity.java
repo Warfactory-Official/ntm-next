@@ -19,6 +19,7 @@
 
 package com.hbm.mixin;
 
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.interfaces.RigidPistonStructure;
@@ -140,6 +141,7 @@ public abstract class MixinPistonMovingBlockEntity
     public void hbm$captureFrom(BlockEntity source) {
         Level level = source.getLevel();
         if (level == null) return;
+        FluidPassthrough.detach(source);
         this.hbm$carried = source.saveCustomOnly(level.registryAccess());
         this.hbm$carriedInventory = null;
         InventoryChanges.storageLayoutChanged(hbm$self());

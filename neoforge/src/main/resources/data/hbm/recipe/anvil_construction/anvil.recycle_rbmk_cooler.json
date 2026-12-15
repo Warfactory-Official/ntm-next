@@ -11,7 +11,7 @@
       "ingredient": "hbm:rbmk_cooler"
     }
   ],
-  "order": 64000,
+  "order": 64512,
   "output_items": [
     "hbm:rbmk_blank",
     {

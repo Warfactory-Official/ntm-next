@@ -33,7 +33,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKNumitronSettingsLayout {
-    public static final int VARIANT = 18;
+    public static final int VARIANT = 16;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 7;
     public static final int MAX_BODY_BYTES = 373;
@@ -91,7 +91,7 @@ public final class RBMKNumitronSettingsLayout {
             }
             {
                 long containerIdBits = ((long) containerId - 1L);
-                U.putShort(storageBase, storageAddress, (short) (18L | (containerIdBits << 8)));
+                U.putShort(storageBase, storageAddress, (short) (16L | (containerIdBits << 8)));
             }
             long rowAddress = storageAddress + 2L;
             for (int rowIndex = 0; rowIndex < 2; rowIndex++) {

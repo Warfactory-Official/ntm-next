@@ -49,7 +49,6 @@ import com.hbm.items.ModDataComponents;
 import com.hbm.items.machine.FluidIdentifierItem;
 import com.hbm.packet.SyncUnitSchema;
 import com.hbm.uninos.ConnectionPriority;
-import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.util.List;
@@ -147,12 +146,7 @@ public class FluidTankBlockEntity extends MachineBlockEntity
     @Override
     public void tickServer() {
         ServerLevel server = (ServerLevel) level;
-        if (!isDamaged()) {
-            if (mode == TransferMode.SEND) flush.provide(server, this);
-            boolean moved = tank.loadTank(SLOT_LOAD, SLOT_LOAD_OUT, inventory);
-            moved |= tank.setType(SLOT_IDENTIFIER, SLOT_IDENTIFIER_OUT, inventory);
-            if (moved || TickPhase.every(this, 20)) setChanged();
-        }
+        if (!isDamaged() && mode == TransferMode.SEND) flush.provide(server, this);
         int now = StorageComparatorSignal.rising(tank.getFill(), tank.getMaxFill());
         if (now != comparator) {
             comparator = now;
@@ -160,8 +154,11 @@ public class FluidTankBlockEntity extends MachineBlockEntity
             ((MultiblockCoreBlock) getBlockState().getBlock())
                     .updateComparatorOutput(server, worldPosition);
         }
+        boolean moved = tank.setType(SLOT_IDENTIFIER, SLOT_IDENTIFIER_OUT, inventory);
+        moved |= tank.loadTank(SLOT_LOAD, SLOT_LOAD_OUT, inventory);
+        moved |= tank.unloadTank(SLOT_UNLOAD, SLOT_UNLOAD_OUT, inventory);
+        if (moved) setChanged();
         hazard.tickServer();
-        if (tank.unloadTank(SLOT_UNLOAD, SLOT_UNLOAD_OUT, inventory)) setChanged();
         networkPackNT(150);
     }
 

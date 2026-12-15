@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RBMKConsoleAssignColumnsLayout {
-    public static final int VARIANT = 10;
+    public static final int VARIANT = 8;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 4;
     public static final int MAX_BODY_BYTES = 229;
@@ -65,7 +65,7 @@ public final class RBMKConsoleAssignColumnsLayout {
             }
             long containerIdBits = ((long) containerId - 1L);
             long slotBits = (long) slot;
-            U.putByte(storageBase, storageAddress, (byte) (10L));
+            U.putByte(storageBase, storageAddress, (byte) (8L));
             U.putShort(
                     storageBase, storageAddress + 1L, (short) (containerIdBits | (slotBits << 7)));
             U.putByte(storageBase, storageAddress + 3L, (byte) (columnsCount));

@@ -1,0 +1,48 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "hbm:flag",
+      "name": "!expensive_mode"
+    }
+  ],
+  "type": "hbm:precision_assembler",
+  "duration": 600,
+  "input_items": [
+    {
+      "ingredient": "hbm:singularity_proto"
+    },
+    {
+      "count": 32,
+      "ingredient": "#c:dusts/schrabidium"
+    },
+    {
+      "count": 8,
+      "ingredient": "#hbm:plates_welded/any_resistant_alloy"
+    },
+    {
+      "count": 16,
+      "ingredient": "#hbm:wires_dense/bscco"
+    }
+  ],
+  "order": 1024,
+  "output_items": [
+    [
+      {
+        "data": {
+          "id": "hbm:orbital_assembly_singularity"
+        },
+        "weight": 500
+      },
+      {
+        "data": {
+          "components": {
+            "hbm:broken_item_source": "hbm:orbital_assembly_singularity"
+          },
+          "id": "hbm:broken_item"
+        },
+        "weight": 500
+      }
+    ]
+  ],
+  "power": 20000
+}

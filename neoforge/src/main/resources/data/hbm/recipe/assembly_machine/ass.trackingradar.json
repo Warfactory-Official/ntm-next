@@ -1,0 +1,34 @@
+{
+  "type": "hbm:assembly_machine",
+  "duration": 200,
+  "input_items": [
+    {
+      "count": 32,
+      "ingredient": "#c:concretes"
+    },
+    {
+      "count": 8,
+      "ingredient": "#hbm:plates_cast/any_resistant_alloy"
+    },
+    {
+      "count": 8,
+      "ingredient": "#hbm:gun_mechanisms/weapon_steel"
+    },
+    {
+      "count": 16,
+      "ingredient": "hbm:magnetron"
+    },
+    {
+      "count": 3,
+      "ingredient": "hbm:circuit_controller"
+    },
+    {
+      "ingredient": "hbm:drive_disk_flightdata_processed"
+    }
+  ],
+  "order": 113152,
+  "output_items": [
+    "hbm:machine_tracking_radar"
+  ],
+  "power": 2500
+}

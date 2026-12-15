@@ -31,6 +31,8 @@ public interface ExplosionColumnProcessor {
 
     default void completed(SpiralExplosion sweep) {}
 
+    default void flush(SpiralExplosion sweep, ServerLevel level) {}
+
     enum Admission {
         PROCEED,
         HOLD,

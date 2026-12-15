@@ -38,6 +38,7 @@ public class MixerBlock extends MultiblockCoreBlock implements TickingEntityBloc
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
+
         return RenderShape.MODEL;
     }
 
@@ -48,6 +49,12 @@ public class MixerBlock extends MultiblockCoreBlock implements TickingEntityBloc
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.MIXER).powerIn().fluidIn().fluidOut().items().fe();
+        return MachineCaps.of(ModBlockEntities.MIXER)
+                .fluidPassthrough()
+                .powerIn()
+                .fluidIn()
+                .fluidOut()
+                .items()
+                .fe();
     }
 }

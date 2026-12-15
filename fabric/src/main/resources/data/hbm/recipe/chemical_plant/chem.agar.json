@@ -1,0 +1,23 @@
+{
+  "type": "hbm:chemical_plant",
+  "duration": 100,
+  "input_fluids": [
+    {
+      "type": "hbm:salient",
+      "amount": 1000
+    }
+  ],
+  "input_items": [
+    {
+      "ingredient": "minecraft:sugar"
+    },
+    {
+      "ingredient": "hbm:powder_sawdust"
+    }
+  ],
+  "order": 22784,
+  "output_items": [
+    "hbm:bacteria_agar"
+  ],
+  "power": 250
+}

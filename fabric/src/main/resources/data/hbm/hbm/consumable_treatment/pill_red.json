@@ -6,8 +6,9 @@
     },
     {
       "type": "effect",
+      "ambient": true,
       "duration": 72000,
-      "effect": "hbm:death"
+      "effect": "hbm:estradiol"
     }
   ],
   "block_when_potion_sick": true,

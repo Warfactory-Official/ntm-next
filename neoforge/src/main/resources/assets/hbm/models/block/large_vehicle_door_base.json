@@ -3,6 +3,9 @@
   "gui_light": "side",
   "textures": {
     "particle": "hbm:block/models/pheodoors/vehicle_door",
-    "sheet0": "hbm:block/models/pheodoors/vehicle_door"
+    "sheet0": "hbm:block/models/pheodoors/vehicle_door",
+    "sheet1": "hbm:block/models/pheodoors/vehicle_door_black",
+    "sheet2": "hbm:block/models/pheodoors/vehicle_door_blue",
+    "sheet3": "hbm:block/models/pheodoors/vehicle_door_red"
   }
 }

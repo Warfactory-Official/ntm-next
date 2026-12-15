@@ -14,7 +14,7 @@
       "ingredient": "#hbm:ingots/any_plastic"
     }
   ],
-  "order": 20224,
+  "order": 20736,
   "output_items": [
     "hbm:machine_industrial_boiler"
   ],

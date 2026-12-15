@@ -20,6 +20,7 @@
 package com.hbm.client.render;
 
 import com.hbm.client.particle.ParticleLayers;
+import com.hbm.client.render.sky.SatelliteDebrisEffect;
 import com.hbm.render.util.SparksRenderer;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
@@ -108,9 +109,9 @@ public final class HbmRenderPipelines {
                                     RBMKGraphRenderer.PLOT_PIPELINE,
                                     RBMKFuelRodRenderer.CHERENKOV_PIPELINE,
                                     RefuelerRenderer.FLUID_PIPELINE,
+                                    SatelliteDebrisEffect.PIPELINE,
                                     SpearRenderer.FLASH_PIPELINE,
                                     SpearRenderer.GHOST_PIPELINE,
-                                    SmallReactorRenderer.GLOW_PIPELINE,
                                     SparksRenderer.SPARK_LINES_PIPELINE,
                                     TextRenderTypes.ADDITIVE_GRAYSCALE_PIPELINE,
                                     TextRenderTypes.ADDITIVE_PIPELINE,

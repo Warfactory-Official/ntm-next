@@ -54,7 +54,6 @@ public final class CompactLauncherBlockEntity extends MissileAssemblyLauncherBlo
                 TANK_CAPACITY,
                 1,
                 0.5F,
-                true,
                 2);
     }
 

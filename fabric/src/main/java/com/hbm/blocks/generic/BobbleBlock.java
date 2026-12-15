@@ -358,7 +358,14 @@ public class BobbleBlock extends Block implements EntityBlock {
                 "Abilities GUI, optimizations and many QoL improvements",
                 "NANTO SUBARASHII",
                 true,
-                ScrapType.CPU_REGISTER);
+                ScrapType.CPU_REGISTER),
+        WOLF(
+                "Wolf",
+                "WolfEclipses",
+                "Multiblock placement overlay, QMAW pages,$and various GUI and QoL Improvements",
+                "I <3 Lappland",
+                true,
+                ScrapType.GRAPHICAL_CARD);
 
         public static final BobbleType[] VALUES = values();
 

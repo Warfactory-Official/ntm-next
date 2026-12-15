@@ -33,6 +33,7 @@
 
 package com.hbm.items.weapon.sedna.factory;
 
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.items.ModItems;
 import com.hbm.items.variant.CasingType;
@@ -326,7 +327,9 @@ public class XFactory10ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(30F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_DOUBLE_BARREL_DAMAGE)
                                                                         .rounds(2)
                                                                         .delay(10)
                                                                         .reload(41)
@@ -377,7 +380,9 @@ public class XFactory10ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(45F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_SACRED_DRAGON_DAMAGE)
                                                                         .spreadAmmo(1.35F)
                                                                         .rounds(2)
                                                                         .delay(10)
@@ -431,7 +436,9 @@ public class XFactory10ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(100F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_HERETIC_DAMAGE)
                                                                         .delay(3)
                                                                         .auto(true)
                                                                         .dryfireAfterAuto(true)

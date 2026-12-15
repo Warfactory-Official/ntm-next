@@ -51,6 +51,7 @@ public final class RadioReaderBlockEntity extends RadioTorchBlockEntity {
     public RadioReaderBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RTTY_READER.get(), pos, state, NtmContracts.ROR_VALUE_PROVIDER);
         Arrays.fill(readKeys, RadioCommandParser.VAL);
+        Arrays.fill(force, true);
     }
 
     private static String[] emptyRows() {

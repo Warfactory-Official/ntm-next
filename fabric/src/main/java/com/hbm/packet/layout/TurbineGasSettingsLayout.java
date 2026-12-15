@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class TurbineGasSettingsLayout {
-    public static final int VARIANT = 65;
+    public static final int VARIANT = 66;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 3;
     public static final int MAX_BODY_BYTES = 4;
@@ -76,7 +76,7 @@ public final class TurbineGasSettingsLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long containerIdBits = ((long) containerId - 1L);
-            U.putByte(storageBase, storageAddress, (byte) (65L));
+            U.putByte(storageBase, storageAddress, (byte) (66L));
             long settingsWord = containerIdBits | ((sliderPresent ? 1L : 0L) << 7);
             if (sliderPresent) {
                 long sliderBits = (long) slider;

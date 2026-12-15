@@ -34,6 +34,7 @@
 package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.client.ClientPlayerAccess;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.effect.FireLingeringEntity;
 import com.hbm.entity.logic.C130Entity.C130PayloadType;
@@ -550,6 +551,7 @@ public class XFactory40mm {
             C130Entity c130 = new C130Entity(ModEntities.C130.get(), bullet.level());
             int x = (int) Math.floor(bullet.getX());
             int z = (int) Math.floor(bullet.getZ());
+
             int y = bullet.level().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
             c130.fac(bullet.level(), x, y, z, payload);
             bullet.level().addFreshEntity(c130);
@@ -674,7 +676,9 @@ public class XFactory40mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(15F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_FLARE_DAMAGE)
                                                                         .delay(20)
                                                                         .reload(28)
                                                                         .jam(33)
@@ -721,7 +725,9 @@ public class XFactory40mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(20F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_CONGO_LAKE_DAMAGE)
                                                                         .delay(24)
                                                                         .reload(16, 16, 16, 0)
                                                                         .jam(0)
@@ -768,7 +774,9 @@ public class XFactory40mm {
                                                         .hideCrosshair(false)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(25F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_MK108_DAMAGE)
                                                                         .delay(10)
                                                                         .auto(true)
                                                                         .dryfireAfterAuto(true)

@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class RBMKControlBlock extends RBMKBlock implements CapabilityBlock {
+
     public final boolean moderated;
 
     public RBMKControlBlock(Properties properties, boolean moderated) {

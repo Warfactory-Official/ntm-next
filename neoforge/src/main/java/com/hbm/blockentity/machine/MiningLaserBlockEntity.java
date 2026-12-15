@@ -35,7 +35,6 @@ package com.hbm.blockentity.machine;
 
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
@@ -151,7 +150,6 @@ public final class MiningLaserBlockEntity extends MachineBlockEntity
     public boolean redstonePower;
 
     private final FluidTankNTM[] sendingTanks = {tank};
-    private final FluidFlushOutputs fluidOutputs = new FluidFlushOutputs();
     private final UpgradeManager upgrades = new UpgradeManager(this);
     private final boolean[] unloadTargets = new boolean[CONTACT_DIRECTIONS.length];
     private final BlockPos.MutableBlockPos scanPosition = new BlockPos.MutableBlockPos();
@@ -265,8 +263,7 @@ public final class MiningLaserBlockEntity extends MachineBlockEntity
     @Override
     public void tickServer() {
         networkPackNT(250);
-        var server = (ServerLevel) level;
-        fluidOutputs.provide(server, this);
+        long previousPower = power;
         hbm$syncSet$MiningLaserBlockEntity$power(
                 (long)
                         (power
@@ -312,6 +309,7 @@ public final class MiningLaserBlockEntity extends MachineBlockEntity
         }
         if (unloadRefreshPending) refreshUnloadTargets();
         unloadItems();
+        if (power != previousPower) setChanged();
     }
 
     private void projectSpecialUpgrades() {

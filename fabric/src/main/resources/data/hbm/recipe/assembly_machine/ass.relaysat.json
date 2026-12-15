@@ -22,7 +22,7 @@
       "ingredient": "hbm:circuit_controller"
     }
   ],
-  "order": 109312,
+  "order": 111616,
   "output_items": [
     "hbm:satellite_relay"
   ],

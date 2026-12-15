@@ -71,6 +71,22 @@ public abstract class EndpointDomain<D, H, E, C, F extends GatherFace<H, ?, E>>
         return false;
     }
 
+    protected boolean gatherOwn(
+            LevelNodeGraph<D> graph,
+            NodeNetwork<D> net,
+            GraphNode<D> node,
+            EdgeFaces ef,
+            int face,
+            F fc,
+            Gatherer<H, E, F> gatherer) {
+        return false;
+    }
+
+    protected boolean censusOwn(
+            F fc, ReferenceOpenHashSet<H> providers, ReferenceOpenHashSet<H> receivers) {
+        return false;
+    }
+
     public interface Gatherer<H, E, F> {
         void provider(H provider);
 
@@ -197,6 +213,7 @@ public abstract class EndpointDomain<D, H, E, C, F extends GatherFace<H, ?, E>>
                 int bit = 1 << d;
                 if ((ef.activeMask & bit) == 0) continue;
                 F fc = face(level, graph, ef, fe.posKey, d);
+                if (gatherOwn(graph, net, fe, ef, d, fc, gatherer)) continue;
                 boolean roles = (ef.probedMask & bit) != 0;
                 boolean memo = fc.memoLive();
                 H p =
@@ -229,6 +246,7 @@ public abstract class EndpointDomain<D, H, E, C, F extends GatherFace<H, ?, E>>
                 @SuppressWarnings("unchecked")
                 F fc = (F) ef.attachments[d];
                 if (fc == null) continue;
+                if (censusOwn(fc, provs, recs)) continue;
                 boolean roles = (ef.probedMask & bit) != 0;
                 if (!roles || (ef.roleA & bit) != 0) {
                     H prov = fc.provider.find();

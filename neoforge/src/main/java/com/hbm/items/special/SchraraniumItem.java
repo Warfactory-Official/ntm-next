@@ -36,7 +36,7 @@ public class SchraraniumItem extends MaterialShapeItem {
     }
 
     public static boolean nikonium() {
-        return BalanceConfig.enableLBSM && BalanceConfig.enableLBSMFullSchrab;
+        return BalanceConfig.enableLBSM;
     }
 
     @Override

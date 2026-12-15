@@ -12,7 +12,7 @@
       "ingredient": "#c:dusts/coal"
     }
   ],
-  "order": 16384,
+  "order": 16128,
   "output_fluids": [
     {
       "type": "hbm:heavyoil",

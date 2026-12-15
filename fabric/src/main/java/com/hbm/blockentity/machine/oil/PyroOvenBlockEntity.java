@@ -38,8 +38,6 @@ import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
-import com.hbm.api.fluidmk2.FlushFaces;
-import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.PollutingMachineBlockEntity;
@@ -47,6 +45,8 @@ import com.hbm.blockentity.SoundEmitter;
 import com.hbm.blockentity.UpgradeInfoProvider;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
+import com.hbm.capability.port.CapabilityPortProvider;
+import com.hbm.capability.port.FluidPort;
 import com.hbm.handler.pollution.PollutionHandler;
 import com.hbm.handler.pollution.PollutionType;
 import com.hbm.inventory.container.PyroOvenMenu;
@@ -99,6 +99,7 @@ public class PyroOvenBlockEntity extends PollutingMachineBlockEntity
                 FluidTankHandler,
                 MenuProvider,
                 UpgradeInfoProvider,
+                CapabilityPortProvider,
                 FluidSettingsHandler,
                 SyncUnitSchema {
 
@@ -123,6 +124,7 @@ public class PyroOvenBlockEntity extends PollutingMachineBlockEntity
     public final FluidTankNTM[] tanks = new FluidTankNTM[2];
     private final FluidTankNTM[] receiving;
     private final FluidTankNTM[] sending;
+    private final FluidPort exhaustPort;
     private final UpgradeManager upgradeManager = new UpgradeManager(this);
     private final FluidFlushOutputs flush = new FluidFlushOutputs();
     public long power;
@@ -141,6 +143,17 @@ public class PyroOvenBlockEntity extends PollutingMachineBlockEntity
                 tanks, 1, new FluidTankNTM(NTMFluids.NONE, 24_000));
         receiving = new FluidTankNTM[] {tanks[0]};
         sending = new FluidTankNTM[] {tanks[1], smoke};
+        exhaustPort =
+                FluidPort.of(
+                        new FluidTankNTM[] {tanks[0], smoke, smokeLeaded, smokePoison},
+                        1,
+                        (1 << 1) | (1 << 2) | (1 << 3),
+                        this::markChanged);
+    }
+
+    @Override
+    public @Nullable FluidPort fluidAccess(BlockPos cell, Direction side) {
+        return cell.getY() == worldPosition.getY() + 2 ? exhaustPort : null;
     }
 
     public static int getConsumption(int speed, int powerSaving) {
@@ -177,15 +190,15 @@ public class PyroOvenBlockEntity extends PollutingMachineBlockEntity
     @Override
     public void tickServer() {
         networkPackNT(50);
+        long previousPower = power;
+        float previousProgress = progress;
         ServerLevel server = (ServerLevel) level;
         hbm$syncSet$PyroOvenBlockEntity$power(
                 (long)
                         (power
                                 + (ItemEnergyTransfer.extract(
                                         this, SLOT_BATTERY, MAX_POWER - power, false))));
-        if (tanks[0].setType(SLOT_FLUID_ID, SLOT_FLUID_ID, inventory)) markChanged();
-
-        flush.provide(server, this);
+        boolean changed = tanks[0].setType(SLOT_FLUID_ID, SLOT_FLUID_ID, inventory);
 
         upgradeManager.scan(this, SLOT_UPGRADE_START, SLOT_UPGRADE_END);
         int speed = upgradeManager.getLevel(UpgradeType.SPEED);
@@ -222,12 +235,8 @@ public class PyroOvenBlockEntity extends PollutingMachineBlockEntity
             if (progress != 0F) markChanged();
             hbm$syncSet$PyroOvenBlockEntity$progress(0F);
         }
-    }
 
-    @Override
-    public void declareFlush(FlushLanes out) {
-        out.add(tanks[1], FlushFaces.activePlane((cell, side) -> side.getAxis().isHorizontal()));
-        out.add(smoke, FlushFaces.activePlane((cell, side) -> side == Direction.UP));
+        if (changed || power != previousPower || progress != previousProgress) markChanged();
     }
 
     @Override

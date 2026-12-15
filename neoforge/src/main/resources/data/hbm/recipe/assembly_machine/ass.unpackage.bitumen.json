@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 140800,
+  "order": 143872,
   "output_fluids": [
     {
       "type": "hbm:bitumen",

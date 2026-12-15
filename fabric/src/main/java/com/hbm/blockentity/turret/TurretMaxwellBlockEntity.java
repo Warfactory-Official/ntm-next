@@ -35,6 +35,7 @@ package com.hbm.blockentity.turret;
 
 import com.hbm.blockentity.UpgradeInfoProvider;
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.data.GunDamageData;
 import com.hbm.inventory.container.TurretBaseMenu;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.upgrade.MachineUpgradeItem;
@@ -92,6 +93,11 @@ public class TurretMaxwellBlockEntity extends TurretBaseNTBlockEntity
 
     public TurretMaxwellBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_MAXWELL.get(), pos, state);
+    }
+
+    @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_MAXWELL_DAMAGE.get();
     }
 
     @Override
@@ -236,7 +242,7 @@ public class TurretMaxwellBlockEntity extends TurretBaseNTBlockEntity
                     server,
                     ModifiedDamageSource.bypassingCooldown(
                             level.damageSources().source(ModDamageTypes.MICROWAVE)),
-                    (blackLevel * 10 + redLevel + 1F) * 0.25F);
+                    (blackLevel * 10 + redLevel + 1F) * getBaseDamage());
         }
 
         if (pinkLevel > 0) target.igniteForSeconds(pinkLevel * 3);

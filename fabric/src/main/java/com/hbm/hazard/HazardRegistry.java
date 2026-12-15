@@ -49,7 +49,6 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.BreedingRodItem;
 import com.hbm.items.machine.DepletedFuelItem;
 import com.hbm.items.machine.PWRFuelItem.EnumPWRFuel;
-import com.hbm.items.machine.PlateFuelItem;
 import com.hbm.items.machine.RBMKPelletItem;
 import com.hbm.items.machine.RBMKRodItem;
 import com.hbm.items.machine.RTGPelletItem;
@@ -238,7 +237,6 @@ public final class HazardRegistry {
         registerWatzPellets();
         registerRBMKFuel();
         registerRTGPellets();
-        registerPlateFuel();
         registerDepletedFuel();
         registerPWRFuelStages();
         HazardSystem.register(
@@ -286,35 +284,6 @@ public final class HazardRegistry {
         }
     }
 
-    private static final ToDoubleFunction<ItemStack> PLATE_DEPLETION =
-            stack ->
-                    stack.getItem() instanceof PlateFuelItem plate
-                            ? (double) PlateFuelItem.getLifeTime(stack) / (double) plate.lifeTime
-                            : 0D;
-
-    private static void registerPlateFuel() {
-        plateFuel(ModItems.PLATE_FUEL_U233, u233 * mult_ingot, wst * mult_ingot * 13D, false);
-        plateFuel(ModItems.PLATE_FUEL_U235, u235 * mult_ingot, wst * mult_ingot * 10D, false);
-        plateFuel(ModItems.PLATE_FUEL_MOX, mox * mult_ingot, wst * mult_ingot * 16D, false);
-        plateFuel(ModItems.PLATE_FUEL_PU239, pu239 * mult_ingot, wst * mult_ingot * 13.5D, false);
-        plateFuel(ModItems.PLATE_FUEL_SA326, sa326 * mult_ingot, wst * mult_ingot * 10D, true);
-        plateFuel(ModItems.PLATE_FUEL_RA226BE, rabe * mult_billet, pobe * mult_nugget * 3D, false);
-        plateFuel(ModItems.PLATE_FUEL_PU238BE, pube * mult_billet, pube * mult_nugget, false);
-    }
-
-    private static void plateFuel(
-            RegistryHandle<PlateFuelItem> fuel, double base, double target, boolean blinding) {
-        HazardData data =
-                new HazardData()
-                        .addEntry(
-                                new HazardEntry(RADIATION, base)
-                                        .addMod(
-                                                new HazardModifierFuelRadiation(
-                                                        target, PLATE_DEPLETION)));
-        if (blinding) data.addEntry(BLINDING, 20D);
-        HazardSystem.register(fuel.get(), data);
-    }
-
     private static void registerDepletedFuel() {
         otherWaste(ModItems.WASTE_NATURAL_URANIUM, wst * mult_billet * 11.5D);
         otherWaste(ModItems.WASTE_URANIUM, wst * mult_billet * 10D);
@@ -325,13 +294,6 @@ public final class HazardRegistry {
         otherWaste(ModItems.WASTE_U235, wst * mult_billet * 11D);
         otherWaste(ModItems.WASTE_SCHRABIDIUM, wst * mult_billet * 15D);
         otherWaste(ModItems.WASTE_ZFB_MOX, wst * mult_billet * 5D);
-        otherWaste(ModItems.WASTE_PLATE_U233, wst * mult_ingot * 13D);
-        otherWaste(ModItems.WASTE_PLATE_U235, wst * mult_ingot * 10D);
-        otherWaste(ModItems.WASTE_PLATE_MOX, wst * mult_ingot * 16D);
-        otherWaste(ModItems.WASTE_PLATE_PU239, wst * mult_ingot * 13.5D);
-        otherWaste(ModItems.WASTE_PLATE_SA326, wst * mult_ingot * 10D);
-        wasteStages(ModItems.WASTE_PLATE_RA226BE, pobe * mult_nugget * 3D, pobe * mult_nugget * 3D);
-        wasteStages(ModItems.WASTE_PLATE_PU238BE, pube * mult_nugget, pube * mult_nugget);
     }
 
     private static void otherWaste(RegistryHandle<DepletedFuelItem> waste, double base) {

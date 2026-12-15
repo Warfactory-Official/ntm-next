@@ -23,7 +23,7 @@
       "ingredient": "hbm:biomass"
     }
   ],
-  "order": 2560,
+  "order": 2816,
   "output_fluids": [
     {
       "type": "hbm:biogas",

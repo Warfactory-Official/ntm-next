@@ -69,19 +69,11 @@ public class LargeLaunchPadBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.LAUNCHPAD_LARGE)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .itemsAtCells()
-                .fe()
-                .faces(
-                        MissileErectorBlockEntity.class,
-                        (_, side) -> side.getAxis().isHorizontal())
-                .fluidFaces(
-                        MissileErectorBlockEntity.class,
-                        (_, face) -> {
-                            var side = face.side();
-                            return side == null || side.getAxis().isHorizontal();
-                        });
+                .fe();
     }
 
     @java.lang.Override

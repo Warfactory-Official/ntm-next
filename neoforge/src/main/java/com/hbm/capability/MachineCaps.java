@@ -20,10 +20,12 @@
 package com.hbm.capability;
 
 import com.hbm.api.fluidmk2.FluidFace;
+import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.capability.NtmCapabilities.CapRole;
 import com.hbm.platform.FacedContext;
 import com.hbm.registration.RegistryHandle;
 import java.util.function.BiPredicate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -44,13 +46,14 @@ public final class MachineCaps {
     public static final int FE = 1 << 6;
     final boolean powerIn, powerOut, fluidIn, fluidOut, items, itemsAtCells, fe;
     final boolean selfProvided;
+    private final boolean fluidPassthrough;
     private final int declaredBits;
     private final FaceGate faces;
     private final BiPredicate<BlockEntity, FluidFace> fluidFaces;
     private final @Nullable RegistryHandle<? extends BlockEntityType<?>> beType;
 
     private MachineCaps(@Nullable RegistryHandle<? extends BlockEntityType<?>> beType) {
-        this(beType, false, false, false, false, false, false, false, false, ALL, ALL_FLUID);
+        this(beType, false, false, false, false, false, false, false, false, false, ALL, ALL_FLUID);
     }
 
     private MachineCaps(
@@ -63,6 +66,7 @@ public final class MachineCaps {
             boolean itemsAtCells,
             boolean fe,
             boolean selfProvided,
+            boolean fluidPassthrough,
             FaceGate faces,
             BiPredicate<BlockEntity, FluidFace> fluidFaces) {
         this.beType = beType;
@@ -74,6 +78,7 @@ public final class MachineCaps {
         this.itemsAtCells = itemsAtCells;
         this.fe = fe;
         this.selfProvided = selfProvided;
+        this.fluidPassthrough = fluidPassthrough;
         this.faces = faces;
         this.fluidFaces = fluidFaces;
         this.declaredBits =
@@ -114,6 +119,7 @@ public final class MachineCaps {
                 itemsAtCells,
                 fe,
                 selfProvided,
+                fluidPassthrough,
                 faces,
                 fluidFaces);
     }
@@ -129,6 +135,7 @@ public final class MachineCaps {
                 itemsAtCells,
                 fe,
                 selfProvided,
+                fluidPassthrough,
                 faces,
                 fluidFaces);
     }
@@ -144,6 +151,7 @@ public final class MachineCaps {
                 itemsAtCells,
                 fe,
                 selfProvided,
+                fluidPassthrough,
                 faces,
                 fluidFaces);
     }
@@ -159,6 +167,7 @@ public final class MachineCaps {
                 itemsAtCells,
                 fe,
                 selfProvided,
+                fluidPassthrough,
                 faces,
                 fluidFaces);
     }
@@ -174,6 +183,7 @@ public final class MachineCaps {
                 itemsAtCells,
                 fe,
                 selfProvided,
+                fluidPassthrough,
                 faces,
                 fluidFaces);
     }
@@ -189,6 +199,7 @@ public final class MachineCaps {
                 true,
                 fe,
                 selfProvided,
+                fluidPassthrough,
                 faces,
                 fluidFaces);
     }
@@ -204,6 +215,7 @@ public final class MachineCaps {
                 itemsAtCells,
                 true,
                 selfProvided,
+                fluidPassthrough,
                 faces,
                 fluidFaces);
     }
@@ -218,6 +230,23 @@ public final class MachineCaps {
                 items,
                 itemsAtCells,
                 fe,
+                true,
+                fluidPassthrough,
+                faces,
+                fluidFaces);
+    }
+
+    public MachineCaps fluidPassthrough() {
+        return new MachineCaps(
+                beType,
+                powerIn,
+                powerOut,
+                fluidIn,
+                fluidOut,
+                items,
+                itemsAtCells,
+                fe,
+                selfProvided,
                 true,
                 faces,
                 fluidFaces);
@@ -235,6 +264,7 @@ public final class MachineCaps {
                 itemsAtCells,
                 fe,
                 selfProvided,
+                fluidPassthrough,
                 (be, side, role) -> gate.test(type.cast(be), side),
                 fluidFaces);
     }
@@ -250,6 +280,7 @@ public final class MachineCaps {
                 itemsAtCells,
                 fe,
                 selfProvided,
+                fluidPassthrough,
                 (be, side, role) -> gate.test(type.cast(be), side, role),
                 fluidFaces);
     }
@@ -266,8 +297,17 @@ public final class MachineCaps {
                 itemsAtCells,
                 fe,
                 selfProvided,
+                fluidPassthrough,
                 faces,
                 (be, face) -> gate.test(type.cast(be), face));
+    }
+
+    public boolean hasFluidPassthrough() {
+        return fluidPassthrough;
+    }
+
+    public int fluidPortGroup(BlockEntity owner, BlockPos cell) {
+        return MultiblockSurface.fluidPortGroup(owner, cell);
     }
 
     public static boolean accepts(BlockEntity owner, @Nullable Object context, CapRole role) {
@@ -286,7 +326,11 @@ public final class MachineCaps {
     public static int declaredDomains(@Nullable BlockEntity owner) {
         if (owner == null) return 0;
         MachineCaps caps = declared(owner.getBlockState().getBlock());
-        return caps == null ? 0 : caps.declaredBits;
+        int registered = caps == null ? 0 : caps.declaredBits;
+        if (!(owner instanceof CapabilityDomains runtime)) return registered;
+        int active = runtime.capabilityDomains();
+        assert (active & ~registered) == 0 : owner.getType();
+        return active;
     }
 
     public int declaredBits() {

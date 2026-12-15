@@ -254,9 +254,6 @@ public final class MachineVisuals {
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.COMPRESSOR.get())
                 .factory(CompressorVisual::new)
                 .apply();
-        SimpleBlockEntityVisualizer.builder(ModBlockEntities.COMPRESSOR_COMPACT.get())
-                .factory(CompressorCompactVisual::new)
-                .apply();
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.CONDENSER_POWERED.get())
                 .factory(CondenserPoweredVisual::new)
                 .apply();
@@ -350,9 +347,6 @@ public final class MachineVisuals {
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.EXCAVATOR.get())
                 .factory(ExcavatorVisual::new)
                 .apply();
-        SimpleBlockEntityVisualizer.builder(ModBlockEntities.FENSU.get())
-                .factory(FENSUVisual::new)
-                .apply();
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.FAN.get())
                 .factory(FanVisual::new)
                 .apply();
@@ -411,6 +405,9 @@ public final class MachineVisuals {
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.SATLINK.get())
                 .factory(SatLinkVisual::new)
                 .apply();
+        SimpleBlockEntityVisualizer.builder(ModBlockEntities.TRACKING_RADAR.get())
+                .factory(TrackingRadarVisual::new)
+                .apply();
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.RADAR_SCREEN.get())
                 .factory(RadarScreenVisual::new)
                 .apply();
@@ -434,6 +431,12 @@ public final class MachineVisuals {
                 .apply();
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.LAUNCHPAD_SOYUZ.get())
                 .factory(LaunchpadSoyuzVisual::new)
+                .apply();
+        SimpleBlockEntityVisualizer.builder(ModBlockEntities.LAUNCHPAD_LAMBDA.get())
+                .factory(LaunchpadLambdaVisual::new)
+                .apply();
+        SimpleBlockEntityVisualizer.builder(ModBlockEntities.FLOW_CONTROL_PUMP.get())
+                .factory(FlowControlPumpVisual::new)
                 .apply();
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.LAUNCHPAD_SOYUZ_ANCHOR.get())
                 .factory(LaunchpadSoyuzVisual::new)

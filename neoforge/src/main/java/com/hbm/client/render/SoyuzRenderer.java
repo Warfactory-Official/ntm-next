@@ -66,6 +66,7 @@ public class SoyuzRenderer extends EntityRenderer<SoyuzEntity, SoyuzRenderer.Sta
             SubmitNodeCollector collector,
             CameraRenderState camera) {
         SoyuzMesh.submit(poseStack, collector, state.lightCoords, state.skin);
+        RocketFlares.submit(state, poseStack, collector, camera, 1.5F, 1.5F, 5);
         super.submit(state, poseStack, collector, camera);
     }
 

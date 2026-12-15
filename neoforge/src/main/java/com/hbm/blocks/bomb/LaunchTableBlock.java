@@ -64,6 +64,7 @@ public class LaunchTableBlock extends MultiblockCoreBlock
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
+
         return RenderShape.MODEL;
     }
 
@@ -88,14 +89,11 @@ public class LaunchTableBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.LARGE_LAUNCH_TABLE)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .items()
-                .fe()
-                .faces(LaunchTableBlockEntity.class, (be, side) -> side.getAxis().isHorizontal())
-                .fluidFaces(
-                        LaunchTableBlockEntity.class,
-                        (be, face) -> face.side().getAxis().isHorizontal());
+                .fe();
     }
 
     @java.lang.Override

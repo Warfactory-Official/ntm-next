@@ -27,7 +27,8 @@
       "hbm:scrap_plastic_mem_16k_c",
       "hbm:scrap_plastic_mem_16k_d",
       "hbm:scrap_plastic_card_board",
-      "hbm:scrap_plastic_card_processor"
+      "hbm:scrap_plastic_card_processor",
+      "hbm:scrap_plastic_graphical_card"
     ]
   },
   "result": {

@@ -25,6 +25,7 @@ import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import com.hbm.uninos.networkproviders.RebarGraph;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
@@ -48,7 +49,9 @@ public class RebarBlock extends Block implements EntityBlock, CapabilityBlock {
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.REBAR).fluidIn();
+        return MachineCaps.of(ModBlockEntities.REBAR)
+                .fluidIn()
+                .fluidFaces(RebarBlockEntity.class, (be, face) -> face.side() == Direction.UP);
     }
 
     @Override

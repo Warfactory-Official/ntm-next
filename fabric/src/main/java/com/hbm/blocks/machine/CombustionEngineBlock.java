@@ -26,7 +26,6 @@ import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -45,14 +44,11 @@ public class CombustionEngineBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.COMBUSTION_ENGINE)
+                .fluidPassthrough()
                 .powerOut()
                 .fluidIn()
                 .fluidOut()
                 .items()
-                .fe()
-                .faces(CombustionEngineBlockEntity.class, (be, side) -> side != Direction.DOWN)
-                .fluidFaces(
-                        CombustionEngineBlockEntity.class,
-                        (be, face) -> face.side() != Direction.DOWN);
+                .fe();
     }
 }

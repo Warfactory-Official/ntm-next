@@ -46,6 +46,7 @@ import com.hbm.api.tile.MachineReadout;
 import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.PollutingMachineBlockEntity;
+import com.hbm.blockentity.UpgradeInfoProvider;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.container.OilburnerMenu;
 import com.hbm.inventory.fluid.NTMFluidProperties;
@@ -55,10 +56,15 @@ import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.fluid.trait.FlammableTrait;
 import com.hbm.inventory.fluid.trait.FluidReleaseType;
 import com.hbm.items.machine.FluidIdentifierItem;
+import com.hbm.items.machine.upgrade.MachineUpgradeItem;
+import com.hbm.items.machine.upgrade.UpgradeLimits;
+import com.hbm.items.machine.upgrade.UpgradeManager;
+import com.hbm.items.machine.upgrade.UpgradeType;
 import com.hbm.packet.SyncUnitSchema;
 import com.hbm.util.NumberFormatter;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -88,6 +94,7 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
                 RadioValueProvider,
                 RadioControlHandler,
                 SyncUnitSchema,
+                UpgradeInfoProvider,
                 MachineReadout {
 
     public static final String[] ROR =
@@ -103,7 +110,10 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
     public static final int SLOT_FLUID_OUT = 1;
     public static final int SLOT_FLUID_ID = 2;
 
-    public static final int MAX_HEAT_ENERGY = 100_000;
+    public static final int SLOT_UPGRADE = 3;
+    private static final UpgradeLimits VALID_UPGRADES = UpgradeLimits.of(UpgradeType.OVERDRIVE, 3);
+    private final UpgradeManager upgradeManager = new UpgradeManager(this);
+    public static final int MAX_HEAT_ENERGY = 500_000;
     public static final int TANK_CAPACITY = 16_000;
     public final FluidTankNTM tank;
     private final FluidTankNTM[] receiving;
@@ -113,10 +123,22 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
         hbm$syncSet$HeaterOilburnerBlockEntity$isOn(false);
     }
 
-    public int setting;
+    public int burnRate;
 
     {
-        hbm$syncSet$HeaterOilburnerBlockEntity$setting(1);
+        hbm$syncSet$HeaterOilburnerBlockEntity$burnRate(1);
+    }
+
+    public int maxBurnRate;
+
+    {
+        hbm$syncSet$HeaterOilburnerBlockEntity$maxBurnRate(10);
+    }
+
+    public int maxHeatEnergy;
+
+    {
+        hbm$syncSet$HeaterOilburnerBlockEntity$maxHeatEnergy(MAX_HEAT_ENERGY);
     }
 
     public int heatEnergy;
@@ -124,7 +146,7 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
     private final FluidFlushOutputs flush = new FluidFlushOutputs();
 
     public HeaterOilburnerBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.OILBURNER.get(), pos, state, 3, 100);
+        super(ModBlockEntities.OILBURNER.get(), pos, state, 4, 100);
         tank = new FluidTankNTM(NTMFluids.HEATINGOIL, TANK_CAPACITY);
         receiving = new FluidTankNTM[] {tank};
     }
@@ -135,13 +157,24 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
         changed |= tank.setType(SLOT_FLUID_ID, SLOT_FLUID_ID, inventory);
         if (changed) setChanged();
 
+        upgradeManager.scan(this, SLOT_UPGRADE, SLOT_UPGRADE);
+        int overdrive = upgradeManager.getLevel(UpgradeType.OVERDRIVE);
+        hbm$syncSet$HeaterOilburnerBlockEntity$maxBurnRate(10 * (overdrive + 1));
+        hbm$syncSet$HeaterOilburnerBlockEntity$maxHeatEnergy(MAX_HEAT_ENERGY * (overdrive + 1));
+        int clampedRate = Math.min(burnRate, maxBurnRate);
+        int clampedHeat = Math.min(heatEnergy, maxHeatEnergy);
+        if (burnRate != clampedRate || heatEnergy != clampedHeat) {
+            hbm$syncSet$HeaterOilburnerBlockEntity$burnRate(clampedRate);
+            hbm$syncSet$HeaterOilburnerBlockEntity$heatEnergy(clampedHeat);
+            markChanged();
+        }
+
         boolean shouldCool = true;
 
-        if (isOn && heatEnergy < MAX_HEAT_ENERGY) {
+        if (isOn && heatEnergy < maxHeatEnergy) {
             FlammableTrait trait =
                     NTMFluidProperties.getTrait(tank.getTankType(), FlammableTrait.class);
             if (trait != null) {
-                int burnRate = setting;
                 int toBurn = Math.min(burnRate, tank.getFill());
                 if (toBurn > 0 ? breatheAir(toBurn) : !Environment.installed()) {
                     tank.setFill(tank.getFill() - toBurn);
@@ -160,7 +193,7 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
             }
         }
 
-        if (this.heatEnergy >= MAX_HEAT_ENERGY) shouldCool = false;
+        if (this.heatEnergy >= maxHeatEnergy) shouldCool = false;
 
         if (shouldCool) {
             if (this.heatEnergy > 0) markChanged();
@@ -173,10 +206,19 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
         networkPackNT(25);
     }
 
-    public void toggleSetting() {
-        hbm$syncSet$HeaterOilburnerBlockEntity$setting((int) (setting + 1));
-        if (setting > 10) hbm$syncSet$HeaterOilburnerBlockEntity$setting(1);
+    public void setBurnRate(int rate) {
+        if (rate < 1 || rate > maxBurnRate || burnRate == rate) return;
+        hbm$syncSet$HeaterOilburnerBlockEntity$burnRate(rate);
+        markChanged();
     }
+
+    @Override
+    public UpgradeLimits upgradeCaps() {
+        return VALID_UPGRADES;
+    }
+
+    @Override
+    public void appendUpgradeInfo(UpgradeType type, int level, List<Component> tooltip) {}
 
     @Override
     public int getHeatStored() {
@@ -194,9 +236,8 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
         lines.accept(
                 Readout.heat(
                         Readout.heatUnits(
-                                NumberFormatter.formatGrouped(
-                                        Math.min(heatEnergy, MAX_HEAT_ENERGY)),
-                                NumberFormatter.formatGrouped(MAX_HEAT_ENERGY))));
+                                NumberFormatter.formatGrouped(Math.min(heatEnergy, maxHeatEnergy)),
+                                NumberFormatter.formatGrouped(maxHeatEnergy))));
     }
 
     public void toggleFromControl() {
@@ -231,9 +272,14 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
     }
 
     @Override
+    public FluidTankNTM pasteTank() {
+        return tank;
+    }
+
+    @Override
     public CompoundTag copySettings(Level level, BlockPos pos) {
         CompoundTag tag = FluidSettingsHandler.super.copySettings(level, pos);
-        tag.putInt("burnRate", setting);
+        tag.putInt("burnRate", burnRate);
         tag.putBoolean("isOn", isOn);
         return tag;
     }
@@ -245,7 +291,8 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
         if (nbt.contains("isOn"))
             hbm$syncSet$HeaterOilburnerBlockEntity$isOn(nbt.getBooleanOr("isOn", isOn));
         if (nbt.contains("burnRate"))
-            hbm$syncSet$HeaterOilburnerBlockEntity$setting(nbt.getIntOr("burnRate", setting));
+            hbm$syncSet$HeaterOilburnerBlockEntity$burnRate(
+                    Math.min(nbt.getIntOr("burnRate", burnRate), maxBurnRate));
         markChanged();
     }
 
@@ -258,7 +305,7 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
     public @Nullable String getRadioValue(String name) {
         if ((VAL + "heat").equals(name)) return "" + heatEnergy;
         if ((VAL + "fuel").equals(name)) return "" + tank.getFill();
-        if ((VAL + "burnrate").equals(name)) return "" + setting;
+        if ((VAL + "burnrate").equals(name)) return "" + burnRate;
         if ((VAL + "state").equals(name)) return isOn ? "1" : "0";
         return null;
     }
@@ -266,13 +313,13 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
     @Override
     public void runRadioFunction(String name, String[] params) {
         if ((FUN + "setstate").equals(name) && params.length > 0) {
-            this.hbm$syncSet$HeaterOilburnerBlockEntity$isOn(params[0].equals("1"));
+            this.hbm$syncSet$HeaterOilburnerBlockEntity$isOn(
+                    RadioCommandParser.boolParam(params[0]));
             markChanged();
             return;
         }
         if ((FUN + "setburnrate").equals(name) && params.length > 0) {
-            this.hbm$syncSet$HeaterOilburnerBlockEntity$setting(
-                    RadioCommandParser.intParam(params[0], 1, 10));
+            setBurnRate(RadioCommandParser.intParam(params[0], 1, maxBurnRate));
             markChanged();
             return;
         }
@@ -283,6 +330,7 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
         return switch (slot) {
             case SLOT_FLUID_ID -> stack.getItem() instanceof FluidIdentifierItem;
             case SLOT_FLUID_IN -> true;
+            case SLOT_UPGRADE -> stack.getItem() instanceof MachineUpgradeItem;
             default -> false;
         };
     }
@@ -309,7 +357,7 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
         input.child("tank").ifPresent(tank::deserialize);
         hbm$syncSet$HeaterOilburnerBlockEntity$isOn(input.getBooleanOr("isOn", isOn));
         hbm$syncSet$HeaterOilburnerBlockEntity$heatEnergy(input.getIntOr("heatEnergy", heatEnergy));
-        hbm$syncSet$HeaterOilburnerBlockEntity$setting(input.getIntOr("setting", setting));
+        hbm$syncSet$HeaterOilburnerBlockEntity$burnRate(input.getIntOr("burnRate", burnRate));
     }
 
     @Override
@@ -318,15 +366,19 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
         tank.serialize(output.child("tank"));
         output.putBoolean("isOn", isOn);
         output.putInt("heatEnergy", heatEnergy);
-        output.putInt("setting", setting);
+        output.putInt("burnRate", burnRate);
     }
 
     private void writeSetting(ByteBuf output) {
-        output.writeByte(setting);
+        output.writeByte(burnRate);
+        output.writeByte(maxBurnRate);
+        output.writeInt(maxHeatEnergy);
     }
 
     private void readSetting(ByteBuf input) {
-        hbm$syncSet$HeaterOilburnerBlockEntity$setting(input.readByte());
+        hbm$syncSet$HeaterOilburnerBlockEntity$burnRate(input.readByte());
+        hbm$syncSet$HeaterOilburnerBlockEntity$maxBurnRate(input.readByte());
+        hbm$syncSet$HeaterOilburnerBlockEntity$maxHeatEnergy(input.readInt());
     }
 
     @Override
@@ -364,9 +416,25 @@ public class HeaterOilburnerBlockEntity extends PollutingMachineBlockEntity
         }
     }
 
-    public final void hbm$syncSet$HeaterOilburnerBlockEntity$setting(int next) {
-        if (this.setting != next) {
-            this.setting = next;
+    public final void hbm$syncSet$HeaterOilburnerBlockEntity$burnRate(int next) {
+        if (this.burnRate != next) {
+            this.burnRate = next;
+            if ((1L << 3) == 0L) syncChanged(3);
+            else syncUnitsChanged(3, 1L << 3);
+        }
+    }
+
+    public final void hbm$syncSet$HeaterOilburnerBlockEntity$maxBurnRate(int next) {
+        if (this.maxBurnRate != next) {
+            this.maxBurnRate = next;
+            if ((1L << 3) == 0L) syncChanged(3);
+            else syncUnitsChanged(3, 1L << 3);
+        }
+    }
+
+    public final void hbm$syncSet$HeaterOilburnerBlockEntity$maxHeatEnergy(int next) {
+        if (this.maxHeatEnergy != next) {
+            this.maxHeatEnergy = next;
             if ((1L << 3) == 0L) syncChanged(3);
             else syncUnitsChanged(3, 1L << 3);
         }

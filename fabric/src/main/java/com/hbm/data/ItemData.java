@@ -84,6 +84,10 @@ public final class ItemData {
     public static final DataGroups.Param<String> POTION_SICKNESS =
             PLAYER.text("potion_sickness", "OFF", "OFF", "NORMAL", "TERRARIA");
 
+    static {
+        GROUPS.add(GunDamageData.group());
+    }
+
     private ItemData() {}
 
     public static List<DataGroups.Group> groups() {

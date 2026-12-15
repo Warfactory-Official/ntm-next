@@ -37,6 +37,9 @@ import com.hbm.api.conveyor.ConveyorBelt;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidTankHandler;
+import com.hbm.api.redstoneoverradio.RadioCommandParser;
+import com.hbm.api.redstoneoverradio.RadioControlHandler;
+import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.blockentity.BedrockOreBlockEntity;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
@@ -104,7 +107,16 @@ public final class ExcavatorBlockEntity extends MachineBlockEntity
                 FluidTankAccess,
                 FluidSettingsHandler,
                 UpgradeInfoProvider,
-                SyncUnitSchema {
+                SyncUnitSchema,
+                RadioValueProvider,
+                RadioControlHandler {
+
+    private static final String[] RADIO = {
+        RadioCommandParser.VAL + "power",
+        RadioCommandParser.VAL + "fluid",
+        RadioCommandParser.VAL + "state",
+        RadioCommandParser.FUN + "setstate" + RadioCommandParser.NAME_SEP + "state"
+    };
 
     public static final int SLOT_COUNT = 14;
     public static final int SLOT_BATTERY = 0;
@@ -736,6 +748,30 @@ public final class ExcavatorBlockEntity extends MachineBlockEntity
         output.putInt("t", targetDepth);
         output.putLong("power", power);
         tank.serialize(output.child("tank"));
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return RADIO;
+    }
+
+    @Override
+    public @Nullable String getRadioValue(String key) {
+        if ((RadioCommandParser.VAL + "power").equals(key)) return Long.toString(power);
+        if ((RadioCommandParser.VAL + "fluid").equals(key)) return Integer.toString(tank.getFill());
+        if ((RadioCommandParser.VAL + "state").equals(key)) return operational ? "1" : "0";
+        return null;
+    }
+
+    @Override
+    public void runRadioFunction(String key, String[] params) {
+        if ((RadioCommandParser.FUN + "setstate").equals(key) && params.length == 1) {
+            boolean enabled = RadioCommandParser.boolParam(params[0]);
+            if (enableDrill != enabled) {
+                hbm$syncSet$ExcavatorBlockEntity$enableDrill(enabled);
+                setChanged();
+            }
+        }
     }
 
     @Override

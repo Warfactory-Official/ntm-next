@@ -20,7 +20,12 @@
 package com.hbm.items.food;
 
 import com.hbm.config.VersatileConfig;
+import com.hbm.explosion.vanillant.ComposableExplosion;
+import com.hbm.explosion.vanillant.standard.AttenuatedRayBlockSelector;
+import com.hbm.explosion.vanillant.standard.CellDestruction;
+import com.hbm.explosion.vanillant.standard.MultiPointExplosionEntityProcessor;
 import com.hbm.items.special.CustomLoreItem;
+import com.hbm.particle.helper.ExplosionCreator;
 import com.hbm.util.RegistryUtil;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -102,6 +107,7 @@ public class DrinkEnergyItem extends CustomLoreItem {
         effect.apply(player);
 
         if (returns) {
+
             ItemStackTemplate container = getCraftingRemainder();
             if (container != null) {
                 if (result.isEmpty()) return container.create();
@@ -109,6 +115,17 @@ public class DrinkEnergyItem extends CustomLoreItem {
             }
         }
         return result;
+    }
+
+    public static void detonateChocolateMilk(ServerPlayer player) {
+        double y = player.getY() + player.getBbHeight() / 2;
+        ExplosionCreator.composeEffectStandard(player.level(), player.getX(), y, player.getZ());
+        ComposableExplosion explosion =
+                new ComposableExplosion(player.level(), player.getX(), y, player.getZ(), 50);
+        explosion.blockSelector(new AttenuatedRayBlockSelector(32));
+        explosion.blockProcessor(CellDestruction.noDrops());
+        explosion.entityProcessor(new MultiPointExplosionEntityProcessor(5D));
+        explosion.explode();
     }
 
     public interface Effect {

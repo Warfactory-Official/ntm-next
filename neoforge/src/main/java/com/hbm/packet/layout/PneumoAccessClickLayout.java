@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class PneumoAccessClickLayout {
-    public static final int VARIANT = 12;
+    public static final int VARIANT = 13;
     public static final int VARIANT_BITS = 5;
     public static final int MIN_BODY_BYTES = 6;
     public static final int MAX_BODY_BYTES = 6;
@@ -75,7 +75,7 @@ public final class PneumoAccessClickLayout {
             U.putInt(
                     storageBase,
                     storageAddress,
-                    (int) (12L | (containerIdBits << 5) | (opBits << 12) | (entryIdBits << 14)));
+                    (int) (13L | (containerIdBits << 5) | (opBits << 12) | (entryIdBits << 14)));
             U.putShort(
                     storageBase, storageAddress + 4L, (short) (((entryIdBits >>> 18) & 0x3FFFL)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);

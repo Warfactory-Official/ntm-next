@@ -51,8 +51,9 @@ public class CMPortBlock extends Block implements CapabilityBlock {
     }
 
     private static @Nullable CustomMachineBlockEntity owner(
-            Level level, BlockPos pos, BlockState state) {
-        return CustomMachinePorts.ownerAt(level, pos, state);
+            Level level, BlockPos pos, BlockState state, int domain) {
+        CustomMachineBlockEntity owner = CustomMachinePorts.ownerAt(level, pos, state);
+        return owner != null && (MachineCaps.declaredDomains(owner) & domain) != 0 ? owner : null;
     }
 
     @Override
@@ -66,22 +67,26 @@ public class CMPortBlock extends Block implements CapabilityBlock {
                 new Caps.BlockRegistration<>(
                         EnergyCaps.RECEIVER,
                         (Supplier<? extends Block>) self,
-                        (level, pos, state, be, side) -> (EnergyHandler) owner(level, pos, state)));
+                        (level, pos, state, be, side) ->
+                                (EnergyHandler) owner(level, pos, state, MachineCaps.POWER_IN)));
         Caps.pendingBlocks.add(
                 new Caps.BlockRegistration<>(
                         EnergyCaps.PROVIDER,
                         (Supplier<? extends Block>) self,
-                        (level, pos, state, be, side) -> (EnergyHandler) owner(level, pos, state)));
+                        (level, pos, state, be, side) ->
+                                (EnergyHandler) owner(level, pos, state, MachineCaps.POWER_OUT)));
         Caps.pendingBlocks.add(
                 new Caps.BlockRegistration<>(
                         FluidCaps.RECEIVER,
                         (Supplier<? extends Block>) self,
-                        (level, pos, state, be, face) -> (FluidHandler) owner(level, pos, state)));
+                        (level, pos, state, be, face) ->
+                                (FluidHandler) owner(level, pos, state, MachineCaps.FLUID_IN)));
         Caps.pendingBlocks.add(
                 new Caps.BlockRegistration<>(
                         FluidCaps.PROVIDER,
                         (Supplier<? extends Block>) self,
-                        (level, pos, state, be, face) -> (FluidHandler) owner(level, pos, state)));
+                        (level, pos, state, be, face) ->
+                                (FluidHandler) owner(level, pos, state, MachineCaps.FLUID_OUT)));
     }
 
     public boolean bulkPortRelevant(BlockState ignoredState) {

@@ -1,0 +1,44 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "hbm:flag",
+      "name": "expensive_mode"
+    }
+  ],
+  "type": "hbm:precision_assembler",
+  "duration": 600,
+  "icon": {
+    "components": {
+      "hbm:broken_item_source": "hbm:orbital_assembly_singularity"
+    },
+    "id": "hbm:broken_item"
+  },
+  "input_items": [
+    {
+      "components": {
+        "hbm:broken_item_source": "hbm:orbital_assembly_singularity"
+      },
+      "ingredient": "hbm:broken_item"
+    }
+  ],
+  "name": "precass.singularity.recycleEx",
+  "name_wrapper": "precass.recycle",
+  "order": 1792,
+  "output_items": [
+    "hbm:singularity_proto",
+    {
+      "count": 32,
+      "id": "hbm:powder_schrabidium"
+    },
+    {
+      "count": 16,
+      "id": "hbm:plate_welded_tc_alloy"
+    },
+    {
+      "count": 16,
+      "id": "hbm:wire_dense_bscco"
+    },
+    "hbm:item_expensive_degenerate_matter"
+  ],
+  "power": 20000
+}

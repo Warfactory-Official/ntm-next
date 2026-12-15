@@ -20,6 +20,7 @@
 package com.hbm.blockentity.turret;
 
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.inventory.container.TurretBaseMenu;
 import com.hbm.items.weapon.sedna.BulletConfig;
@@ -59,6 +60,11 @@ public class TurretRichardBlockEntity extends TurretBaseNTBlockEntity {
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_RICHARD_DAMAGE.get();
+    }
+
+    @Override
     protected List<BulletConfig> getAmmoList() {
         return Rounds.ROCKETS;
     }
@@ -92,7 +98,7 @@ public class TurretRichardBlockEntity extends TurretBaseNTBlockEntity {
             return;
         }
         int slot = firstSlotHolding(round);
-        fire(round, 30F, ModSounds.RICHARD_FIRE.get(), 2.0F);
+        fire(round, ModSounds.RICHARD_FIRE.get(), 2.0F);
         hbm$syncSet$TurretRichardBlockEntity$magazine((int) (magazine - 1));
         if (!getItem(slot).isEmpty()) slotsAfterShot = ROUNDS_LEFT;
     }
@@ -104,13 +110,13 @@ public class TurretRichardBlockEntity extends TurretBaseNTBlockEntity {
     }
 
     @Override
-    public void spawnBullet(BulletConfig bullet, float baseDamage) {
+    public void spawnBullet(BulletConfig bullet) {
         Vec3 tip = barrelTip();
         var rocket =
                 new BulletBaseMK4Entity(
                         level,
                         bullet,
-                        baseDamage,
+                        getBaseDamage(),
                         bullet.spread,
                         (float) rotationYaw,
                         (float) rotationPitch);

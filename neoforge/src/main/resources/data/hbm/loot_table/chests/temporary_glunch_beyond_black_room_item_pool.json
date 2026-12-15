@@ -1,0 +1,81 @@
+{
+  "type": "minecraft:chest",
+  "hbm:random_slots": true,
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:value_check",
+                  "range": {
+                    "max": 9
+                  },
+                  "value": {
+                    "type": "minecraft:uniform",
+                    "max": 29,
+                    "min": 0
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "type": "minecraft:constant",
+                    "value": 2.0
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "hbm:item_secret_aberrator",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:alternatives",
+              "children": [
+                {
+                  "type": "minecraft:item",
+                  "conditions": [
+                    {
+                      "condition": "minecraft:value_check",
+                      "range": {
+                        "max": 9
+                      },
+                      "value": {
+                        "type": "minecraft:uniform",
+                        "max": 19,
+                        "min": 0
+                      }
+                    }
+                  ],
+                  "functions": [
+                    {
+                      "count": {
+                        "type": "minecraft:constant",
+                        "value": 2.0
+                      },
+                      "function": "minecraft:set_count"
+                    }
+                  ],
+                  "name": "hbm:item_secret_folly",
+                  "weight": 10
+                },
+                {
+                  "type": "minecraft:item",
+                  "name": "hbm:blueprint_folder_secret",
+                  "weight": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "hbm:chests/temporary_glunch_beyond_black_room_item_pool"
+}

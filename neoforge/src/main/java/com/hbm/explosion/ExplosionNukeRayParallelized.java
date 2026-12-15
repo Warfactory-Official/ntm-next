@@ -114,6 +114,8 @@ public class ExplosionNukeRayParallelized
             new TLPool<>(() -> new IntArrayList(64), IntArrayList::clear, 16, 512);
     static final TLPool<Long2ObjectOpenHashMap<BlockState>> LONG2OBJECT_POOL =
             new TLPool<>(Long2ObjectOpenHashMap::new, Long2ObjectOpenHashMap::clear, 4, 256);
+    static final TLPool<LongOpenHashSet> LONG_SET_POOL =
+            new TLPool<>(LongOpenHashSet::new, LongOpenHashSet::clear, 4, 256);
 
     static final long OFF_MAP_ACQUIRED =
             fieldOffset(ExplosionNukeRayParallelized.class, "mapAcquired");
@@ -168,6 +170,7 @@ public class ExplosionNukeRayParallelized
     final NonBlockingHashMapLong<MpscIntArrayListCollector> waitingRoom;
     final NonBlockingHashMapLong<ConcurrentLinkedQueue<ResumeItem>> postLoadQueues;
     final MpscUnboundedXaddArrayLongQueue chunkLoadQueue;
+    private final boolean lightFrontier;
     final Long2LongOpenHashMap sectionMaskByChunk;
     private final LongOpenHashSet publishedChunks = new LongOpenHashSet();
     private final LongArrayList deferredFluidWakes = new LongArrayList();
@@ -250,6 +253,7 @@ public class ExplosionNukeRayParallelized
         final int pooledLong = 4;
         int csLoad = chooseChunkSizeForSegments(Math.max(subChunkCap, 1024), 32, 1024, 8192);
         chunkLoadQueue = new MpscUnboundedXaddArrayLongQueue(csLoad, pooledLong);
+        lightFrontier = ChunkUtil.lightsUnsubmitted(server);
 
         initializeAndStartWorkers();
     }
@@ -1073,6 +1077,7 @@ public class ExplosionNukeRayParallelized
         private final Long2ObjectOpenHashMap<BlockState> modified = LONG2OBJECT_POOL.borrow();
         private final LongArrayList neighbors = LONG_LIST_POOL.borrow();
         private final Long2LongOpenHashMap neighborMask = LONG2LONG_POOL.borrow();
+        private final LongOpenHashSet lightSeeds = LONG_SET_POOL.borrow();
         private long selfMask;
         private boolean transferred;
 
@@ -1114,6 +1119,7 @@ public class ExplosionNukeRayParallelized
             int cz = ChunkPos.getZ(chunkPos);
             Long2ObjectOpenHashMap<BlockState> local = TL_MODIFIED.get();
             LongOpenHashSet edges = TL_EDGES.get();
+            long[][] lightless = lightFrontier ? lightless(snapshot) : null;
             for (var iterator = masks.int2ObjectEntrySet().fastIterator(); iterator.hasNext(); ) {
                 var entry = iterator.next();
                 int subY = entry.getIntKey();
@@ -1125,6 +1131,14 @@ public class ExplosionNukeRayParallelized
                 if (carved || !local.isEmpty() || snapshot.sections[subY].hasOnlyAir())
                     selfMask |= 1L << subY;
                 modified.putAll(local);
+                if (lightless != null) {
+                    ChunkUtil.lightSeeds(
+                            local,
+                            lightless[subY],
+                            subY > 0 ? lightless[subY - 1] : null,
+                            subY + 1 < lightless.length ? lightless[subY + 1] : null,
+                            lightSeeds);
+                }
                 for (LongIterator it = edges.iterator(); it.hasNext(); ) {
                     long pos = it.nextLong();
                     neighbors.add(pos);
@@ -1137,9 +1151,32 @@ public class ExplosionNukeRayParallelized
             }
         }
 
+        private long[][] lightless(SectionSnapshot snapshot) {
+            long[][] cells = new long[snapshot.sections.length][];
+            for (var iterator = masks.keySet().iterator(); iterator.hasNext(); ) {
+                int subY = iterator.nextInt();
+                for (int index = Math.max(0, subY - 1), last = Math.min(cells.length - 1, subY + 1);
+                        index <= last;
+                        index++) {
+                    LevelChunkSection section = snapshot.sections[index];
+                    if (cells[index] == null && section != null)
+                        cells[index] = ChunkUtil.lightless(section);
+                }
+            }
+            return cells;
+        }
+
         @Override
         protected void published(LevelChunk chunk) {
-            if (selfMask != 0) chunkFixup(chunkPos, modified, neighbors, selfMask, neighborMask);
+            if (selfMask != 0) {
+                chunkFixup(
+                        chunkPos,
+                        modified,
+                        neighbors,
+                        selfMask,
+                        neighborMask,
+                        lightFrontier ? lightSeeds : null);
+            }
         }
 
         @Override
@@ -1160,6 +1197,7 @@ public class ExplosionNukeRayParallelized
             modified.clear();
             neighbors.clear();
             neighborMask.clear();
+            lightSeeds.clear();
             selfMask = 0;
             if (aggregate != null && masks != null) {
                 freeMasks(masks);
@@ -1179,6 +1217,7 @@ public class ExplosionNukeRayParallelized
             LONG2OBJECT_POOL.recycle(modified);
             LONG_LIST_POOL.recycle(neighbors);
             LONG2LONG_POOL.recycle(neighborMask);
+            LONG_SET_POOL.recycle(lightSeeds);
         }
     }
 
@@ -1211,7 +1250,8 @@ public class ExplosionNukeRayParallelized
             Long2ObjectOpenHashMap<BlockState> modified,
             LongArrayList neighborNotifies,
             long selfMask,
-            Long2LongOpenHashMap neighborMask) {
+            Long2LongOpenHashMap neighborMask,
+            @Nullable LongSet lightSeeds) {
         sectionMaskByChunk.put(cpLong, sectionMaskByChunk.get(cpLong) | selfMask);
         ObjectIterator<Long2LongMap.Entry> iterator =
                 neighborMask.long2LongEntrySet().fastIterator();
@@ -1240,8 +1280,10 @@ public class ExplosionNukeRayParallelized
                     ChunkUtil.replaceEmptied(
                             world, p, air, Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS);
                 } else {
-                    if (ChunkUtil.postCarveBlockUpdate(world, selfChunk, p, oldState, air))
+                    if (ChunkUtil.postCarveBlockUpdate(world, selfChunk, p, oldState, air)
+                            && (lightSeeds == null || lightSeeds.contains(lp))) {
                         lightChanges.add(lp);
+                    }
                 }
             }
         }

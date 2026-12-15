@@ -244,7 +244,7 @@ public class DroneCrateBlockEntity extends MachineBlockEntity
 
     @Override
     public FluidTankNTM[] getSendingTanks() {
-        return tanks;
+        return !sending && !itemCargo ? tanks : NO_TANKS;
     }
 
     @Override

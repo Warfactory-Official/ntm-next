@@ -33,8 +33,8 @@ import static java.lang.Float.floatToRawIntBits;
 import static java.lang.Float.intBitsToFloat;
 
 public final class GasFlameLayout {
-    public static final int VARIANT = 6;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 7;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 53;
     public static final int MAX_BODY_BYTES = 53;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
@@ -76,16 +76,16 @@ public final class GasFlameLayout {
             long motionYBits = doubleToRawLongBits(motionY);
             long motionZBits = doubleToRawLongBits(motionZ);
             long scaleBits = floatToRawIntBits(scale);
-            U.putLong(storageBase, storageAddress, 6L | (xBits << 5));
-            U.putLong(storageBase, storageAddress + 8L, (xBits >>> 59) | (yBits << 5));
-            U.putLong(storageBase, storageAddress + 16L, (yBits >>> 59) | (zBits << 5));
-            U.putLong(storageBase, storageAddress + 24L, (zBits >>> 59) | (motionXBits << 5));
-            U.putLong(storageBase, storageAddress + 32L, (motionXBits >>> 59) | (motionYBits << 5));
-            U.putLong(storageBase, storageAddress + 40L, (motionYBits >>> 59) | (motionZBits << 5));
+            U.putLong(storageBase, storageAddress, 7L | (xBits << 6));
+            U.putLong(storageBase, storageAddress + 8L, (xBits >>> 58) | (yBits << 6));
+            U.putLong(storageBase, storageAddress + 16L, (yBits >>> 58) | (zBits << 6));
+            U.putLong(storageBase, storageAddress + 24L, (zBits >>> 58) | (motionXBits << 6));
+            U.putLong(storageBase, storageAddress + 32L, (motionXBits >>> 58) | (motionYBits << 6));
+            U.putLong(storageBase, storageAddress + 40L, (motionYBits >>> 58) | (motionZBits << 6));
             U.putLong(
                     storageBase,
                     storageAddress + 45L,
-                    (motionZBits >>> 35) | ((scaleBits & 0xFFFFFFFFL) << 29));
+                    (motionZBits >>> 34) | ((scaleBits & 0xFFFFFFFFL) << 30));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -109,17 +109,17 @@ public final class GasFlameLayout {
         long motionXToMotionYWord = U.getLong(storageBase, storageAddress + 32L);
         long motionYToMotionZWord = U.getLong(storageBase, storageAddress + 40L);
         long motionZToScaleWord = U.getLong(storageBase, storageAddress + 45L);
-        double x = longBitsToDouble(((xWord >>> 5) | (xToYWord << 59)));
-        double y = longBitsToDouble(((xToYWord >>> 5) | (yToZWord << 59)));
-        double z = longBitsToDouble(((yToZWord >>> 5) | (zToMotionXWord << 59)));
-        double motionX = longBitsToDouble(((zToMotionXWord >>> 5) | (motionXToMotionYWord << 59)));
+        double x = longBitsToDouble(((xWord >>> 6) | (xToYWord << 58)));
+        double y = longBitsToDouble(((xToYWord >>> 6) | (yToZWord << 58)));
+        double z = longBitsToDouble(((yToZWord >>> 6) | (zToMotionXWord << 58)));
+        double motionX = longBitsToDouble(((zToMotionXWord >>> 6) | (motionXToMotionYWord << 58)));
         double motionY =
-                longBitsToDouble(((motionXToMotionYWord >>> 5) | (motionYToMotionZWord << 59)));
+                longBitsToDouble(((motionXToMotionYWord >>> 6) | (motionYToMotionZWord << 58)));
         double motionZ =
                 longBitsToDouble(
-                        ((motionYToMotionZWord >>> 5) | ((motionZToScaleWord >>> 24) << 59)));
-        float scale = intBitsToFloat((int) (motionZToScaleWord >>> 29));
-        if ((motionZToScaleWord >>> 61) != 0) throw new DecoderException("Nonzero packet padding");
+                        ((motionYToMotionZWord >>> 6) | ((motionZToScaleWord >>> 24) << 58)));
+        float scale = intBitsToFloat((int) (motionZToScaleWord >>> 30));
+        if ((motionZToScaleWord >>> 62) != 0) throw new DecoderException("Nonzero packet padding");
         var player = context.playerOrNull();
         if (player == null) return;
         ClientPacketEvents.gasFlame(player, x, y, z, motionX, motionY, motionZ, scale);

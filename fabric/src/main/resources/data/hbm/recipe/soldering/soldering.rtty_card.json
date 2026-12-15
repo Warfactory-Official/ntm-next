@@ -1,0 +1,40 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "computercraft"
+      ]
+    }
+  ],
+  "type": "hbm:soldering",
+  "duration": 100,
+  "input_items": [
+    {
+      "ingredient": "hbm:radio_torch_receiver"
+    },
+    {
+      "ingredient": "hbm:radio_torch_sender"
+    },
+    {
+      "ingredient": "hbm:circuit_advanced"
+    }
+  ],
+  "name": "soldering.rtty_card",
+  "order": 43,
+  "output_items": [
+    "hbm:rtty_card"
+  ],
+  "pcb": [
+    {
+      "ingredient": "computercraft:wireless_modem_normal"
+    }
+  ],
+  "power": 1000,
+  "solder": [
+    {
+      "count": 4,
+      "ingredient": "#c:fine_wires/lead"
+    }
+  ]
+}

@@ -15,7 +15,7 @@
       "ingredient": "#hbm:plates_cast/tc_alloy"
     }
   ],
-  "order": 2304,
+  "order": 5376,
   "output_items": [
     "hbm:plate_welded_tc_alloy"
   ],

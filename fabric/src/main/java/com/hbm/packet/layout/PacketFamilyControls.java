@@ -72,22 +72,6 @@ public final class PacketFamilyControls {
         }
         switch (U.getByte(storageBase, storageAddress) & 255) {
             case 0 ->
-                    ReactorControlFunctionLayout.receiveFields(
-                            decodedBuffer,
-                            context,
-                            storageBase,
-                            storageAddress,
-                            bufferStart,
-                            bodyBytes);
-            case 1 ->
-                    ReactorControlCurveLayout.receiveFields(
-                            decodedBuffer,
-                            context,
-                            storageBase,
-                            storageAddress,
-                            bufferStart,
-                            bodyBytes);
-            case 2 ->
                     RBMKManualTargetLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -95,7 +79,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 3 ->
+            case 1 ->
                     RBMKManualColorLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -103,7 +87,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 4 ->
+            case 2 ->
                     RBMKAutoFunctionLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -111,7 +95,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 5 ->
+            case 3 ->
                     RBMKAutoCurveLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -119,7 +103,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 6 ->
+            case 4 ->
                     RBMKAutoloaderStepLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -127,7 +111,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 7 ->
+            case 5 ->
                     RBMKBoilerCompressorLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -135,7 +119,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 8 ->
+            case 6 ->
                     RBMKConsoleManualLevelLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -143,7 +127,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 9 ->
+            case 7 ->
                     RBMKConsoleCycleScreenLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -151,7 +135,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 10 ->
+            case 8 ->
                     RBMKConsoleAssignColumnsLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -159,7 +143,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 11 ->
+            case 9 ->
                     RBMKConsoleRodColorLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -167,7 +151,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 12 ->
+            case 10 ->
                     RBMKConsoleCompressorsLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -175,7 +159,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 13 ->
+            case 11 ->
                     RBMKGaugeSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -183,7 +167,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 14 ->
+            case 12 ->
                     RBMKGraphSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -191,7 +175,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 15 ->
+            case 13 ->
                     RBMKIndicatorSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -199,7 +183,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 16 ->
+            case 14 ->
                     RBMKKeyPadSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -207,7 +191,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 17 ->
+            case 15 ->
                     RBMKLeverSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -215,7 +199,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 18 ->
+            case 16 ->
                     RBMKNumitronSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -223,7 +207,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 19 ->
+            case 17 ->
                     RBMKTerminalCommandLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -231,7 +215,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 20 ->
+            case 18 ->
                     ZirnoxToggleLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -239,7 +223,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 21 ->
+            case 19 ->
                     ZirnoxVentLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -247,7 +231,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 22 ->
+            case 20 ->
                     PWRRodTargetLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -255,7 +239,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 23 ->
+            case 21 ->
                     WatzLockLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -263,7 +247,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 24 ->
+            case 22 ->
                     FELToggleLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -271,7 +255,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 25 ->
+            case 23 ->
                     CoreEmitterWattsLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -279,7 +263,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 26 ->
+            case 24 ->
                     CoreEmitterToggleLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -287,7 +271,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 27 ->
+            case 25 ->
                     CoreStabilizerWattsLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -295,7 +279,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 28 ->
+            case 26 ->
                     FusionKlystronOutputLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -303,7 +287,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 29 ->
+            case 27 ->
                     FusionTorusRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -311,7 +295,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 30 ->
+            case 28 ->
                     FusionPlasmaForgeRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -319,7 +303,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 31 ->
+            case 29 ->
                     PADipoleDirectionLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -327,7 +311,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 32 ->
+            case 30 ->
                     PADipoleThresholdLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -335,7 +319,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 33 ->
+            case 31 ->
                     PASourceCancelLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -343,7 +327,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 34 ->
+            case 32 ->
                     RustLaunchPadReleaseLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -351,7 +335,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 35 ->
+            case 33 ->
                     LaunchTablePadSizeLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -359,7 +343,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 36 ->
+            case 34 ->
                     BalefireStartLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -367,7 +351,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 37 ->
+            case 35 ->
                     BalefireTimerLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -375,7 +359,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 38 ->
+            case 36 ->
                     CrucibleRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -383,7 +367,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 39 ->
+            case 37 ->
                     ForceFieldToggleLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -391,7 +375,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 40 ->
+            case 38 ->
                     HeatexCoolAmountLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -399,7 +383,7 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 41 ->
+            case 39 ->
                     HeatexDelayLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -407,7 +391,15 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
-            case 42 ->
+            case 40 ->
+                    OilburnerBurnRateLayout.receiveFields(
+                            decodedBuffer,
+                            context,
+                            storageBase,
+                            storageAddress,
+                            bufferStart,
+                            bodyBytes);
+            case 41 ->
                     OilburnerToggleLayout.receiveFields(
                             decodedBuffer,
                             context,
@@ -415,8 +407,16 @@ public final class PacketFamilyControls {
                             storageAddress,
                             bufferStart,
                             bodyBytes);
+            case 42 ->
+                    LambdaPadAutoLayout.receiveFields(
+                            decodedBuffer,
+                            context,
+                            storageBase,
+                            storageAddress,
+                            bufferStart,
+                            bodyBytes);
             case 43 ->
-                    SoyuzPadCargoLayout.receiveFields(
+                    LambdaPadLaunchLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -424,7 +424,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 44 ->
-                    SoyuzPadLaunchLayout.receiveFields(
+                    SoyuzPadCargoLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -432,7 +432,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 45 ->
-                    AmmoPressRecipeLayout.receiveFields(
+                    SoyuzPadLaunchLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -440,7 +440,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 46 ->
-                    AnnihilatorPoolLayout.receiveFields(
+                    AmmoPressRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -448,7 +448,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 47 ->
-                    ArcFurnaceLiquidModeLayout.receiveFields(
+                    AnnihilatorPoolLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -456,7 +456,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 48 ->
-                    AssemblyFactoryRecipeLayout.receiveFields(
+                    ArcFurnaceLiquidModeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -464,7 +464,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 49 ->
-                    AssemblyMachineRecipeLayout.receiveFields(
+                    AssemblyFactoryRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -472,7 +472,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 50 ->
-                    ChemicalFactoryRecipeLayout.receiveFields(
+                    AssemblyMachineRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -480,7 +480,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 51 ->
-                    ChemicalPlantRecipeLayout.receiveFields(
+                    ChemicalFactoryRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -488,7 +488,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 52 ->
-                    CombustionEngineSettingLayout.receiveFields(
+                    ChemicalPlantRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -496,7 +496,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 53 ->
-                    CompressorSettingLayout.receiveFields(
+                    CombustionEngineSettingLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -504,7 +504,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 54 ->
-                    DieselToggleLayout.receiveFields(
+                    CompressorSettingLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -512,7 +512,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 55 ->
-                    ExcavatorSettingsLayout.receiveFields(
+                    DieselToggleLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -520,7 +520,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 56 ->
-                    FunnelCycleLayout.receiveFields(
+                    ExcavatorSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -528,7 +528,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 57 ->
-                    MiningLaserToggleLayout.receiveFields(
+                    FunnelCycleLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -536,7 +536,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 58 ->
-                    MissileAssemblyBuildLayout.receiveFields(
+                    MiningLaserToggleLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -544,7 +544,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 59 ->
-                    MixerCycleLayout.receiveFields(
+                    MissileAssemblyBuildLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -552,7 +552,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 60 ->
-                    PurexRecipeLayout.receiveFields(
+                    MixerCycleLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -560,7 +560,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 61 ->
-                    PrecAssRecipeLayout.receiveFields(
+                    PurexRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -568,7 +568,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 62 ->
-                    RockMillRecipeLayout.receiveFields(
+                    PrecAssRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -576,7 +576,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 63 ->
-                    SolderingStationToggleLayout.receiveFields(
+                    RockMillRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -584,7 +584,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 64 ->
-                    SuperComputerRecipeLayout.receiveFields(
+                    SolderingStationToggleLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -592,7 +592,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 65 ->
-                    TurbineGasSettingsLayout.receiveFields(
+                    SuperComputerRecipeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -600,7 +600,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 66 ->
-                    WoodBurnerPowerLayout.receiveFields(
+                    TurbineGasSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -608,7 +608,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 67 ->
-                    WoodBurnerFuelModeLayout.receiveFields(
+                    WoodBurnerPowerLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -616,7 +616,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 68 ->
-                    MicrowaveSpeedLayout.receiveFields(
+                    WoodBurnerFuelModeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -624,7 +624,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 69 ->
-                    RadioReceiverSettingsLayout.receiveFields(
+                    MicrowaveSpeedLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -632,7 +632,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 70 ->
-                    SilexVoidLayout.receiveFields(
+                    RadioReceiverSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -640,7 +640,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 71 ->
-                    SoyuzLauncherModeLayout.receiveFields(
+                    SilexVoidLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -648,7 +648,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 72 ->
-                    SoyuzLauncherStartLayout.receiveFields(
+                    SoyuzLauncherModeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -656,7 +656,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 73 ->
-                    GasFlareValveLayout.receiveFields(
+                    SoyuzLauncherStartLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -664,7 +664,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 74 ->
-                    GasFlareBurnModeLayout.receiveFields(
+                    TrackingRadarModeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -672,7 +672,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 75 ->
-                    BarrelModeLayout.receiveFields(
+                    GasFlareValveLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -680,7 +680,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 76 ->
-                    BatterySocketRedLowLayout.receiveFields(
+                    GasFlareBurnModeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -688,7 +688,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 77 ->
-                    BatterySocketRedHighLayout.receiveFields(
+                    BarrelModeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -696,7 +696,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 78 ->
-                    BatterySocketPriorityLayout.receiveFields(
+                    BatterySocketRedLowLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -704,7 +704,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 79 ->
-                    MachineBatteryRedLowLayout.receiveFields(
+                    BatterySocketRedHighLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -712,7 +712,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 80 ->
-                    MachineBatteryRedHighLayout.receiveFields(
+                    BatterySocketPriorityLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -720,7 +720,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 81 ->
-                    MachineBatteryPriorityLayout.receiveFields(
+                    MachineBatteryRedLowLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -728,7 +728,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 82 ->
-                    MachineFluidTankModeLayout.receiveFields(
+                    MachineBatteryRedHighLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -736,7 +736,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 83 ->
-                    MassStorageOutputLayout.receiveFields(
+                    MachineBatteryPriorityLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -744,7 +744,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 84 ->
-                    MassStorageProvideLayout.receiveFields(
+                    MachineFluidTankModeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -752,7 +752,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 85 ->
-                    CableDiodeSettingsLayout.receiveFields(
+                    MassStorageOutputLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -760,7 +760,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 86 ->
-                    CraneBoxerCycleLayout.receiveFields(
+                    MassStorageProvideLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -768,7 +768,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 87 ->
-                    CraneExtractorWhitelistLayout.receiveFields(
+                    CableDiodeSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -776,7 +776,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 88 ->
-                    CraneExtractorMaxEjectLayout.receiveFields(
+                    CraneBoxerCycleLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -784,7 +784,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 89 ->
-                    CraneGrabberWhitelistLayout.receiveFields(
+                    CraneExtractorWhitelistLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -792,7 +792,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 90 ->
-                    CraneInserterDestroyerLayout.receiveFields(
+                    CraneExtractorMaxEjectLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -800,7 +800,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 91 ->
-                    DroneCrateSendingModeLayout.receiveFields(
+                    CraneGrabberWhitelistLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -808,7 +808,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 92 ->
-                    DroneCrateItemTypeLayout.receiveFields(
+                    CraneInserterDestroyerLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -816,7 +816,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 93 ->
-                    FluidPumpSettingsLayout.receiveFields(
+                    DroneCrateSendingModeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -824,7 +824,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 94 ->
-                    RadioAutocalPowerLayout.receiveFields(
+                    DroneCrateItemTypeLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -832,7 +832,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 95 ->
-                    RadioAutocalIgnoreLayout.receiveFields(
+                    FlowControlPumpSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -840,7 +840,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 96 ->
-                    RadioAutocalRebootLayout.receiveFields(
+                    NetworkSeparatorSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -848,7 +848,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 97 ->
-                    RadioAutocalScriptLayout.receiveFields(
+                    FluidPumpSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -856,7 +856,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 98 ->
-                    RadioTelexTransmitBufferLayout.receiveFields(
+                    RadioAutocalPowerLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -864,7 +864,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 99 ->
-                    RadioTelexSendLayout.receiveFields(
+                    RadioAutocalIgnoreLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -872,7 +872,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 100 ->
-                    RadioTelexPrintLayout.receiveFields(
+                    RadioAutocalRebootLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -880,7 +880,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 101 ->
-                    RadioTelexClearLayout.receiveFields(
+                    RadioAutocalScriptLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -888,7 +888,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 102 ->
-                    RadioTelexChannelsLayout.receiveFields(
+                    RadioTelexTransmitBufferLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -896,7 +896,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 103 ->
-                    RadioTorchSenderSettingsLayout.receiveFields(
+                    RadioTelexSendLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -904,7 +904,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 104 ->
-                    RadioTorchReceiverSettingsLayout.receiveFields(
+                    RadioTelexPrintLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -912,7 +912,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 105 ->
-                    RadioTorchLogicSettingsLayout.receiveFields(
+                    RadioTelexClearLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -920,7 +920,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 106 ->
-                    RadioTorchLogicPollingLayout.receiveFields(
+                    RadioTelexChannelsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -928,7 +928,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 107 ->
-                    RadioTorchLogicDescendingLayout.receiveFields(
+                    RadioTorchSenderSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -936,7 +936,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 108 ->
-                    RadioTorchReaderSettingsLayout.receiveFields(
+                    RadioTorchReceiverSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -944,7 +944,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 109 ->
-                    RadioTorchSenderPollingLayout.receiveFields(
+                    RadioTorchLogicSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -952,7 +952,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 110 ->
-                    RadioTorchSenderCustomMapLayout.receiveFields(
+                    RadioTorchLogicPollingLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -960,7 +960,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 111 ->
-                    RadioTorchReceiverPollingLayout.receiveFields(
+                    RadioTorchLogicDescendingLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -968,7 +968,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 112 ->
-                    RadioTorchReceiverCustomMapLayout.receiveFields(
+                    RadioTorchReaderSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -976,7 +976,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 113 ->
-                    RadioTorchReaderPollingLayout.receiveFields(
+                    RadioTorchSenderPollingLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -984,7 +984,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 114 ->
-                    RadioTorchControllerSettingsLayout.receiveFields(
+                    RadioTorchSenderCustomMapLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -992,7 +992,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 115 ->
-                    RadioTorchControllerPollingLayout.receiveFields(
+                    RadioTorchReceiverPollingLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1000,7 +1000,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 116 ->
-                    PneumaticPressureLayout.receiveFields(
+                    RadioTorchReceiverCustomMapLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1008,7 +1008,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 117 ->
-                    PneumoExporterContinuousLayout.receiveFields(
+                    RadioTorchReaderPollingLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1016,7 +1016,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 118 ->
-                    PneumoExporterRequestLayout.receiveFields(
+                    RadioTorchControllerSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1024,7 +1024,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 119 ->
-                    PneumoExporterRorLayout.receiveFields(
+                    RadioTorchControllerPollingLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1032,7 +1032,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 120 ->
-                    PneumoTubeWhitelistLayout.receiveFields(
+                    RadioTorchRelaySettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1040,7 +1040,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 121 ->
-                    PneumoTubeRedstoneLayout.receiveFields(
+                    RadioTorchRelayPollingLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1048,7 +1048,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 122 ->
-                    PneumoTubePressureLayout.receiveFields(
+                    RadioTorchRelayConcatLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1056,7 +1056,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 123 ->
-                    PneumoTubeSendOrderLayout.receiveFields(
+                    PneumaticPressureLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1064,7 +1064,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 124 ->
-                    PneumoTubeReceiveOrderLayout.receiveFields(
+                    PneumoExporterContinuousLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1072,7 +1072,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 125 ->
-                    TurretNameAddLayout.receiveFields(
+                    PneumoExporterRequestLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1080,7 +1080,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 126 ->
-                    TurretNameRemoveLayout.receiveFields(
+                    PneumoExporterRorLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1088,7 +1088,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 127 ->
-                    TurretButtonLayout.receiveFields(
+                    PneumoTubeWhitelistLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1096,7 +1096,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 128 ->
-                    GhostFilterStackLayout.receiveFields(
+                    PneumoTubeRedstoneLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1104,7 +1104,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 129 ->
-                    RadioTorchCounterChannelsLayout.receiveFields(
+                    PneumoTubePressureLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1112,7 +1112,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 130 ->
-                    RadioTorchCounterPollingLayout.receiveFields(
+                    PneumoTubeSendOrderLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1120,7 +1120,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 131 ->
-                    RadarSettingsLayout.receiveFields(
+                    PneumoTubeReceiveOrderLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1128,7 +1128,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 132 ->
-                    RadarOpenMapLayout.receiveFields(
+                    TurretNameAddLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1136,7 +1136,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 133 ->
-                    RadarOpenSlotsLayout.receiveFields(
+                    TurretNameRemoveLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1144,7 +1144,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 134 ->
-                    RadarDispatchEntityLayout.receiveFields(
+                    TurretButtonLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1152,7 +1152,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 135 ->
-                    RadarDispatchPositionLayout.receiveFields(
+                    GhostFilterStackLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1160,7 +1160,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 136 ->
-                    ElectrolyserOpenMetalMenuLayout.receiveFields(
+                    RadioTorchCounterChannelsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1168,7 +1168,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 137 ->
-                    ElectrolyserOpenFluidMenuLayout.receiveFields(
+                    RadioTorchCounterPollingLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1176,7 +1176,7 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 138 ->
-                    CraneRouterCycleLayout.receiveFields(
+                    RadarSettingsLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,
@@ -1184,7 +1184,55 @@ public final class PacketFamilyControls {
                             bufferStart,
                             bodyBytes);
             case 139 ->
-                    ResearchReactorTargetLayout.receiveFields(
+                    RadarOpenMapLayout.receiveFields(
+                            decodedBuffer,
+                            context,
+                            storageBase,
+                            storageAddress,
+                            bufferStart,
+                            bodyBytes);
+            case 140 ->
+                    RadarOpenSlotsLayout.receiveFields(
+                            decodedBuffer,
+                            context,
+                            storageBase,
+                            storageAddress,
+                            bufferStart,
+                            bodyBytes);
+            case 141 ->
+                    RadarDispatchEntityLayout.receiveFields(
+                            decodedBuffer,
+                            context,
+                            storageBase,
+                            storageAddress,
+                            bufferStart,
+                            bodyBytes);
+            case 142 ->
+                    RadarDispatchPositionLayout.receiveFields(
+                            decodedBuffer,
+                            context,
+                            storageBase,
+                            storageAddress,
+                            bufferStart,
+                            bodyBytes);
+            case 143 ->
+                    ElectrolyserOpenMetalMenuLayout.receiveFields(
+                            decodedBuffer,
+                            context,
+                            storageBase,
+                            storageAddress,
+                            bufferStart,
+                            bodyBytes);
+            case 144 ->
+                    ElectrolyserOpenFluidMenuLayout.receiveFields(
+                            decodedBuffer,
+                            context,
+                            storageBase,
+                            storageAddress,
+                            bufferStart,
+                            bodyBytes);
+            case 145 ->
+                    CraneRouterCycleLayout.receiveFields(
                             decodedBuffer,
                             context,
                             storageBase,

@@ -40,13 +40,13 @@ import com.hbm.entity.projectile.InterpolatedProjectileEntity;
 import com.hbm.entity.projectile.rocketbehavior.RocketGuidance;
 import com.hbm.entity.projectile.rocketbehavior.RocketSteeringBallisticArc;
 import com.hbm.entity.projectile.rocketbehavior.RocketTargetingPredictive;
-import com.hbm.handler.resistance.DamageCategory;
 import com.hbm.items.weapon.AmmoHIMARSItem;
 import com.hbm.util.ChunkUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
@@ -61,10 +61,16 @@ import org.jspecify.annotations.Nullable;
 public class ArtilleryRocketEntity extends InterpolatedProjectileEntity
         implements ArtilleryRadarProvider, FarVisible {
 
+    public int health = 100;
+
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (amount >= 250F && DamageCategory.of(source) == DamageCategory.EN) discard();
-        return false;
+        if (isInvulnerable()) return false;
+        if (health > 0) {
+            health -= (int) amount;
+            if (health <= 0) discard();
+        }
+        return true;
     }
 
     private static final EntityDataAccessor<Integer> ROCKET_TYPE =
@@ -75,6 +81,10 @@ public class ArtilleryRocketEntity extends InterpolatedProjectileEntity
 
     public RocketGuidance.Aim targeting;
     public RocketGuidance.Steer steering;
+
+    private boolean trailInitialized;
+    private double lastTrailX, lastTrailY, lastTrailZ, trailRemainder;
+    private static final double TRAIL_SPACING = 4D;
 
     public ArtilleryRocketEntity(EntityType<? extends ArtilleryRocketEntity> type, Level level) {
         super(type, level);
@@ -108,6 +118,7 @@ public class ArtilleryRocketEntity extends InterpolatedProjectileEntity
 
     public ArtilleryRocketEntity setTarget(Entity target) {
         this.target = EntityReference.of(target);
+
         setTarget(target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ());
         return this;
     }
@@ -132,23 +143,7 @@ public class ArtilleryRocketEntity extends InterpolatedProjectileEntity
 
         if (this.isRemoved()) return;
 
-        if (level().isClientSide()) {
-            Vec3 back = previous.subtract(position());
-            double velocity = back.length();
-
-            if (velocity > 1D) {
-                Vec3 v = back.normalize();
-                for (int i = 6; i < velocity + 6; i++) {
-                    ClientEffects.spawnContrail(
-                            level(),
-                            getX() + v.x * i,
-                            getY() + v.y * i,
-                            getZ() + v.z * i,
-                            ClientEffects.Contrail.KEROSENE);
-                }
-            }
-            return;
-        }
+        if (level().isClientSide()) return;
 
         Vec3 delta =
                 new Vec3(
@@ -166,20 +161,49 @@ public class ArtilleryRocketEntity extends InterpolatedProjectileEntity
             targetEntity = null;
         }
         if (delta.length() <= momentum * 1.5) {
-            if (targetEntity == null || !targetEntity.isAlive()) {
-                this.targeting = null;
-                this.steering = null;
-            }
-            delta = delta.normalize();
-            this.setDeltaMovement(delta.x * momentum, delta.y * momentum, delta.z * momentum);
+            disableSteering(delta, momentum);
         } else {
             if (this.targeting != null && targetEntity != null)
                 this.targeting.retarget(this, targetEntity);
-            if (this.steering != null) this.steering.steer(this, 25D, 15D);
+            if (this.steering != null) this.steering.steer(this, 10D, 15D);
         }
 
         ChunkUtil.holdOwnChunk(this);
         getRocket().onUpdate(this);
+    }
+
+    public void disableSteering(Vec3 delta, double momentum) {
+        if (steering == null && targeting == null) return;
+        steering = null;
+        targeting = null;
+        Vec3 direction = delta.normalize();
+        setDeltaMovement(direction.scale(momentum));
+    }
+
+    public void onRenderTick(float partialTick) {
+        double x = Mth.lerp(partialTick, xOld, getX());
+        double y = Mth.lerp(partialTick, yOld, getY());
+        double z = Mth.lerp(partialTick, zOld, getZ());
+        if (trailInitialized) {
+            double dx = x - lastTrailX, dy = y - lastTrailY, dz = z - lastTrailZ;
+            double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            for (double step = TRAIL_SPACING - trailRemainder;
+                    step <= distance;
+                    step += TRAIL_SPACING) {
+                double fraction = step / distance;
+                ClientEffects.spawnContrail(
+                        level(),
+                        lastTrailX + dx * fraction,
+                        lastTrailY + dy * fraction,
+                        lastTrailZ + dz * fraction,
+                        ClientEffects.Contrail.KEROSENE);
+            }
+            trailRemainder = (trailRemainder + distance) % TRAIL_SPACING;
+        }
+        trailInitialized = true;
+        lastTrailX = x;
+        lastTrailY = y;
+        lastTrailZ = z;
     }
 
     @Override

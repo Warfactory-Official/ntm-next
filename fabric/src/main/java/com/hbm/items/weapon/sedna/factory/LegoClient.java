@@ -49,6 +49,7 @@ import com.hbm.render.item.weapon.sedna.FatManItemRenderer;
 import com.hbm.render.item.weapon.sedna.WeaponItemRenderer;
 import com.hbm.render.util.BeamPronter;
 import com.hbm.render.util.Vertices;
+import com.hbm.util.GameTime;
 import com.hbm.util.RegistryUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -117,6 +118,21 @@ public class LegoClient {
     public static BulletMK4Renderer.Tracer RENDER_TRACER_BULLET = tracer(0x9E082E, 0xFF8A79, true);
     public static BulletMK4Renderer.Tracer RENDER_LEGENDARY_BULLET =
             tracer(0x7F006E, 0xFF7FED, true);
+    public static BulletMK4Renderer.Tracer RENDER_SWORD_BEAM =
+            (state, pose, collector) -> {
+                if (state.length <= 0) return;
+                boolean blink = GameTime.now() % 250 < 125;
+                renderBulletStandard(
+                        pose,
+                        collector,
+                        blink ? 0xff8000 : 0x0080ff,
+                        blink ? 0xffd0b0 : 0xb0d0ff,
+                        state.length,
+                        0.0625D,
+                        0.03125D,
+                        true,
+                        state.light);
+            };
     public static BulletMK4Renderer.Tracer RENDER_FLARE = flare(1F, 0.5F, 0.5F);
     public static BulletMK4Renderer.Tracer RENDER_FLARE_SUPPLY = flare(0.5F, 0.5F, 1F);
     public static BulletMK4Renderer.Tracer RENDER_FLARE_WEAPON = flare(0.5F, 1F, 0.5F);
@@ -439,6 +455,37 @@ public class LegoClient {
                             true,
                             state.light);
             };
+    public static BulletMK4Renderer.Tracer RENDER_FLIEGERFAUST =
+            (state, pose, collector) -> {
+                pose.pushPose();
+                pose.scale(0.25F * 4, 0.125F, 0.125F);
+                pose.mulPose((Quaternionfc) Axis.ZP.rotationDegrees(90));
+                pose.translate(0, 0.25F, 0);
+                collector.submitCustomGeometry(
+                        pose,
+                        RenderTypes.entityCutout(ResourceManager.grenade_tex),
+                        (p, buf) ->
+                                ResourceManager.projectiles.renderPart(
+                                        p, buf, state.light, -1, GRENADE));
+                pose.popPose();
+
+                pose.pushPose();
+                pose.mulPose((Quaternionfc) Axis.ZN.rotationDegrees(state.pitch + 180));
+                pose.mulPose((Quaternionfc) Axis.YN.rotationDegrees(state.yaw - 90.0F));
+                if (state.cameraOrientation != null)
+                    pose.mulPose((Quaternionfc) state.cameraOrientation);
+                renderFlareSprite(
+                        pose,
+                        collector,
+                        WeaponRenderTypes.flash(FLARE_TEX),
+                        0.375F,
+                        1F,
+                        0.875F,
+                        0.25F,
+                        0.125F,
+                        0.25F);
+                pose.popPose();
+            };
     public static BulletMK4Renderer.Tracer RENDER_QD =
             (state, pose, collector) -> {
                 pose.pushPose();
@@ -531,11 +578,12 @@ public class LegoClient {
     public static BeamRenderer.BeamDrawer RENDER_LIGHTNING_SUB = lightning(0.15F);
     public static BeamRenderer.BeamDrawer RENDER_TAU = tau(0x30, 0x25, 0x10, 0xFFBF00);
     public static BeamRenderer.BeamDrawer RENDER_TAU_CHARGE = tau(0x60, 0x50, 0x30, 0xFFF0A0);
-    public static BeamRenderer.BeamDrawer RENDER_LASER_RED = laser(0x80, 0x15, 0x15);
-    public static BeamRenderer.BeamDrawer RENDER_LASER_EMERALD = laser(0x15, 0x80, 0x15);
-    public static BeamRenderer.BeamDrawer RENDER_LASER_CYAN = laser(0x15, 0x15, 0x80);
-    public static BeamRenderer.BeamDrawer RENDER_LASER_PURPLE = laser(0x60, 0x15, 0x80);
-    public static BeamRenderer.BeamDrawer RENDER_LASER_WHITE = laser(0x15, 0x15, 0x15);
+    public static BeamRenderer.BeamDrawer RENDER_LASER_RED = laser(0x80, 0x15, 0x15, 4, 0.025F);
+    public static BeamRenderer.BeamDrawer RENDER_LASER_EMERALD = laser(0x15, 0x80, 0x15, 4, 0.025F);
+    public static BeamRenderer.BeamDrawer RENDER_LASER_CYAN = laser(0x15, 0x15, 0x80, 4, 0.025F);
+    public static BeamRenderer.BeamDrawer RENDER_LASER_PURPLE = laser(0x60, 0x15, 0x80, 4, 0.025F);
+    public static BeamRenderer.BeamDrawer RENDER_LASER_WHITE = laser(0x15, 0x15, 0x15, 4, 0.025F);
+    public static BeamRenderer.BeamDrawer RENDER_LASER_ORANGE = laser(0x20, 0x10, 0x00, 6, 0.05F);
 
     private static double beamAge(BeamRenderer.State state) {
         return Mth.clamp(
@@ -561,23 +609,49 @@ public class LegoClient {
     private static BulletMK4Renderer.Tracer flare(float r, float g, float b) {
         return (state, pose, collector) -> {
             if (state.age < 2) return;
-            float scale =
-                    (float) (Math.min(5, (state.age - 2) * 0.5) * (0.8 + Math.random() * 0.4));
-
             pose.pushPose();
             if (state.cameraOrientation != null)
                 pose.mulPose((Quaternionfc) state.cameraOrientation);
-            float outer = scale;
-            float inner = scale * 0.5F;
-            collector.submitCustomGeometry(
-                    pose,
-                    WeaponRenderTypes.flash(FLARE_TEX),
-                    (p, buf) -> {
-                        flareQuad(p, buf, outer, r, g, b, 0.5F);
-                        flareQuad(p, buf, inner, 1F, 1F, 1F, 0.75F);
-                    });
+            renderFlare(pose, collector, flareScale(state.age, Math.random()), r, g, b);
             pose.popPose();
         };
+    }
+
+    public static float flareScale(double age, double jitter) {
+        return (float) (Math.min(5D, (age - 2D) * 0.5D) * (0.8D + jitter * 0.4D));
+    }
+
+    public static void renderFlare(
+            PoseStack pose, SubmitNodeCollector collector, float scale, float r, float g, float b) {
+        renderFlareSprite(
+                pose,
+                collector,
+                ParticleRenderTypes.flashNoFog(FLARE_TEX),
+                scale,
+                r,
+                g,
+                b,
+                0.5F,
+                0.75F);
+    }
+
+    public static void renderFlareSprite(
+            PoseStack pose,
+            SubmitNodeCollector collector,
+            RenderType type,
+            float scale,
+            float r,
+            float g,
+            float b,
+            float outerAlpha,
+            float innerAlpha) {
+        collector.submitCustomGeometry(
+                pose,
+                type,
+                (p, buffer) -> {
+                    flareQuad(p, buffer, scale, r, g, b, outerAlpha);
+                    flareQuad(p, buffer, scale * 0.5F, 1F, 1F, 1F, innerAlpha);
+                });
     }
 
     private static void flareQuad(
@@ -690,8 +764,9 @@ public class LegoClient {
         };
     }
 
-    private static BeamRenderer.BeamDrawer laser(int r, int g, int b) {
-        return (state, pose, collector) -> renderStandardLaser(state, pose, collector, r, g, b);
+    private static BeamRenderer.BeamDrawer laser(int r, int g, int b, int layers, float thickness) {
+        return (state, pose, collector) ->
+                renderStandardLaser(state, pose, collector, r, g, b, layers, thickness);
     }
 
     public static void renderStandardLaser(
@@ -700,7 +775,9 @@ public class LegoClient {
             SubmitNodeCollector collector,
             int r,
             int g,
-            int b) {
+            int b,
+            int layers,
+            float thickness) {
         pose.pushPose();
         pose.mulPose((Quaternionfc) Axis.YP.rotationDegrees(180 - state.yaw));
         pose.mulPose((Quaternionfc) Axis.XP.rotationDegrees(-state.pitch - 90));
@@ -724,8 +801,8 @@ public class LegoClient {
                 state.age / 3,
                 (int) (state.beamLength / 2 + 1),
                 0F,
-                4,
-                0.025F);
+                layers,
+                thickness);
         pose.popPose();
     }
 

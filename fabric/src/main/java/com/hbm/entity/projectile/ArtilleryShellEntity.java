@@ -37,7 +37,6 @@ import com.hbm.api.entity.ArtilleryRadarProvider;
 import com.hbm.entity.FarVisible;
 import com.hbm.entity.projectile.InterpolatedProjectileEntity;
 import com.hbm.handler.UnstableFuses;
-import com.hbm.handler.resistance.DamageCategory;
 import com.hbm.interfaces.StoredItems;
 import com.hbm.items.weapon.AmmoArtyItem;
 import com.hbm.sound.ModSounds;
@@ -65,10 +64,16 @@ import net.minecraft.world.phys.Vec3;
 public class ArtilleryShellEntity extends InterpolatedProjectileEntity
         implements ArtilleryRadarProvider, StoredItems, FarVisible {
 
+    public int health = 50;
+
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (amount >= 250F && DamageCategory.of(source) == DamageCategory.EN) discard();
-        return false;
+        if (isInvulnerable()) return false;
+        if (health > 0) {
+            health -= (int) amount;
+            if (health <= 0) discard();
+        }
+        return true;
     }
 
     private static final EntityDataAccessor<Integer> TYPE =
@@ -195,6 +200,7 @@ public class ArtilleryShellEntity extends InterpolatedProjectileEntity
     protected void onImpact(HitResult mop) {
 
         if (!this.level().isClientSide()) {
+
             if (mop.getType() == HitResult.Type.ENTITY
                     && ((EntityHitResult) mop).getEntity() instanceof ArtilleryShellEntity) return;
             this.getShell().onImpact(this, mop);

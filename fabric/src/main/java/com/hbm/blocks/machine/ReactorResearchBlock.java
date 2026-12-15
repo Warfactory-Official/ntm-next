@@ -34,27 +34,23 @@
 package com.hbm.blocks.machine;
 
 import com.hbm.blockentity.machine.reactor.ResearchReactorBlockEntity;
-import com.hbm.blocks.ModBlockEntities;
-import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
-import com.hbm.capability.CapabilityBlock;
-import com.hbm.capability.MachineCaps;
 import com.hbm.handler.BossSpawnHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
-public class ReactorResearchBlock extends MultiblockCoreBlock
-        implements TickingEntityBlock, CapabilityBlock {
+public class ReactorResearchBlock extends MultiblockCoreBlock implements EntityBlock {
     private static final Direction[] BUBBLE_SIDES = {
         Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST
     };
@@ -66,11 +62,25 @@ public class ReactorResearchBlock extends MultiblockCoreBlock
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         super.animateTick(state, level, pos, random);
+        bubbles(level, pos, random);
+    }
+
+    @Override
+    public boolean animatesCells() {
+        return true;
+    }
+
+    @Override
+    public void animateCell(FoldedOwner owner, Level level, BlockPos cell, RandomSource random) {
+        bubbles(level, cell, random);
+    }
+
+    private static void bubbles(Level level, BlockPos pos, RandomSource random) {
         float centerX = pos.getX() + 0.5F;
         float centerY = pos.getY() + 0.5F;
         float centerZ = pos.getZ() + 0.5F;
         for (var side : BUBBLE_SIDES) {
-            if (!ResearchReactorBlockEntity.hasWater(level, pos.relative(side))) continue;
+            if (!level.getFluidState(pos.relative(side)).is(FluidTags.WATER)) continue;
             double x = (double) (centerX + side.getStepX()) + random.nextDouble() - 0.5D;
             double y = (double) centerY + random.nextDouble() - 0.5D;
             double z = (double) (centerZ + side.getStepZ()) + random.nextDouble() - 0.5D;
@@ -88,20 +98,11 @@ public class ReactorResearchBlock extends MultiblockCoreBlock
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown()) return InteractionResult.SUCCESS;
         BossSpawnHandler.markFBI(player);
-        if (level.getBlockEntity(core) instanceof MenuProvider menu) {
-            openCoreMenu(player, core, menu);
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ResearchReactorBlockEntity(pos, state);
-    }
-
-    @Override
-    public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.REACTOR_RESEARCH).items();
     }
 }

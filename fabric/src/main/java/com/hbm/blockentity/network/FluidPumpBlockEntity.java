@@ -80,6 +80,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
+@Deprecated
 public class FluidPumpBlockEntity extends BlockEntity
         implements BlockEntityTicks,
                 Synced,
@@ -249,7 +250,7 @@ public class FluidPumpBlockEntity extends BlockEntity
         try {
             ServerLevel sl = (ServerLevel) level;
             long outKey = worldPosition.relative(out).asLong();
-            LevelNodeGraph<PipeData> graph = FluidPipeGraph.graphAt(sl, outKey);
+            LevelNodeGraph<PipeData> graph = FluidPipeGraph.existing(sl, fluid);
             GraphNode<PipeData> node = graph == null ? null : graph.getNode(outKey);
             if (node != null && node.isOpen(out.getOpposite()) && node.data.fluid() == fluid) {
                 transferred =
@@ -302,11 +303,15 @@ public class FluidPumpBlockEntity extends BlockEntity
             int pressure,
             boolean priorityPresent,
             ConnectionPriority priority) {
-        if (ratePresent) this.hbm$syncSet$FluidPumpBlockEntity$rate(Math.clamp(rate, 0, MAX_RATE));
-        if (pressurePresent)
-            this.hbm$syncSet$FluidPumpBlockEntity$pressure(Math.clamp(pressure, 0, 5));
-        if (priorityPresent) this.hbm$syncSet$FluidPumpBlockEntity$priority(priority);
-        if (ratePresent || pressurePresent || priorityPresent) setChanged();
+        var nextRate = ratePresent ? Math.clamp(rate, 0, MAX_RATE) : this.rate;
+        var nextPressure = pressurePresent ? Math.clamp(pressure, 0, 5) : this.pressure;
+        var nextPriority = priorityPresent ? priority : this.priority;
+        if (this.rate == nextRate && this.pressure == nextPressure && this.priority == nextPriority)
+            return;
+        this.hbm$syncSet$FluidPumpBlockEntity$rate(nextRate);
+        this.hbm$syncSet$FluidPumpBlockEntity$pressure(nextPressure);
+        this.hbm$syncSet$FluidPumpBlockEntity$priority(nextPriority);
+        setChanged();
     }
 
     private void writeType(ByteBuf output) {

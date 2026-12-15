@@ -18,7 +18,7 @@
       "ingredient": "#c:plates/copper"
     }
   ],
-  "order": 17920,
+  "order": 18432,
   "output_items": [
     "hbm:machine_rotary_furnace"
   ],

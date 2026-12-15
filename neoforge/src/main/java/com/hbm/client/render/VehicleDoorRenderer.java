@@ -21,6 +21,7 @@ package com.hbm.client.render;
 
 import com.hbm.blockentity.door.DoorBlockEntity;
 import com.hbm.main.ResourceManager;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 public final class VehicleDoorRenderer implements DoorMotion {
@@ -28,11 +29,11 @@ public final class VehicleDoorRenderer implements DoorMotion {
     private static final int LEFT = ResourceManager.pheo_vehicle_door.partId("Left");
     private static final int RIGHT = ResourceManager.pheo_vehicle_door.partId("Right");
 
-    private static void leaf(DoorFrame frame, int part, float travel) {
+    private static void leaf(DoorFrame frame, Identifier texture, int part, float travel) {
         DoorFrame.Part leaf =
                 frame.push()
                         .obj(ResourceManager.pheo_vehicle_door, part)
-                        .texture(ResourceManager.pheo_vehicle_door_tex)
+                        .texture(texture)
                         .slide(travel, 0F, 0F)
                         .slab(1F, 0F, 0F, 3.4375F);
         leaf.pose.rotateY(DoorMotion.radians(90));
@@ -54,7 +55,8 @@ public final class VehicleDoorRenderer implements DoorMotion {
         }
 
         float travel = (float) Mth.clamp(open, 0D, maxOpen);
-        leaf(frame, LEFT, -travel);
-        leaf(frame, RIGHT, travel);
+        Identifier texture = state.look.getSkin(state.skinIndex);
+        leaf(frame, texture, LEFT, -travel);
+        leaf(frame, texture, RIGHT, travel);
     }
 }

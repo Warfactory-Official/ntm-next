@@ -125,7 +125,7 @@ public class PumpBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return this == ModBlocks.PUMP_ELECTRIC.get()
-                ? MachineCaps.blockKeyed().powerIn().fluidOut().fe()
-                : MachineCaps.blockKeyed().fluidIn().fluidOut();
+                ? MachineCaps.blockKeyed().fluidPassthrough().powerIn().fluidOut().fe()
+                : MachineCaps.blockKeyed().fluidPassthrough().fluidIn().fluidOut();
     }
 }

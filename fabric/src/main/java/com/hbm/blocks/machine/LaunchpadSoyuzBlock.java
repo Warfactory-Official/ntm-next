@@ -101,6 +101,12 @@ public class LaunchpadSoyuzBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.LAUNCHPAD_SOYUZ).powerIn().fluidIn().items().fe();
+        return MachineCaps.of(ModBlockEntities.LAUNCHPAD_SOYUZ)
+                .fluidPassthrough()
+                .powerIn()
+                .fluidIn()
+                .items()
+                .itemsAtCells()
+                .fe();
     }
 }

@@ -1,6 +1,7 @@
 {
   "content": {
-    "en_us": "Reformate can be obtained by [[vacuum refining|Vacuum Refinery]] [[pressurized|Compressor]] [[crude oil|Crude Oil]]. It has a diverse selection of uses including the production of [[reformate gas|Reformate Gas]] through [[cracking|Catalytic Cracking Tower]] or [[radiolysis|Radiolysis Chamber]]. Another notable use is the production of [[BTX]] through [[fractioning|Fractioning Tower]]. Additionally, it is a key ingredient in both [[high-cetane diesel|High-Cetane Diesel]] and [[high-cetane cracked diesel|High-Cetane Cracked Diesel]].<br><br>{{hbm:fluids/template_oil3}}"
+    "en_us": "Reformate can be obtained by [[vacuum refining|Vacuum Refinery]] [[pressurized|Compressor]] [[crude oil|Crude Oil]]. It has a diverse selection of uses including the production of [[reformate gas|Reformate Gas]] through [[cracking|Catalytic Cracking Tower]] or [[radiolysis|Radiolysis Chamber]]. Another notable use is the production of [[BTX]] through [[fractioning|Fractioning Tower]]. Additionally, it is a key ingredient in both [[high-cetane diesel|High-Cetane Diesel]] and [[high-cetane cracked diesel|High-Cetane Cracked Diesel]].<br><br>{{hbm:fluids/template_oil3}}",
+    "ru_ru": "Реформированное топливо можно получить путем [[вакуумной переработки|Vacuum Refinery]] [[сжатой|Compressor]] [[сырой нефти|Crude Oil]]. Он имеет широкий спектр применения, включая производство [[реформированного газа|Reformate Gas]] с помощью [[крекинга|Catalytic Cracking Tower]] или [[радиолиза|Radiolysis Chamber]]. Другим примечательным использованием является производство [[БТК|BTX]] путем [[ректификации|Fractioning Tower]]. Кроме того, он является ключевым ингредиентом в производстве как [[высокоцетанового дизеля|High-Cetane Diesel]], так и [[высокоцетанового крекированного дизеля|High-Cetane Cracked Diesel]]."
   },
   "icon": {
     "components": {
@@ -18,7 +19,8 @@
   },
   "name": "Reformate",
   "title": {
-    "en_us": "Reformate"
+    "en_us": "Reformate",
+    "ru_ru": "Реформированное топливо"
   },
   "trigger": {
     "items": "hbm:fluid_icon",

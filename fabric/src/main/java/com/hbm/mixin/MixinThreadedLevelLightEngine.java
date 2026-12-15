@@ -85,6 +85,11 @@ public abstract class MixinThreadedLevelLightEngine extends LevelLightEngine
     }
 
     @Override
+    public boolean hbm$lightsUnsubmitted() {
+        return ((Object) this).getClass() == ThreadedLevelLightEngine.class;
+    }
+
+    @Override
     public void hbm$checkBlocks(LevelChunk chunk, long[] positions) {
         ThreadedLevelLightEngine engine = (ThreadedLevelLightEngine) (Object) this;
         if (engine.getClass() != ThreadedLevelLightEngine.class) {

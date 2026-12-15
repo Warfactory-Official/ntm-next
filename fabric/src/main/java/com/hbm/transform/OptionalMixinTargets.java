@@ -48,9 +48,10 @@ final class OptionalMixinTargets {
             Collections.addAll(
                     out,
                     "com.moulberry.axiom.clipboard.ClipboardObject",
-                    "com.moulberry.axiom.packets.AxiomServerboundRequestChunkData",
+                    "com.moulberry.axiom.packets.AxiomServerboundRequestChunkData$RequestChunkDataChunkProcessHandler",
                     "com.moulberry.axiom.packets.AxiomServerboundSetBlock",
                     "com.moulberry.axiom.packets.AxiomServerboundSetBuffer",
+                    "com.moulberry.axiom.packets.AxiomServerboundSetBuffer$SetBlockBufferChunkProcessHandler",
                     "com.moulberry.axiom.tools.stamp.TransformedBlockRegions",
                     "com.moulberry.axiom.world_modification.DispatchTask$Block");
         if (!installed.test("bandwidthoptimizer"))
@@ -68,6 +69,9 @@ final class OptionalMixinTargets {
                     out,
                     "com.witchica.compactstorage.block.entity.base.BaseCompactStorageBlockEntity",
                     "com.witchica.compactstorage.block.entity.base.BaseItemDrumBlockEntity");
+        if (!installed.test("computercraft"))
+            Collections.addAll(
+                    out, "dan200.computercraft.shared.pocket.core.PocketBrain$UpgradeAccess");
         if (!installed.test("create"))
             Collections.addAll(
                     out,

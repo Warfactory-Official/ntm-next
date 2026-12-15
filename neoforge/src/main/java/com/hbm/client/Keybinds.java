@@ -28,6 +28,7 @@ import com.hbm.handler.ToolKey;
 import com.hbm.items.tool.SettingsToolItem;
 import com.hbm.items.tool.ToolAbilityItem;
 import com.hbm.items.weapon.sedna.GunBaseNTItem;
+import com.hbm.items.weapon.sedna.SwordBeam;
 import com.hbm.packet.PacketWire;
 import com.hbm.packet.layout.CraneKeyLayout;
 import com.hbm.packet.layout.KeybindLayout;
@@ -71,6 +72,13 @@ public final class Keybinds {
             new GameplayKey("key.hbm.toggleHUD", InputConstants.KEY_V, CATEGORY, Action.PLAYER, 0);
     public static final GameplayKey TOGGLE_BACKPACK =
             new GameplayKey("key.hbm.toggleBack", InputConstants.KEY_C, CATEGORY, Action.PLAYER, 1);
+    public static final GameplayKey CYCLE_JETPACK =
+            new GameplayKey(
+                    "hbm.key.cycleJetpack",
+                    InputConstants.UNKNOWN.getValue(),
+                    CATEGORY,
+                    Action.PLAYER,
+                    5);
     public static final GameplayKey TOGGLE_MAGNET =
             new GameplayKey(
                     "key.hbm.toggleMagnet", InputConstants.KEY_Z, CATEGORY, Action.PLAYER, 2);
@@ -142,6 +150,7 @@ public final class Keybinds {
         RELOAD,
         TOGGLE_HUD,
         TOGGLE_BACKPACK,
+        CYCLE_JETPACK,
         TOGGLE_MAGNET,
         DASH,
         TRAIN_INVENTORY,
@@ -155,11 +164,8 @@ public final class Keybinds {
         MANUAL,
     };
     private static final KeybindType[] PLAYER_KEYS = {
-        KeybindType.TOGGLE_HUD,
-        KeybindType.TOGGLE_JETPACK,
-        KeybindType.TOGGLE_MAGNET,
-        KeybindType.DASH,
-        KeybindType.TRAIN_INVENTORY,
+        KeybindType.TOGGLE_HUD, KeybindType.TOGGLE_JETPACK, KeybindType.TOGGLE_MAGNET,
+        KeybindType.DASH, KeybindType.TRAIN_INVENTORY, KeybindType.CYCLE_JETPACK,
     };
     private static final KeybindType[] GUN_KEYS = {
         KeybindType.GUN_PRIMARY,
@@ -348,7 +354,7 @@ public final class Keybinds {
                             && mc.gui.screen() == null
                             && mc.isWindowActive()
                             && switch (action) {
-                                case GUN -> isGunHeld();
+                                case GUN -> isGunHeld() || index == 0 && SwordBeam.armed(mc.player);
                                 case TOOL ->
                                         mc.player.getMainHandItem().getItem()
                                                 instanceof SettingsToolItem;

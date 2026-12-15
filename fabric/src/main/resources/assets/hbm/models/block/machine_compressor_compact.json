@@ -1,18 +1,11 @@
 {
   "fabric:type": "hbm:obj",
   "ambientocclusion": false,
-  "double_sided": [
-    "Condenser"
-  ],
   "gui_light": "side",
-  "hidden": [
-    "Fan1",
-    "Fan2"
-  ],
-  "model": "hbm:models/machines/condenser.obj",
+  "model": "hbm:models/machines/compressor_compact.obj",
   "skins": {
     "all": [
-      "Condenser"
+      "Cylinder"
     ]
   },
   "textures": {

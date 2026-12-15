@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 148480,
+  "order": 151552,
   "output_fluids": [
     {
       "type": "hbm:unsaturateds",

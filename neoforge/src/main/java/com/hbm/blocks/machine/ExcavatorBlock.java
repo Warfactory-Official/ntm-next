@@ -38,7 +38,11 @@ public class ExcavatorBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.EXCAVATOR).powerIn().fluidIn().fe();
+        return MachineCaps.of(ModBlockEntities.EXCAVATOR)
+                .fluidPassthrough()
+                .powerIn()
+                .fluidIn()
+                .fe();
     }
 
     @Override

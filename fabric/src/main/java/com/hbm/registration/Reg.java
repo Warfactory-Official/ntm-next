@@ -20,6 +20,7 @@
 package com.hbm.registration;
 
 import com.hbm.NuclearTech;
+import com.hbm.api.fluidmk2.PortDiagnostics;
 import com.hbm.blocks.PersistentItemTooltipProvider;
 import com.hbm.blocks.fluid.ClassicFluid;
 import com.hbm.client.model.BlockModel;
@@ -502,7 +503,12 @@ public final class Reg {
         public BeHandle<E> ticksServerAt(BlockEntityTicker<? super E> ticker) {
             if (server != null)
                 throw new IllegalStateException(id() + " states a server ticker twice");
-            server = ticker;
+            server =
+                    (BlockEntityTicker<E>)
+                            (level, pos, state, be) -> {
+                                PortDiagnostics.tick(be);
+                                ticker.tick(level, pos, state, be);
+                            };
             track();
             return this;
         }

@@ -149,7 +149,9 @@ public abstract class MixinServerPlayer
         ServerPlayer player = (ServerPlayer) (Object) this;
         if (player.isPassenger() || ((Entity) player).hurtMarked || player.needsSync) return;
         if (ArmorSuitEffects.jetpackKind(player) != null
-                || ArmorSuitEffects.wingsKind(player) != null) player.setDeltaMovement(movement);
+                || ArmorSuitEffects.wingsKind(player) != null
+                || !ArmorSuitEffects.wornModularPack(player).isEmpty())
+            player.setDeltaMovement(movement);
     }
 
     @Inject(method = "initMenu", at = @At("TAIL"))

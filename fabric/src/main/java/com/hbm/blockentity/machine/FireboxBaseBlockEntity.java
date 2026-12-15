@@ -73,6 +73,7 @@ import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -116,6 +117,7 @@ public abstract class FireboxBaseBlockEntity extends PollutingMachineBlockEntity
                     LIGCOKE.block(),
                     ANY_COKE.gem(),
                     ANY_COKE.block());
+
     private static final List<TagKey<Item>> WOOD_ASH =
             List.of(
                     ItemTags.LOGS,
@@ -148,6 +150,7 @@ public abstract class FireboxBaseBlockEntity extends PollutingMachineBlockEntity
     private final FluidFlushOutputs flush = new FluidFlushOutputs();
 
     protected FireboxBaseBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+
         super(type, pos, state, 2, 50);
     }
 
@@ -167,6 +170,8 @@ public abstract class FireboxBaseBlockEntity extends PollutingMachineBlockEntity
     public void tickServer() {
         hbm$syncSet$FireboxBaseBlockEntity$wasOn(false);
         boolean canOperate;
+        int previousHeat = heatEnergy;
+        int previousBurnHeat = burnHeat;
 
         if (burnTime <= 0) {
             canOperate = breatheAir(0);
@@ -228,8 +233,6 @@ public abstract class FireboxBaseBlockEntity extends PollutingMachineBlockEntity
             }
         }
 
-        int prevHeat = this.heatEnergy;
-        int prevBurnHeat = this.burnHeat;
         if (wasOn) {
             this.hbm$syncSet$FireboxBaseBlockEntity$heatEnergy(
                     Math.min(this.heatEnergy + this.burnHeat, getMaxHeat()));
@@ -238,7 +241,7 @@ public abstract class FireboxBaseBlockEntity extends PollutingMachineBlockEntity
                     Math.max(this.heatEnergy - Math.max(this.heatEnergy / 1000, 1), 0));
             if (canOperate) this.hbm$syncSet$FireboxBaseBlockEntity$burnHeat(0);
         }
-        if (this.heatEnergy != prevHeat || this.burnHeat != prevBurnHeat) markChanged();
+        if (heatEnergy != previousHeat || burnHeat != previousBurnHeat) markChanged();
 
         flush.provide((ServerLevel) level, this);
 
@@ -268,9 +271,15 @@ public abstract class FireboxBaseBlockEntity extends PollutingMachineBlockEntity
 
     public static AshType getAshFromFuel(ItemStack stack) {
         BriquetteType briquette = ModItems.BRIQUETTE.typeOf(stack);
-        if (briquette != null) return briquette == BriquetteType.WOOD ? AshType.WOOD : AshType.COAL;
+        if (briquette != null)
+            return switch (briquette) {
+                case COAL, LIGNITE -> AshType.COAL;
+                case WOOD -> AshType.WOOD;
+                case PEAT -> AshType.MISC;
+            };
         for (TagKey<Item> tag : COAL_ASH) if (stack.is(tag)) return AshType.COAL;
         for (TagKey<Item> tag : WOOD_ASH) if (stack.is(tag)) return AshType.WOOD;
+        if (stack.is(Items.CHARCOAL)) return AshType.WOOD;
         return AshType.MISC;
     }
 

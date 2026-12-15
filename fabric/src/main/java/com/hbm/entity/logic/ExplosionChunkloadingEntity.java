@@ -19,6 +19,7 @@
 
 package com.hbm.entity.logic;
 
+import com.hbm.explosion.NavigationRefresh;
 import com.hbm.util.ChunkUtil;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -26,8 +27,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ExplosionChunkloadingEntity extends Entity {
 
@@ -45,6 +48,19 @@ public abstract class ExplosionChunkloadingEntity extends Entity {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         return false;
+    }
+
+    protected @Nullable BoundingBox rewrittenBounds() {
+        return null;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && level() instanceof ServerLevel server) {
+            BoundingBox bounds = rewrittenBounds();
+            if (bounds != null) NavigationRefresh.blastEnded(server, bounds);
+        }
+        super.remove(reason);
     }
 
     @Override

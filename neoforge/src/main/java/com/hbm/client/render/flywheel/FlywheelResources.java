@@ -91,7 +91,6 @@ public final class FlywheelResources {
         CloudTomVisual.initModels();
         CombustionEngineVisual.initModels();
         CompactLauncherVisual.initModels();
-        CompressorCompactVisual.initModels();
         CompressorVisual.initModels();
         CondenserPoweredVisual.initModels();
         ConveyorPressVisual.initModels();
@@ -114,7 +113,6 @@ public final class FlywheelResources {
         FalloutRainVisual.initModels();
         FanVisual.initModels();
         FELVisual.initModels();
-        FENSUVisual.initModels();
         FileCabinetVisual.initModels();
         FireboxVisual.initModels();
         FloodlightVisual.initModels();
@@ -156,6 +154,7 @@ public final class FlywheelResources {
         LootVisual.initModels();
         LPW2Visual.initModels();
         MassStorageVisual.initModels();
+        MassVisual.initModels();
         MeteorVisual.initModels();
         MicrowaveVisual.initModels();
         MissileAssemblyVisual.initModels();
@@ -210,6 +209,8 @@ public final class FlywheelResources {
         SmallReactorVisual.initModels();
         SnowglobeVisual.initModels();
         LaunchpadSoyuzVisual.initModels();
+        LaunchpadLambdaVisual.initModels();
+        FlowControlPumpVisual.initModels();
         SolarBoilerVisual.initModels();
         SolarMirrorVisual.initModels();
         SolidifierVisual.initModels();

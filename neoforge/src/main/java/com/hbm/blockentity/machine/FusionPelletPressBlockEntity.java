@@ -19,7 +19,7 @@
 
 package com.hbm.blockentity.machine;
 
-import com.hbm.api.fluidmk2.PlainFluidReceiver;
+import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.blockentity.FluidSettingsHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
@@ -53,7 +53,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 public final class FusionPelletPressBlockEntity extends MachineBlockEntity
         implements MenuProvider,
-                PlainFluidReceiver,
+                FluidTankHandler,
                 FluidTankAccess,
                 FluidSettingsHandler,
                 SyncUnitSchema {
@@ -73,6 +73,7 @@ public final class FusionPelletPressBlockEntity extends MachineBlockEntity
     private byte charge;
     private final FluidTankNTM fuelA = new FluidTankNTM(NTMFluids.DEUTERIUM, 16_000);
     private final FluidTankNTM fuelB = new FluidTankNTM(NTMFluids.TRITIUM, 16_000);
+    private final FluidTankNTM[] receiving = {fuelA, fuelB};
     private final MaterialResolver.CachedContents solidA = new MaterialResolver.CachedContents();
     private final MaterialResolver.CachedContents solidB = new MaterialResolver.CachedContents();
     private ItemStackTemplate remainderDefinition;
@@ -218,25 +219,14 @@ public final class FusionPelletPressBlockEntity extends MachineBlockEntity
         return fuelA.joins(type) || fuelB.joins(type);
     }
 
-    private FluidTankNTM receivingTank(Fluid type, int pressure) {
-        if (fuelA.getPressure() == pressure && fuelA.accepts(type)) return fuelA;
-        return fuelB.getPressure() == pressure && fuelB.accepts(type) ? fuelB : null;
+    @Override
+    public FluidTankNTM[] getReceivingTanks() {
+        return receiving;
     }
 
     @Override
-    public long getDemand(Fluid type, int pressure) {
-        var tank = receivingTank(type, pressure);
-        return tank == null ? 0 : tank.getMaxFill() - tank.getFill();
-    }
-
-    @Override
-    public long transferFluid(Fluid type, int pressure, long amount) {
-        var tank = receivingTank(type, pressure);
-        if (tank == null) return amount;
-        int accepted = (int) Math.min(amount, tank.getMaxFill() - tank.getFill());
-        tank.receive(type, accepted);
-        if (accepted != 0) setChanged();
-        return amount - accepted;
+    public long getReceiverSpeed(Fluid type, int pressure) {
+        return 1_000_000_000L;
     }
 
     @Override

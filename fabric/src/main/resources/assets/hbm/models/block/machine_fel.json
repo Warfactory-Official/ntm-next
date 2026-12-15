@@ -5,7 +5,7 @@
   "model": "hbm:models/machines/fel.obj",
   "skins": {
     "all": [
-      "Cube_Cube.001"
+      "Cube.018"
     ]
   },
   "textures": {

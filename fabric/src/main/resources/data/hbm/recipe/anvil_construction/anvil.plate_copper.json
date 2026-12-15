@@ -5,7 +5,7 @@
       "ingredient": "#c:ingots/copper"
     }
   ],
-  "order": 1536,
+  "order": 1024,
   "output_items": [
     "hbm:plate_copper"
   ],

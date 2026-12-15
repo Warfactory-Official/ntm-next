@@ -72,6 +72,7 @@ public final class HbmPotion {
     public static RegistryHandle<MobEffect> mutation;
     public static RegistryHandle<MobEffect> phosphorus;
     public static RegistryHandle<MobEffect> bang;
+    public static RegistryHandle<MobEffect> estradiol;
 
     private static Holder<MobEffect> potionsicknessHolder;
     private static Holder<MobEffect> radiationHolder;
@@ -84,6 +85,7 @@ public final class HbmPotion {
     private static Holder<MobEffect> mutationHolder;
     private static Holder<MobEffect> phosphorusHolder;
     private static Holder<MobEffect> bangHolder;
+    private static Holder<MobEffect> estradiolHolder;
 
     private HbmPotion() {}
 
@@ -111,6 +113,10 @@ public final class HbmPotion {
                         "mutation", () -> new HbmMobEffect(MobEffectCategory.NEUTRAL, 0x800080));
         phosphorus = Registrar.registerMobEffect("phosphorus", PhosphorusEffect::new);
         bang = Registrar.registerMobEffect("bang", BangEffect::new);
+        estradiol =
+                Registrar.registerMobEffect(
+                        "estradiol",
+                        () -> new HbmMobEffect(MobEffectCategory.BENEFICIAL, 0xEB2C2C));
     }
 
     public static Holder<MobEffect> potionsickness() {
@@ -174,6 +180,12 @@ public final class HbmPotion {
     public static Holder<MobEffect> bang() {
         if (bangHolder == null) bangHolder = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(bang.get());
         return bangHolder;
+    }
+
+    public static Holder<MobEffect> estradiol() {
+        if (estradiolHolder == null)
+            estradiolHolder = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(estradiol.get());
+        return estradiolHolder;
     }
 
     private static final class BangEffect extends HbmMobEffect {

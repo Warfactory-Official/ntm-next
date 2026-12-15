@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "hbm:flag",
+      "name": "!expensive_mode"
+    }
+  ],
   "type": "hbm:precision_assembler",
   "duration": 600,
   "input_items": [

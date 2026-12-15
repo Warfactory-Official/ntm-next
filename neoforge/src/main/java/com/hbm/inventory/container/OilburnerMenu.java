@@ -22,6 +22,7 @@ package com.hbm.inventory.container;
 import com.hbm.blockentity.machine.HeaterOilburnerBlockEntity;
 import com.hbm.inventory.slot.SlotFiltered;
 import com.hbm.items.machine.FluidIdentifierItem;
+import com.hbm.items.machine.upgrade.MachineUpgradeItem;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -40,7 +41,7 @@ public class OilburnerMenu extends BlockEntityMenu<HeaterOilburnerBlockEntity> {
             Container container,
             HeaterOilburnerBlockEntity be) {
         super(ModMenus.HEATER_OILBURNER.get(), containerId, be, container);
-        checkContainerSize(container, 3);
+        checkContainerSize(container, 4);
         container.startOpen(playerInv.player);
 
         addSlot(new Slot(container, HeaterOilburnerBlockEntity.SLOT_FLUID_IN, 26, 17));
@@ -59,6 +60,8 @@ public class OilburnerMenu extends BlockEntityMenu<HeaterOilburnerBlockEntity> {
                         71,
                         stack -> stack.getItem() instanceof FluidIdentifierItem));
 
+        addSlot(new Slot(container, HeaterOilburnerBlockEntity.SLOT_UPGRADE, 80, 73));
+
         addStandardInventorySlots(playerInv, 8, 121);
     }
 
@@ -75,7 +78,7 @@ public class OilburnerMenu extends BlockEntityMenu<HeaterOilburnerBlockEntity> {
                 index,
                 false,
                 stack -> {
-                    int machineEnd = 3;
+                    int machineEnd = 4;
 
                     if (index < machineEnd)
                         return moveItemStackTo(stack, machineEnd, slots.size(), true);
@@ -84,6 +87,12 @@ public class OilburnerMenu extends BlockEntityMenu<HeaterOilburnerBlockEntity> {
                                 stack,
                                 HeaterOilburnerBlockEntity.SLOT_FLUID_ID,
                                 HeaterOilburnerBlockEntity.SLOT_FLUID_ID + 1,
+                                false);
+                    if (stack.getItem() instanceof MachineUpgradeItem)
+                        return moveItemStackTo(
+                                stack,
+                                HeaterOilburnerBlockEntity.SLOT_UPGRADE,
+                                HeaterOilburnerBlockEntity.SLOT_UPGRADE + 1,
                                 false);
                     return moveItemStackTo(
                             stack,

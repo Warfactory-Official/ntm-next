@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class TurretNameRemoveLayout {
-    public static final int VARIANT = 126;
+    public static final int VARIANT = 133;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 6;
     public static final int MAX_BODY_BYTES = 6;
@@ -63,7 +63,7 @@ public final class TurretNameRemoveLayout {
             U.putInt(
                     storageBase,
                     storageAddress,
-                    (int) (126L | (containerIdBits << 8) | (indexBits << 15)));
+                    (int) (133L | (containerIdBits << 8) | (indexBits << 15)));
             U.putShort(storageBase, storageAddress + 4L, (short) (((indexBits >>> 17) & 0x7FFFL)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;

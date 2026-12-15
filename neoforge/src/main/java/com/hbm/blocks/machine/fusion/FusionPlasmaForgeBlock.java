@@ -53,7 +53,7 @@ public class FusionPlasmaForgeBlock extends FusionMachineBlock implements Capabi
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed().powerIn().fluidIn().itemsAtCells().fe();
+        return MachineCaps.blockKeyed().fluidPassthrough().powerIn().fluidIn().itemsAtCells().fe();
     }
 
     @Override

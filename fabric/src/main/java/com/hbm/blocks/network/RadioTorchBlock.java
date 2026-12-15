@@ -23,6 +23,7 @@ import com.hbm.blockentity.network.RadioCounterBlockEntity;
 import com.hbm.blockentity.network.RadioReaderBlockEntity;
 import com.hbm.blockentity.network.RadioTorchBlockEntity;
 import com.hbm.blockentity.network.RadioTorchControllerBlockEntity;
+import com.hbm.blockentity.network.RadioTorchRelayBlockEntity;
 import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.capability.NtmContracts;
 import com.hbm.interfaces.LookOverlay;
@@ -77,6 +78,7 @@ public final class RadioTorchBlock extends Block
             case COUNTER ->
                     state.isFaceSturdy(level, support, face)
                             || InventoryUtil.containerAt(level, support) != null;
+            case RELAY -> state.isFaceSturdy(level, support, face);
             default ->
                     state.isFaceSturdy(level, support, face)
                             || state.hasAnalogOutputSignal()
@@ -203,6 +205,16 @@ public final class RadioTorchBlock extends Block
                     info.row(
                             Component.translatable("overlay.hbm.radio.freq", controller.channel)
                                     .withStyle(ChatFormatting.AQUA));
+            case RadioTorchRelayBlockEntity relay -> {
+                if (!relay.channel.isEmpty()) {
+                    info.row(
+                            Component.translatable("overlay.hbm.radio.freq", relay.channel)
+                                    .withStyle(ChatFormatting.AQUA));
+                }
+                info.row(
+                        Component.translatable("overlay.hbm.radio.signal", relay.result)
+                                .withStyle(ChatFormatting.RED));
+            }
             default -> {
                 if (!radio.channel.isEmpty()) {
                     info.row(
@@ -232,7 +244,8 @@ public final class RadioTorchBlock extends Block
         COUNTER,
         LOGIC,
         READER,
-        CONTROLLER
+        CONTROLLER,
+        RELAY
     }
 
     @Override

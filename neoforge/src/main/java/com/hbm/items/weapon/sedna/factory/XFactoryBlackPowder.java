@@ -33,6 +33,7 @@
 
 package com.hbm.items.weapon.sedna.factory;
 
+import com.hbm.data.GunDamageData;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.*;
 import com.hbm.items.weapon.sedna.*;
@@ -241,7 +242,9 @@ public class XFactoryBlackPowder {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(5F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_PEPPERBOX_DAMAGE)
                                                                         .delay(27)
                                                                         .reload(67)
                                                                         .jam(58)

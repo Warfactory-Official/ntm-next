@@ -53,6 +53,11 @@ public class DeuteriumTowerBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.DEUTERIUM_TOWER).powerIn().fluidIn().fluidOut().fe();
+        return MachineCaps.of(ModBlockEntities.DEUTERIUM_TOWER)
+                .fluidPassthrough()
+                .powerIn()
+                .fluidIn()
+                .fluidOut()
+                .fe();
     }
 }

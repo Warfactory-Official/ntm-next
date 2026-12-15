@@ -12,7 +12,7 @@
       "ingredient": "#c:gems/coal"
     }
   ],
-  "order": 16128,
+  "order": 15872,
   "output_fluids": [
     {
       "type": "hbm:heavyoil",

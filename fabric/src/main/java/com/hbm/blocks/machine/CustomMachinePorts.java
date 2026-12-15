@@ -19,6 +19,7 @@
 
 package com.hbm.blocks.machine;
 
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.blockentity.machine.CustomMachineBlockEntity;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreIndex;
@@ -52,11 +53,14 @@ public final class CustomMachinePorts {
     }
 
     public static void index(ServerLevel level, BlockPos core, List<BlockPos> cells) {
+        FluidPassthrough.retireChangedClaims(level, core, cells);
         MultiblockCoreBlock.claimCells(level, core, cells, MultiblockCoreIndex.PORT);
         EndpointRegistry endpoints = EndpointRegistry.of(level);
+        boolean changed = false;
         for (BlockPos cell : cells) {
             EndpointRegistry.Endpoint declared = endpoints.declared(cell.asLong());
             if (declared != null && declared.owner() == core.asLong()) continue;
+            changed = true;
             MachineCaps caps = MachineCaps.declared(level.getBlockState(cell).getBlock());
             endpoints.declare(
                     cell,
@@ -65,6 +69,14 @@ public final class CustomMachinePorts {
                     caps == null ? 0 : caps.declaredBits());
             MultiblockCoreBlock.notifyCell(level, cell);
             MultiblockCoreBlock.renotifyNeighbours(level, cell);
+        }
+        if (changed) {
+            LevelChunk chunk = MultiblockCoreBlock.readableChunk(level, core.getX(), core.getZ());
+            if (chunk != null
+                    && chunk.getBlockEntities().get(core)
+                            instanceof CustomMachineBlockEntity owner) {
+                FluidPassthrough.refresh(owner);
+            }
         }
     }
 
@@ -75,6 +87,7 @@ public final class CustomMachinePorts {
                     != corePacked) {
                 continue;
             }
+            FluidPassthrough.retireContact(level, cell, corePacked);
             MultiblockCoreBlock.unindexCell(level, cell);
         }
         withdraw(level, core, cells);

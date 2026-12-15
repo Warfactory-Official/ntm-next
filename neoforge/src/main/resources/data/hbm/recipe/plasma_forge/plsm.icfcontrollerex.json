@@ -14,7 +14,7 @@
   "input_items": [
     {
       "count": 4,
-      "ingredient": "hbm:item_expensive_bronze_tubes"
+      "ingredient": "hbm:item_expensive_cmb_tubes"
     },
     {
       "count": 16,
@@ -34,7 +34,7 @@
     }
   ],
   "name": "plsm.icfcontrollerEx",
-  "order": 7168,
+  "order": 10240,
   "output_items": [
     "hbm:icf_controller"
   ],

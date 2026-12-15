@@ -48,11 +48,11 @@ public class LaunchpadSoyuzMenu extends BlockEntityMenu<LaunchpadSoyuzBlockEntit
         addSlot(new PadSlot(machine, 1, 80, 80));
         addSlot(new PadSlot(machine, 2, 98, 26));
         addSlot(new PadSlot(machine, 3, 80, 26));
-        addSlot(new Slot(machine, 4, 152, 98));
-        addSlot(new Slot(machine, 5, 152, 116));
-        addSlot(new Slot(machine, 6, 170, 98));
-        addSlot(new Slot(machine, 7, 170, 116));
-        addSlot(new Slot(machine, 8, 134, 98));
+        addSlot(new PadSlot(machine, 4, 152, 98));
+        addSlot(new PadSlot(machine, 5, 152, 116));
+        addSlot(new PadSlot(machine, 6, 170, 98));
+        addSlot(new PadSlot(machine, 7, 170, 116));
+        addSlot(new PadSlot(machine, 8, 134, 98));
         for (var index = 9; index < LaunchpadSoyuzBlockEntity.SLOT_COUNT; index++) {
             var cargoIndex = index - 9;
             var x = 44 + cargoIndex / 6 * -18;

@@ -1,0 +1,31 @@
+{
+  "content": {
+    "en_us": "Mercury can first be obtained by [[centrifuging|Centrifuge]] redstone ore. It is primarily used in the production of [[desh|Desh]]. It is also used in [[NITAN© 100 octane super fuel|NITAN© 100 Octane Super Fuel]]. Additionally, it is commonly made by inserting cinnabar into a [[combination over|Combination Oven]] or through [[red mud|Red Mud]] processing.",
+    "ru_ru": "Ртуть изначально можно получить путем [[центрифугирования|Centrifuge]] редстоуновой руды. В основном она используется в производстве [[деш|Desh]]. Она также используется в [[100-октановом сверхтопливе NITAN©|NITAN© 100 Octane Super Fuel]]. Кроме того, ее обычно получают путем обработки киновари в [[коксовой печи|Combination Oven]] или через переработку [[красного шлама|Red Mud]]."
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:mercury",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -8355712
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Mercury",
+  "title": {
+    "en_us": "Mercury",
+    "ru_ru": "Ртуть"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:mercury"
+    }
+  }
+}

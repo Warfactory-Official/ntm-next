@@ -33,16 +33,11 @@
 
 package com.hbm.inventory.container;
 
-import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.blockentity.processing.FluidMixerBlockEntity;
 import com.hbm.inventory.slot.SlotFiltered;
-import com.hbm.inventory.slot.SlotUpgrade;
-import com.hbm.items.machine.FluidIdentifierItem;
-import com.hbm.items.machine.upgrade.MachineUpgradeItem;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class MixerMenu extends BlockEntityMenu<FluidMixerBlockEntity> {
@@ -70,17 +65,11 @@ public class MixerMenu extends BlockEntityMenu<FluidMixerBlockEntity> {
         checkContainerSize(container, FluidMixerBlockEntity.SLOT_COUNT);
         this.data = data;
 
-        addSlot(
-                new SlotFiltered(
-                        container,
-                        FluidMixerBlockEntity.SLOT_BATTERY,
-                        12,
-                        72,
-                        EnergyItem::matches));
-        addSlot(new Slot(container, FluidMixerBlockEntity.SLOT_ITEM_INPUT, 52, 72));
-        addSlot(new Slot(container, FluidMixerBlockEntity.SLOT_FLUID_ID, 126, 72));
-        addSlot(new SlotUpgrade(container, FluidMixerBlockEntity.SLOT_UPGRADE_START, 148, 18));
-        addSlot(new SlotUpgrade(container, FluidMixerBlockEntity.SLOT_UPGRADE_START + 1, 148, 36));
+        addSlot(SlotFiltered.gated(container, FluidMixerBlockEntity.SLOT_BATTERY, 12, 72));
+        addSlot(SlotFiltered.gated(container, FluidMixerBlockEntity.SLOT_ITEM_INPUT, 52, 72));
+        addSlot(SlotFiltered.gated(container, FluidMixerBlockEntity.SLOT_FLUID_ID, 126, 72));
+        addSlot(SlotFiltered.gated(container, FluidMixerBlockEntity.SLOT_UPGRADE_START, 148, 18));
+        addSlot(SlotFiltered.gated(container, FluidMixerBlockEntity.SLOT_UPGRADE_END, 148, 36));
 
         addStandardInventorySlots(playerInv, 8, 122);
         addDataSlots(data);
@@ -92,38 +81,6 @@ public class MixerMenu extends BlockEntityMenu<FluidMixerBlockEntity> {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return quickMove(
-                player,
-                index,
-                false,
-                stack -> {
-                    int machineEnd = FluidMixerBlockEntity.SLOT_COUNT;
-                    int invEnd = slots.size();
-
-                    if (index < machineEnd) return moveItemStackTo(stack, machineEnd, invEnd, true);
-                    if (stack.getItem() instanceof FluidIdentifierItem)
-                        return moveItemStackTo(
-                                stack,
-                                FluidMixerBlockEntity.SLOT_FLUID_ID,
-                                FluidMixerBlockEntity.SLOT_FLUID_ID + 1,
-                                false);
-                    if (EnergyItem.matches(stack))
-                        return moveItemStackTo(
-                                stack,
-                                FluidMixerBlockEntity.SLOT_BATTERY,
-                                FluidMixerBlockEntity.SLOT_BATTERY + 1,
-                                false);
-                    if (MachineUpgradeItem.isUpgrade(stack))
-                        return moveItemStackTo(
-                                stack,
-                                FluidMixerBlockEntity.SLOT_UPGRADE_START,
-                                FluidMixerBlockEntity.SLOT_UPGRADE_END + 1,
-                                false);
-                    return moveItemStackTo(
-                            stack,
-                            FluidMixerBlockEntity.SLOT_ITEM_INPUT,
-                            FluidMixerBlockEntity.SLOT_ITEM_INPUT + 1,
-                            false);
-                });
+        return quickMoveFilteredUnsorted(player, index, FluidMixerBlockEntity.SLOT_COUNT);
     }
 }

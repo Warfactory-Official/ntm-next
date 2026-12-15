@@ -21,10 +21,12 @@ package com.hbm.inventory.material;
 
 public enum SmeltingBehavior {
     NOT_SMELTABLE,
+    VAPORIZES,
+    BREAKS,
     SMELTABLE,
     ADDITIVE;
 
     public boolean melts() {
-        return this != NOT_SMELTABLE;
+        return this == SMELTABLE || this == ADDITIVE;
     }
 }

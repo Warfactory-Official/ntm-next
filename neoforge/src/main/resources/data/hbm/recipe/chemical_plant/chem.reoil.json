@@ -17,7 +17,7 @@
       "amount": 1000
     }
   ],
-  "order": 3072,
+  "order": 3328,
   "output_fluids": [
     {
       "type": "hbm:reclaimed",

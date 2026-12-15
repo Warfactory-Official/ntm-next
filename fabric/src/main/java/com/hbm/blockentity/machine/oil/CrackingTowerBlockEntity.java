@@ -119,7 +119,6 @@ public class CrackingTowerBlockEntity extends MachineBlockEntity
                 tanks[2].setFill(tanks[2].getFill() + left);
                 tanks[3].setFill(tanks[3].getFill() + right);
                 tanks[4].setFill(tanks[4].getFill() + 2);
-                markChanged();
             }
         }
     }
@@ -169,6 +168,24 @@ public class CrackingTowerBlockEntity extends MachineBlockEntity
         }
         if (remaining != amount) markChanged();
         return remaining;
+    }
+
+    @Override
+    public boolean canAccessTank(FluidTankNTM tank, Fluid type, int pressure, boolean receiving) {
+        boolean member =
+                receiving
+                        ? tank == tanks[0] || tank == tanks[1]
+                        : tank == tanks[2] || tank == tanks[3] || tank == tanks[4];
+        return member
+                && (!receiving || pressure == 0)
+                && tank.getPressure() == pressure
+                && (receiving ? tank.accepts(type) : tank.provides(type));
+    }
+
+    @Override
+    public long transferFluid(FluidTankNTM tank, Fluid type, int pressure, long amount) {
+        if (!canAccessTank(tank, type, pressure, true)) return amount;
+        return amount - tank.fill(type, (int) Math.min(amount, Integer.MAX_VALUE), true);
     }
 
     @Override
@@ -249,6 +266,12 @@ public class CrackingTowerBlockEntity extends MachineBlockEntity
             case 0 -> readTanks(input);
             default -> throw new IllegalArgumentException();
         }
+    }
+
+    @Override
+    public long extractFluid(FluidTankNTM tank, Fluid type, int pressure, long amount) {
+        if (!canAccessTank(tank, type, pressure, false)) return 0;
+        return tank.drain((int) Math.min(amount, Integer.MAX_VALUE), true);
     }
 
     public final FluidTankNTM hbm$syncArraySet$CrackingTowerBlockEntity$tanks(

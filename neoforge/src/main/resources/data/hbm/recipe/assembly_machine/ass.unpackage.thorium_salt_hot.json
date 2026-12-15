@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 124416,
+  "order": 127488,
   "output_fluids": [
     {
       "type": "hbm:thorium_salt_hot",

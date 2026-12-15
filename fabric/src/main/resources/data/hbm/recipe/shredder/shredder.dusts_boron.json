@@ -5,7 +5,7 @@
       "ingredient": "#c:dusts/boron"
     }
   ],
-  "order": 96000,
+  "order": 96256,
   "output_items": [
     "hbm:dust"
   ]

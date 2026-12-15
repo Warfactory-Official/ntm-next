@@ -28,6 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -372,5 +373,14 @@ public class MultiblockGeometryCellBlock extends MultiblockCellBlock implements 
                     ? Fluids.WATER.getSource(false)
                     : super.getFluidState(state);
         }
+    }
+
+    @Override
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+        if (isOpen(state)) {
+            var owner = MultiblockCoreBlock.ownerOf(context.getLevel(), context.getClickedPos());
+            if (owner != null && owner.block().replaceableCell(state)) return true;
+        }
+        return super.canBeReplaced(state, context);
     }
 }

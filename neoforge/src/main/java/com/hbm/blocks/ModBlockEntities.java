@@ -40,12 +40,10 @@ import com.hbm.blockentity.machine.pile.*;
 import com.hbm.blockentity.machine.radio.EnervationBlockEntity;
 import com.hbm.blockentity.machine.radio.RadioReceiverBlockEntity;
 import com.hbm.blockentity.machine.rbmk.*;
-import com.hbm.blockentity.machine.reactor.ReactorControlBlockEntity;
 import com.hbm.blockentity.machine.reactor.ResearchReactorBlockEntity;
 import com.hbm.blockentity.machine.storage.*;
 import com.hbm.blockentity.machine.thermal.BrickFurnaceBlockEntity;
 import com.hbm.blockentity.machine.thermal.CombinationFurnaceBlockEntity;
-import com.hbm.blockentity.machine.thermal.CompactTurbineBlockEntity;
 import com.hbm.blockentity.machine.thermal.CoolingHeatBlockEntity;
 import com.hbm.blockentity.machine.thermal.ElectricHeatBlockEntity;
 import com.hbm.blockentity.machine.thermal.IronFurnaceBlockEntity;
@@ -100,6 +98,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class ModBlockEntities {
+
     public static final Reg.BeHandle<TestBlockEntity> TEST =
             (Reg.<TestBlockEntity>be(
                     "test_block_entity", TestBlockEntity::new, ModBlocks.TEST_BLOCK));
@@ -171,6 +170,7 @@ public final class ModBlockEntities {
                             ModBlocks.MACHINE_CONVEYOR_PRESS))
                     .ticksServerAt(BlockEntityTicks.SERVER)
                     .ticksClientAt(BlockEntityTicks.CLIENT);
+
     public static final Reg.BeHandle<CraneInserterBlockEntity> CRANE_INSERTER =
             (Reg.<CraneInserterBlockEntity>be(
                             "inserter", CraneInserterBlockEntity::new, ModBlocks.CRANE_INSERTER))
@@ -211,6 +211,7 @@ public final class ModBlockEntities {
                     .ticksServerAt(BlockEntityTicks.SERVER);
     public static final Reg.BeHandle<NukeManBlockEntity> NUKEMAN =
             (Reg.<NukeManBlockEntity>be("nukeman", NukeManBlockEntity::new, ModBlocks.NUKE_MAN));
+
     public static final Reg.BeHandle<NukeGadgetBlockEntity> NUKE_GADGET =
             (Reg.<NukeGadgetBlockEntity>be(
                     "nukegadget", NukeGadgetBlockEntity::new, ModBlocks.NUKE_GADGET));
@@ -233,6 +234,7 @@ public final class ModBlockEntities {
                     "nuke_solinium", NukeSoliniumBlockEntity::new, ModBlocks.NUKE_SOLINIUM));
     public static final Reg.BeHandle<NukeN2BlockEntity> NUKE_N2 =
             (Reg.<NukeN2BlockEntity>be("nuke_n2", NukeN2BlockEntity::new, ModBlocks.NUKE_N2));
+
     public static final Reg.BeHandle<MissileWorkbenchBlockEntity> MISSILE_ASSEMBLY =
             (Reg.<MissileWorkbenchBlockEntity>be(
                     "missile_assembly",
@@ -309,6 +311,14 @@ public final class ModBlockEntities {
                             "launchpad_soyuz",
                             LaunchpadSoyuzBlockEntity::new,
                             ModBlocks.LAUNCHPAD_SOYUZ))
+                    .ticksServerAt(BlockEntityTicks.SERVER)
+                    .ticksClientAt(BlockEntityTicks.CLIENT);
+
+    public static final Reg.BeHandle<BlockEntityLaunchpadLambda> LAUNCHPAD_LAMBDA =
+            (Reg.<BlockEntityLaunchpadLambda>be(
+                            "launchpad_lambda",
+                            BlockEntityLaunchpadLambda::new,
+                            ModBlocks.LAUNCHPAD_LAMBDA))
                     .ticksServerAt(BlockEntityTicks.SERVER)
                     .ticksClientAt(BlockEntityTicks.CLIENT);
     public static final Reg.BeHandle<SoyuzRenderAnchorBlockEntity> LAUNCHPAD_SOYUZ_ANCHOR =
@@ -604,6 +614,7 @@ public final class ModBlockEntities {
                             MiningLaserBlockEntity::new,
                             ModBlocks.MACHINE_MINING_LASER))
                     .ticksServerAt(BlockEntityTicks.SERVER);
+
     public static final Reg.BeHandle<RepulsionFieldBlockEntity> FORCEFIELD =
             (Reg.<RepulsionFieldBlockEntity>be(
                             "machine_field",
@@ -643,17 +654,7 @@ public final class ModBlockEntities {
                     .ticksServerAt(BlockEntityTicks.SERVER);
     public static final Reg.BeHandle<ResearchReactorBlockEntity> REACTOR_RESEARCH =
             (Reg.<ResearchReactorBlockEntity>be(
-                            "small_reactor",
-                            ResearchReactorBlockEntity::new,
-                            ModBlocks.REACTOR_RESEARCH))
-                    .ticksServerAt(BlockEntityTicks.SERVER)
-                    .ticksClientAt(BlockEntityTicks.CLIENT);
-    public static final Reg.BeHandle<ReactorControlBlockEntity> REACTOR_CONTROL =
-            (Reg.<ReactorControlBlockEntity>be(
-                            "reactor_remote_control",
-                            ReactorControlBlockEntity::new,
-                            ModBlocks.MACHINE_CONTROLLER))
-                    .ticksServerAt(BlockEntityTicks.SERVER);
+                    "small_reactor", ResearchReactorBlockEntity::new, ModBlocks.REACTOR_RESEARCH));
     public static final Reg.BeHandle<TowerSmallBlockEntity> TOWER_SMALL =
             (Reg.<TowerSmallBlockEntity>be(
                             "cooling_tower_small",
@@ -832,6 +833,7 @@ public final class ModBlockEntities {
                             "fluid_barrel",
                             FluidBarrelBlockEntity::new,
                             ModBlocks.BARREL_PLASTIC,
+                            ModBlocks.BARREL_CORRODED,
                             ModBlocks.BARREL_STEEL,
                             ModBlocks.BARREL_TCALLOY,
                             ModBlocks.BARREL_ANTIMATTER))
@@ -887,6 +889,12 @@ public final class ModBlockEntities {
                             FluidCounterValveBlockEntity::new,
                             ModBlocks.FLUID_COUNTER_VALVE))
                     .ticksServerAt(BlockEntityTicks.SERVER);
+    public static final Reg.BeHandle<BlockEntityNetworkSeparator> NETWORK_SEPARATOR =
+            (Reg.<BlockEntityNetworkSeparator>be(
+                            "network_separator",
+                            BlockEntityNetworkSeparator::new,
+                            ModBlocks.NETWORK_SEPARATOR))
+                    .ticksServerAt(BlockEntityTicks.SERVER);
     public static final Reg.BeHandle<CableDiodeBlockEntity> CABLE_DIODE =
             (Reg.<CableDiodeBlockEntity>be(
                     "cable_diode", CableDiodeBlockEntity::new, ModBlocks.CABLE_DIODE));
@@ -926,6 +934,13 @@ public final class ModBlockEntities {
             (Reg.<FluidPumpBlockEntity>be(
                             "pipe_pump", FluidPumpBlockEntity::new, ModBlocks.FLUID_PUMP))
                     .ticksServerAt(BlockEntityTicks.SERVER);
+    public static final Reg.BeHandle<BlockEntityFlowControlPump> FLOW_CONTROL_PUMP =
+            (Reg.<BlockEntityFlowControlPump>be(
+                            "flow_control_pump",
+                            BlockEntityFlowControlPump::new,
+                            ModBlocks.FLOW_CONTROL_PUMP))
+                    .ticksServerAt(BlockEntityTicks.SERVER)
+                    .ticksClientAt(BlockEntityTicks.CLIENT);
     public static final Reg.BeHandle<EnervationBlockEntity> RADIOBOX =
             (Reg.<EnervationBlockEntity>be(
                             "radio_broadcaster", EnervationBlockEntity::new, ModBlocks.RADIOBOX))
@@ -967,6 +982,12 @@ public final class ModBlockEntities {
                             "rtty_controller",
                             RadioTorchControllerBlockEntity::new,
                             ModBlocks.RADIO_TORCH_CONTROLLER))
+                    .ticksServerAt(BlockEntityTicks.SERVER);
+    public static final Reg.BeHandle<RadioTorchRelayBlockEntity> RTTY_RELAY =
+            (Reg.<RadioTorchRelayBlockEntity>be(
+                            "rtty_relay",
+                            RadioTorchRelayBlockEntity::new,
+                            ModBlocks.RADIO_TORCH_RELAY))
                     .ticksServerAt(BlockEntityTicks.SERVER);
     public static final Reg.BeHandle<DroneCrateBlockEntity> DRONE_CRATE =
             (Reg.<DroneCrateBlockEntity>be(
@@ -1028,7 +1049,11 @@ public final class ModBlockEntities {
                     ModBlocks.RED_CABLE_PAINTABLE));
     public static final Reg.BeHandle<PipeAnchorBlockEntity> PIOE_ANCHOR =
             (Reg.<PipeAnchorBlockEntity>be(
-                            "pioe_anchor", PipeAnchorBlockEntity::new, ModBlocks.PIPE_ANCHOR))
+                            "pioe_anchor",
+                            PipeAnchorBlockEntity::new,
+                            ModBlocks.PIPE_ANCHOR,
+                            ModBlocks.PIPE_ANCHOR_EXHAUST,
+                            ModBlocks.PIPE_ANCHOR_PNEUMATIC))
                     .ticksServerAt(BlockEntityTicks.SERVER);
     public static final Reg.BeHandle<WoodGeneratorBlockEntity> WOOD_BURNER =
             (Reg.<WoodGeneratorBlockEntity>be(
@@ -1047,10 +1072,6 @@ public final class ModBlockEntities {
     public static final Reg.BeHandle<IsotopeGeneratorBlockEntity> MACHINE_RTG =
             (Reg.<IsotopeGeneratorBlockEntity>be(
                             "machine_rtg", IsotopeGeneratorBlockEntity::new, ModBlocks.MACHINE_RTG))
-                    .ticksServerAt(BlockEntityTicks.SERVER);
-    public static final Reg.BeHandle<CompactTurbineBlockEntity> TURBINE =
-            (Reg.<CompactTurbineBlockEntity>be(
-                            "turbine", CompactTurbineBlockEntity::new, ModBlocks.MACHINE_TURBINE))
                     .ticksServerAt(BlockEntityTicks.SERVER);
     public static final Reg.BeHandle<LargeTurbineBlockEntity> INDUSTRIAL_TURBINE =
             (Reg.<LargeTurbineBlockEntity>be(
@@ -1104,6 +1125,7 @@ public final class ModBlockEntities {
                             ModBlocks.MACHINE_TURBINEGAS))
                     .ticksServerAt(BlockEntityTicks.SERVER_WITH_SOUND)
                     .ticksClientAt(BlockEntityTicks.CLIENT);
+
     public static final Reg.BeHandle<TurbofanBlockEntity> MACHINE_TURBOFAN =
             (Reg.<TurbofanBlockEntity>be(
                             "machine_turbofan",
@@ -1145,19 +1167,11 @@ public final class ModBlockEntities {
             (Reg.<BatteryBlockEntity>be(
                             "battery", BatteryBlockEntity::new, ModBlocks.MACHINE_BATTERY))
                     .ticksServerAt(BlockEntityTicks.SERVER);
-    public static final Reg.BeHandle<FensuBlockEntity> FENSU =
-            (Reg.<FensuBlockEntity>be("fensu", FensuBlockEntity::new, ModBlocks.MACHINE_FENSU))
-                    .ticksServerAt(BlockEntityTicks.SERVER)
-                    .ticksClientAt(BlockEntityTicks.CLIENT);
     public static final Reg.BeHandle<ReddBlockEntity> BATTERY_REDD =
             (Reg.<ReddBlockEntity>be(
                             "battery_redd", ReddBlockEntity::new, ModBlocks.MACHINE_BATTERY_REDD))
                     .ticksServerAt(BlockEntityTicks.SERVER_WITH_SOUND)
                     .ticksClientAt(BlockEntityTicks.CLIENT);
-    public static final Reg.BeHandle<CapacitorBlockEntity> CAPACITOR =
-            (Reg.<CapacitorBlockEntity>be(
-                            "capacitor", CapacitorBlockEntity::new, ModBlocks.CAPACITOR_COPPER))
-                    .ticksServerAt(BlockEntityTicks.SERVER);
     public static final Reg.BeHandle<ChargerBlockEntity> NTM_CHARGER =
             (Reg.<ChargerBlockEntity>be("charger", ChargerBlockEntity::new, ModBlocks.CHARGER))
                     .ticksServerAt(BlockEntityTicks.SERVER)
@@ -1166,6 +1180,7 @@ public final class ModBlockEntities {
             (Reg.<RefuelerBlockEntity>be("refueler", RefuelerBlockEntity::new, ModBlocks.REFUELER))
                     .ticksServerAt(BlockEntityTicks.SERVER)
                     .ticksClientAt(BlockEntityTicks.CLIENT);
+
     public static final Reg.BeHandle<CrateBlockEntity> CRATE_IRON =
             crate(CrateType.IRON, ModBlocks.CRATE_IRON).andThen(CrateType.IRON::setTypeSupplier);
     public static final Reg.BeHandle<CrateBlockEntity> CRATE_STEEL =
@@ -1328,6 +1343,7 @@ public final class ModBlockEntities {
                             "rbmk_lever", RBMKLeverBlockEntity::new, ModBlocks.RBMK_LEVER))
                     .ticksServerAt(BlockEntityTicks.SERVER)
                     .ticksClientAt(BlockEntityTicks.CLIENT);
+
     public static final Reg.BeHandle<RBMKKeyPadBlockEntity> RBMK_KEYPAD =
             (Reg.<RBMKKeyPadBlockEntity>be(
                             "rbmk_keypad", RBMKKeyPadBlockEntity::new, ModBlocks.RBMK_KEY_PAD))
@@ -1366,6 +1382,7 @@ public final class ModBlockEntities {
                             PileNeutronDetectorBlockEntity::new,
                             ModBlocks.BLOCK_GRAPHITE_DETECTOR))
                     .ticksServerAt(BlockEntityTicks.SERVER);
+
     public static final Reg.BeHandle<PileCoreBlockEntity> PILE_CORE =
             (Reg.<PileCoreBlockEntity>be(
                             "pile_core", PileCoreBlockEntity::new, ModBlocks.PILE_BLOCK))
@@ -1518,6 +1535,7 @@ public final class ModBlockEntities {
                             ModBlocks.MINE_FAT,
                             ModBlocks.MINE_NAVAL))
                     .ticksServerAt(BlockEntityTicks.SERVER);
+
     public static final Reg.BeHandle<ChargeBlockEntity> EXPLOSIVE_CHARGE =
             (Reg.<ChargeBlockEntity>be(
                     "explosive_charge",
@@ -1578,6 +1596,7 @@ public final class ModBlockEntities {
                             HeaterOilburnerBlockEntity::new,
                             ModBlocks.HEATER_OILBURNER))
                     .ticksServerAt(BlockEntityTicks.SERVER);
+
     public static final Reg.BeHandle<CoolingHeatBlockEntity> HEATER_HEATEX =
             (Reg.<CoolingHeatBlockEntity>be(
                             "heater_heatex", CoolingHeatBlockEntity::new, ModBlocks.HEATER_HEATEX))
@@ -1659,6 +1678,7 @@ public final class ModBlockEntities {
     public static final Reg.BeHandle<OrbusBlockEntity> ORBUS =
             (Reg.<OrbusBlockEntity>be("orbus", OrbusBlockEntity::new, ModBlocks.MACHINE_ORBUS))
                     .ticksServerAt(BlockEntityTicks.SERVER);
+
     public static final Reg.BeHandle<UF6TankBlockEntity> UF6_TANK =
             (Reg.<UF6TankBlockEntity>be(
                     "uf6_tank",
@@ -1687,6 +1707,13 @@ public final class ModBlockEntities {
     public static final Reg.BeHandle<SatelliteLinkerBlockEntity> SATLINK =
             (Reg.<SatelliteLinkerBlockEntity>be(
                             "satlink", SatelliteLinkerBlockEntity::new, ModBlocks.MACHINE_SATLINK))
+                    .ticksServerAt(BlockEntityTicks.SERVER)
+                    .ticksClientAt(BlockEntityTicks.CLIENT);
+    public static final Reg.BeHandle<TrackingRadarBlockEntity> TRACKING_RADAR =
+            (Reg.<TrackingRadarBlockEntity>be(
+                            "tracking_radar",
+                            TrackingRadarBlockEntity::new,
+                            ModBlocks.MACHINE_TRACKING_RADAR))
                     .ticksServerAt(BlockEntityTicks.SERVER)
                     .ticksClientAt(BlockEntityTicks.CLIENT);
     public static final Reg.BeHandle<KeyForgeBlockEntity> KEY_FORGE =

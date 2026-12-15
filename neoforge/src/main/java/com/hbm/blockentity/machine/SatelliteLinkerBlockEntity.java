@@ -39,13 +39,13 @@ import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
-import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.handler.radio.RadioSystem;
 import com.hbm.packet.SyncUnitSchema;
 import com.hbm.saveddata.SatelliteSavedData;
 import com.hbm.saveddata.satellites.SatelliteRayEvents;
-import com.hbm.world.gen.WorldgenHeight;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -60,7 +60,13 @@ public final class SatelliteLinkerBlockEntity extends MachineBlockEntity
         implements RadioValueProvider, RadioControlHandler, SyncUnitSchema {
 
     private static final String[] DESCRIPTORS = {
-        "VAL:connected", "VAL:freq", "VAL:rx", "VAL:type", "FUN:setfreq!freq", "FUN:tx!payload"
+        "VAL:connected",
+        "VAL:freq",
+        "VAL:rx",
+        "VAL:type",
+        "FUN:setfreq!freq",
+        "FUN:tx!payload",
+        "FUN:txrx!return freq:payload"
     };
     private static final float ANGULAR_STEP = 0.25F;
     private static final float CONNECTED_ROTATION = -15F;
@@ -114,33 +120,15 @@ public final class SatelliteLinkerBlockEntity extends MachineBlockEntity
     public void tickServer() {
         var server = (ServerLevel) level;
         var satellite = satelliteRegistry().getSatFromFreq(frequency);
-        hbm$syncSet$SatelliteLinkerBlockEntity$connected(satellite != null && clearColumn(server));
+        hbm$syncSet$SatelliteLinkerBlockEntity$connected(
+                satellite != null
+                        && MultiblockCoreBlock.openSky(server, worldPosition, 6, columnPos));
         var lines = connected ? satellite.info(server) : List.<Component>of();
         if (lines.size() > MAX_READOUT_LINES)
             throw new IllegalArgumentException("satellite readout exceeds 16 lines");
         if (!readout.equals(lines))
             hbm$syncSet$SatelliteLinkerBlockEntity$readout(List.copyOf(lines));
         networkPackNT(150);
-    }
-
-    private boolean clearColumn(ServerLevel server) {
-        var chunk =
-                MultiblockCoreBlock.readableChunk(
-                        server, worldPosition.getX(), worldPosition.getZ());
-        columnPos.set(worldPosition);
-        var top = WorldgenHeight.lightBlocking(chunk, columnPos) - 1;
-        if (top > worldPosition.getY() + 6) return false;
-        var packedCore = worldPosition.asLong();
-        columnPos.set(worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ());
-        for (var y = worldPosition.getY() + 1; y <= top; y++) {
-            var state = chunk.getBlockState(columnPos.setY(y));
-            if (state.getLightDampening() == 0) continue;
-            if (!MultiblockSurface.isFoldedCell(state)
-                    || MultiblockSurface.indexedCorePacked(
-                                    server, columnPos.getX(), y, columnPos.getZ())
-                            != packedCore) return false;
-        }
-        return true;
     }
 
     @Override
@@ -192,13 +180,18 @@ public final class SatelliteLinkerBlockEntity extends MachineBlockEntity
                 if (params.length == 1)
                     setFrequency(RadioCommandParser.intParam(params[0], 0, 100000));
             }
-            case "FUN:tx" -> {
+            case "FUN:tx", "FUN:txrx" -> {
+                boolean reply = key.equals("FUN:txrx");
+                if (reply ? params.length <= 1 : params.length == 0) return;
                 var server = (ServerLevel) level;
                 var registry = satelliteRegistry();
                 var satellite = registry.getSatFromFreq(frequency);
                 if (satellite != null) {
+                    String[] payload =
+                            reply ? Arrays.copyOfRange(params, 1, params.length) : params;
                     satellite.command(
-                            server, String.join(RadioCommandParser.PARAM_SEP, params).split(" "));
+                            server, String.join(RadioCommandParser.PARAM_SEP, payload).split(" "));
+                    if (reply) RadioSystem.send(server, params[0], satellite.reply());
                     registry.setDirty();
                 }
                 SatelliteRayEvents.report(

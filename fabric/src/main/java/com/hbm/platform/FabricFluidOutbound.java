@@ -25,13 +25,13 @@ import com.hbm.api.fluidmk2.FluidHandler;
 import com.hbm.capability.Binding;
 import com.hbm.capability.ForeignBridges;
 import com.hbm.capability.ForeignFluidStaging;
-import com.hbm.inventory.fluid.tank.FluidTankAccess;
+import com.hbm.capability.NtmCapabilities.CapRole;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.lookup.v1.block.BlockApiLookup;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -49,8 +49,7 @@ import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 
 public final class FabricFluidOutbound {
-
-    private static final long DROPLETS_PER_MB = 81L;
+    private static final long DROPLETS_PER_MB = FluidConstants.BUCKET / 1000;
 
     private FabricFluidOutbound() {}
 
@@ -65,32 +64,23 @@ public final class FabricFluidOutbound {
     private static @Nullable Storage<FluidVariant> faceAt(
             Level level, BlockPos pos, @Nullable Direction side) {
         if (side == null) return null;
-        FluidHandler machine = resolve(FluidCaps.RECEIVER, level, pos, side, null);
-        if (machine == null) machine = resolve(FluidCaps.PROVIDER, level, pos, side, null);
+        CapRole role = CapRole.FLUID_IN;
+        FluidHandler machine = FluidCaps.RECEIVER.find(level, pos, FluidFace.any(side));
+        if (machine == null) {
+            role = CapRole.FLUID_OUT;
+            machine = FluidCaps.PROVIDER.find(level, pos, FluidFace.any(side));
+        }
         if (machine == null) return null;
-        if (ForeignFluidStaging.tanksOf(machine).tankCount() == 0) return null;
-        BlockEntity owner = ForeignFluidStaging.ownerOf(level, pos, side, machine);
-        if (owner == null) return null;
-        return Staging.of(owner, machine).face(pos, side);
-    }
-
-    private static @Nullable FluidHandler resolve(
-            BlockApiLookup<FluidHandler, FluidFace> token,
-            Level level,
-            BlockPos pos,
-            Direction side,
-            @Nullable Fluid fluid) {
-        return token.find(level, pos, FluidFace.of(side, fluid));
+        BlockEntity owner = ForeignFluidStaging.ownerOf(level, pos, side, machine, role);
+        if (owner == null || !ForeignFluidStaging.hasTanks(machine)) return null;
+        return Staging.of(owner).face(pos, side);
     }
 
     private interface Backing {
 
-        boolean supports(
-                BlockPos pos, Direction side, BlockApiLookup<FluidHandler, FluidFace> token);
+        boolean supports(boolean in);
 
         long move(
-                BlockPos pos,
-                Direction side,
                 Fluid fluid,
                 DataComponentPatch components,
                 long budgetMb,
@@ -98,8 +88,6 @@ public final class FabricFluidOutbound {
                 boolean in);
 
         long extract(
-                BlockPos pos,
-                Direction side,
                 int index,
                 Fluid fluid,
                 DataComponentPatch components,
@@ -119,15 +107,12 @@ public final class FabricFluidOutbound {
         BACKING;
 
         @Override
-        public boolean supports(
-                BlockPos pos, Direction side, BlockApiLookup<FluidHandler, FluidFace> token) {
+        public boolean supports(boolean in) {
             return false;
         }
 
         @Override
         public long move(
-                BlockPos pos,
-                Direction side,
                 Fluid fluid,
                 DataComponentPatch components,
                 long budgetMb,
@@ -138,8 +123,6 @@ public final class FabricFluidOutbound {
 
         @Override
         public long extract(
-                BlockPos pos,
-                Direction side,
                 int index,
                 Fluid fluid,
                 DataComponentPatch components,
@@ -170,156 +153,52 @@ public final class FabricFluidOutbound {
     }
 
     private static final class Staging extends SnapshotParticipant<ForeignFluidStaging.Saved>
-            implements Backing, Binding {
-
-        private final BlockEntity be;
-        private final FluidHandler machine;
+            implements Binding {
         private final ForeignFluidStaging staging;
-        private final Long2ObjectOpenHashMap<Face[]> faces;
-        private Backing state = this;
+        private final Long2ObjectOpenHashMap<Live[]> faces = new Long2ObjectOpenHashMap<>();
+        private boolean severed;
 
-        private Staging(
-                BlockEntity be,
-                FluidHandler machine,
-                int tanks,
-                Long2ObjectOpenHashMap<Face[]> faces) {
-            this.be = be;
-            this.machine = machine;
-            this.staging = new ForeignFluidStaging(machine, be, tanks);
-            this.faces = faces;
-            point(this);
+        private Staging(BlockEntity be) {
+            staging = new ForeignFluidStaging(be);
         }
 
-        static Staging of(BlockEntity be, FluidHandler machine) {
+        static Staging of(BlockEntity be) {
             ForeignBridges bridges = ForeignBridges.of(be);
-            int tanks = FluidTankAccess.of(machine).tankCount();
-            Staging held = bridges.fluid(machine) instanceof Staging found ? found : null;
-            if (held != null && held.staging.tanks() == tanks) return held;
-            var staging =
-                    new Staging(
-                            be,
-                            machine,
-                            tanks,
-                            held == null ? new Long2ObjectOpenHashMap<>() : held.faces);
-            bridges.fluid(machine, staging);
+            if (bridges.fluid(be) instanceof Staging held) return held;
+            Staging staging = new Staging(be);
+            bridges.fluid(be, staging);
             return staging;
         }
 
         Face face(BlockPos pos, Direction side) {
-            Face[] bySide =
-                    faces.computeIfAbsent(pos.asLong(), _ -> new Face[6]);
-            Face face = bySide[side.ordinal()];
-            if (face == null)
-                bySide[side.ordinal()] = face = new Face(state, pos.immutable(), side);
-            return face;
+            Live[] bySide =
+                    faces.computeIfAbsent(pos.asLong(), _ -> new Live[6]);
+            Live live = bySide[side.ordinal()];
+            if (live == null) {
+                bySide[side.ordinal()] = live = new Live(this, staging.view(pos, side));
+                if (!severed) live.face.backing = live;
+            }
+            return live.face;
         }
 
         @Override
         public void sever() {
-            point(Severed.BACKING);
+            severed = true;
+            turn(false);
         }
 
         @Override
         public void rearm(BlockEntity be) {
-            point(this);
+            severed = false;
+            turn(true);
         }
 
-        private void point(Backing backing) {
-            state = backing;
-            for (Face[] bySide : faces.values()) {
-                for (Face face : bySide) {
-                    if (face != null) face.backing = backing;
+        private void turn(boolean armed) {
+            for (Live[] bySide : faces.values()) {
+                for (Live live : bySide) {
+                    if (live != null) live.face.backing = armed ? live : Severed.BACKING;
                 }
             }
-        }
-
-        private @Nullable FluidHandler half(
-                BlockApiLookup<FluidHandler, FluidFace> token,
-                BlockPos pos,
-                Direction side,
-                @Nullable Fluid fluid) {
-            return resolve(token, be.getLevel(), pos, side, fluid);
-        }
-
-        private boolean addresses(FluidTankAccess tanks, int index) {
-            return index < tanks.tankCount() && tanks.tankCount() == staging.tanks();
-        }
-
-        @Override
-        public boolean supports(
-                BlockPos pos, Direction side, BlockApiLookup<FluidHandler, FluidFace> token) {
-            return half(token, pos, side, null) != null;
-        }
-
-        @Override
-        public long move(
-                BlockPos pos,
-                Direction side,
-                Fluid fluid,
-                DataComponentPatch components,
-                long budgetMb,
-                TransactionContext transaction,
-                boolean in) {
-            FluidHandler half =
-                    half(in ? FluidCaps.RECEIVER : FluidCaps.PROVIDER, pos, side, fluid);
-            if (half == null) return 0L;
-            FluidTankAccess tanks = FluidTankAccess.of(machine);
-            if (tanks.tankCount() != staging.tanks()) return 0L;
-            updateSnapshots(transaction);
-            long moved = 0L;
-            for (int i = 0; i < tanks.tankCount() && budgetMb > 0L; i++) {
-                long step =
-                        in
-                                ? staging.stageInsert(half, tanks, i, fluid, components, budgetMb)
-                                : staging.stageExtract(half, tanks, i, fluid, components, budgetMb);
-                moved += step;
-                budgetMb -= step;
-            }
-            return moved;
-        }
-
-        @Override
-        public long extract(
-                BlockPos pos,
-                Direction side,
-                int index,
-                Fluid fluid,
-                DataComponentPatch components,
-                long budgetMb,
-                TransactionContext transaction) {
-            FluidTankAccess tanks = FluidTankAccess.of(machine);
-            if (!addresses(tanks, index)) return 0L;
-            FluidHandler provider = half(FluidCaps.PROVIDER, pos, side, fluid);
-            if (provider == null) return 0L;
-            updateSnapshots(transaction);
-            return staging.stageExtract(provider, tanks, index, fluid, components, budgetMb);
-        }
-
-        @Override
-        public int tankCount() {
-            return FluidTankAccess.of(machine).tankCount();
-        }
-
-        @Override
-        public FluidVariant resource(int index) {
-            FluidTankAccess tanks = FluidTankAccess.of(machine);
-            if (!addresses(tanks, index)) return FluidVariant.blank();
-            Fluid fluid = staging.resource(tanks, index);
-            return fluid.isSame(Fluids.EMPTY)
-                    ? FluidVariant.blank()
-                    : FluidVariant.of(fluid, staging.components(tanks, index));
-        }
-
-        @Override
-        public long amountMb(int index) {
-            FluidTankAccess tanks = FluidTankAccess.of(machine);
-            return addresses(tanks, index) ? staging.amountMb(tanks, index) : 0L;
-        }
-
-        @Override
-        public long capacityMb(int index) {
-            FluidTankAccess tanks = FluidTankAccess.of(machine);
-            return addresses(tanks, index) ? staging.capacityMb(tanks, index) : 0L;
         }
 
         @Override
@@ -338,27 +217,96 @@ public final class FabricFluidOutbound {
         }
     }
 
-    private static final class Face implements Storage<FluidVariant> {
+    private static final class Live implements Backing {
+        final Face face = new Face();
+        private final Staging owner;
+        private final ForeignFluidStaging.FaceView view;
 
-        private Backing backing;
-        private final BlockPos pos;
-        private final Direction side;
-        private final List<StorageView<FluidVariant>> views = new ArrayList<>();
-
-        Face(Backing backing, BlockPos pos, Direction side) {
-            this.backing = backing;
-            this.pos = pos;
-            this.side = side;
+        Live(Staging owner, ForeignFluidStaging.FaceView view) {
+            this.owner = owner;
+            this.view = view;
         }
 
         @Override
+        public boolean supports(boolean in) {
+            return (in ? view.receiver() : view.provider()) != null;
+        }
+
+        @Override
+        public long move(
+                Fluid fluid,
+                DataComponentPatch components,
+                long budgetMb,
+                TransactionContext transaction,
+                boolean in) {
+            FluidHandler half = view.half(in, fluid);
+            if (half == null) return 0L;
+            owner.updateSnapshots(transaction);
+            long moved = 0;
+            for (int i = 0; i < view.tankCount() && budgetMb > 0; i++) {
+                long step =
+                        in
+                                ? owner.staging.stageInsert(
+                                        half, view, i, fluid, components, budgetMb)
+                                : owner.staging.stageExtract(
+                                        half, view, i, fluid, components, budgetMb);
+                moved += step;
+                budgetMb -= step;
+            }
+            return moved;
+        }
+
+        @Override
+        public long extract(
+                int index,
+                Fluid fluid,
+                DataComponentPatch components,
+                long budgetMb,
+                TransactionContext transaction) {
+            if (index >= view.tankCount()) return 0L;
+            FluidHandler provider = view.half(false, fluid);
+            if (provider == null) return 0L;
+            owner.updateSnapshots(transaction);
+            return owner.staging.stageExtract(provider, view, index, fluid, components, budgetMb);
+        }
+
+        @Override
+        public int tankCount() {
+            return view.tankCount();
+        }
+
+        @Override
+        public FluidVariant resource(int index) {
+            if (index >= view.tankCount()) return FluidVariant.blank();
+            Fluid fluid = owner.staging.resource(view, index);
+            return fluid == Fluids.EMPTY
+                    ? FluidVariant.blank()
+                    : FluidVariant.of(fluid, owner.staging.components(view, index));
+        }
+
+        @Override
+        public long amountMb(int index) {
+            return index >= view.tankCount() ? 0 : owner.staging.amountMb(view, index);
+        }
+
+        @Override
+        public long capacityMb(int index) {
+            return index >= view.tankCount() ? 0 : owner.staging.capacityMb(view, index);
+        }
+    }
+
+    private static final class Face implements Storage<FluidVariant> {
+        private Backing backing = Severed.BACKING;
+        private final List<StorageView<FluidVariant>> views = new ArrayList<>();
+
+        @Override
         public boolean supportsInsertion() {
-            return backing.supports(pos, side, FluidCaps.RECEIVER);
+            return backing.supports(true);
         }
 
         @Override
         public boolean supportsExtraction() {
-            return backing.supports(pos, side, FluidCaps.PROVIDER);
+            return backing.supports(false);
         }
 
         @Override
@@ -375,8 +323,6 @@ public final class FabricFluidOutbound {
                 FluidVariant resource, long maxAmount, TransactionContext transaction, boolean in) {
             if (resource.isBlank() || maxAmount < DROPLETS_PER_MB) return 0L;
             return backing.move(
-                            pos,
-                            side,
                             resource.getFluid(),
                             resource.getComponentsPatch(),
                             maxAmount / DROPLETS_PER_MB,
@@ -387,20 +333,17 @@ public final class FabricFluidOutbound {
 
         @Override
         public Iterator<StorageView<FluidVariant>> iterator() {
-            int tanks = backing.tankCount();
-            while (views.size() < tanks) views.add(new TankView(this, views.size()));
-            return views.subList(0, Math.min(tanks, views.size())).iterator();
+            int count = backing.tankCount();
+            while (views.size() < count) views.add(new TankView(this, views.size()));
+            return views.subList(0, count).iterator();
         }
     }
 
     private record TankView(Face face, int index) implements StorageView<FluidVariant> {
-
         @Override
         public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
             if (resource.isBlank() || maxAmount < DROPLETS_PER_MB) return 0L;
             return face.backing.extract(
-                            face.pos,
-                            face.side,
                             index,
                             resource.getFluid(),
                             resource.getComponentsPatch(),

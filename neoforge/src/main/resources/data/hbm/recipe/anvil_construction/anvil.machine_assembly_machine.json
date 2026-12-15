@@ -24,7 +24,7 @@
       "ingredient": "hbm:circuit_vacuum_tube"
     }
   ],
-  "order": 14848,
+  "order": 15360,
   "output_items": [
     "hbm:machine_assembly_machine"
   ],

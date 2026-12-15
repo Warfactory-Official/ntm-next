@@ -39,6 +39,7 @@ import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
+import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.api.tile.MachineReadout;
 import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
@@ -105,7 +106,11 @@ public final class TurbofanBlockEntity extends PollutingMachineBlockEntity
                 AudioLoop,
                 SoundEmitter,
                 SyncUnitSchema,
-                MachineReadout {
+                MachineReadout,
+                RadioValueProvider {
+    private static final String[] ROR = {
+        "VAL:state", "VAL:output", "VAL:power", "VAL:fuel", "VAL:blood", "VAL:afterburner"
+    };
 
     public static final int SLOT_FLUID_IN = 0;
     public static final int SLOT_CONTAINER_OUT = 1;
@@ -203,8 +208,8 @@ public final class TurbofanBlockEntity extends PollutingMachineBlockEntity
         int x = worldPosition.getX();
         int y = worldPosition.getY();
         int z = worldPosition.getZ();
-        int frontX = facing.getStepX() * 2;
-        int frontZ = facing.getStepZ() * 2;
+        int frontX = facing.getStepX();
+        int frontZ = facing.getStepZ();
         int backX = thrust.getStepX();
         int backZ = thrust.getStepZ();
         return poweredAt(server, x + frontX, y, z + frontZ)
@@ -446,6 +451,29 @@ public final class TurbofanBlockEntity extends PollutingMachineBlockEntity
     @Override
     public boolean stillValid(Player player) {
         return BlockMenus.withinTwelveBlocks(this, player);
+    }
+
+    @Override
+    public @Nullable FluidTankNTM pasteTank() {
+        return tank;
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return ROR;
+    }
+
+    @Override
+    public String getRadioValue(String name) {
+        return switch (name) {
+            case "VAL:state" -> running ? "1" : "0";
+            case "VAL:output" -> Integer.toString(powerGenerated);
+            case "VAL:power" -> Long.toString(power);
+            case "VAL:fuel" -> Integer.toString(tank.getFill());
+            case "VAL:blood" -> Integer.toString(blood.getFill());
+            case "VAL:afterburner" -> Integer.toString(afterburner);
+            default -> null;
+        };
     }
 
     @Override

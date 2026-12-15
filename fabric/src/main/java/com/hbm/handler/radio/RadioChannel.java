@@ -23,34 +23,56 @@ import org.jspecify.annotations.Nullable;
 
 public final class RadioChannel {
 
-    private long stamp;
-    private @Nullable RadioSignal signal;
-    private @Nullable String text;
-    @Nullable RadioSignal queued;
+    private volatile @Nullable Snapshot current;
 
     RadioChannel() {}
 
     public long stamp() {
-        return stamp;
+        return current.stamp();
     }
 
     public RadioSignal signal() {
-        return signal;
+        return current.signal();
     }
 
     public String text() {
-        var rendered = text;
-        if (rendered == null) text = rendered = signal.text();
-        return rendered;
+        return current.text();
+    }
+
+    public Snapshot snapshot() {
+        return current;
     }
 
     boolean readable() {
-        return signal != null;
+        return current != null;
     }
 
     void publish(long stamp, RadioSignal signal) {
-        this.stamp = stamp;
-        this.signal = signal;
-        this.text = null;
+        current = new Snapshot(stamp, signal);
+    }
+
+    public static final class Snapshot {
+        private final long stamp;
+        private final RadioSignal signal;
+        private @Nullable String text;
+
+        private Snapshot(long stamp, RadioSignal signal) {
+            this.stamp = stamp;
+            this.signal = signal;
+        }
+
+        public long stamp() {
+            return stamp;
+        }
+
+        public RadioSignal signal() {
+            return signal;
+        }
+
+        public String text() {
+            var rendered = text;
+            if (rendered == null) text = rendered = signal.text();
+            return rendered;
+        }
     }
 }

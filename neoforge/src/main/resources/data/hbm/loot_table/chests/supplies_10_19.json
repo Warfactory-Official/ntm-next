@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:chest",
+  "hbm:random_slots": true,
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "hbm:chests/supplies"
+        }
+      ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 19.0,
+        "min": 10.0
+      }
+    }
+  ],
+  "random_sequence": "hbm:chests/supplies_10_19"
+}

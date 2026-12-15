@@ -36,6 +36,7 @@ public final class MultiblockMaskTable {
     private final byte[] @Nullable [] byRole;
     private final byte @Nullable [] flags;
     private final byte @Nullable [] kinds;
+    private final byte @Nullable [] groups;
     private final int minX, minY, minZ;
     private final int sizeX, sizeY, sizeZ;
 
@@ -45,6 +46,7 @@ public final class MultiblockMaskTable {
             byte[] @Nullable [] byRole,
             byte @Nullable [] flags,
             byte @Nullable [] kinds,
+            byte @Nullable [] groups,
             int minX,
             int minY,
             int minZ,
@@ -56,6 +58,7 @@ public final class MultiblockMaskTable {
         this.byRole = byRole;
         this.flags = flags;
         this.kinds = kinds;
+        this.groups = groups;
         this.minX = minX;
         this.minY = minY;
         this.minZ = minZ;
@@ -73,6 +76,7 @@ public final class MultiblockMaskTable {
         private final IntArrayList passives = new IntArrayList();
         private final IntArrayList flagged = new IntArrayList();
         private final IntArrayList kinded = new IntArrayList();
+        private final IntArrayList grouped = new IntArrayList();
 
         private Builder() {}
 
@@ -106,6 +110,31 @@ public final class MultiblockMaskTable {
             return this;
         }
 
+        public Builder group(int lx, int ly, int lz, int group) {
+            cellByte(grouped, "fluid port group", lx, ly, lz, group);
+            return this;
+        }
+
+        private static void cellByte(
+                IntArrayList rows, String what, int lx, int ly, int lz, int value) {
+            if (value < 0 || value > Byte.MAX_VALUE) {
+                throw new IllegalStateException(
+                        "multiblock mask table: "
+                                + what
+                                + " "
+                                + value
+                                + " at local "
+                                + lx
+                                + ","
+                                + ly
+                                + ","
+                                + lz
+                                + " is not 0.."
+                                + Byte.MAX_VALUE);
+            }
+            if (value != 0) rows.addElements(rows.size(), new int[] {lx, ly, lz, value});
+        }
+
         public MultiblockMaskTable build() {
             int minX = 0, minY = 0, minZ = 0, maxX = 0, maxY = 0, maxZ = 0;
             for (int i = 0; i < active.size(); i += 5) {
@@ -125,6 +154,7 @@ public final class MultiblockMaskTable {
             for (int r = 0; r < byRole.length; r++) byRole[r] = filled(volume);
             byte[] flags = flagged.isEmpty() ? null : new byte[volume];
             byte[] kinds = kinded.isEmpty() ? null : new byte[volume];
+            byte[] groups = grouped.isEmpty() ? null : new byte[volume];
             for (int i = 0; i < active.size(); i += 5) {
                 int index =
                         ((active.getInt(i + 1) - minY) * sizeZ + active.getInt(i + 2) - minZ)
@@ -157,6 +187,11 @@ public final class MultiblockMaskTable {
                 int index = cellIndex(lx, ly, lz, minX, minY, minZ, sizeX, sizeZ);
                 kinds[index] = (byte) kinded.getInt(i + 3);
             }
+            for (int i = 0; i < grouped.size(); i += 4) {
+                int lx = grouped.getInt(i), ly = grouped.getInt(i + 1), lz = grouped.getInt(i + 2);
+                int index = cellIndex(lx, ly, lz, minX, minY, minZ, sizeX, sizeZ);
+                groups[index] = (byte) grouped.getInt(i + 3);
+            }
             boolean redundantRoles = true;
             for (byte[] plane : byRole) {
                 if (!Arrays.equals(plane, masks)) {
@@ -170,6 +205,7 @@ public final class MultiblockMaskTable {
                     redundantRoles ? null : byRole,
                     flags,
                     kinds,
+                    groups,
                     minX,
                     minY,
                     minZ,
@@ -196,6 +232,7 @@ public final class MultiblockMaskTable {
         }
         if (flags != null) tag.putByteArray("flags", flags);
         if (kinds != null) tag.putByteArray("kinds", kinds);
+        if (groups != null) tag.putByteArray("groups", groups);
         return tag;
     }
 
@@ -217,6 +254,7 @@ public final class MultiblockMaskTable {
                 byRole,
                 tag.getByteArray("flags").orElse(null),
                 tag.getByteArray("kinds").orElse(null),
+                tag.getByteArray("groups").orElse(null),
                 min[0],
                 min[1],
                 min[2],
@@ -236,7 +274,8 @@ public final class MultiblockMaskTable {
                 && Arrays.deepEquals(passive, other.passive)
                 && Arrays.deepEquals(byRole, other.byRole)
                 && Arrays.equals(flags, other.flags)
-                && Arrays.equals(kinds, other.kinds);
+                && Arrays.equals(kinds, other.kinds)
+                && Arrays.equals(groups, other.groups);
     }
 
     public static int localX(int dx, int dy, int dz, Direction facing) {
@@ -336,6 +375,11 @@ public final class MultiblockMaskTable {
     public int kindAtLocal(int lx, int ly, int lz) {
         if (kinds == null || outside(lx, ly, lz)) return 0;
         return kinds[index(lx, ly, lz)];
+    }
+
+    public int groupAtLocal(int lx, int ly, int lz) {
+        if (groups == null || outside(lx, ly, lz)) return 0;
+        return groups[index(lx, ly, lz)];
     }
 
     public boolean hasRolePlanes() {

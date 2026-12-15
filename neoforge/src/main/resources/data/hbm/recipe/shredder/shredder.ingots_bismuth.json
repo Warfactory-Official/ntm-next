@@ -5,7 +5,7 @@
       "ingredient": "#c:ingots/bismuth"
     }
   ],
-  "order": 59904,
+  "order": 60160,
   "output_items": [
     "hbm:powder_bismuth"
   ]

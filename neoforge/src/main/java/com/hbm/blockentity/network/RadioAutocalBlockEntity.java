@@ -63,6 +63,7 @@ import io.netty.handler.codec.DecoderException;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -109,8 +110,18 @@ public final class RadioAutocalBlockEntity extends BlockEntity
             Component.translatable("desc.gui.radioAUTOCAL.programRequestedShutdown");
     private static final Component UNKNOWN_COMMAND =
             Component.translatable("desc.gui.radioAUTOCAL.unrecognizedCommand");
-    private static final Component INVALID_PARAMETER =
-            Component.translatable("desc.gui.radioAUTOCAL.parameterError");
+    private static final Component PARAMETER_MISSING =
+            Component.translatable("desc.gui.radioAUTOCAL.parameterMissing");
+    private static final Component PARAMETER_OOB =
+            Component.translatable("desc.gui.radioAUTOCAL.parameterOutOfBounds");
+    private static final Component PARAMETER_PARSE_ERROR =
+            Component.translatable("desc.gui.radioAUTOCAL.parameterParseError");
+    private static final Component NO_DESTINATION =
+            Component.translatable("desc.gui.radioAUTOCAL.noDestination");
+    private static final Component ARITHMETIC_EXCEPTION =
+            Component.translatable("desc.gui.radioAUTOCAL.arithmeticError");
+    private static final Component BUFFER_EMPTY =
+            Component.translatable("desc.gui.radioAUTOCAL.bufferEmpty");
     private static final Component UNDEFINED_RESULT =
             Component.translatable("desc.gui.radioAUTOCAL.undefinedBehavior");
     private static final Component STACK_CAPACITY =
@@ -132,6 +143,7 @@ public final class RadioAutocalBlockEntity extends BlockEntity
 
     private StatementParser.ParseContext context = new StatementParser.ParseContext();
     private String[] program = new String[0];
+    public List<String> rttyBindings = List.of();
     private String projectedBuffer;
 
     public RadioAutocalBlockEntity(BlockPos pos, BlockState state) {
@@ -207,13 +219,22 @@ public final class RadioAutocalBlockEntity extends BlockEntity
                     appendHistory(Component.literal(position + ": " + line));
                 }
                 refreshBufferProjection();
+                if (ignoreErrors && result.error) {
+                    context.variables.putString(
+                            "last_error", result.name().toLowerCase(Locale.ROOT));
+                }
                 switch (result) {
                     case END_TICK -> {
                         break execution;
                     }
                     case SHUTDOWN -> stop(PROGRAM_SHUTDOWN);
                     case UNRECOGNIZED_COMMAND -> stopOnError(UNKNOWN_COMMAND);
-                    case PARAMETER_ERROR -> stopOnError(INVALID_PARAMETER);
+                    case PARAMETER_MISSING -> stopOnError(PARAMETER_MISSING);
+                    case PARAMETER_OOB -> stopOnError(PARAMETER_OOB);
+                    case PARAMETER_PARSE_ERROR -> stopOnError(PARAMETER_PARSE_ERROR);
+                    case NO_DESTINATION -> stopOnError(NO_DESTINATION);
+                    case ARITHMETIC_EXCEPTION -> stopOnError(ARITHMETIC_EXCEPTION);
+                    case BUFFER_EMPTY -> stopOnError(BUFFER_EMPTY);
                     case UNDEFINED -> stopOnError(UNDEFINED_RESULT);
                     case STACK_EXCEEDED -> stopOnError(STACK_CAPACITY);
                     case OK, SKIP -> {}
@@ -305,6 +326,12 @@ public final class RadioAutocalBlockEntity extends BlockEntity
         markChanged();
     }
 
+    public void setRttyBindings(List<String> bindings) {
+        if (rttyBindings.equals(bindings)) return;
+        rttyBindings = List.copyOf(bindings);
+        setChanged();
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return player.getEyePosition()
@@ -336,6 +363,10 @@ public final class RadioAutocalBlockEntity extends BlockEntity
                 input.read("script", Codec.STRING.listOf())
                         .orElse(List.of())
                         .toArray(String[]::new);
+        rttyBindings =
+                input.read("rttyBindings", Codec.STRING.listOf())
+                        .map(List::copyOf)
+                        .orElse(List.of());
         context = new StatementParser.ParseContext();
         context.load(input, program, INTERPRETER);
     }
@@ -347,6 +378,7 @@ public final class RadioAutocalBlockEntity extends BlockEntity
         output.putBoolean("ignoreError", ignoreErrors);
         output.putBoolean("autoReboot", automaticReboot);
         output.store("script", Codec.STRING.listOf(), Arrays.asList(program));
+        output.store("rttyBindings", Codec.STRING.listOf(), rttyBindings);
         context.save(output);
     }
 

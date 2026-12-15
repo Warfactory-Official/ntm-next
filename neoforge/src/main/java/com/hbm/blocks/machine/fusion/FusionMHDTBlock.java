@@ -128,7 +128,7 @@ public class FusionMHDTBlock extends FusionMachineBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed().powerOut().fluidIn().fluidOut().fe();
+        return MachineCaps.blockKeyed().fluidPassthrough().powerOut().fluidIn().fluidOut().fe();
     }
 
     @Override

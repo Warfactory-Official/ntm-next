@@ -16,7 +16,7 @@
       "ingredient": "#c:dusts/sulfur"
     }
   ],
-  "order": 15104,
+  "order": 15872,
   "output_fluids": [
     {
       "type": "hbm:sulfuric_acid",

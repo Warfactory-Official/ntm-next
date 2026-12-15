@@ -36,7 +36,6 @@ package com.hbm.blockentity.machine;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidFlushSender;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
@@ -70,7 +69,6 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -135,7 +133,6 @@ public class PneumaticCompressorBlockEntity extends MachineBlockEntity
     private float returnStep = 0.1F;
     private final FluidTankNTM[] sending = {tanks[1]};
     private final UpgradeManager upgrades = new UpgradeManager(this);
-    private final FluidFlushOutputs flush = new FluidFlushOutputs();
 
     public PneumaticCompressorBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.COMPRESSOR.get(), pos, state);
@@ -204,8 +201,6 @@ public class PneumaticCompressorBlockEntity extends MachineBlockEntity
             hbm$syncSet$PneumaticCompressorBlockEntity$progress(0);
             setChanged();
         }
-
-        flush.provide((ServerLevel) level, this);
     }
 
     private boolean configureOutput(@Nullable CompressorRecipe recipe) {

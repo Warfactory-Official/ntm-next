@@ -23,14 +23,16 @@ import com.hbm.inventory.recipes.ingredient.IngredientGroup;
 import com.hbm.inventory.recipes.loader.SimpleGenericRecipes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
 
 public class RotaryFurnaceRecipes extends SimpleGenericRecipes<RotaryFurnaceRecipe> {
-
     public static final RotaryFurnaceRecipes INSTANCE = new RotaryFurnaceRecipes();
 
-    public static @Nullable RotaryFurnaceRecipe getRecipe(ItemStack... inputs) {
-        for (RotaryFurnaceRecipe recipe : INSTANCE.recipes()) {
+    public static @Nullable RotaryFurnaceRecipe getRecipe(Fluid fluid, ItemStack... inputs) {
+        for (var recipe : INSTANCE.recipes()) {
+            var required = recipe.fluid();
+            if (required != null && required.type() != fluid) continue;
             if (IngredientGroup.matches(recipe.inputItem, inputs)) return recipe;
         }
         return null;

@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 127488,
+  "order": 130560,
   "output_fluids": [
     {
       "type": "hbm:helium4",

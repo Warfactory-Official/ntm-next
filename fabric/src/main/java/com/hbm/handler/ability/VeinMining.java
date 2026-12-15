@@ -19,6 +19,8 @@
 
 package com.hbm.handler.ability;
 
+import com.hbm.blocks.network.FluidDuctBlock;
+import com.hbm.blocks.network.FluidPipeBlock;
 import com.hbm.config.HbmConfig;
 import com.hbm.config.RuntimeConfig;
 import com.hbm.data.ItemData;
@@ -29,6 +31,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import org.jspecify.annotations.Nullable;
 
 final class VeinMining {
 
@@ -51,6 +55,7 @@ final class VeinMining {
 
     private final ToolDig dig;
     private final Block block;
+    private final @Nullable Fluid fluid;
     private final int radiusSquared;
     private final int maxDepth;
     private final RandomSource random;
@@ -66,6 +71,10 @@ final class VeinMining {
     private VeinMining(ToolDig dig, Block block, int radius, int maxDepth) {
         this.dig = dig;
         this.block = block;
+        this.fluid =
+                block instanceof FluidDuctBlock
+                        ? FluidPipeBlock.pipeFluidAt(dig.level(), dig.reference())
+                        : null;
         this.radiusSquared = radius * radius;
         this.maxDepth = maxDepth;
         this.random = dig.level().getRandom();
@@ -110,6 +119,7 @@ final class VeinMining {
             if (!mark(dx, dy, dz)) continue;
             if (dx * dx + dy * dy + dz * dz > radiusSquared) continue;
             if (!level.getBlockState(pos.setWithOffset(reference, dx, dy, dz)).is(block)) continue;
+            if (fluid != null && FluidPipeBlock.pipeFluidAt(level, pos) != fluid) continue;
             if (player.getMainHandItem().isEmpty()) return;
 
             ToolAbilityItem.breakExtraBlock(dig, pos);

@@ -130,6 +130,7 @@ public final class MaterialTagRegistry {
     public static final MaterialTags VOLCANIC = MaterialTags.of("volcanic");
     public static final MaterialTags HEMATITE = MaterialTags.of("hematite");
     public static final MaterialTags MALACHITE = MaterialTags.of("malachite");
+    public static final MaterialTags ILMENITE = MaterialTags.of("ilmenite");
     public static final MaterialTags LIMESTONE = MaterialTags.of("limestone");
     public static final MaterialTags SLAG = MaterialTags.of("slag");
     public static final MaterialTags BAUXITE = MaterialTags.of("bauxite");

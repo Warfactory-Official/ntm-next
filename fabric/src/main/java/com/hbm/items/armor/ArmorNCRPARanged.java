@@ -33,6 +33,7 @@
 
 package com.hbm.items.armor;
 
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.GunBaseNTItem.GunState;
@@ -51,7 +52,6 @@ public class ArmorNCRPARanged implements PowerArmorWeapon {
     public static final MagazineBelt rocketSteerMag = new MagazineBelt();
     public static final MagazineBelt rocketMag = new MagazineBelt();
 
-    private static final float DAMAGE = 25F;
     private static final float SIDE_OFFSET = 0.25F;
     private static final int COOLDOWN = 10;
 
@@ -96,7 +96,9 @@ public class ArmorNCRPARanged implements PowerArmorWeapon {
 
         mag.consumeAmmo(stack, player.getInventory(), 1);
         float side = SIDE_OFFSET * (player.getRandom().nextBoolean() ? -1F : 1F);
-        BulletBaseMK4Entity rocket = new BulletBaseMK4Entity(player, cfg, DAMAGE, 0F, side, 0D, 0D);
+        BulletBaseMK4Entity rocket =
+                new BulletBaseMK4Entity(
+                        player, cfg, GunDamageData.RANGED_NCRPA_DAMAGE.get(), 0F, side, 0D, 0D);
         player.level().addFreshEntity(rocket);
         EntitySounds.play(
                 player,

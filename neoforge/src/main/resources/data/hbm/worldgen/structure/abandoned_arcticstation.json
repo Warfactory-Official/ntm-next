@@ -1,0 +1,8 @@
+{
+  "type": "hbm:single_piece",
+  "biomes": "#c:is_snowy",
+  "height_offset": 0,
+  "spawn_overrides": {},
+  "start_pool": "hbm:single/abandoned_arcticstation",
+  "step": "strongholds"
+}

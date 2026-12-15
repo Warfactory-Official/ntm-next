@@ -26,5 +26,9 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public interface BulkLightEngine {
     CompletableFuture<?> hbm$updateLight(LevelChunk chunk, LongList positions, long sectionMask);
 
+    default boolean hbm$lightsUnsubmitted() {
+        return false;
+    }
+
     void hbm$checkBlocks(LevelChunk chunk, long[] positions);
 }

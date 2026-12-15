@@ -914,6 +914,10 @@
     },
     {
       "type": "hbm:padded",
+      "resource": "hbm:block/models/machines/tracking_radar"
+    },
+    {
+      "type": "hbm:padded",
       "resource": "hbm:block/models/machines/turbine"
     },
     {
@@ -982,7 +986,15 @@
     },
     {
       "type": "hbm:padded",
+      "resource": "hbm:block/models/network/flow_control_pump"
+    },
+    {
+      "type": "hbm:padded",
       "resource": "hbm:block/models/network/fluid_diode"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/network/network_separator"
     },
     {
       "type": "hbm:padded",
@@ -1042,6 +1054,10 @@
     },
     {
       "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/blast_door_industrial"
+    },
+    {
+      "type": "hbm:padded",
       "resource": "hbm:block/models/pheodoors/cargo_door"
     },
     {
@@ -1098,6 +1114,22 @@
     },
     {
       "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/sliding_door_black"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/sliding_door_grid"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/sliding_door_plate"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/sliding_door_white"
+    },
+    {
+      "type": "hbm:padded",
       "resource": "hbm:block/models/pheodoors/vault/vault_door_3"
     },
     {
@@ -1111,6 +1143,18 @@
     {
       "type": "hbm:padded",
       "resource": "hbm:block/models/pheodoors/vehicle_door"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/vehicle_door_black"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/vehicle_door_blue"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/vehicle_door_red"
     },
     {
       "type": "hbm:padded",
@@ -1151,6 +1195,10 @@
     {
       "type": "hbm:padded",
       "resource": "hbm:block/models/tank/tank_none"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/tank/tank_titanium_tetrachloride"
     },
     {
       "type": "hbm:padded",
@@ -1279,6 +1327,10 @@
     {
       "type": "hbm:padded",
       "resource": "hbm:models/bombs/mine_ap_stone"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:models/jetpack/jetpack_base"
     },
     {
       "type": "hbm:padded",

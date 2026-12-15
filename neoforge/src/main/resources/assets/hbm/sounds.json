@@ -1201,6 +1201,15 @@
       "hbm:entity/ducc2"
     ]
   },
+  "entity.mass_scream": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "hbm:entity/mass_scream",
+        "stream": false
+      }
+    ]
+  },
   "entity.megaquacc": {
     "category": "hostile",
     "sounds": [

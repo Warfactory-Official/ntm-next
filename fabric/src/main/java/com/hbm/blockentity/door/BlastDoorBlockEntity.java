@@ -21,7 +21,7 @@ package com.hbm.blockentity.door;
 
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.generic.DoorBaseBlock;
-import com.hbm.blocks.multiblock.MultiblockGeometryCellBlock;
+import com.hbm.blocks.machine.BlastDoorBlock;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.WorldSounds;
 import io.netty.buffer.ByteBuf;
@@ -171,11 +171,8 @@ public class BlastDoorBlockEntity extends DoorBaseBlockEntity {
                 int threshold = (retracting ? step : step + 1) * CELL_INTERVAL;
                 if (elapsedTicks >= threshold) {
                     int cell = retracting ? step + 1 : 5 - step;
-                    MultiblockGeometryCellBlock.setCellOpen(
-                            (ServerLevel) level,
-                            worldPosition.above(cell),
-                            worldPosition,
-                            retracting);
+                    ((BlastDoorBlock) getBlockState().getBlock())
+                            .setLeafOpen((ServerLevel) level, worldPosition, cell, retracting);
                 }
             }
             if (elapsedTicks >= MOTION_TICKS) {

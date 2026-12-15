@@ -90,6 +90,7 @@ public class OrbusBlock extends MultiblockCoreBlock
     @Override
     protected InteractionResult useAtCore(
             BlockState coreState, Level level, BlockPos core, Player player, BlockHitResult hit) {
+
         if (player.isShiftKeyDown()) return InteractionResult.SUCCESS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (level.getBlockEntity(core) instanceof MenuProvider menu) {
@@ -105,6 +106,7 @@ public class OrbusBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
+
         return MachineCaps.of(ModBlockEntities.ORBUS)
                 .fluidIn()
                 .fluidOut()

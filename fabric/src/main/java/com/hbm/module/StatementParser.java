@@ -1,10 +1,10 @@
 /*
  * SPDX-FileCopyrightText: 2026 movblock <admin@movblock.mov>
- * SPDX-FileCopyrightText: Contributors to Hbm's Nuclear Tech Mod
+ * SPDX-FileCopyrightText: HbmMods (The Bobcat)
  * SPDX-License-Identifier: LGPL-3.0-only
  *
  * Copyright (C) 2026 movblock. All rights reserved.
- * Copyright (C) Contributors to Hbm's Nuclear Tech Mod. All rights reserved.
+ * Copyright (C) HbmMods (The Bobcat). All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -33,6 +33,7 @@
 
 package com.hbm.module;
 
+import com.hbm.data.MachineData;
 import com.mojang.serialization.Codec;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -49,20 +50,28 @@ public interface StatementParser {
     void generateJumpPoints(ParseContext ctx, String line, int index);
 
     enum StatementResult {
-        OK,
-        UNRECOGNIZED_COMMAND,
-        PARAMETER_ERROR,
-        END_TICK,
-        SHUTDOWN,
-        SKIP,
-        UNDEFINED,
-        STACK_EXCEEDED
+        OK(false),
+        UNRECOGNIZED_COMMAND(true),
+        END_TICK(false),
+        SHUTDOWN(false),
+        SKIP(false),
+        UNDEFINED(true),
+        STACK_EXCEEDED(true),
+        PARAMETER_MISSING(true),
+        PARAMETER_OOB(true),
+        PARAMETER_PARSE_ERROR(true),
+        NO_DESTINATION(true),
+        ARITHMETIC_EXCEPTION(true),
+        BUFFER_EMPTY(true);
+
+        public final boolean error;
+
+        StatementResult(boolean error) {
+            this.error = error;
+        }
     }
 
     final class ParseContext {
-        public static final int MAX_BUFFER_LENGTH = 256;
-        public static final int MAX_STACK_SIZE = 256;
-
         public Level world;
         public CompoundTag variables = new CompoundTag();
         public final HashMap<String, Integer> jmp = new HashMap<>();
@@ -70,7 +79,7 @@ public interface StatementParser {
         public int clockSpeed = 1;
         public int current = 0;
         private String buffer = "";
-        private final String[] stack = new String[MAX_STACK_SIZE];
+        private final String[] stack = new String[MachineData.AUTOCAL_MAX_STACK_SIZE.get()];
         private int stackSize = 0;
 
         public ParseContext() {
@@ -82,8 +91,9 @@ public interface StatementParser {
         }
 
         public boolean writeBuffer(String buffer) {
-            if (buffer.length() > MAX_BUFFER_LENGTH) {
-                this.buffer = buffer.substring(0, MAX_BUFFER_LENGTH);
+            int limit = MachineData.AUTOCAL_MAX_BUFFER_LENGTH.get();
+            if (buffer.length() > limit) {
+                this.buffer = buffer.substring(0, limit);
                 return false;
             }
 
@@ -92,8 +102,9 @@ public interface StatementParser {
         }
 
         public boolean push(String line) {
-            if (stackSize >= MAX_STACK_SIZE) return false;
-            if (line.length() > MAX_BUFFER_LENGTH) line = line.substring(0, MAX_BUFFER_LENGTH);
+            if (stackSize >= stack.length) return false;
+            int limit = MachineData.AUTOCAL_MAX_BUFFER_LENGTH.get();
+            if (line.length() > limit) line = line.substring(0, limit);
             stack[stackSize] = line;
             stackSize++;
             return true;
@@ -127,7 +138,7 @@ public interface StatementParser {
             variables = input.read("variables", CompoundTag.CODEC).orElseGet(CompoundTag::new);
 
             List<String> saved = input.read("stack", Codec.STRING.listOf()).orElse(List.of());
-            stackSize = Math.min(saved.size(), MAX_STACK_SIZE);
+            stackSize = Math.min(saved.size(), stack.length);
             Arrays.fill(stack, "");
             for (int i = 0; i < stackSize; i++) stack[i] = saved.get(i);
             for (int i = 0; i < script.length; i++) parser.generateJumpPoints(this, script[i], i);

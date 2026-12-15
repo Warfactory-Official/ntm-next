@@ -58,6 +58,7 @@ import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.fluid.trait.CorrosiveTrait;
+import com.hbm.inventory.fluid.trait.FluidReleaseType;
 import com.hbm.inventory.fluid.trait.FluidTraitSimple;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.machine.FluidIdentifierItem;
@@ -204,6 +205,28 @@ public class FluidBarrelBlockEntity extends MachineBlockEntity
                     level, null, x, y, z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1F, 1F);
             return;
         }
+        if (state.is(ModBlocks.BARREL_CORRODED.get())) {
+            if (level.getRandom().nextInt(3) == 0) {
+                tank.setFill(tank.getFill() - 1);
+                setChanged();
+                FluidReleaseType.SPILL.dispatch(level, worldPosition, type, tank, 1);
+            }
+            if (level.getRandom().nextInt(3 * 60 * 20) == 0) {
+                level.destroyBlock(worldPosition, false);
+                return;
+            }
+        }
+        CorrosiveTrait corrosive = NTMFluidProperties.getTrait(type, CorrosiveTrait.class);
+        if (state.is(ModBlocks.BARREL_STEEL.get()) && corrosive != null && corrosive.severe()) {
+            int fill = tank.getFill();
+            level.setBlockAndUpdate(
+                    worldPosition, ModBlocks.BARREL_CORRODED.get().withPropertiesOf(state));
+            var corroded = (FluidBarrelBlockEntity) level.getBlockEntity(worldPosition);
+            corroded.tank.setTankType(type);
+            corroded.tank.setFill(fill);
+            corroded.setChanged();
+            return;
+        }
         if (type == NTMFluids.WATER && level.getBrightness(LightLayer.SKY, worldPosition) > 7) {
             TomSaveData impact = TomSaveData.published((ServerLevel) level);
             if (impact != null && impact.fire > 1E-5F)
@@ -317,12 +340,12 @@ public class FluidBarrelBlockEntity extends MachineBlockEntity
     }
 
     protected long receiveRate() {
-        return mode.receives() ? Long.MAX_VALUE : 0L;
+        return mode.receives() ? 1_000_000_000L : 0L;
     }
 
     protected long provideRate() {
         return mode == TransferMode.BUFFER || mode == TransferMode.SEND && !leaning()
-                ? Long.MAX_VALUE
+                ? 1_000_000_000L
                 : 0L;
     }
 
@@ -349,7 +372,10 @@ public class FluidBarrelBlockEntity extends MachineBlockEntity
 
     @Override
     public long getFluidAvailable(Fluid type, DataComponentPatch components, int pressure) {
-        return tank.getPressure() == pressure && tank.provides(type, components)
+        return !leaning()
+                        && mode.sends()
+                        && tank.getPressure() == pressure
+                        && tank.provides(type, components)
                 ? tank.getFill()
                 : 0L;
     }
@@ -456,8 +482,12 @@ public class FluidBarrelBlockEntity extends MachineBlockEntity
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot != SLOT_IDENTIFIER || stack.getItem() instanceof FluidIdentifierItem;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
         return switch (slot) {
-            case SLOT_IDENTIFIER -> stack.getItem() instanceof FluidIdentifierItem;
             case SLOT_LOAD -> fits(tank.containerContent(stack));
             case SLOT_UNLOAD -> fits(tank.containerRoom(stack));
             default -> false;

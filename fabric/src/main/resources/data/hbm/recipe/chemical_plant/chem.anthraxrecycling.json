@@ -1,0 +1,22 @@
+{
+  "type": "hbm:chemical_plant",
+  "custom_localization": true,
+  "duration": 100,
+  "input_fluids": [
+    {
+      "type": "hbm:salient",
+      "amount": 250
+    }
+  ],
+  "input_items": [
+    {
+      "count": 4,
+      "ingredient": "hbm:bacteria_anthrax_dead"
+    }
+  ],
+  "order": 23040,
+  "output_items": [
+    "hbm:bacteria_agar"
+  ],
+  "power": 250
+}

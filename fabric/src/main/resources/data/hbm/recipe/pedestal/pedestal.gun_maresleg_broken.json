@@ -32,7 +32,7 @@
       "ingredient": "hbm:barbed_wire"
     }
   },
-  "order": 256,
+  "order": 512,
   "output_items": [
     "hbm:gun_maresleg_broken"
   ],

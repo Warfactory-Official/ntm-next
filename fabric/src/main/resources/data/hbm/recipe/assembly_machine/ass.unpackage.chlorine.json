@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 129024,
+  "order": 132096,
   "output_fluids": [
     {
       "type": "hbm:chlorine",

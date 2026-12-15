@@ -1,0 +1,50 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "hbm:flag",
+      "name": "expensive_mode"
+    }
+  ],
+  "type": "hbm:precision_assembler",
+  "duration": 600,
+  "icon": {
+    "components": {
+      "hbm:broken_item_source": "hbm:orbital_assembly"
+    },
+    "id": "hbm:broken_item"
+  },
+  "input_items": [
+    {
+      "components": {
+        "hbm:broken_item_source": "hbm:orbital_assembly"
+      },
+      "ingredient": "hbm:broken_item"
+    }
+  ],
+  "name": "precass.crystalcircuit.recycleEx",
+  "name_wrapper": "precass.recycle",
+  "order": 768,
+  "output_items": [
+    {
+      "count": 8,
+      "id": "hbm:circuit_chip_quantum"
+    },
+    {
+      "count": 16,
+      "id": "hbm:circuit_capacitor_tantalium"
+    },
+    {
+      "count": 4,
+      "id": "hbm:ingot_cft"
+    },
+    {
+      "count": 16,
+      "id": "hbm:circuit_pcb"
+    },
+    {
+      "count": 4,
+      "id": "hbm:wire_dense_bscco"
+    }
+  ],
+  "power": 20000
+}

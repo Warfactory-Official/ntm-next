@@ -30,7 +30,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class RadiationWatchLayout {
-    public static final int VARIANT = 13;
+    public static final int VARIANT = 14;
     public static final int VARIANT_BITS = 5;
     public static final int MIN_BODY_BYTES = 5;
     public static final int MAX_BODY_BYTES = 5;
@@ -60,7 +60,7 @@ public final class RadiationWatchLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long radiusBits = radius;
-            U.putInt(storageBase, storageAddress, (int) (13L | (radiusBits << 5)));
+            U.putInt(storageBase, storageAddress, (int) (14L | (radiusBits << 5)));
             U.putByte(storageBase, storageAddress + 4L, (byte) (((radiusBits >>> 27) & 31L)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;

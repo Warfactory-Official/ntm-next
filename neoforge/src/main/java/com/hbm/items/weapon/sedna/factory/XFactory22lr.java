@@ -35,6 +35,7 @@ package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.client.ClientPlayerAccess;
 import com.hbm.config.GunVisualConfig;
+import com.hbm.data.GunDamageData;
 import com.hbm.items.ModItems;
 import com.hbm.items.variant.CasingType;
 import com.hbm.items.weapon.sedna.*;
@@ -490,7 +491,9 @@ public class XFactory22lr {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(2F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_AM180_DAMAGE)
                                                                         .delay(1)
                                                                         .dry(10)
                                                                         .auto(true)
@@ -542,7 +545,9 @@ public class XFactory22lr {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(12.5F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_STARF_DAMAGE)
                                                                         .delay(5)
                                                                         .dry(17)
                                                                         .spread(0.01F)
@@ -593,7 +598,9 @@ public class XFactory22lr {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(12.5F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_STARF_AKIMBO_LEFT_DAMAGE)
                                                                         .delay(5)
                                                                         .dry(17)
                                                                         .spread(0.01F)
@@ -638,7 +645,9 @@ public class XFactory22lr {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(12.5F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_STARF_AKIMBO_RIGHT_DAMAGE)
                                                                         .delay(5)
                                                                         .dry(17)
                                                                         .spread(0.01F)

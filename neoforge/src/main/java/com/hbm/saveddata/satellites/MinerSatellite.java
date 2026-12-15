@@ -37,6 +37,8 @@ import com.hbm.itempool.ItemPool;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 public class MinerSatellite extends Satellite {
@@ -64,6 +66,20 @@ public class MinerSatellite extends Satellite {
     @Override
     public SatelliteType kind() {
         return SatelliteType.MINER;
+    }
+
+    @Override
+    public boolean trackable() {
+        return false;
+    }
+
+    @Override
+    public List<Component> info(ServerLevel level) {
+        return List.of(
+                kind().stationName(),
+                Component.translatable(
+                        "satellite.minerprogress",
+                        Component.translatable("unit.percent", (int) Math.round(progress * 100D))));
     }
 
     @Override

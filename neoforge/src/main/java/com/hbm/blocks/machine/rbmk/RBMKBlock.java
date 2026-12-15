@@ -186,7 +186,9 @@ public abstract class RBMKBlock extends MultiblockCoreBlock
                         0,
                         0,
                         new int[] {dimensions[0], 0, 0, 0, 0, 0, 0, 0, 0},
-                        new double[0]));
+                        new double[0],
+                        new int[0],
+                        new int[0]));
     }
 
     protected boolean proxiesTop() {
@@ -253,7 +255,7 @@ public abstract class RBMKBlock extends MultiblockCoreBlock
     @Override
     public void reindexLoadedCells(ServerLevel level, BlockPos core) {
         super.reindexLoadedCells(level, core);
-        RBMKLoaderBlock.refreshBelow(level, core, (RBMKBaseBlockEntity) level.getBlockEntity(core));
+        RBMKLoaderBlock.refreshBelow(level, (RBMKBaseBlockEntity) level.getBlockEntity(core));
     }
 
     @Override
@@ -269,7 +271,7 @@ public abstract class RBMKBlock extends MultiblockCoreBlock
             super.removedAt(state, level, pos, movedByPiston);
             return;
         }
-        MultiblockCoreBlock.foldedCellRemoved(level, pos, movedByPiston);
+        MultiblockCoreBlock.foldedCellRemoved(level, pos, state, movedByPiston);
     }
 
     private static void dropLid(Level level, BlockPos core, Lid lid) {

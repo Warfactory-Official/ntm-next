@@ -77,6 +77,11 @@ public class HorizonsSatellite extends Satellite {
     }
 
     @Override
+    public boolean trackable() {
+        return false;
+    }
+
+    @Override
     public void enterOrbit(ServerLevel level, double x, double y, double z) {
         super.enterOrbit(level, x, y, z);
         var payload = new ItemStack(kind().item());

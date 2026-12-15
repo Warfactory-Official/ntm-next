@@ -63,11 +63,11 @@ public class RBMKHeaterBlock extends RBMKBlock implements CapabilityBlock {
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed().fluidIn().fluidOut().selfProvided();
+        return MachineCaps.blockKeyed().fluidPassthrough().fluidIn().fluidOut().selfProvided();
     }
 
     @Override
     public void declareExtraCaps(RegistryHandle<? extends Block> self) {
-        declareColumnEnds(self);
+        RBMKLoaderBlock.declareColumnEnds(self);
     }
 }

@@ -8,9 +8,9 @@
     "iris.MixinChunkVertexConsumer",
     "iris.MixinVertex",
     "iris.MixinRenderPipeline",
-    "iris.stable.MixinGlDevice",
-    "iris.stable.MixinIrisRenderingPipeline",
-    "iris.stable.MixinShaderCreator"
+    "iris.MixinGlDevice",
+    "iris.MixinIrisRenderingPipeline",
+    "iris.MixinShaderCreator"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -123,6 +123,29 @@ public class LaunchpadSoyuzScreen extends InfoContainerScreen<LaunchpadSoyuzMenu
                     18,
                     256,
                     256);
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                TEXTURE,
+                97,
+                79,
+                pad.loadedType == -1 ? 210 : 228,
+                8,
+                18,
+                18,
+                256,
+                256);
+        int slot = pad.cargoMode ? 1 : 2;
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                TEXTURE,
+                pad.cargoMode ? 79 : 97,
+                pad.cargoMode ? 79 : 25,
+                pad.getItem(slot).isEmpty() ? 210 : 228,
+                8,
+                18,
+                18,
+                256,
+                256);
         if (pad.soyuzStatus == LaunchpadSoyuzBlockEntity.SoyuzStatus.LAUNCHING)
             graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 88, 97, 210, 44, 18, 18, 256, 256);
 
@@ -142,21 +165,9 @@ public class LaunchpadSoyuzScreen extends InfoContainerScreen<LaunchpadSoyuzMenu
                 LaunchpadSoyuzBlockEntity.MAX_POWER);
 
         drawCustomInfoStat(
-                graphics,
-                mouseX,
-                mouseY,
-                -16,
-                53,
-                16,
-                16,
-                -8,
-                69,
-                lineArray("desc.gui.soyuz.desc"));
-        drawCustomInfoStat(
                 graphics, mouseX, mouseY, 79, 52, 18, 18, lineArray("desc.gui.soyuz.cargo"));
         drawCustomInfoStat(
                 graphics, mouseX, mouseY, 97, 52, 18, 18, lineArray("desc.gui.soyuz.satellite"));
-        drawInfoPanel(graphics, -16, 53, 16, 16, 2);
 
         super.extractLabels(graphics, mouseX, mouseY);
         status(graphics, pad);
@@ -204,18 +215,7 @@ public class LaunchpadSoyuzScreen extends InfoContainerScreen<LaunchpadSoyuzMenu
             }
             default -> throw new IllegalStateException();
         }
-        Component label = Component.translatable(key);
-        float scale = Math.min(1F, 22F / font.width(label));
-        graphics.pose().pushMatrix();
-        graphics.pose().scale(scale, scale);
-        graphics.text(
-                font,
-                label,
-                (int) (97 / scale - font.width(label) / 2F),
-                (int) (125 / scale - font.lineHeight / 2F),
-                0xFF000000 | color,
-                false);
-        graphics.pose().popMatrix();
+        drawConstrainedLabel(graphics, Component.translatable(key), 97, 125, 0xFF000000 | color);
     }
 
     @Override

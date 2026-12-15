@@ -7,7 +7,7 @@
       "ingredient": "#hbm:any_tar"
     }
   ],
-  "order": 15872,
+  "order": 15616,
   "output_fluids": [
     {
       "type": "hbm:carbondioxide",

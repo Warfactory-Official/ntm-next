@@ -1,6 +1,7 @@
 {
   "content": {
-    "en_us": "Vacuum light oil can be obtained by [[vacuum refining|Vacuum Refinery]] [[pressurized|Compressor]] [[crude oil|Crude Oil]]. It is primarily [[fractioned|Fractioning Tower]] into [[kerosene|Kerosene]] and [[reformate gas|Reformate Gas]].<br><br>{{hbm:fluids/template_oil3}}"
+    "en_us": "Vacuum light oil can be obtained by [[vacuum refining|Vacuum Refinery]] [[pressurized|Compressor]] [[crude oil|Crude Oil]]. It is primarily [[fractioned|Fractioning Tower]] into [[kerosene|Kerosene]] and [[reformate gas|Reformate Gas]].<br><br>{{hbm:fluids/template_oil3}}",
+    "ru_ru": "Вакуумную лёгкую нефть можно получить путем [[вакуумной переработки|Vacuum Refinery]] [[сжатой|Compressor]] [[сырой нефти|Crude Oil]]. В основном он подвергается [[ректификации|Fractioning Tower]] на [[керосин|Kerosene]] и [[реформированный газ|Reformate Gas]].<br><br>{{hbm:fluids/template_oil3}}"
   },
   "icon": {
     "components": {
@@ -18,7 +19,8 @@
   },
   "name": "Vacuum Light Oil",
   "title": {
-    "en_us": "Vacuum Light Oil"
+    "en_us": "Vacuum Light Oil",
+    "ru_ru": "Вакуумная лёгкая нефть"
   },
   "trigger": {
     "items": "hbm:fluid_icon",

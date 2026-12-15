@@ -124,6 +124,7 @@ public class PneumoStorageMonoBlockEntity extends PneumaticStorageBankBlockEntit
                 .getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
                 .copyInto(inventory);
         List<Integer> bulk = components.get(ModDataComponents.PNEUMATIC_BULK.get());
+
         if (bulk != null && bulk.size() == amounts.length) {
             for (int i = 0; i < amounts.length; i++)
                 hbm$syncArraySet$PneumoStorageMonoBlockEntity$amounts(amounts, i, bulk.get(i));
@@ -140,6 +141,12 @@ public class PneumoStorageMonoBlockEntity extends PneumaticStorageBankBlockEntit
     @Override
     public long quantityAt(int index) {
         return amounts[index];
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        if (!level.isClientSide() && amounts[slot] > 0) return;
+        super.setItem(slot, stack);
     }
 
     @Override

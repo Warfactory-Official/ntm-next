@@ -24,5 +24,6 @@ public enum SecretPartType {
     CONTROLLER,
     SELENIUM_STEEL,
     ABERRATOR,
-    FOLLY
+    FOLLY,
+    GLOB
 }

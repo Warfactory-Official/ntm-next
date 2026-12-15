@@ -100,6 +100,29 @@ public final class RadioCommandParser {
         return (int) candidate;
     }
 
+    public static long longParam(String value) {
+        return longParam(value, Long.MIN_VALUE, Long.MAX_VALUE);
+    }
+
+    public static long longParam(String value, long min, long max) {
+        long candidate;
+        try {
+            candidate = Long.parseLong(value);
+        } catch (NumberFormatException invalidInteger) {
+            candidate = rounded(value);
+        }
+        if (candidate < min || candidate > max) throw new RadioCommandException(BAD_PARAMETER);
+        return candidate;
+    }
+
+    public static boolean boolParam(String value) {
+        return switch (value.toLowerCase(Locale.ROOT)) {
+            case "1", "true", "on" -> true;
+            case "0", "false", "off" -> false;
+            default -> throw new RadioCommandException(BAD_PARAMETER);
+        };
+    }
+
     private static boolean integral(String value) {
         int length = value.length();
         int start = length > 0 && (value.charAt(0) == '-' || value.charAt(0) == '+') ? 1 : 0;

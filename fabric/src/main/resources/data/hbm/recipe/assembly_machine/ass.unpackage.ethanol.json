@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 158208,
+  "order": 161280,
   "output_fluids": [
     {
       "type": "hbm:ethanol",

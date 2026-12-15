@@ -37,7 +37,7 @@ import static java.lang.Double.longBitsToDouble;
 
 public final class TeslaArcLayout {
     public static final int VARIANT = 4;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 6;
     public static final int MAX_BODY_BYTES = 1048576;
 
@@ -71,8 +71,8 @@ public final class TeslaArcLayout {
             }
             {
                 long entityIdBits = entityId;
-                U.putInt(storageBase, storageAddress, (int) (4L | (entityIdBits << 5)));
-                U.putByte(storageBase, storageAddress + 4L, (byte) (((entityIdBits >>> 27) & 31L)));
+                U.putInt(storageBase, storageAddress, (int) (4L | (entityIdBits << 6)));
+                U.putByte(storageBase, storageAddress + 4L, (byte) (((entityIdBits >>> 26) & 63L)));
             }
             long targetsAddress =
                     PacketValues.putVarInt(storageBase, storageAddress + 5L, targetsCount);
@@ -106,8 +106,8 @@ public final class TeslaArcLayout {
         long bodyLimit = storageAddress + bodyBytes;
         long entityIdWord = (U.getInt(storageBase, storageAddress) & 0xFFFFFFFFL);
         long entityIdWordPart2 = (U.getByte(storageBase, storageAddress + 4L) & 255L);
-        int entityId = (int) ((entityIdWord >>> 5) | (entityIdWordPart2 << 27));
-        if ((entityIdWordPart2 >>> 5) != 0) throw new DecoderException("Nonzero packet padding");
+        int entityId = (int) ((entityIdWord >>> 6) | (entityIdWordPart2 << 26));
+        if ((entityIdWordPart2 >>> 6) != 0) throw new DecoderException("Nonzero packet padding");
         int targetsCount = PacketValues.getVarInt(storageBase, storageAddress + 5L, bodyLimit);
         if ((targetsCount & 0xFFFFFFFFL) > 2097151L)
             throw new DecoderException("Invalid collection count");

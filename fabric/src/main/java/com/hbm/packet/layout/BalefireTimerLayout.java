@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class BalefireTimerLayout {
-    public static final int VARIANT = 37;
+    public static final int VARIANT = 35;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 4;
     public static final int MAX_BODY_BYTES = 4;
@@ -65,7 +65,7 @@ public final class BalefireTimerLayout {
             U.putInt(
                     storageBase,
                     storageAddress,
-                    (int) (37L | (containerIdBits << 8) | (secondsBits << 15)));
+                    (int) (35L | (containerIdBits << 8) | (secondsBits << 15)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {

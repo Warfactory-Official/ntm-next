@@ -1,0 +1,10 @@
+{
+  "type": "hbm:crafting_shapeless",
+  "ingredients": [
+    "hbm:ingot_titanium"
+  ],
+  "result": {
+    "count": 9,
+    "id": "hbm:nugget_raw_titanium"
+  }
+}

@@ -12,7 +12,7 @@
       "ingredient": "#c:dusts/coal"
     }
   ],
-  "order": 15104,
+  "order": 14848,
   "output_fluids": [
     {
       "type": "hbm:syngas",

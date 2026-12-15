@@ -28,11 +28,12 @@ import java.util.ArrayList;
 import java.util.function.UnaryOperator;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
 public final class HbmDataFixers {
 
     public static final String VERSION_KEY = "hbm_data_version";
-    public static final int CURRENT = 14;
+    public static final int CURRENT = 15;
     public static final DSL.TypeReference CHUNK = () -> "hbm:chunk";
     public static final DSL.TypeReference ENTITY_CHUNK = () -> "hbm:entity_chunk";
     public static final DSL.TypeReference PLAYER = () -> "hbm:player";
@@ -74,6 +75,8 @@ public final class HbmDataFixers {
         builder.addFixer(new WeaponModKeyFix(v13));
         Schema v14 = builder.addSchema(14, Schema::new);
         builder.addFixer(new Release14Fix(v14));
+        Schema v15 = builder.addSchema(15, Schema::new);
+        builder.addFixer(new Release15Fix(v15));
         return builder.build().fixer();
     }
 
@@ -118,6 +121,11 @@ public final class HbmDataFixers {
 
     public static CompoundTag upgradeSealedItems(CompoundTag tag) {
         return upgrade(SEALED_ITEMS, tag);
+    }
+
+    public static void upgradeSavedData(SavedDataStorage storage) {
+        FluidGraphSplitFix.apply(storage);
+        SatellitePositionFix.apply(storage);
     }
 
     private static CompoundTag upgrade(DSL.TypeReference type, CompoundTag tag) {

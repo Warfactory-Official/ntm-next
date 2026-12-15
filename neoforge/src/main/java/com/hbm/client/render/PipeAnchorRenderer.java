@@ -21,8 +21,11 @@ package com.hbm.client.render;
 
 import com.hbm.api.fluidmk2.FluidPipeTintData;
 import com.hbm.blockentity.network.PipeAnchorBlockEntity;
+import com.hbm.blocks.network.FluidPipeAnchorBlock.NetworkType;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.loader.HFRWavefrontObject;
+import com.hbm.util.ChunkUtil;
+import com.hbm.util.RegistryUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.api.visualization.ConcurrentRenderStateExtraction;
@@ -51,8 +54,13 @@ public class PipeAnchorRenderer
     private static final int RING = ResourceManager.pipe_anchor.partId("Ring");
 
     private final HFRWavefrontObject model = ResourceManager.pipe_anchor;
-    private final RenderType renderType =
-            RenderTypes.entityCutoutCull(ResourceManager.pipe_anchor_tex);
+    private static final RenderType[] RENDER_TYPES = {
+        RenderTypes.entityCutoutCull(ResourceManager.pipe_anchor_tex),
+        RenderTypes.entityCutoutCull(
+                RegistryUtil.id("textures/block/models/network/pipe_anchor_exhaust.png")),
+        RenderTypes.entityCutoutCull(
+                RegistryUtil.id("textures/block/models/network/pipe_anchor_pneumatic.png"))
+    };
 
     public static boolean isDominant(Vec3 first, Vec3 second) {
         if (first.x != second.x) return first.x < second.x;
@@ -90,15 +98,19 @@ public class PipeAnchorRenderer
                 be, state, partialTicks, cameraPosition, breakProgress);
         state.runs.clear();
         if (be.fluid == Fluids.EMPTY && be.connections.length == 0) return;
-        state.color = lighten(ARGB.transparent(FluidPipeTintData.colorFor(be.fluid)), 0.25);
+        state.renderType = RENDER_TYPES[be.networkType().ordinal()];
+        state.color =
+                be.networkType() == NetworkType.FLUID
+                        ? lighten(ARGB.transparent(FluidPipeTintData.colorFor(be.fluid)), 0.25)
+                        : 0xffffff;
 
         Vec3 self = Vec3.atCenterOf(be.getBlockPos());
         for (long key : be.connections) {
             BlockPos otherPos = BlockPos.of(key);
             if (!(be.getLevel() != null
-                    && be.getLevel().getBlockEntity(otherPos)
+                    && ChunkUtil.blockEntityIfLoaded(be.getLevel(), otherPos)
                             instanceof PipeAnchorBlockEntity other)) continue;
-            if (other.fluid != be.fluid) continue;
+            if (other.networkType() != be.networkType()) continue;
             Vec3 target = Vec3.atCenterOf(otherPos);
             if (!isDominant(self, target)) continue;
 
@@ -117,6 +129,7 @@ public class PipeAnchorRenderer
     @Override
     public void submit(State s, PoseStack ps, SubmitNodeCollector col, CameraRenderState camera) {
         if (s.runs.isEmpty()) return;
+        RenderType renderType = s.renderType;
         int light = s.lightCoords;
         int pipeColor = ARGB.opaque(s.color);
         ps.pushPose();
@@ -174,5 +187,6 @@ public class PipeAnchorRenderer
     public static final class State extends BlockEntityRenderState {
         public final List<Run> runs = new ArrayList<>();
         public int color = 0xFFFFFF;
+        public RenderType renderType = RENDER_TYPES[0];
     }
 }

@@ -85,6 +85,7 @@ public class BulletConfig implements Cloneable {
 
                     BlockPos pos = blockHit.getBlockPos();
                     BlockState state = bullet.level().getBlockState(pos);
+
                     if (state.instrument() == NoteBlockInstrument.HAT
                             || state.is(Blocks.GLOWSTONE)) {
                         bullet.level().destroyBlock(pos, false);
@@ -310,6 +311,7 @@ public class BulletConfig implements Cloneable {
     public boolean isSpectral = false;
     public int selfDamageDelay = 2;
     public boolean blackPowder = false;
+    public boolean corrupted = false;
     public boolean renderRotations = true;
     public Casing casing;
     public BiConsumer<BulletBeamBaseEntity, HitResult> onImpactBeam;
@@ -328,6 +330,11 @@ public class BulletConfig implements Cloneable {
                 level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(dmgClass);
         if (shooter != null) return new DamageSourceSedna(type, projectile, shooter);
         return new DamageSourceSedna(type);
+    }
+
+    public static DamageSource getDamage(Level level, ResourceKey<DamageType> dmgClass) {
+        return new DamageSourceSedna(
+                level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(dmgClass));
     }
 
     public BulletConfig forceReRegister() {
@@ -479,6 +486,11 @@ public class BulletConfig implements Cloneable {
 
     public BulletConfig setBlackPowder(boolean bp) {
         this.blackPowder = bp;
+        return this;
+    }
+
+    public BulletConfig setCorrupted(boolean c) {
+        this.corrupted = c;
         return this;
     }
 

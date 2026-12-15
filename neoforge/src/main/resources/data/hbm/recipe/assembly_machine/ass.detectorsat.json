@@ -26,7 +26,7 @@
       "ingredient": "hbm:circuit_controller_advanced"
     }
   ],
-  "order": 109568,
+  "order": 111872,
   "output_items": [
     "hbm:satellite_detector"
   ],

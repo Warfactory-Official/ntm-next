@@ -24,7 +24,7 @@ import com.hbm.items.weapon.AmmoHIMARSItem.HIMARSRocketType;
 import com.hbm.main.ResourceManager;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.engine_room.flywheel.api.visualization.ConcurrentRenderStateExtraction;
+import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -36,8 +36,7 @@ import net.minecraft.util.Mth;
 import org.joml.Quaternionfc;
 
 public class ArtilleryRocketRenderer
-        extends EntityRenderer<ArtilleryRocketEntity, ArtilleryRocketRenderer.State>
-        implements ConcurrentRenderStateExtraction {
+        extends EntityRenderer<ArtilleryRocketEntity, ArtilleryRocketRenderer.State> {
 
     private static final int[] MESH =
             ResourceManager.turret_himars.partIds("RocketStandard", "RocketSingle");
@@ -60,6 +59,9 @@ public class ArtilleryRocketRenderer
     @Override
     public void extractRenderState(ArtilleryRocketEntity entity, State state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
+        entity.onRenderTick(partialTicks);
+        state.visualized = VisualizationManager.supportsVisualization(entity.level());
+        if (state.visualized) return;
         state.yaw = Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot());
         state.pitch = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         HIMARSRocketType rocket = entity.getRocket();
@@ -73,6 +75,7 @@ public class ArtilleryRocketRenderer
             PoseStack poseStack,
             SubmitNodeCollector collector,
             CameraRenderState camera) {
+        if (state.visualized) return;
         int light = state.lightCoords;
         int mesh = state.mesh;
         poseStack.pushPose();
@@ -90,6 +93,7 @@ public class ArtilleryRocketRenderer
     }
 
     public static final class State extends EntityRenderState {
+        boolean visualized;
         float yaw;
         float pitch;
         int mesh;

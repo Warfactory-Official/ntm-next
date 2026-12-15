@@ -36,6 +36,7 @@ package com.hbm.blockentity.turret;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.config.HbmConfig;
 import com.hbm.config.RuntimeConfig;
+import com.hbm.data.GunDamageData;
 import com.hbm.handler.CasingEjector;
 import com.hbm.inventory.container.TurretBaseMenu;
 import com.hbm.items.weapon.sedna.BulletConfig;
@@ -61,7 +62,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public class TurretHowardBlockEntity extends TurretBaseNTBlockEntity {
+public class TurretHowardBlockEntity extends BlockEntityTurretRadarCommandBase {
     public static final Casing DGK_CASING =
             Casing.template(CasingShape.STRAIGHT)
                     .scale(1.5F)
@@ -85,6 +86,11 @@ public class TurretHowardBlockEntity extends TurretBaseNTBlockEntity {
 
     protected TurretHowardBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    @Override
+    public float getBaseDamage() {
+        return GunDamageData.TURRET_HOWARD_DAMAGE.get();
     }
 
     @Override
@@ -163,7 +169,7 @@ public class TurretHowardBlockEntity extends TurretBaseNTBlockEntity {
                         SoundSource.BLOCKS,
                         4.0F,
                         1F);
-                loaded = 200;
+                loaded = 100;
             }
         }
 
@@ -220,7 +226,7 @@ public class TurretHowardBlockEntity extends TurretBaseNTBlockEntity {
                             (ServerLevel) target.level(),
                             ModifiedDamageSource.bypassingCooldown(
                                     level.damageSources().source(ModDamageTypes.SHRAPNEL)),
-                            2F + level.getRandom().nextInt(2));
+                            getBaseDamage() + level.getRandom().nextInt(2));
                 }
 
                 Vec3 tip = barrelTip();

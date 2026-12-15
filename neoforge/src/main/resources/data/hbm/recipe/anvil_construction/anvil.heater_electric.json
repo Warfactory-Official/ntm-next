@@ -21,7 +21,7 @@
       "ingredient": "hbm:circuit_basic"
     }
   ],
-  "order": 16896,
+  "order": 17408,
   "output_items": [
     "hbm:heater_electric"
   ],

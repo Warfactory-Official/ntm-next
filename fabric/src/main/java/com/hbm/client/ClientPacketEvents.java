@@ -19,6 +19,7 @@
 
 package com.hbm.client;
 
+import com.hbm.blocks.ModBlocks;
 import com.hbm.client.InfoSystem;
 import com.hbm.client.SootFog;
 import com.hbm.client.render.AssemblyMarkers.Marker;
@@ -33,6 +34,7 @@ import com.hbm.entity.mob.TeslaCrabEntity;
 import com.hbm.extprop.LivingHazards;
 import com.hbm.handler.ImpactWorldHandler;
 import com.hbm.items.AnimatedItem;
+import com.hbm.items.ModItems;
 import com.hbm.items.armor.ArmorSuitEffects;
 import com.hbm.items.armor.ModArmorItem;
 import com.hbm.items.weapon.grenade.GrenadeShellItem.EnumGrenadeShell;
@@ -41,7 +43,11 @@ import com.hbm.items.weapon.sedna.GunBaseNTItem.LambdaContext;
 import com.hbm.items.weapon.sedna.GunBaseNTItem;
 import com.hbm.items.weapon.sedna.GunConfig;
 import com.hbm.packet.ClientEventConstants;
+import com.hbm.particle.DebugLineParticle;
 import com.hbm.particle.HbmEffectNT;
+import com.hbm.particle.LetterParticle;
+import com.hbm.particle.ParticleDebug;
+import com.hbm.particle.TextParticle;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
 import com.hbm.render.anim.AnimationEnums;
 import com.hbm.render.anim.AnimationPlayback;
@@ -53,6 +59,8 @@ import com.hbm.util.GameTime;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
@@ -60,6 +68,7 @@ import net.minecraft.client.renderer.chunk.SectionMesh;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -300,6 +309,65 @@ public final class ClientPacketEvents {
         GlyphidPathRenderer.accept(entityId, nodes, costs, nextIndex, targetX, targetY, targetZ);
     }
 
+    public static void debugParticle(
+            double x,
+            double y,
+            double z,
+            double mx,
+            double my,
+            double mz,
+            int mode,
+            int color,
+            float scale,
+            String text) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.level instanceof ClientLevel level)) return;
+        Particle fx =
+                switch (mode) {
+                    case ClientEventConstants.DEBUG_MODE_NETWORK_POWER ->
+                            new ParticleDebug(level, x, y, z, mx, my, mz);
+                    case ClientEventConstants.DEBUG_MODE_NETWORK_FLUID ->
+                            new ParticleDebug(level, x, y, z, mx, my, mz, color);
+                    case ClientEventConstants.DEBUG_MODE_TEXT ->
+                            new TextParticle(level, x, y, z, color, text).setScale(scale);
+                    case ClientEventConstants.DEBUG_MODE_LETTER -> {
+                        for (int i = 0; i < 50; i++) {
+                            Particle spark =
+                                    mc.particleEngine.createParticle(
+                                            ParticleTypes.FIREWORK,
+                                            x,
+                                            y,
+                                            z,
+                                            0.4 * level.getRandom().nextGaussian(),
+                                            0.4 * level.getRandom().nextGaussian(),
+                                            0.4 * level.getRandom().nextGaussian());
+                            if (spark instanceof SimpleAnimatedParticle animated)
+                                animated.setColor(color);
+                        }
+                        yield new LetterParticle(
+                                level, x, y, z, color, text.isEmpty() ? ' ' : text.charAt(0));
+                    }
+                    case ClientEventConstants.DEBUG_MODE_DRONE_LINE ->
+                            showsDroneNetwork(mc)
+                                    ? new DebugLineParticle(level, x, y, z, mx, my, mz, color)
+                                    : null;
+                    default -> null;
+                };
+        if (fx != null) mc.particleEngine.add(fx);
+    }
+
+    private static boolean showsDroneNetwork(Minecraft mc) {
+        if (mc.player == null) return false;
+        ItemStack held = mc.player.getMainHandItem();
+        return ModItems.DRONE.typeOf(held) != null
+                || held.is(ModItems.DRONE_LINKER.get())
+                || held.is(ModBlocks.DRONE_CRATE_PROVIDER.get().asItem())
+                || held.is(ModBlocks.DRONE_CRATE_REQUESTER.get().asItem())
+                || held.is(ModBlocks.DRONE_DOCK.get().asItem())
+                || held.is(ModBlocks.DRONE_WAYPOINT.get().asItem())
+                || held.is(ModBlocks.DRONE_WAYPOINT_REQUEST.get().asItem());
+    }
+
     public static void gasFlame(
             Player viewer,
             double x,
@@ -403,7 +471,6 @@ public final class ClientPacketEvents {
             double digamma,
             double radBuf,
             int asbestos,
-            int bombTimer,
             int contagion,
             int blacklung,
             int oil) {
@@ -412,7 +479,6 @@ public final class ClientPacketEvents {
         props.digamma = digamma;
         props.fieldLastSecond = radBuf;
         props.asbestos = asbestos;
-        props.bombTimer = bombTimer;
         props.setContagion(contagion);
         props.blackLung = blacklung;
         props.oil = oil;

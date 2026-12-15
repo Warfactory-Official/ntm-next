@@ -20,6 +20,8 @@
 package com.hbm.mixin;
 
 import com.hbm.api.environment.LevelWeather;
+import com.hbm.api.fluidmk2.FluidPassthrough;
+import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.fluidmk2.FlushIndex;
 import com.hbm.blockentity.ChunkPublication;
 import com.hbm.blockentity.StructureAssemblyBlockEntity;
@@ -57,11 +59,13 @@ import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -75,6 +79,8 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
 
     @Unique private @Nullable EndpointRegistry hbm$endpoints;
     @Unique private LevelNodeGraph<?>[] hbm$graphs = LevelNodeGraph.emptySlots();
+    @Unique private FluidPipeGraph.@Nullable State hbm$fluidGraphs;
+    @Unique private long hbm$exposureEpoch;
     @Unique private NtmWorldgenFields hbm$worldgenFields;
     @Unique private @Nullable ResolvedCapCache hbm$resolvedCaps;
 
@@ -305,6 +311,10 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
         hbm$worldgenFields = new NtmWorldgenFields(level.getSeed(), level.dimension().identifier());
     }
 
+    public void setBlocksDirty(BlockPos pos, BlockState previous, BlockState current) {
+        FluidPassthrough.stateChanged((ServerLevel) (Object) this, pos, previous, current);
+    }
+
     @Override
     public EndpointRegistry hbm$endpoints() {
         EndpointRegistry registry = hbm$endpoints;
@@ -327,6 +337,26 @@ public abstract class MixinServerLevel implements ServerLevelExtension {
     @Override
     public void hbm$graphs(LevelNodeGraph<?>[] graphs) {
         hbm$graphs = graphs;
+    }
+
+    @Override
+    public FluidPipeGraph.State hbm$fluidGraphs() {
+        FluidPipeGraph.State state = hbm$fluidGraphs;
+        if (state == null) {
+            hbm$fluidGraphs = state = new FluidPipeGraph.State();
+            hbm$transitions.watchChunks(state);
+        }
+        return state;
+    }
+
+    @Override
+    public long hbm$exposureEpoch() {
+        return hbm$exposureEpoch;
+    }
+
+    @Override
+    public void hbm$exposureChanged() {
+        hbm$exposureEpoch++;
     }
 
     @Override

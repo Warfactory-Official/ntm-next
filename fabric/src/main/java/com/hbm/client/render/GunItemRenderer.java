@@ -25,6 +25,7 @@ import com.hbm.client.render.flywheel.ItemVisuals;
 import com.hbm.client.weapon.GunClientState;
 import com.hbm.items.weapon.sedna.AkimboGhost;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.sedna.CorruptedWeapons;
 import com.hbm.items.weapon.sedna.GunBaseNTItem;
 import com.hbm.items.weapon.sedna.impl.GunNI4NIItem;
 import com.hbm.items.weapon.sedna.mags.Magazine;
@@ -70,6 +71,9 @@ public class GunItemRenderer
     private static final Matrix4f IDENTITY = new Matrix4f();
     public static final int BALEFIRE_LAYERS = 3;
     private static final UpgradeState NO_UPGRADES = new UpgradeState(List.of());
+    private static final Argument DORMANT =
+            new Argument(
+                    DrawSet.DORMANT, NO_UPGRADES, false, null, 0, -1L, 0F, false, -1, -1, -1, null);
     private final List<BakedDraw> draws;
     private final List<BakedDraw> guiDraws;
     private final List<BakedDraw> entityDraws;
@@ -151,7 +155,7 @@ public class GunItemRenderer
         GunBaseNTItem gun = (GunBaseNTItem) stack.getItem();
         Magazine<?> magazine =
                 gun.getConfig(stack, 0).getReceivers(stack).get(0).getMagazine(stack);
-        Object type = magazine.getType(stack, null);
+        Object type = magazine.peekType(stack, null);
         if (!(type instanceof BulletConfig bullet)) return null;
         if (bullet.ammoItem == null) return null;
         return new AmmoReference(BuiltInRegistries.ITEM.getKey(bullet.ammoItem.get()));
@@ -199,6 +203,7 @@ public class GunItemRenderer
             DrawSet set,
             @Nullable ItemOwner owner,
             @Nullable FirstPerson firstPerson) {
+        if (CorruptedWeapons.isDormant(stack)) return DORMANT;
         UpgradeState upgrades = upgradeState(stack);
         AmmoReference loadedAmmo = loadedAmmo(stack);
         int poseVariant = poseVariantFor(upgrades);
@@ -260,6 +265,7 @@ public class GunItemRenderer
                     case EQUIPPED -> equippedDraws;
                     case AKIMBO -> akimboDraws;
                     case WORLD -> draws;
+                    case DORMANT -> List.of();
                 };
         for (int i = 0; i < active.size(); i++) {
             BakedDraw draw = active.get(i);
@@ -435,7 +441,8 @@ public class GunItemRenderer
         GUI,
         ENTITY,
         EQUIPPED,
-        AKIMBO
+        AKIMBO,
+        DORMANT
     }
 
     public enum MagazineState {

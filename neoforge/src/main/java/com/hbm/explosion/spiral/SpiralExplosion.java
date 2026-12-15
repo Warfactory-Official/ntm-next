@@ -122,6 +122,10 @@ public final class SpiralExplosion {
         return complete;
     }
 
+    public void flush() {
+        if (server != null) action.flush(this, server);
+    }
+
     private void place(int k) {
         int ring = (int) ((Math.sqrt(k) + 1D) / 2D);
         int inner = 2 * ring - 1;

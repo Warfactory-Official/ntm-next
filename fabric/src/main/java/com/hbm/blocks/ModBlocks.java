@@ -20,20 +20,20 @@
 package com.hbm.blocks;
 
 import com.hbm.blockentity.door.DoorTypes;
+import com.hbm.blockentity.machine.storage.BigAssTankBlockEntity;
 import com.hbm.blockentity.machine.storage.CrateType;
-import com.hbm.blocks.bomb.*;
+import com.hbm.blockentity.machine.storage.FluidTankBlockEntity;
+import com.hbm.blockentity.machine.storage.OrbusBlockEntity;
 import com.hbm.blocks.bomb.*;
 import com.hbm.blocks.fluid.*;
 import com.hbm.blocks.fluid.MudBlock;
 import com.hbm.blocks.gas.*;
-import com.hbm.blocks.generic.*;
 import com.hbm.blocks.generic.*;
 import com.hbm.blocks.generic.BobbleBlock.BobbleType;
 import com.hbm.blocks.generic.ChainBlock;
 import com.hbm.blocks.generic.LanternBlock;
 import com.hbm.blocks.generic.PlushieBlock.PlushieType;
 import com.hbm.blocks.generic.SnowglobeBlock.SnowglobeType;
-import com.hbm.blocks.machine.*;
 import com.hbm.blocks.machine.*;
 import com.hbm.blocks.machine.AnvilBlock;
 import com.hbm.blocks.machine.BlastFurnaceBlock;
@@ -42,9 +42,7 @@ import com.hbm.blocks.machine.CustomMachineBlock;
 import com.hbm.blocks.machine.albion.*;
 import com.hbm.blocks.machine.fusion.*;
 import com.hbm.blocks.machine.pile.*;
-import com.hbm.blocks.machine.pile.*;
 import com.hbm.blocks.machine.rbmk.*;
-import com.hbm.blocks.machine.storage.*;
 import com.hbm.blocks.machine.storage.*;
 import com.hbm.blocks.machine.storage.TungstenCrateBlock;
 import com.hbm.blocks.multiblock.CellBuckets;
@@ -52,7 +50,6 @@ import com.hbm.blocks.multiblock.MultiblockCellBlock;
 import com.hbm.blocks.multiblock.MultiblockGeometryCellBlock;
 import com.hbm.blocks.network.*;
 import com.hbm.blocks.network.pneumatic.*;
-import com.hbm.blocks.rail.*;
 import com.hbm.blocks.rail.*;
 import com.hbm.blocks.test.ObjTesterBlock;
 import com.hbm.blocks.turret.TurretArtyBlock;
@@ -83,6 +80,7 @@ import com.hbm.inventory.recipes.ingredient.CountIngredient;
 import com.hbm.itempool.ItemPoolIds;
 import com.hbm.items.DescBlockItem;
 import com.hbm.items.DroneWaypointItem;
+import com.hbm.items.FluidStorageBlockItem;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.ModItems;
 import com.hbm.items.block.*;
@@ -139,13 +137,16 @@ public final class ModBlocks {
             new RegistryHandle[5];
 
     public static final List<RegistryHandle<TrappedBrickBlock>> JUNGLE_TRAPS = new ArrayList<>();
+
     public static final List<RegistryHandle<CrashedBombBlock>> CRASHED_BOMBS = new ArrayList<>();
     public static final List<RegistryHandle<Item>> CRATES = new ArrayList<>();
     public static final List<RegistryHandle<Item>> EXTRA_ORE_BLOCKS = new ArrayList<>();
     public static final List<RegistryHandle<Item>> STRUCTURAL_BLOCKS = new ArrayList<>();
     public static final List<MaterialBlockEntry> MATERIAL_BLOCKS = new ArrayList<>();
     public static final List<RegistryHandle<Item>> DECO_BLOCKS = new ArrayList<>();
+
     public static final List<RegistryHandle<Item>> RAIL_BLOCKS = new ArrayList<>();
+
     public static final List<RegistryHandle<Item>> MACHINE_BLOCKS = new ArrayList<>();
     public static final List<RegistryHandle<AnvilBlock>> ANVILS = new ArrayList<>();
     public static final int[] ANVIL_TIERS = {
@@ -218,6 +219,18 @@ public final class ModBlocks {
                                     new DescBlockItem(
                                             block, properties, 1, DescBlockItem.Desc.PLAIN))
                     .bakedBy(() -> new DiodeModel());
+    public static final RegistryHandle<NetworkSeparatorBlock> NETWORK_SEPARATOR =
+            Reg.blockItem(
+                    "network_separator",
+                    NetworkSeparatorBlock::new,
+                    () ->
+                            BlockBehaviour.Properties.of()
+                                    .mapColor(MapColor.METAL)
+                                    .strength(5.0F, 6.0F)
+                                    .noOcclusion()
+                                    .forceSolidOn()
+                                    .requiresCorrectToolForDrops(),
+                    (block, props) -> new DescBlockItem(block, props, 3));
 
     public static final RegistryHandle<CableGaugeBlock> RED_CABLE_GAUGE =
             Reg.blockItem(
@@ -506,6 +519,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 6.0F)
                                     .sound(ModSoundTypes.PIPE)
                                     .requiresCorrectToolForDrops());
+
     public static final RegistryHandle<ConveyorBlock> CONVEYOR =
             Reg.blockItem(
                             "conveyor",
@@ -534,6 +548,7 @@ public final class ModBlocks {
                             ModBlocks::conveyorProps,
                             (block, props) -> new DescBlockItem(block, props, 3))
                     .bakedBy(() -> new ConveyorModel());
+
     public static final RegistryHandle<ConveyorLiftBlock> CONVEYOR_LIFT =
             Reg.blockItem(
                             "conveyor_lift",
@@ -548,6 +563,7 @@ public final class ModBlocks {
                             ModBlocks::conveyorProps,
                             (block, props) -> new DescBlockItem(block, props, 2))
                     .bakedBy(() -> new ConveyorChuteModel.Family());
+
     public static final RegistryHandle<ConveyorPressBlock> MACHINE_CONVEYOR_PRESS =
             Reg.blockItem(
                     "machine_conveyor_press",
@@ -559,6 +575,7 @@ public final class ModBlocks {
                                     .noOcclusion()
                                     .requiresCorrectToolForDrops(),
                     (block, props) -> new DescBlockItem(block, props, 3));
+
     public static final RegistryHandle<CraneInserterBlock> CRANE_INSERTER =
             Reg.blockItem(
                             "crane_inserter",
@@ -668,19 +685,11 @@ public final class ModBlocks {
                                     (block, props) -> new DescBlockItem(block, props, 4))
                             .bakedBy(() -> new PaintableDuctModel());
     public static final RegistryHandle<FluidPipeAnchorBlock> PIPE_ANCHOR =
-            Reg.blockItem(
-                            "pipe_anchor",
-                            FluidPipeAnchorBlock::new,
-                            () ->
-                                    BlockBehaviour.Properties.of()
-                                            .mapColor(MapColor.METAL)
-                                            .strength(5.0F, 6.0F)
-                                            .sound(ModSoundTypes.PIPE)
-                                            .noOcclusion()
-                                            .forceSolidOn()
-                                            .requiresCorrectToolForDrops(),
-                            FluidPipeAnchorBlock.AnchorBlockItem::new)
-                    .bakedBy(() -> new AnchorModel());
+            pipeAnchor("pipe_anchor", FluidPipeAnchorBlock.NetworkType.FLUID);
+    public static final RegistryHandle<FluidPipeAnchorBlock> PIPE_ANCHOR_EXHAUST =
+            pipeAnchor("pipe_anchor_exhaust", FluidPipeAnchorBlock.NetworkType.EXHAUST);
+    public static final RegistryHandle<FluidPipeAnchorBlock> PIPE_ANCHOR_PNEUMATIC =
+            pipeAnchor("pipe_anchor_pneumatic", FluidPipeAnchorBlock.NetworkType.PNEUMATIC);
 
     public static final RegistryHandle<FluidPumpBlock> FLUID_PUMP =
             Reg.blockItem(
@@ -692,6 +701,20 @@ public final class ModBlocks {
                                     .strength(5.0F, 6.0F)
                                     .noOcclusion()
                                     .requiresCorrectToolForDrops());
+
+    public static final RegistryHandle<FlowControlPumpBlock> FLOW_CONTROL_PUMP =
+            Reg.blockItem(
+                            "flow_control_pump",
+                            FlowControlPumpBlock::new,
+                            () ->
+                                    BlockBehaviour.Properties.of()
+                                            .mapColor(MapColor.METAL)
+                                            .strength(5.0F, 6.0F)
+                                            .noOcclusion()
+                                            .forceSolidOn()
+                                            .requiresCorrectToolForDrops(),
+                            (block, props) -> new DescBlockItem(block, props, 3))
+                    .bakedBy(() -> new FlowControlPumpModel());
 
     public static final RegistryHandle<RadioboxBlock> RADIOBOX =
             Reg.blockItem(
@@ -722,6 +745,8 @@ public final class ModBlocks {
             radioTorch("radio_torch_counter", RadioTorchBlock.Kind.COUNTER);
     public static final RegistryHandle<RadioTorchBlock> RADIO_TORCH_LOGIC =
             radioTorch("radio_torch_logic", RadioTorchBlock.Kind.LOGIC);
+    public static final RegistryHandle<RadioTorchBlock> RADIO_TORCH_RELAY =
+            radioTorch("radio_torch_relay", RadioTorchBlock.Kind.RELAY);
     public static final RegistryHandle<RadioTorchBlock> RADIO_TORCH_READER =
             radioTorch("radio_torch_reader", RadioTorchBlock.Kind.READER);
     public static final RegistryHandle<RadioTorchBlock> RADIO_TORCH_CONTROLLER =
@@ -767,6 +792,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion());
+
     public static final RegistryHandle<ElectricFurnaceBlock> MACHINE_ELECTRIC_FURNACE =
             Reg.blockItem(
                     "machine_electric_furnace",
@@ -843,6 +869,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion());
+
     public static final RegistryHandle<REDDBatteryBlock> MACHINE_BATTERY_REDD =
             Reg.blockItem(
                     "machine_battery_redd",
@@ -853,28 +880,16 @@ public final class ModBlocks {
                                     .strength(5.0F, 6.0F)
                                     .noOcclusion()
                                     .requiresCorrectToolForDrops());
-
-    public static final RegistryHandle<FENSUBlock> MACHINE_FENSU =
-            Reg.blockItem(
-                    "machine_fensu",
-                    FENSUBlock::new,
-                    () ->
-                            BlockBehaviour.Properties.of()
-                                    .mapColor(MapColor.METAL)
-                                    .strength(5.0F, 6.0F)
-                                    .noOcclusion()
-                                    .requiresCorrectToolForDrops());
     public static final RegistryHandle<CapacitorBlock> CAPACITOR_COPPER =
             Reg.blockItem(
                     "capacitor_copper",
-                    properties -> new CapacitorBlock(1_000_000L, properties),
+                    CapacitorBlock::new,
                     () ->
                             BlockBehaviour.Properties.of()
                                     .mapColor(MapColor.METAL)
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
-                                    .noOcclusion(),
-                    CapacitorItem::new);
+                                    .noOcclusion());
 
     public static final RegistryHandle<Block> PRESS_PREHEATER =
             Reg.blockItem(
@@ -1160,6 +1175,7 @@ public final class ModBlocks {
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion(),
                     (block, props) -> new DescBlockItem(block, props, 1));
+
     public static final RegistryHandle<CoreComponentBlock> DFC_EMITTER =
             Reg.blockItem(
                     "dfc_emitter",
@@ -1250,6 +1266,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 60.0F)
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion());
+
     public static final RegistryHandle<Block> BARRICADE =
             Reg.blockItem(
                     "barricade",
@@ -1687,6 +1704,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion());
+
     public static final RegistryHandle<BigAssTankBlock> MACHINE_BIGASSTANK =
             Reg.blockItem(
                     "machine_bigasstank",
@@ -1696,7 +1714,10 @@ public final class ModBlocks {
                                     .mapColor(MapColor.METAL)
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
-                                    .noOcclusion());
+                                    .noOcclusion(),
+                    (block, props) ->
+                            new FluidStorageBlockItem(
+                                    block, props, BigAssTankBlockEntity.CAPACITY, 3));
     public static final RegistryHandle<OrbusBlock> MACHINE_ORBUS =
             Reg.blockItem(
                     "machine_orbus",
@@ -1706,7 +1727,9 @@ public final class ModBlocks {
                                     .mapColor(MapColor.METAL)
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
-                                    .noOcclusion());
+                                    .noOcclusion(),
+                    (block, props) ->
+                            new FluidStorageBlockItem(block, props, OrbusBlockEntity.CAPACITY, 3));
 
     public static final RegistryHandle<UF6TankBlock> MACHINE_UF6_TANK =
             Reg.blockItem(
@@ -1767,6 +1790,16 @@ public final class ModBlocks {
             Reg.blockItem(
                     "machine_tape_drive",
                     TapeDriveBlock::new,
+                    () ->
+                            BlockBehaviour.Properties.of()
+                                    .mapColor(MapColor.METAL)
+                                    .strength(5.0F, 6.0F)
+                                    .requiresCorrectToolForDrops()
+                                    .noOcclusion());
+    public static final RegistryHandle<TrackingRadarBlock> MACHINE_TRACKING_RADAR =
+            Reg.blockItem(
+                    "machine_tracking_radar",
+                    TrackingRadarBlock::new,
                     () ->
                             BlockBehaviour.Properties.of()
                                     .mapColor(MapColor.METAL)
@@ -1840,6 +1873,7 @@ public final class ModBlocks {
                                                     ModDataComponents.HAS_BLADE.get(), true),
                                             3))
                     .state(ModDataComponents.HAS_BLADE);
+
     public static final RegistryHandle<AmmoPressBlock> MACHINE_AMMO_PRESS =
             Reg.blockItem(
                     "machine_ammo_press",
@@ -1863,6 +1897,7 @@ public final class ModBlocks {
                                     .forceSolidOn()
                                     .noLootTable()
                                     .requiresCorrectToolForDrops());
+
     public static final RegistryHandle<EmitterBlock> DECO_EMITTER =
             Reg.blockItem(
                     "deco_emitter",
@@ -1884,6 +1919,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 12.0F)
                                     .requiresCorrectToolForDrops(),
                     (block, props) -> new DescBlockItem(block, props, 1, DescBlockItem.Desc.PLAIN));
+
     public static final RegistryHandle<LootBlock> LOOT =
             Reg.block(
                     "deco_loot",
@@ -1970,6 +2006,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 12.0F)
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion());
+
     public static final RegistryHandle<Block> OIL_PIPE =
             Reg.block(
                     "oil_pipe",
@@ -1990,6 +2027,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 60.0F)
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion());
+
     public static final RegistryHandle<DestroyedZirnoxBlock> ZIRNOX_DESTROYED =
             Reg.block(
                     "zirnox_destroyed",
@@ -2099,7 +2137,10 @@ public final class ModBlocks {
                                     .mapColor(MapColor.METAL)
                                     .strength(5.0F, 12.0F)
                                     .requiresCorrectToolForDrops()
-                                    .noOcclusion());
+                                    .noOcclusion(),
+                    (block, props) ->
+                            new FluidStorageBlockItem(
+                                    block, props, FluidTankBlockEntity.CAPACITY, 4));
 
     public static final RegistryHandle<FluidBarrelBlock> BARREL_PLASTIC =
             Reg.<FluidBarrelBlock>blockItem(
@@ -2115,9 +2156,9 @@ public final class ModBlocks {
                     .bakedBy(() -> new BarrelModel());
 
     public static final RegistryHandle<FluidBarrelBlock> BARREL_CORRODED =
-            Reg.blockItem(
+            Reg.<FluidBarrelBlock>blockItem(
                             "barrel_corroded",
-                            properties -> new FluidBarrelBlock(properties, 6_000, 4),
+                            properties -> new FluidBarrelBlock.Corroded(properties, 16_000, 1),
                             () ->
                                     BlockBehaviour.Properties.of()
                                             .mapColor(MapColor.METAL)
@@ -2400,6 +2441,7 @@ public final class ModBlocks {
                                             .noOcclusion()
                                             .requiresCorrectToolForDrops())
                     .bakedBy(() -> new SatelliteReceiverModel());
+
     public static final RegistryHandle<DemonLampBlock> LAMP_DEMON =
             Reg.block(
                             "lamp_demon",
@@ -2591,6 +2633,7 @@ public final class ModBlocks {
                                             .requiresCorrectToolForDrops(),
                             BlastInfoBlockItem::new)
                     .afterRegistration(RadiationSystemNT::markRadResistant);
+
     public static final RegistryHandle<RedstoneLampBlock> REINFORCED_LAMP =
             Reg.block(
                             "reinforced_lamp",
@@ -2623,8 +2666,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 6.0F)
                                     .sound(SoundType.METAL)
                                     .noOcclusion()
-                                    .requiresCorrectToolForDrops(),
-                    HadronCoilBlock.CoilItem::new);
+                                    .requiresCorrectToolForDrops());
 
     public static final RegistryHandle<WoodBarrierBlock> WOOD_BARRIER =
             Reg.blockItem(
@@ -2638,6 +2680,7 @@ public final class ModBlocks {
                                             .noOcclusion()
                                             .ignitedByLava())
                     .bakedBy(() -> new NtBoxModel.Family(NtBoxModel.Shapes.WOOD_BARRIER));
+
     public static final RegistryHandle<WoodStructureBlock> WOOD_STRUCTURE_ROOF =
             Reg.blockItem(
                             "wood_structure_roof",
@@ -2675,6 +2718,7 @@ public final class ModBlocks {
                                             .noOcclusion()
                                             .ignitedByLava())
                     .bakedBy(() -> new NtBoxModel.Family(NtBoxModel.Shapes.WOOD_CEILING));
+
     public static final RegistryHandle<ChargerBlock> CHARGER =
             Reg.blockItem(
                     "charger",
@@ -2729,17 +2773,6 @@ public final class ModBlocks {
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion(),
                     DieselBlockItem::new);
-    public static final RegistryHandle<TurbineBlock> MACHINE_TURBINE =
-            Reg.blockItem(
-                    "machine_turbine",
-                    TurbineBlock::new,
-                    () ->
-                            BlockBehaviour.Properties.of()
-                                    .mapColor(MapColor.METAL)
-                                    .strength(5.0F, 6.0F)
-                                    .requiresCorrectToolForDrops()
-                                    .noOcclusion(),
-                    (block, props) -> new DescBlockItem(block, props, 1));
     public static final RegistryHandle<LargeTurbineBlock> MACHINE_LARGE_TURBINE =
             Reg.blockItem(
                     "machine_large_turbine",
@@ -2852,6 +2885,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 60.0F)
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion());
+
     public static final RegistryHandle<PumpBlock> PUMP_STEAM =
             Reg.blockItem(
                     "pump_steam",
@@ -2892,6 +2926,7 @@ public final class ModBlocks {
                                     .mapColor(MapColor.METAL)
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops());
+
     public static final RegistryHandle<StorageDrumBlock> STORAGE_DRUM =
             Reg.blockItem(
                     "machine_storage_drum",
@@ -2929,6 +2964,7 @@ public final class ModBlocks {
                                     .mapColor(MapColor.METAL)
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops());
+
     public static final RegistryHandle<Block> TELEANCHOR =
             Reg.blockItem(
                     "teleanchor",
@@ -3132,6 +3168,7 @@ public final class ModBlocks {
                                     .mapColor(MapColor.COLOR_GRAY)
                                     .strength(0.5F, 90.0F)
                                     .sound(SoundType.SAND));
+
     public static final RegistryHandle<DigammaMatterBlock> DIGAMMA_MATTER =
             Reg.block(
                             "digamma_matter",
@@ -3193,6 +3230,7 @@ public final class ModBlocks {
                                     .mapColor(MapColor.METAL)
                                     .strength(100.0F, 3600.0F)
                                     .requiresCorrectToolForDrops());
+
     public static final RegistryHandle<OutgasBlock> BLOCK_CORIUM_COBBLE =
             Reg.blockItem(
                     "block_corium_cobble",
@@ -3243,6 +3281,7 @@ public final class ModBlocks {
             icfPart("icf_component_vessel_welded");
     public static final RegistryHandle<Block> ICF_COMPONENT_STRUCTURE_BOLTED =
             icfPart("icf_component_structure_bolted");
+
     public static final RegistryHandle<ToolConversionBlock> ICF_COMPONENT_VESSEL =
             Reg.blockItem(
                     "icf_component_vessel",
@@ -3267,6 +3306,7 @@ public final class ModBlocks {
                     ModBlocks::icfProps);
     public static final RegistryHandle<ICFControllerBlock> ICF_CONTROLLER =
             Reg.blockItem("icf_controller", ICFControllerBlock::new, ModBlocks::icfProps);
+
     public static final RegistryHandle<ICFBlock> ICF_BLOCK =
             Reg.block(
                     "icf_block",
@@ -3282,6 +3322,7 @@ public final class ModBlocks {
 
     public static final RegistryHandle<ICFMachineBlock> MACHINE_ICF =
             Reg.blockItem("icf", ICFMachineBlock::new, () -> icfProps().noOcclusion());
+
     public static final RegistryHandle<ICFStructBlock> STRUCT_ICF_CORE =
             Reg.blockItem(
                     "struct_icf_core",
@@ -3569,6 +3610,16 @@ public final class ModBlocks {
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion());
+    public static final RegistryHandle<LaunchpadLambda> LAUNCHPAD_LAMBDA =
+            Reg.blockItem(
+                    "launchpad_lambda",
+                    LaunchpadLambda::new,
+                    () ->
+                            BlockBehaviour.Properties.of()
+                                    .mapColor(MapColor.METAL)
+                                    .strength(5.0F, 6.0F)
+                                    .requiresCorrectToolForDrops()
+                                    .noOcclusion());
 
     public static final RegistryHandle<SatDockBlock> SAT_DOCK =
             Reg.blockItem(
@@ -3669,6 +3720,7 @@ public final class ModBlocks {
                             () -> doorProperties().strength(10.0F, 600.0F))
                     .afterRegistration(ModBlocks::sealsWhileClosed)
                     .bakedBy(() -> new DoorModel());
+
     public static final RegistryHandle<BlastDoorBlock> BLAST_DOOR =
             Reg.blockItem(
                             "blast_door",
@@ -3694,6 +3746,7 @@ public final class ModBlocks {
                             props -> new GenericDoorBlock(props, DoorTypes.SILO_HATCH_LARGE),
                             ModBlocks::doorProperties)
                     .bakedBy(() -> new DoorModel());
+
     public static final RegistryHandle<DungeonSpawnerBlock> DUNGEON_SPAWNER =
             Reg.block(
                             "dungeon_spawner",
@@ -3705,6 +3758,7 @@ public final class ModBlocks {
                                             .sound(SoundType.STONE)
                                             .noLootTable())
                     .andThen(h -> decoItem("dungeon_spawner", h));
+
     public static final RegistryHandle<SkeletonHolderBlock> SKELETON_HOLDER =
             Reg.blockItem(
                     "skeleton_holder",
@@ -3822,6 +3876,7 @@ public final class ModBlocks {
                                     .replaceable()
                                     .lightLevel(state -> 15)
                                     .noLootTable());
+
     public static final RegistryHandle<RTGBlock> MACHINE_RTG =
             Reg.blockItem(
                             "machine_rtg_grey",
@@ -3886,6 +3941,7 @@ public final class ModBlocks {
                                     .strength(5.0F, 6.0F)
                                     .sound(SoundType.STONE)
                                     .requiresCorrectToolForDrops());
+
     public static final RegistryHandle<TurretSentryDamagedBlock> TURRET_SENTRY_DAMAGED =
             Reg.blockItem(
                     "turret_sentry_damaged",
@@ -4077,6 +4133,7 @@ public final class ModBlocks {
                                     .lightLevel(s -> 15)
                                     .noLootTable()
                                     .requiresCorrectToolForDrops());
+
     public static final RegistryHandle<GeysirBlock> GEYSIR_CHLORINE =
             Reg.block(
                     "geysir_chlorine",
@@ -4088,6 +4145,7 @@ public final class ModBlocks {
                                     .sound(SoundType.STONE)
                                     .noLootTable()
                                     .requiresCorrectToolForDrops());
+
     public static final RegistryHandle<MeteorMoltenBlock> BLOCK_METEOR_MOLTEN =
             Reg.block(
                     "block_meteor_molten",
@@ -4310,6 +4368,7 @@ public final class ModBlocks {
                     () -> ModItems.RAW_URANIUM.get(),
                     0,
                     0);
+
     public static final ClassicFluid.Pair SULFURIC_ACID_FLUID =
             Reg.classicFluid(
                     "sulfuric_acid_fluid",
@@ -4327,6 +4386,7 @@ public final class ModBlocks {
                     "sulfuric_acid_block",
                     props -> new SulfuricAcidBlock(SULFURIC_ACID_FLUID.source().get(), props),
                     () -> classicFluidProps(MapColor.WATER));
+
     public static final ClassicFluid.Pair ACID_FLUID =
             Reg.classicFluid(
                     "acid_fluid",
@@ -4347,6 +4407,7 @@ public final class ModBlocks {
                             classicFluidProps(MapColor.COLOR_PURPLE)
                                     .randomTicks()
                                     .lightLevel(state -> ClassicFluidBlock.light(state, 4, 5)));
+
     public static final ClassicFluid.Pair TOXIC_FLUID =
             Reg.classicFluid(
                     "toxic_fluid",
@@ -4366,6 +4427,7 @@ public final class ModBlocks {
                     () ->
                             classicFluidProps(MapColor.COLOR_GREEN)
                                     .lightLevel(state -> ClassicFluidBlock.light(state, 4, 15)));
+
     public static final ClassicFluid.Pair SCHRABIDIC_FLUID =
             Reg.classicFluid(
                     "schrabidic_fluid",
@@ -4478,6 +4540,7 @@ public final class ModBlocks {
                                     .lightLevel(state -> 15)
                                     .noOcclusion()
                                     .requiresCorrectToolForDrops());
+
     public static final ClassicFluid.Pair MUD_FLUID =
             Reg.classicFluid(
                     "mud_fluid",
@@ -4497,6 +4560,7 @@ public final class ModBlocks {
                     () ->
                             classicFluidProps(MapColor.COLOR_ORANGE)
                                     .lightLevel(state -> ClassicFluidBlock.light(state, 4, 5)));
+
     public static final RegistryHandle<Block> BLOCK_EUPHEMIUM =
             deco("block_euphemium", 5.0F, 36000.0F, SoundType.METAL, MapColor.METAL);
     public static final RegistryHandle<TransparentBlock> GLASS_QUARTZ =
@@ -5196,6 +5260,7 @@ public final class ModBlocks {
                     .afterRegistration(RadiationSystemNT::markRadResistant);
     public static final RegistryHandle<CrateBlock> SAFE =
             crate("safe", SafeBlock::new, 7.5F, 6000.0F);
+
     public static final RegistryHandle<MassStorageBlock> MASS_STORAGE_WOOD =
             massStorage("mass_storage_wood", 100, "_wood");
     public static final RegistryHandle<MassStorageBlock> MASS_STORAGE_IRON =
@@ -5206,6 +5271,15 @@ public final class ModBlocks {
             massStorage("mass_storage_tcalloy", 1_000_000, "");
     public static final RegistryHandle<Block> ORE_OIL_SAND =
             fallingCube("ore_oil_sand", MapColor.SAND, SoundType.SAND, 0.5F, 0.6F);
+    public static final RegistryHandle<Block> DIRT_SWAMP =
+            Reg.blockItem(
+                    "dirt_swamp",
+                    Block::new,
+                    () ->
+                            BlockBehaviour.Properties.of()
+                                    .mapColor(MapColor.DIRT)
+                                    .strength(5.0F)
+                                    .sound(SoundType.GRAVEL));
     public static final RegistryHandle<Block> DIRT_DEAD =
             fallingCube("dirt_dead", MapColor.DIRT, SoundType.GRAVEL, 0.5F, 0.5F);
     public static final RegistryHandle<Block> DIRT_OILY =
@@ -5222,6 +5296,7 @@ public final class ModBlocks {
                     5.0F,
                     5.0F,
                     BlockBehaviour.Properties::requiresCorrectToolForDrops);
+
     public static final RegistryHandle<OilSpillBlock> OIL_SPILL =
             Reg.block("oil_spill", OilSpillBlock::new, OilSpillBlock::defaultProperties)
                     .andThen(h -> DECO_BLOCKS.add(decoItem("oil_spill", h)));
@@ -5246,8 +5321,10 @@ public final class ModBlocks {
     public static final RegistryHandle<Block> PLANT_DEAD_BIGFLOWER =
             deadPlant("plant_dead_bigflower");
     public static final RegistryHandle<Block> PLANT_DEAD_FERN = deadPlant("plant_dead_fern");
+
     public static final RegistryHandle<NtmFlowerBlock> PLANT_FLOWER_FOXGLOVE =
             flower("plant_flower_foxglove", NtmFlowerBlock.Variant.FOXGLOVE);
+
     public static final RegistryHandle<NtmFlowerBlock> PLANT_FLOWER_TOBACCO =
             tintedFlower("plant_flower_tobacco", NtmFlowerBlock.Variant.TOBACCO);
     public static final RegistryHandle<NtmFlowerBlock> PLANT_FLOWER_NIGHTSHADE =
@@ -5256,8 +5333,10 @@ public final class ModBlocks {
             tintedFlower("plant_flower_weed", NtmFlowerBlock.Variant.WEED);
     public static final RegistryHandle<NtmFlowerBlock> PLANT_FLOWER_CD0 =
             flower("plant_flower_cd0", NtmFlowerBlock.Variant.CD0);
+
     public static final RegistryHandle<NtmFlowerBlock> PLANT_FLOWER_CD1 =
             flower("plant_flower_cd1", NtmFlowerBlock.Variant.CD1);
+
     public static final RegistryHandle<CustomMachineBlock> CUSTOM_MACHINE = customMachine();
     public static final RegistryHandle<Block> CM_BLOCK_STEEL = cmCube("cm_block_steel");
     public static final RegistryHandle<Block> CM_BLOCK_ALLOY = cmCube("cm_block_alloy");
@@ -5285,10 +5364,12 @@ public final class ModBlocks {
     public static final RegistryHandle<CMPortBlock> CM_PORT_ALLOY = cmPort("cm_port_alloy");
     public static final RegistryHandle<CMPortBlock> CM_PORT_DESH = cmPort("cm_port_desh");
     public static final RegistryHandle<CMPortBlock> CM_PORT_TCALLOY = cmPort("cm_port_tcalloy");
+
     public static final RegistryHandle<Block> CM_FLUX = cmPillar("cm_flux");
     public static final RegistryHandle<Block> CM_HEAT = cmPillar("cm_heat");
     public static final RegistryHandle<Block> CUSTOM_MACHINE_ANCHOR = cmAnchor();
     public static final RegistryHandle<ReedsBlock> PLANT_REEDS = reeds("plant_reeds");
+
     public static final RegistryHandle<BlockTallPlant> PLANT_TALL_WEED =
             tintedTallPlant(
                     "plant_tall_weed", BlockTallPlant.Variant.WEED, "hbm:plant_flower_weed");
@@ -5296,6 +5377,7 @@ public final class ModBlocks {
             tallPlant("plant_tall_cd2", BlockTallPlant.Variant.CD2, "hbm:plant_flower_cd0");
     public static final RegistryHandle<BlockTallPlant> PLANT_TALL_CD3 =
             tallPlant("plant_tall_cd3", BlockTallPlant.Variant.CD3, "hbm:plant_flower_cd0");
+
     public static final RegistryHandle<BlockTallPlant> PLANT_TALL_CD4 =
             tallPlant("plant_tall_cd4", BlockTallPlant.Variant.CD4, "hbm:plant_flower_cd0");
     public static final RegistryHandle<GraphiteDrilledBlock> BLOCK_GRAPHITE_DRILLED =
@@ -5510,6 +5592,7 @@ public final class ModBlocks {
     public static RegistryHandle<Block> BLOCK_BERYLLIUM;
     public static RegistryHandle<Block> BLOCK_DESH;
     public static RegistryHandle<Block> ORE_GNEISS_GAS;
+
     public static RegistryHandle<OreBasaltBlock> ORE_BASALT_ASBESTOS;
     public static RegistryHandle<Block> ORE_BASALT_GEM;
     public static RegistryHandle<HazardFallingBlock> BLOCK_FALLOUT;
@@ -5593,6 +5676,7 @@ public final class ModBlocks {
     public static RegistryHandle<JungleMysticBlock> BRICK_JUNGLE_MYSTIC;
     public static RegistryHandle<FragileBrickBlock> BRICK_JUNGLE_FRAGILE;
     public static RegistryHandle<Block> CRATE_JUNGLE;
+
     public static RegistryHandle<LogicBlock> LOGIC_BLOCK;
     public static RegistryHandle<InvisibleLogicBlock> LOGIC_BLOCK_INVIS;
     public static RegistryHandle<WasteEarthBlock> WASTE_EARTH;
@@ -6553,7 +6637,7 @@ public final class ModBlocks {
         TILE_LAB_CRACKED = tileLab("tile_lab_cracked", false);
         TILE_LAB_BROKEN = tileLab("tile_lab_broken", true);
         GRAVEL_OBSIDIAN =
-                fallingCubeBlast("gravel_obsidian", MapColor.METAL, SoundType.GRAVEL, 5.0F, 144.0F);
+                fallingCubeBlast("gravel_obsidian", MapColor.METAL, SoundType.GRAVEL, 5.0F, 12.0F);
 
         GRAVEL_DIAMOND =
                 Reg.block(
@@ -7323,7 +7407,8 @@ public final class ModBlocks {
                                         .mapColor(MapColor.STONE)
                                         .strength(0.0F)
                                         .sound(SoundType.STONE)
-                                        .requiresCorrectToolForDrops());
+                                        .requiresCorrectToolForDrops()
+                                        .noLootTable());
         decoItem("logic_block", LOGIC_BLOCK);
 
         LOGIC_BLOCK_INVIS =
@@ -7336,7 +7421,8 @@ public final class ModBlocks {
                                         .strength(0.0F)
                                         .sound(SoundType.STONE)
                                         .noOcclusion()
-                                        .requiresCorrectToolForDrops());
+                                        .requiresCorrectToolForDrops()
+                                        .noLootTable());
         decoItem("logic_block_invis", LOGIC_BLOCK_INVIS);
 
         TEKTITE =
@@ -7920,6 +8006,7 @@ public final class ModBlocks {
 
     public static RegistryHandle<Block> CONCRETE_RED;
     private static final String[] TURNED_FACINGS = {"north", "south", "west", "east"};
+
     public static final RegistryHandle<StraightRailBlock> RAIL_LARGE_STRAIGHT =
             Reg.blockItem(
                     "rail_large_straight",
@@ -8108,13 +8195,14 @@ public final class ModBlocks {
                     case LOGIC -> "logic_off";
                     case READER -> "reader";
                     case CONTROLLER -> "controller";
+                    case RELAY -> "relay";
                 };
         var litSkin =
                 switch (kind) {
                     case SENDER -> "sender_on";
                     case RECEIVER -> "rec_on";
                     case LOGIC -> "logic_on";
-                    case COUNTER, READER, CONTROLLER -> null;
+                    case COUNTER, READER, CONTROLLER, RELAY -> null;
                 };
 
         var block =
@@ -8135,7 +8223,7 @@ public final class ModBlocks {
                 switch (kind) {
                     case RECEIVER -> 1;
                     case LOGIC -> 3;
-                    case SENDER, COUNTER, READER, CONTROLLER -> 2;
+                    case SENDER, COUNTER, READER, CONTROLLER, RELAY -> 2;
                 };
         Reg.item(
                 id,
@@ -8510,6 +8598,7 @@ public final class ModBlocks {
     }
 
     private static BlockBehaviour.Properties classicFluidProps(MapColor color) {
+
         return BlockBehaviour.Properties.of()
                 .mapColor(color)
                 .replaceable()
@@ -8801,6 +8890,7 @@ public final class ModBlocks {
 
     private static Reg.Handle<Block> fallingCube(
             String name, MapColor color, SoundType sound, float hardness, float resistance) {
+
         return fallingCube(name, color, sound, hardness, resistance, UnaryOperator.identity());
     }
 
@@ -9898,5 +9988,22 @@ public final class ModBlocks {
                 .strength(5.0F, 6.0F)
                 .noOcclusion()
                 .requiresCorrectToolForDrops();
+    }
+
+    private static RegistryHandle<FluidPipeAnchorBlock> pipeAnchor(
+            String name, FluidPipeAnchorBlock.NetworkType type) {
+        return Reg.blockItem(
+                        name,
+                        props -> new FluidPipeAnchorBlock(props, type),
+                        () ->
+                                BlockBehaviour.Properties.of()
+                                        .mapColor(MapColor.METAL)
+                                        .strength(5.0F, 6.0F)
+                                        .sound(ModSoundTypes.PIPE)
+                                        .noOcclusion()
+                                        .forceSolidOn()
+                                        .requiresCorrectToolForDrops(),
+                        FluidPipeAnchorBlock.AnchorBlockItem::new)
+                .bakedBy(() -> new AnchorModel());
     }
 }

@@ -35,9 +35,14 @@ package com.hbm.render.item.weapon.sedna;
 
 import com.hbm.items.ModItems;
 import com.mojang.math.Axis;
+import java.util.function.Predicate;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 
 public class MinigunItemRenderer extends AnimatedGunItemRenderer {
+
+    private static final Predicate<GunRenderDefinition.Reading> SHORT =
+            r -> isShort(r.stack().getItem());
 
     public MinigunItemRenderer(Identifier texture) {
         super(
@@ -56,7 +61,25 @@ public class MinigunItemRenderer extends AnimatedGunItemRenderer {
                                 texture)
                         .part("Gun")
                         .part("Grip")
-                        .group(barrels -> barrels.spin(Axis.ZP, MinigunModel.SPOOL).part("Barrels"))
+                        .group(
+                                barrels ->
+                                        barrels.spin(Axis.ZP, MinigunModel.SPOOL)
+                                                .when(
+                                                        SHORT,
+                                                        s ->
+                                                                s.about(
+                                                                        0,
+                                                                        0,
+                                                                        -2,
+                                                                        a ->
+                                                                                a.size(
+                                                                                        _ ->
+                                                                                                1,
+                                                                                        _ ->
+                                                                                                1,
+                                                                                        _ ->
+                                                                                                0.5)))
+                                                .part("Barrels"))
                         .group(
                                 smoke ->
                                         smoke.shift(-2, 1.25, -3.5)
@@ -65,7 +88,10 @@ public class MinigunItemRenderer extends AnimatedGunItemRenderer {
                                                 .smoke(0.5))
                         .group(
                                 flash ->
-                                        flash.shift(0, 0, 12)
+                                        flash.either(
+                                                        SHORT,
+                                                        s -> s.shift(0, 0, 5),
+                                                        l -> l.shift(0, 0, 12))
                                                 .turn(Axis.YP, 90)
                                                 .either(
                                                         r ->
@@ -94,6 +120,10 @@ public class MinigunItemRenderer extends AnimatedGunItemRenderer {
                                                                                 50,
                                                                                 7.5)))
                         .build());
+    }
+
+    private static boolean isShort(Item item) {
+        return item == ModItems.GUN_MINIGUN_HELL.get();
     }
 
     @Override

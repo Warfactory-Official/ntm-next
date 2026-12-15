@@ -36,29 +36,23 @@ package com.hbm.blockentity.machine;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
-import com.hbm.api.fluidmk2.FluidFlushSender;
-import com.hbm.api.fluidmk2.FlushLanes;
-import com.hbm.api.fluidmk2.PlainFluidProvider;
-import com.hbm.api.fluidmk2.PlainFluidReceiver;
+import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.redstoneoverradio.RadioControlHandler;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.api.tile.MachineReadout;
 import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.AudioLoop;
 import com.hbm.blockentity.FluidSettingsHandler;
-import com.hbm.blockentity.MachineBlockEntity;
+import com.hbm.blockentity.PollutingMachineBlockEntity;
 import com.hbm.blockentity.SoundEmitter;
 import com.hbm.blocks.ModBlockEntities;
-import com.hbm.blocks.multiblock.MultiblockCoreBlock;
-import com.hbm.handler.pollution.PollutionHandler;
-import com.hbm.handler.pollution.PollutionType;
 import com.hbm.inventory.container.TurbineGasMenu;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.fluid.trait.CombustibleTrait;
+import com.hbm.inventory.fluid.trait.FluidReleaseType;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.machine.FluidIdentifierData;
 import com.hbm.items.machine.FluidIdentifierItem;
@@ -70,11 +64,8 @@ import com.hbm.sound.WorldSounds;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
 import java.util.function.Consumer;
-import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.MenuProvider;
@@ -93,14 +84,12 @@ import static com.hbm.api.redstoneoverradio.RadioCommandParser.FUN;
 import static com.hbm.api.redstoneoverradio.RadioCommandParser.NAME_SEP;
 import static com.hbm.api.redstoneoverradio.RadioCommandParser.VAL;
 
-public class TurbineGasBlockEntity extends MachineBlockEntity
+public class TurbineGasBlockEntity extends PollutingMachineBlockEntity
         implements SoundEmitter,
                 FluidTankAccess,
                 AudioLoop,
                 EnergyHandler,
-                FluidFlushSender,
-                PlainFluidProvider,
-                PlainFluidReceiver,
+                FluidTankHandler,
                 MenuProvider,
                 FluidSettingsHandler,
                 RadioValueProvider,
@@ -148,11 +137,11 @@ public class TurbineGasBlockEntity extends MachineBlockEntity
     private double fuelToConsume;
     private int rpmLast, tempLast;
 
-    private final FluidFlushOutputs flush = new FluidFlushOutputs();
+    private final FluidTankNTM[] receiving;
     private final FluidTankNTM[] sending;
 
     public TurbineGasBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.MACHINE_GASTURBINE.get(), pos, state, SLOT_COUNT);
+        super(ModBlockEntities.MACHINE_GASTURBINE.get(), pos, state, SLOT_COUNT, 150);
         hbm$syncArraySet$TurbineGasBlockEntity$tanks(
                 tanks, 0, new FluidTankNTM(NTMFluids.GAS, 100_000));
         hbm$syncArraySet$TurbineGasBlockEntity$tanks(
@@ -161,7 +150,8 @@ public class TurbineGasBlockEntity extends MachineBlockEntity
                 tanks, 2, new FluidTankNTM(NTMFluids.WATER, 16_000));
         hbm$syncArraySet$TurbineGasBlockEntity$tanks(
                 tanks, 3, new FluidTankNTM(NTMFluids.HOTSTEAM, 160_000));
-        sending = new FluidTankNTM[] {tanks[3]};
+        receiving = new FluidTankNTM[] {tanks[0], tanks[1], tanks[2]};
+        sending = new FluidTankNTM[] {tanks[3], smoke, smokeLeaded, smokePoison};
     }
 
     public static double fuelMaxConsumption(@Nullable Fluid type) {
@@ -190,6 +180,19 @@ public class TurbineGasBlockEntity extends MachineBlockEntity
 
     @Override
     public void tickServer() {
+        long previousPower = power;
+        boolean previousAuto = autoMode;
+        int previousState = state == 1 ? 1 : 0;
+        int previousRpm = rpm,
+                previousTemp = temp,
+                previousSlider = powerSliderPos,
+                previousOutput = instantPowerOutput;
+        int gas = tanks[0].getFill(),
+                lube = tanks[1].getFill(),
+                water = tanks[2].getFill(),
+                steam = tanks[3].getFill();
+        Fluid previousGas = tanks[0].getDeclaredFluid();
+        boolean previousStrict = tanks[0].isStrict();
         waterToBoil = 0;
         hbm$syncSet$TurbineGasBlockEntity$throttle(powerSliderPos * 100 / 60);
 
@@ -238,7 +241,20 @@ public class TurbineGasBlockEntity extends MachineBlockEntity
         power -= ItemEnergyTransfer.insert(this, SLOT_BATTERY, power, false);
         if (power > maxPower) power = maxPower;
 
-        flush.provide((ServerLevel) level, this);
+        if (power != previousPower
+                || autoMode != previousAuto
+                || (state == 1 ? 1 : 0) != previousState
+                || state == 1
+                        && (rpm != previousRpm
+                                || temp != previousTemp
+                                || powerSliderPos != previousSlider
+                                || instantPowerOutput != previousOutput)
+                || tanks[0].getFill() != gas
+                || tanks[1].getFill() != lube
+                || tanks[2].getFill() != water
+                || tanks[3].getFill() != steam
+                || tanks[0].getDeclaredFluid() != previousGas
+                || tanks[0].isStrict() != previousStrict) markChanged();
 
         networkPackNT(150);
     }
@@ -348,17 +364,14 @@ public class TurbineGasBlockEntity extends MachineBlockEntity
         if (rpm != prevRpm || temp != prevTemp) markChanged();
 
         double consumption = fuelMaxConsumption(tanks[0].getTankType());
-        if (TickPhase.every(this, SharedConstants.TICKS_PER_SECOND)
-                && tanks[0].getTankType() != NTMFluids.OXYHYDROGEN) {
-            PollutionHandler.add(
-                    level, worldPosition, PollutionType.SOOT, PollutionHandler.SOOT_PER_SECOND * 3);
-        }
         makePower(consumption, throttle);
     }
 
     private void makePower(double consMax, int throttle) {
         double idleConsumption = consMax * 0.05D;
         double consumption = idleConsumption + consMax * throttle / 100;
+        if (TickPhase.every(this, 5))
+            pollute(tanks[0].getTankType(), FluidReleaseType.BURN, (float) consumption * 0.5F);
 
         fuelToConsume += consumption;
 
@@ -547,71 +560,14 @@ public class TurbineGasBlockEntity extends MachineBlockEntity
         return maxPower;
     }
 
-    private @Nullable FluidTankNTM receiverFor(Fluid type) {
-        if (type == null) return null;
-        if (type == tanks[0].getTankType()) return tanks[0];
-        if (type == tanks[1].getTankType()) return tanks[1];
-        if (type == tanks[2].getTankType()) return tanks[2];
-        return null;
-    }
-
     @Override
-    public boolean canReceiveFluid(Fluid type) {
-        return tanks[0].joins(type) || tanks[1].joins(type) || tanks[2].joins(type);
-    }
-
-    @Override
-    public boolean canProvideFluid(Fluid type) {
-        return tanks[3].joins(type);
-    }
-
-    @Override
-    public void forEachTank(Consumer<FluidTankNTM> visitor) {
-        for (FluidTankNTM tank : tanks) visitor.accept(tank);
-    }
-
-    @Override
-    public long getDemand(Fluid type, int pressure) {
-        FluidTankNTM tank = receiverFor(type);
-        if (tank == null || pressure != tank.getPressure()) return 0L;
-        return (long) tank.getMaxFill() - tank.getFill();
-    }
-
-    @Override
-    public long transferFluid(Fluid type, int pressure, long amount) {
-        FluidTankNTM tank = receiverFor(type);
-        if (tank == null || pressure != tank.getPressure()) return amount;
-        int accepted = tank.fill(type, (int) Math.min(amount, Integer.MAX_VALUE), true);
-        if (accepted > 0) setChanged();
-        return amount - accepted;
+    public FluidTankNTM[] getReceivingTanks() {
+        return receiving;
     }
 
     @Override
     public FluidTankNTM[] getSendingTanks() {
         return sending;
-    }
-
-    @Override
-    public void declareFlush(FlushLanes out) {
-        out.add(
-                tanks[3],
-                (server, pos, contacts) -> {
-                    Direction rot =
-                            getBlockState().getValue(MultiblockCoreBlock.FACING).getClockWise();
-                    contacts.contact(pos.offset(rot.getStepX() * -6, 1, rot.getStepZ() * -6), rot);
-                });
-    }
-
-    @Override
-    public long getFluidAvailable(Fluid type, int pressure) {
-        if (tanks[3].getTankType() != type || tanks[3].getPressure() != pressure) return 0L;
-        return tanks[3].getFill();
-    }
-
-    @Override
-    public void useUpFluid(Fluid type, int pressure, long amount) {
-        if (tanks[3].getTankType() != type || tanks[3].getPressure() != pressure) return;
-        if (tanks[3].drain((int) Math.min(amount, Integer.MAX_VALUE), true) > 0) setChanged();
     }
 
     @Override

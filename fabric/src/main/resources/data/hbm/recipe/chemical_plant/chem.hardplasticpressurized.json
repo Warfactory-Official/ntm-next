@@ -20,7 +20,7 @@
     }
   ],
   "name": "chem.hardplasticPressurized",
-  "order": 11520,
+  "order": 11776,
   "output_items": [
     "hbm:ingot_pc"
   ],

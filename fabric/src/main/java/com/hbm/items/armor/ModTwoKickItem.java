@@ -41,6 +41,7 @@ import com.hbm.items.weapon.sedna.factory.XFactory12ga;
 import com.hbm.particle.helper.ParticleCreators;
 import com.hbm.sound.EntitySounds;
 import com.hbm.sound.ModSounds;
+import com.hbm.util.MeleeWeapons;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -48,7 +49,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -64,7 +64,7 @@ public class ModTwoKickItem extends ArmorModItem {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (chest.isEmpty() || !ArmorModHandler.hasMods(chest)) return;
         ItemStack held = player.getMainHandItem();
-        if (carriesAttackDamage(held)) return;
+        if (MeleeWeapons.carriesAttackDamage(held)) return;
         if (!(ArmorModHandler.modItem(chest, ArmorModHandler.SERVOS)
                 == ModItems.BALLISTIC_GAUNTLET.get())) return;
         BulletConfig[] configs = {
@@ -76,7 +76,8 @@ public class ModTwoKickItem extends ArmorModItem {
             XFactory12ga.g12_flechette,
             XFactory12ga.g12_magnum,
             XFactory12ga.g12_explosive,
-            XFactory12ga.g12_phosphorus
+            XFactory12ga.g12_phosphorus,
+            XFactory12ga.g12_anthrax
         };
         BulletConfig chosen = null;
         for (BulletConfig config : configs) {
@@ -121,18 +122,6 @@ public class ModTwoKickItem extends ArmorModItem {
                 SoundSource.PLAYERS,
                 1F,
                 1F);
-    }
-
-    private static boolean carriesAttackDamage(ItemStack held) {
-        boolean[] found = {false};
-        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-            held.forEachModifier(
-                    slot,
-                    (attribute, modifier) -> {
-                        if (attribute.value() == Attributes.ATTACK_DAMAGE.value()) found[0] = true;
-                    });
-        }
-        return found[0];
     }
 
     private static boolean consumeShell(Inventory inventory, BulletConfig config) {

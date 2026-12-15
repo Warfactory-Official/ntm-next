@@ -32,7 +32,7 @@ import static com.hbm.lib.internal.UnsafeHolder.BA_BASE;
 import static com.hbm.lib.internal.UnsafeHolder.U;
 
 public final class WoodBurnerFuelModeLayout {
-    public static final int VARIANT = 67;
+    public static final int VARIANT = 68;
     public static final int VARIANT_BITS = 8;
     public static final int MIN_BODY_BYTES = 2;
     public static final int MAX_BODY_BYTES = 2;
@@ -59,7 +59,7 @@ public final class WoodBurnerFuelModeLayout {
                 storageAddress = encodedBuffer.memoryAddress() + bufferStart;
             }
             long containerIdBits = ((long) containerId - 1L);
-            U.putShort(storageBase, storageAddress, (short) (67L | (containerIdBits << 8)));
+            U.putShort(storageBase, storageAddress, (short) (68L | (containerIdBits << 8)));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {

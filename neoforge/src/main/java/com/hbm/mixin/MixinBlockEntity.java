@@ -19,6 +19,7 @@
 
 package com.hbm.mixin;
 
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.blockentity.GraphResident;
 import com.hbm.capability.ForeignBridges;
 import com.hbm.handler.UnstableFuses;
@@ -29,14 +30,19 @@ import com.hbm.inventory.BlockItemContents;
 import com.hbm.inventory.InventoryChanges;
 import com.hbm.items.ModDataComponents;
 import com.hbm.world.bulk.BulkRegistry;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -97,10 +103,33 @@ public abstract class MixinBlockEntity implements ForeignBridgeHost, BulkPartici
         BlockItemContents.apply((BlockEntity) (Object) this, components);
     }
 
+    @WrapMethod(method = {"loadWithComponents", "loadCustomOnly"})
+    private void hbm$restoreFluidPassthrough(ValueInput input, Operation<Void> original) {
+        BlockEntity self = (BlockEntity) (Object) this;
+        FluidPassthrough.Snapshot previous = FluidPassthrough.beforeChange(self);
+        original.call(input);
+        FluidPassthrough.afterChange(self, previous);
+    }
+
+    @WrapMethod(method = "applyComponents")
+    private void hbm$applyFluidPassthroughComponents(
+            DataComponentMap prototype, DataComponentPatch patch, Operation<Void> original) {
+        BlockEntity self = (BlockEntity) (Object) this;
+        FluidPassthrough.Snapshot previous = FluidPassthrough.beforeChange(self);
+        original.call(prototype, patch);
+        FluidPassthrough.afterChange(self, previous);
+    }
+
+    @Inject(method = "preRemoveSideEffects", at = @At("HEAD"))
+    private void hbm$detachFluidPassthrough(BlockPos pos, BlockState state, CallbackInfo ci) {
+        FluidPassthrough.detach((BlockEntity) (Object) this, state, null);
+    }
+
     @Inject(method = "setRemoved", at = @At("TAIL"))
     private void hbm$retire(CallbackInfo ci) {
         hbm$sever();
         BlockEntity self = (BlockEntity) (Object) this;
+        FluidPassthrough.withdraw(self);
         if (!(self.getLevel() instanceof ServerLevel level)) {
             if (self.getLevel() instanceof TransitionHost client)
                 client.hbm$transitions().gone(self, true);

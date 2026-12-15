@@ -293,6 +293,7 @@ public class BobbleRenderer
             case PEEP -> ResourceManager.bobble_peep_tex;
             case MELLOW -> ResourceManager.bobble_mellow_tex;
             case ABEL -> ResourceManager.bobble_abel_tex;
+            case WOLF -> ResourceManager.bobble_wolf_tex;
             default -> ResourceManager.universal_tex;
         };
     }

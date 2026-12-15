@@ -28,7 +28,6 @@ public final class BalanceConfig {
     public static boolean enable528BosniaSimulator = false;
 
     public static boolean enableLBSM = false;
-    public static boolean enableLBSMFullSchrab = false;
     public static boolean enableLBSMShorterDecay = false;
     public static boolean enableLBSMSimpleArmorRecipes = false;
     public static boolean enableLBSMSimpleToolRecipes = false;
@@ -53,7 +52,6 @@ public final class BalanceConfig {
         enable528BosniaSimulator = enable528 && c.get(ConfigSchema.ENABLE_528_BOSNIA_SIMULATOR);
 
         enableLBSM = !enable528 && c.get(ConfigSchema.ENABLE_LBSM);
-        enableLBSMFullSchrab = c.get(ConfigSchema.ENABLE_LBSM_FULL_SCHRAB);
         enableLBSMShorterDecay = c.get(ConfigSchema.ENABLE_LBSM_SHORTER_DECAY);
         enableLBSMSimpleArmorRecipes = c.get(ConfigSchema.ENABLE_LBSM_SIMPLE_ARMOR_RECIPES);
         enableLBSMSimpleToolRecipes = c.get(ConfigSchema.ENABLE_LBSM_SIMPLE_TOOL_RECIPES);

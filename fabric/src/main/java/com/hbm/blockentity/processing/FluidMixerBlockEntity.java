@@ -34,6 +34,7 @@
 package com.hbm.blockentity.processing;
 
 import com.hbm.api.energymk2.EnergyHandler;
+import com.hbm.api.energymk2.EnergyItem;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
@@ -47,6 +48,8 @@ import com.hbm.inventory.container.MixerMenu;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.recipes.MixerRecipe;
 import com.hbm.inventory.recipes.MixerRecipes;
+import com.hbm.items.machine.FluidIdentifierItem;
+import com.hbm.items.machine.upgrade.MachineUpgradeItem;
 import com.hbm.items.machine.upgrade.UpgradeInfo;
 import com.hbm.items.machine.upgrade.UpgradeLimits;
 import com.hbm.items.machine.upgrade.UpgradeManager;
@@ -238,10 +241,16 @@ public class FluidMixerBlockEntity extends MachineBlockEntity
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        if (slot != SLOT_ITEM_INPUT) return false;
-        var recipe = selectedRecipe();
-        var ingredient = recipe == null ? null : recipe.solidInput();
-        return ingredient != null && ingredient.matchesItem(stack);
+        return switch (slot) {
+            case SLOT_BATTERY -> EnergyItem.matches(stack);
+            case SLOT_ITEM_INPUT -> {
+                var recipe = selectedRecipe();
+                var ingredient = recipe == null ? null : recipe.solidInput();
+                yield ingredient != null && ingredient.matchesItem(stack);
+            }
+            case SLOT_FLUID_ID -> stack.getItem() instanceof FluidIdentifierItem;
+            default -> MachineUpgradeItem.isUpgrade(stack);
+        };
     }
 
     @Override

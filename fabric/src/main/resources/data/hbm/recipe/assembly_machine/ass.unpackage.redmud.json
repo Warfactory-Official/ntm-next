@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 170496,
+  "order": 173568,
   "output_fluids": [
     {
       "type": "hbm:redmud",

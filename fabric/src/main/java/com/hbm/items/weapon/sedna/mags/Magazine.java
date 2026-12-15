@@ -28,6 +28,10 @@ import org.jspecify.annotations.Nullable;
 public interface Magazine<K> {
     @Nullable K getType(ItemStack gun, @Nullable Container inventory);
 
+    default @Nullable K peekType(ItemStack gun, @Nullable Container inventory) {
+        return getType(gun, inventory);
+    }
+
     void setType(ItemStack gun, K kind);
 
     int getCapacity(ItemStack gun);

@@ -33,11 +33,14 @@
 
 package com.hbm.items.weapon.sedna.factory;
 
+import com.hbm.api.entity.DamageResistanceProvider.Protection;
 import com.hbm.client.ClientPlayerAccess;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.effect.FireLingeringEntity;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.extprop.LivingHazards;
 import com.hbm.items.ModItems;
+import com.hbm.items.ProtectiveItem;
 import com.hbm.items.weapon.sedna.*;
 import com.hbm.items.weapon.sedna.*;
 import com.hbm.items.weapon.sedna.GunBaseNTItem.WeaponQuality;
@@ -64,6 +67,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -75,6 +79,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
 public class XFactoryFlamer {
+
+    private static final Protection NO_PROTECTION = new Protection(0F, 0F);
+    private static final Protection FLAME_PROTECTION = new Protection(0.5F, 0.5F);
+    private static final Protection BLAST_PROTECTION = new Protection(5F, 0.25F);
+    public static final ProtectiveItem FLAMER_PROTECTION_MODULE =
+            (stack, entity, source, amount, pierceThreshold, pierceResistance) ->
+                    source.is(DamageTypeTags.IS_FIRE) ? FLAME_PROTECTION : NO_PROTECTION;
+    public static final ProtectiveItem EXPLOSIVE_PROTECTION_MODULE =
+            (stack, entity, source, amount, pierceThreshold, pierceResistance) ->
+                    source.is(DamageTypeTags.IS_EXPLOSION) ? BLAST_PROTECTION : NO_PROTECTION;
 
     public static BulletConfig flame_nograv;
     public static BulletConfig flame_nograv_bf;
@@ -403,7 +417,9 @@ public class XFactoryFlamer {
                                                         .crosshair(Crosshair.L_CIRCLE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(1F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_FLAMER_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(1)
                                                                         .auto(true)
@@ -423,6 +439,7 @@ public class XFactoryFlamer {
                                                                                 -0.25D)
                                                                         .setupStandardFire())
                                                         .setupStandardConfiguration()
+                                                        .resistance(FLAMER_PROTECTION_MODULE)
                                                         .anim(LAMBDA_FLAMER_ANIMS)
                                                         .orchestra(GunAnimationActions.FLAMER))
                                         .setDefaultAmmo(EnumAmmo.FLAME_DIESEL, 1),
@@ -441,7 +458,9 @@ public class XFactoryFlamer {
                                                         .crosshair(Crosshair.L_CIRCLE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(1.5F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_TOPAZ_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(1)
                                                                         .auto(true)
@@ -461,6 +480,9 @@ public class XFactoryFlamer {
                                                                                 -0.25D)
                                                                         .setupStandardFire())
                                                         .setupStandardConfiguration()
+                                                        .resistance(
+                                                                FLAMER_PROTECTION_MODULE,
+                                                                EXPLOSIVE_PROTECTION_MODULE)
                                                         .anim(LAMBDA_FLAMER_ANIMS)
                                                         .orchestra(GunAnimationActions.FLAMER))
                                         .setDefaultAmmo(EnumAmmo.FLAME_DIESEL, 1),
@@ -479,7 +501,9 @@ public class XFactoryFlamer {
                                                         .crosshair(Crosshair.L_CIRCLE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(25F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_DAYBREAKER_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(10)
                                                                         .auto(true)
@@ -506,6 +530,9 @@ public class XFactoryFlamer {
                                                                                 -0.25D)
                                                                         .setupStandardFire())
                                                         .setupStandardConfiguration()
+                                                        .resistance(
+                                                                FLAMER_PROTECTION_MODULE,
+                                                                EXPLOSIVE_PROTECTION_MODULE)
                                                         .anim(LAMBDA_FLAMER_ANIMS)
                                                         .orchestra(
                                                                 GunAnimationActions

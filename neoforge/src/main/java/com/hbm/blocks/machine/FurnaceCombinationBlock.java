@@ -43,7 +43,11 @@ public class FurnaceCombinationBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.COMBINATION_OVEN).fluidOut().items().itemsAtCells();
+        return MachineCaps.of(ModBlockEntities.COMBINATION_OVEN)
+                .fluidPassthrough()
+                .fluidOut()
+                .items()
+                .itemsAtCells();
     }
 
     @java.lang.Override

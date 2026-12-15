@@ -94,6 +94,13 @@ public final class MachineItemHandler implements ResourceHandler<ItemResource> {
         return Faces.of(machine).issue(machine, side, access);
     }
 
+    private ResourceHandler<ItemResource> open() {
+        return view instanceof Face face
+                        && !NtmCapabilities.itemsAvailable((BlockEntity) face.inventory)
+                ? DEAD
+                : view;
+    }
+
     @Override
     public int size() {
         return view.size();
@@ -101,34 +108,34 @@ public final class MachineItemHandler implements ResourceHandler<ItemResource> {
 
     @Override
     public ItemResource getResource(int index) {
-        return view.getResource(index);
+        return open().getResource(index);
     }
 
     @Override
     public long getAmountAsLong(int index) {
-        return view.getAmountAsLong(index);
+        return open().getAmountAsLong(index);
     }
 
     @Override
     public long getCapacityAsLong(int index, ItemResource resource) {
-        return view.getCapacityAsLong(index, resource);
+        return open().getCapacityAsLong(index, resource);
     }
 
     @Override
     public boolean isValid(int index, ItemResource resource) {
-        return view.isValid(index, resource);
+        return open().isValid(index, resource);
     }
 
     @Override
     public int insert(
             int index, ItemResource resource, int amount, TransactionContext transaction) {
-        return view.insert(index, resource, amount, transaction);
+        return open().insert(index, resource, amount, transaction);
     }
 
     @Override
     public int extract(
             int index, ItemResource resource, int amount, TransactionContext transaction) {
-        return view.extract(index, resource, amount, transaction);
+        return open().extract(index, resource, amount, transaction);
     }
 
     private static final class Face implements ResourceHandler<ItemResource> {

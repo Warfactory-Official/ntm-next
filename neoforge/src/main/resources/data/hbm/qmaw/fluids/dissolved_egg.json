@@ -1,0 +1,31 @@
+{
+  "content": {
+    "en_us": "Dissolved egg can be obtained by mixing [[high-performance solvent|High-Performance Solvent]] and an egg. It is used to produce [[cholesterol solution|Cholesterol Solution]] through [[fractioning|Fractioning Tower]]. It also returns some of the input [[high-performance solvent|High-Performance Solvent]].",
+    "ru_ru": "Растворенное яйцо можно получить путем смешивания [[высокоэффективного растворителя|High-Performance Solvent]] и яйца. Оно используется для получения [[раствора холестерина|Cholesterol Solution]] путем [[ректификации|Fractioning Tower]]. Этот процесс также возвращает часть исходного [[высокоэффективного растворителя|High-Performance Solvent]]."
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:egg",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -2964877
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Dissolved Egg",
+  "title": {
+    "en_us": "Dissolved Egg",
+    "ru_ru": "Растворенное яйцо"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:egg"
+    }
+  }
+}

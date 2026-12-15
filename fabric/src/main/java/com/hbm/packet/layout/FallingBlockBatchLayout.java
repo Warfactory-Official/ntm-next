@@ -33,8 +33,8 @@ import static java.lang.Double.doubleToRawLongBits;
 import static java.lang.Double.longBitsToDouble;
 
 public final class FallingBlockBatchLayout {
-    public static final int VARIANT = 27;
-    public static final int VARIANT_BITS = 5;
+    public static final int VARIANT = 28;
+    public static final int VARIANT_BITS = 6;
     public static final int MIN_BODY_BYTES = 10;
     public static final int MAX_BODY_BYTES = 73740;
 
@@ -88,11 +88,11 @@ public final class FallingBlockBatchLayout {
                 U.putLong(
                         storageBase,
                         storageAddress,
-                        27L | ((entityIdBits & 0xFFFFFFFFL) << 5) | (revisionBits << 37));
+                        28L | ((entityIdBits & 0xFFFFFFFFL) << 6) | (revisionBits << 38));
                 U.putByte(
                         storageBase,
                         storageAddress + 8L,
-                        (byte) (((revisionBits >>> 27) & 31L) | (runningBits << 5)));
+                        (byte) (((revisionBits >>> 26) & 63L) | (runningBits << 6)));
             }
             long childrenAddress =
                     PacketValues.putVarInt(storageBase, storageAddress + 9L, childrenCount);
@@ -137,10 +137,10 @@ public final class FallingBlockBatchLayout {
         long bodyLimit = storageAddress + bodyBytes;
         long entityIdToRevisionWord = U.getLong(storageBase, storageAddress);
         long revisionToRunningWord = (U.getByte(storageBase, storageAddress + 8L) & 255L);
-        int entityId = (int) (entityIdToRevisionWord >>> 5);
-        int revision = (int) ((entityIdToRevisionWord >>> 37) | (revisionToRunningWord << 27));
-        boolean running = ((revisionToRunningWord >>> 5) & 1L) != 0;
-        if ((revisionToRunningWord >>> 6) != 0)
+        int entityId = (int) (entityIdToRevisionWord >>> 6);
+        int revision = (int) ((entityIdToRevisionWord >>> 38) | (revisionToRunningWord << 26));
+        boolean running = ((revisionToRunningWord >>> 6) & 1L) != 0;
+        if ((revisionToRunningWord >>> 7) != 0)
             throw new DecoderException("Nonzero packet padding");
         int childrenCount = PacketValues.getVarInt(storageBase, storageAddress + 9L, bodyLimit);
         if ((childrenCount & 0xFFFFFFFFL) > 2048L)

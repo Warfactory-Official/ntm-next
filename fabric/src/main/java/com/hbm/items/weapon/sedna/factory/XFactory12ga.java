@@ -37,6 +37,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.bomb.ProjectileHitHandler;
 import com.hbm.blocks.generic.DecoCRTBlock;
 import com.hbm.client.ClientPlayerAccess;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.entity.projectile.DuchessGambitEntity;
@@ -81,6 +82,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -103,6 +106,7 @@ public class XFactory12ga {
     public static BulletConfig g12_magnum;
     public static BulletConfig g12_explosive;
     public static BulletConfig g12_phosphorus;
+    public static BulletConfig g12_anthrax;
     public static BulletConfig g12_equestrian_bj;
     public static BulletConfig g12_equestrian_tkr;
 
@@ -131,12 +135,14 @@ public class XFactory12ga {
     public static BulletConfig g12_sub_magnum;
     public static BulletConfig g12_sub_explosive;
     public static BulletConfig g12_sub_phosphorus;
+    public static BulletConfig g12_sub_anthrax;
     public static BulletConfig g12_shredder;
     public static BulletConfig g12_shredder_slug;
     public static BulletConfig g12_shredder_flechette;
     public static BulletConfig g12_shredder_magnum;
     public static BulletConfig g12_shredder_explosive;
     public static BulletConfig g12_shredder_phosphorus;
+    public static BulletConfig g12_shredder_anthrax;
 
     public static BiConsumer<BulletBaseMK4Entity, HitResult> LAMBDA_STANDARD_EXPLODE =
             (bullet, mop) -> {
@@ -149,6 +155,7 @@ public class XFactory12ga {
 
                     BlockPos pos = blockHit.getBlockPos();
                     BlockState state = bullet.level().getBlockState(pos);
+
                     if (state.instrument() == NoteBlockInstrument.HAT
                             || state.is(Blocks.GLOWSTONE)) {
                         bullet.level().destroyBlock(pos, false);
@@ -160,6 +167,7 @@ public class XFactory12ga {
                     }
                     if (state.getBlock() instanceof DecoCRTBlock
                             && !state.is(ModBlocks.DECO_CRT_BROKEN.get())) {
+
                         bullet.level()
                                 .setBlock(
                                         pos,
@@ -1382,6 +1390,30 @@ public class XFactory12ga {
                                         if (data.phosphorus < 300) data.phosphorus = 300;
                                     }
                                 });
+        g12_anthrax =
+                new BulletConfig()
+                        .setItem(EnumAmmo.G12_ANTHRAX)
+                        .setCasing(CasingType.BUCKSHOT_ADVANCED, 6)
+                        .setProjectiles(8)
+                        .setDamage(0.5F / 8F)
+                        .setSpread(magnumSpread)
+                        .setRicochetAngle(15)
+                        .setCasing(
+                                Casing.template(CasingShape.SHOTGUN)
+                                        .tints(0x749300, Casing.GAUGE_12)
+                                        .scale(0.75F)
+                                        .register("12GA_ANTHRAX"))
+                        .setOnImpact(
+                                (bullet, mop) -> {
+                                    if (mop instanceof EntityHitResult entityHit
+                                            && entityHit.getEntity()
+                                                    instanceof LivingEntity living) {
+                                        LivingHazards.applyAnthrax(living);
+                                        living.addEffect(
+                                                new MobEffectInstance(
+                                                        MobEffects.POISON, 15 * 20, 1));
+                                    }
+                                });
         g12_equestrian_bj =
                 new BulletConfig()
                         .setItem(GunFactory.EnumAmmoSecret.G12_EQUESTRIAN)
@@ -1412,7 +1444,8 @@ public class XFactory12ga {
                     g12_flechette,
                     g12_magnum,
                     g12_explosive,
-                    g12_phosphorus
+                    g12_phosphorus,
+                    g12_anthrax
                 };
 
         g12_sub = makeShredderSubmunition(g12);
@@ -1421,12 +1454,14 @@ public class XFactory12ga {
         g12_sub_magnum = makeShredderSubmunition(g12_magnum);
         g12_sub_explosive = makeShredderSubmunition(g12_explosive);
         g12_sub_phosphorus = makeShredderSubmunition(g12_phosphorus);
+        g12_sub_anthrax = makeShredderSubmunition(g12_anthrax);
         g12_shredder = makeShredderConfig(g12, g12_sub);
         g12_shredder_slug = makeShredderConfig(g12_slug, g12_sub_slug);
         g12_shredder_flechette = makeShredderConfig(g12_flechette, g12_sub_flechette);
         g12_shredder_magnum = makeShredderConfig(g12_magnum, g12_sub_magnum);
         g12_shredder_explosive = makeShredderConfig(g12_explosive, g12_sub_explosive);
         g12_shredder_phosphorus = makeShredderConfig(g12_phosphorus, g12_sub_phosphorus);
+        g12_shredder_anthrax = makeShredderConfig(g12_anthrax, g12_sub_anthrax);
 
         ModItems.GUN_MARESLEG =
                 Registrar.registerItem(
@@ -1444,7 +1479,9 @@ public class XFactory12ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(16F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_MARES_LEG_DAMAGE)
                                                                         .delay(20)
                                                                         .reload(22, 10, 13, 0)
                                                                         .jam(24)
@@ -1490,7 +1527,9 @@ public class XFactory12ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(16F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_MARES_LEG_AKIMBO_LEFT_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .spreadAmmo(1.35F)
                                                                         .delay(20)
@@ -1533,7 +1572,9 @@ public class XFactory12ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(16F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_MARES_LEG_AKIMBO_RIGHT_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .spreadAmmo(1.35F)
                                                                         .delay(20)
@@ -1586,7 +1627,9 @@ public class XFactory12ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(48F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_BROKEN_DAMAGE)
                                                                         .spreadAmmo(1.15F)
                                                                         .delay(20)
                                                                         .reload(22, 10, 13, 0)
@@ -1647,7 +1690,9 @@ public class XFactory12ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(16F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_LIBERATOR_DAMAGE)
                                                                         .delay(20)
                                                                         .rounds(4)
                                                                         .reload(25, 15, 7, 0)
@@ -1694,7 +1739,9 @@ public class XFactory12ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(32F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_SPAS_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(20)
                                                                         .reload(5, 10, 10, 10, 0)
@@ -1742,7 +1789,9 @@ public class XFactory12ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(48F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_AUTOSHOTGUN_DAMAGE)
                                                                         .delay(10)
                                                                         .auto(true)
                                                                         .autoAfterDry(true)
@@ -1788,7 +1837,9 @@ public class XFactory12ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(50F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_SHREDDER_DAMAGE)
                                                                         .delay(10)
                                                                         .auto(true)
                                                                         .autoAfterDry(true)
@@ -1810,7 +1861,8 @@ public class XFactory12ga {
                                                                                                 g12_shredder_flechette,
                                                                                                 g12_shredder_magnum,
                                                                                                 g12_shredder_explosive,
-                                                                                                g12_shredder_phosphorus))
+                                                                                                g12_shredder_phosphorus,
+                                                                                                g12_shredder_anthrax))
                                                                         .offset(0.75, -0.125, -0.25)
                                                                         .setupStandardFire()
                                                                         .recoil(
@@ -1839,7 +1891,9 @@ public class XFactory12ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(64F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_SEXY_DAMAGE)
                                                                         .delay(4)
                                                                         .auto(true)
                                                                         .dryfireAfterAuto(true)

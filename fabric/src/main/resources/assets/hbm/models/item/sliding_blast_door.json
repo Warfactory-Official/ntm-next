@@ -169,7 +169,13 @@
     ]
   },
   "textures": {
-    "all": "hbm:block/models/pheodoors/blast_door",
-    "particle": "hbm:block/models/pheodoors/blast_door"
+    "all": "hbm:block/models/doors/sliding_blast_door",
+    "particle": "hbm:block/models/doors/sliding_blast_door"
+  },
+  "uv_scale": {
+    "all": [
+      0.9485294,
+      0.9791667
+    ]
   }
 }

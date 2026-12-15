@@ -1,10 +1,10 @@
 /*
  * SPDX-FileCopyrightText: 2026 movblock <admin@movblock.mov>
- * SPDX-FileCopyrightText: Contributors to Hbm's Nuclear Tech Mod
+ * SPDX-FileCopyrightText: HbmMods (The Bobcat)
  * SPDX-License-Identifier: LGPL-3.0-only
  *
  * Copyright (C) 2026 movblock. All rights reserved.
- * Copyright (C) Contributors to Hbm's Nuclear Tech Mod. All rights reserved.
+ * Copyright (C) HbmMods (The Bobcat). All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -54,32 +54,32 @@ public class ParseMSES1 implements StatementParser {
         }
 
         if (lower.startsWith("clockspeed ")) {
-            if (line.length() <= 11) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 11) return StatementResult.PARAMETER_MISSING;
             try {
                 int speed = Integer.parseInt(line.substring(11));
                 if (speed < 1 || speed > MachineData.AUTOCAL_MAX_CLOCK.get()) {
-                    return StatementResult.PARAMETER_ERROR;
+                    return StatementResult.PARAMETER_OOB;
                 }
                 ctx.clockSpeed = speed;
             } catch (Throwable ex) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.PARAMETER_PARSE_ERROR;
             }
             return StatementResult.SKIP;
         }
 
         if (lower.startsWith("jmp ")) {
-            if (line.length() <= 4) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 4) return StatementResult.PARAMETER_MISSING;
             return jump(ctx, substitute(ctx, line.substring(4), false));
         }
 
         if (lower.startsWith("jmpif ")) {
-            if (line.length() <= 6) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 6) return StatementResult.PARAMETER_MISSING;
             if (!ctx.readBuffer().equals("true")) return StatementResult.OK;
             return jump(ctx, substitute(ctx, line.substring(6), false));
         }
 
         if (lower.startsWith("jmpnot ")) {
-            if (line.length() <= 7) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 7) return StatementResult.PARAMETER_MISSING;
             if (ctx.readBuffer().equals("true")) return StatementResult.OK;
             return jump(ctx, substitute(ctx, line.substring(7), false));
         }
@@ -93,87 +93,87 @@ public class ParseMSES1 implements StatementParser {
         }
 
         if (lower.startsWith("load ")) {
-            if (line.length() <= 5) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 5) return StatementResult.PARAMETER_MISSING;
             ctx.writeBuffer(ctx.variables.getStringOr(line.substring(5), ""));
             return StatementResult.OK;
         }
 
         if (lower.startsWith("save ")) {
-            if (line.length() <= 5 || ctx.readBuffer().isEmpty())
-                return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 5) return StatementResult.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             ctx.variables.putString(line.substring(5), ctx.readBuffer());
             return StatementResult.OK;
         }
 
         if (lower.startsWith("buffer ")) {
-            if (line.length() <= 7) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 7) return StatementResult.PARAMETER_MISSING;
             ctx.writeBuffer(line.substring(7));
             return StatementResult.OK;
         }
 
         if (lower.startsWith("eval ")) {
-            if (line.length() <= 5) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 5) return StatementResult.PARAMETER_MISSING;
             return evaluate(ctx, substitute(ctx, line.substring(5), true), false);
         }
 
         if (lower.equals("eval")) {
-            if (ctx.readBuffer().isEmpty()) return StatementResult.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             return evaluate(ctx, substitute(ctx, ctx.readBuffer(), true), false);
         }
 
         if (lower.startsWith("evalr ")) {
-            if (line.length() <= 6) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 6) return StatementResult.PARAMETER_MISSING;
             return evaluate(ctx, substitute(ctx, line.substring(6), true), true);
         }
 
         if (lower.equals("evalr")) {
-            if (ctx.readBuffer().isEmpty()) return StatementResult.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             return evaluate(ctx, substitute(ctx, ctx.readBuffer(), true), true);
         }
 
         if (lower.equals("rounddown") || lower.equals("floor")) {
-            if (ctx.readBuffer().isEmpty()) return StatementResult.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             try {
                 double d = Double.parseDouble(ctx.readBuffer());
                 ctx.writeBuffer("" + (int) Math.floor(d));
             } catch (Exception ex) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.ARITHMETIC_EXCEPTION;
             }
             return StatementResult.OK;
         }
 
         if (lower.equals("roundup") || lower.equals("ceil")) {
-            if (ctx.readBuffer().isEmpty()) return StatementResult.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             try {
                 double d = Double.parseDouble(ctx.readBuffer());
                 ctx.writeBuffer("" + (int) Math.ceil(d));
             } catch (Exception ex) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.ARITHMETIC_EXCEPTION;
             }
             return StatementResult.OK;
         }
 
         if (lower.equals("round") || lower.equals("nearest")) {
-            if (ctx.readBuffer().isEmpty()) return StatementResult.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             try {
                 double d = Double.parseDouble(ctx.readBuffer());
                 ctx.writeBuffer("" + (int) Math.round(d));
             } catch (Exception ex) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.ARITHMETIC_EXCEPTION;
             }
             return StatementResult.OK;
         }
 
         if (lower.startsWith("concat ")) {
-            if (line.length() <= 7 || ctx.readBuffer().isEmpty())
-                return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 7) return StatementResult.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             ctx.writeBuffer(substitute(ctx, line.substring(7), false));
             return StatementResult.OK;
         }
 
         if (lower.startsWith("eq ")) {
-            if (line.length() <= 3 || ctx.readBuffer().isEmpty())
-                return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 3) return StatementResult.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             ctx.writeBuffer(
                     ctx.readBuffer().equals(substitute(ctx, line.substring(3), false))
                             ? "true"
@@ -182,67 +182,67 @@ public class ParseMSES1 implements StatementParser {
         }
 
         if (lower.startsWith("gtb ")) {
-            if (line.length() <= 4 || ctx.readBuffer().isEmpty())
-                return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 4) return StatementResult.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             try {
                 double buffer = Double.parseDouble(ctx.readBuffer());
                 double val = Double.parseDouble(substitute(ctx, line.substring(4), false));
                 ctx.writeBuffer(val > buffer ? "true" : "false");
             } catch (Exception ex) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.ARITHMETIC_EXCEPTION;
             }
             return StatementResult.OK;
         }
 
         if (lower.startsWith("ltb ")) {
-            if (line.length() <= 4 || ctx.readBuffer().isEmpty())
-                return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 4) return StatementResult.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             try {
                 double buffer = Double.parseDouble(ctx.readBuffer());
                 double val = Double.parseDouble(substitute(ctx, line.substring(4), false));
                 ctx.writeBuffer(val < buffer ? "true" : "false");
             } catch (Exception ex) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.ARITHMETIC_EXCEPTION;
             }
             return StatementResult.OK;
         }
 
         if (lower.startsWith("geb ")) {
-            if (line.length() <= 4 || ctx.readBuffer().isEmpty())
-                return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 4) return StatementResult.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             try {
                 double buffer = Double.parseDouble(ctx.readBuffer());
                 double val = Double.parseDouble(substitute(ctx, line.substring(4), false));
                 ctx.writeBuffer(val >= buffer ? "true" : "false");
             } catch (Exception ex) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.ARITHMETIC_EXCEPTION;
             }
             return StatementResult.OK;
         }
 
         if (lower.startsWith("leb ")) {
-            if (line.length() <= 4 || ctx.readBuffer().isEmpty())
-                return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 4) return StatementResult.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             try {
                 double buffer = Double.parseDouble(ctx.readBuffer());
                 double val = Double.parseDouble(substitute(ctx, line.substring(4), false));
                 ctx.writeBuffer(val <= buffer ? "true" : "false");
             } catch (Exception ex) {
-                return StatementResult.PARAMETER_ERROR;
+                return StatementResult.ARITHMETIC_EXCEPTION;
             }
             return StatementResult.OK;
         }
 
         if (lower.startsWith("send ")) {
-            if (line.length() <= 5 || ctx.readBuffer().isEmpty())
-                return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 5) return StatementResult.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return StatementResult.BUFFER_EMPTY;
             RadioSystem.send(
                     ctx.world, substitute(ctx, line.substring(5), false), ctx.readBuffer());
             return StatementResult.OK;
         }
 
         if (lower.startsWith("listen ")) {
-            if (line.length() <= 7) return StatementResult.PARAMETER_ERROR;
+            if (line.length() <= 7) return StatementResult.PARAMETER_MISSING;
             RadioChannel chan =
                     RadioSystem.read(ctx.world, substitute(ctx, line.substring(7), false));
             if (chan != null) ctx.writeBuffer(chan.text());
@@ -254,7 +254,7 @@ public class ParseMSES1 implements StatementParser {
 
     private static StatementResult jump(ParseContext ctx, String jmpKey) {
         Integer target = ctx.jmp.get(jmpKey);
-        if (target == null) return StatementResult.PARAMETER_ERROR;
+        if (target == null) return StatementResult.NO_DESTINATION;
         ctx.current = target;
         return StatementResult.OK;
     }
@@ -264,7 +264,7 @@ public class ParseMSES1 implements StatementParser {
             double result = ArithmeticExpression.evaluate(statement);
             ctx.writeBuffer(rounded ? "" + (int) Math.round(result) : "" + result);
         } catch (Throwable ex) {
-            return StatementResult.PARAMETER_ERROR;
+            return StatementResult.ARITHMETIC_EXCEPTION;
         }
         return StatementResult.OK;
     }

@@ -64,6 +64,7 @@ public class RockMillBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.ROCK_MILL)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()

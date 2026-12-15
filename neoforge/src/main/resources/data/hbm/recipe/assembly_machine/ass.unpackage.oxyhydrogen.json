@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 147456,
+  "order": 150528,
   "output_fluids": [
     {
       "type": "hbm:oxyhydrogen",

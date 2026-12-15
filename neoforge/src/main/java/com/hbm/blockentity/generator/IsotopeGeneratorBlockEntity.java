@@ -109,11 +109,6 @@ public final class IsotopeGeneratorBlockEntity extends MachineBlockEntity
     }
 
     @Override
-    protected double interactionRangeSq() {
-        return 64;
-    }
-
-    @Override
     protected Component getDefaultName() {
         return Component.translatable("container.rtg");
     }

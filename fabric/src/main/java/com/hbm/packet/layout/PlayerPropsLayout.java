@@ -31,10 +31,10 @@ import static java.lang.Float.floatToRawIntBits;
 import static java.lang.Float.intBitsToFloat;
 
 public final class PlayerPropsLayout {
-    public static final int VARIANT = 31;
-    public static final int VARIANT_BITS = 5;
-    public static final int MIN_BODY_BYTES = 13;
-    public static final int MAX_BODY_BYTES = 13;
+    public static final int VARIANT = 33;
+    public static final int VARIANT_BITS = 6;
+    public static final int MIN_BODY_BYTES = 14;
+    public static final int MAX_BODY_BYTES = 14;
     public static final int BODY_BYTES = MIN_BODY_BYTES;
 
     private PlayerPropsLayout() {}
@@ -75,15 +75,15 @@ public final class PlayerPropsLayout {
             U.putLong(
                     storageBase,
                     storageAddress,
-                    31L | ((shieldBits & 0xFFFFFFFFL) << 5) | (maxShieldBits << 37));
+                    33L | ((shieldBits & 0xFFFFFFFFL) << 6) | (maxShieldBits << 38));
             U.putLong(
                     storageBase,
-                    storageAddress + 5L,
-                    ((maxShieldBits >>> 3) & 0x1FFFFFFFL)
-                            | ((reputationBits & 0xFFFFFFFFL) << 29)
-                            | (enableBackpackBits << 61)
-                            | (enableHUDBits << 62)
-                            | (enableMagnetBits << 63));
+                    storageAddress + 6L,
+                    ((maxShieldBits >>> 10) & 0x3FFFFFL)
+                            | ((reputationBits & 0xFFFFFFFFL) << 22)
+                            | (enableBackpackBits << 54)
+                            | (enableHUDBits << 55)
+                            | (enableMagnetBits << 56));
             encodedBuffer.writerIndex(bufferStart + BODY_BYTES);
             return payload;
         } catch (Throwable encodingFailure) {
@@ -101,17 +101,19 @@ public final class PlayerPropsLayout {
             int bodyBytes) {
         if (bodyBytes != BODY_BYTES) throw new DecoderException("Invalid packet length");
         long shieldToMaxShieldWord = U.getLong(storageBase, storageAddress);
-        long maxShieldToEnableMagnetWord = U.getLong(storageBase, storageAddress + 5L);
-        float shield = intBitsToFloat((int) (shieldToMaxShieldWord >>> 5));
+        long maxShieldToEnableMagnetWord = U.getLong(storageBase, storageAddress + 6L);
+        float shield = intBitsToFloat((int) (shieldToMaxShieldWord >>> 6));
         float maxShield =
                 intBitsToFloat(
                         (int)
-                                ((shieldToMaxShieldWord >>> 37)
-                                        | ((maxShieldToEnableMagnetWord >>> 24) << 27)));
-        int reputation = (int) (maxShieldToEnableMagnetWord >>> 29);
-        boolean enableBackpack = ((maxShieldToEnableMagnetWord >>> 61) & 1L) != 0;
-        boolean enableHUD = ((maxShieldToEnableMagnetWord >>> 62) & 1L) != 0;
-        boolean enableMagnet = (maxShieldToEnableMagnetWord >>> 63) != 0;
+                                ((shieldToMaxShieldWord >>> 38)
+                                        | ((maxShieldToEnableMagnetWord >>> 16) << 26)));
+        int reputation = (int) (maxShieldToEnableMagnetWord >>> 22);
+        boolean enableBackpack = ((maxShieldToEnableMagnetWord >>> 54) & 1L) != 0;
+        boolean enableHUD = ((maxShieldToEnableMagnetWord >>> 55) & 1L) != 0;
+        boolean enableMagnet = ((maxShieldToEnableMagnetWord >>> 56) & 1L) != 0;
+        if ((maxShieldToEnableMagnetWord >>> 57) != 0)
+            throw new DecoderException("Nonzero packet padding");
         var player = context.playerOrNull();
         if (player == null) return;
         PlayerState.acceptMirror(

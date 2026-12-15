@@ -36,6 +36,10 @@ package com.hbm.handler.resistance;
 import com.hbm.api.entity.DamageResistanceProvider.Protection;
 import com.hbm.api.entity.DamageResistanceProvider;
 import com.hbm.entity.mob.CreeperNuclearEntity;
+import com.hbm.items.ProtectiveItem;
+import com.hbm.items.armor.ArmorFullSetBonus;
+import com.hbm.items.armor.ModArmorItem;
+import com.hbm.potion.HbmPotion;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -60,6 +64,8 @@ import org.jspecify.annotations.Nullable;
 public final class DamageResistanceHandler {
 
     private static volatile Tables tables = Tables.EMPTY;
+    private static final float REINFORCED_THRESHOLD = 5F;
+    private static final float REINFORCED_RESISTANCE = 0.05F;
     private static final ConcurrentHashMap<String, String> LOWER_CASE = new ConcurrentHashMap<>();
 
     private DamageResistanceHandler() {}
@@ -202,6 +208,14 @@ public final class DamageResistanceHandler {
             threshold += innate.threshold();
             resistance += innate.resistance();
         }
+        ItemStack held = entity.getMainHandItem();
+        if (held.getItem() instanceof ProtectiveItem protective) {
+            Protection own =
+                    protective.protectionAgainst(
+                            held, entity, source, amount, pierceThreshold, pierceResistance);
+            threshold += own.threshold();
+            resistance += own.resistance();
+        }
 
         Tables current = tables;
         Item head = entity.getItemBySlot(EquipmentSlot.HEAD).getItem();
@@ -214,12 +228,14 @@ public final class DamageResistanceHandler {
         DamageResistanceProfile onChest = current.items.get(chest);
         DamageResistanceProfile onHead = current.items.get(head);
         DamageResistanceProfile innate = current.entities.get(entity.getClass());
+        boolean reinforced = reinforcedChest(entity, chest, source);
         if (set == null
                 && onFeet == null
                 && onLegs == null
                 && onChest == null
                 && onHead == null
-                && innate == null) {
+                && innate == null
+                && !reinforced) {
             return pack(threshold, resistance);
         }
 
@@ -227,6 +243,10 @@ public final class DamageResistanceHandler {
         DamageCategory category = DamageCategory.of(source);
         boolean bypassesArmor = source.is(DamageTypeTags.BYPASSES_ARMOR);
         for (int i = 0; i < 6; i++) {
+            if (i == 3 && reinforced) {
+                threshold += REINFORCED_THRESHOLD;
+                resistance += REINFORCED_RESISTANCE;
+            }
             DamageResistanceProfile profile =
                     switch (i) {
                         case 0 -> set;
@@ -243,6 +263,15 @@ public final class DamageResistanceHandler {
             resistance += entry.resistance();
         }
         return pack(threshold, resistance);
+    }
+
+    private static boolean reinforcedChest(LivingEntity entity, Item chest, DamageSource source) {
+        if (!(chest instanceof ModArmorItem armor)) return false;
+        ArmorFullSetBonus bonus = ArmorFullSetBonus.get(armor.suit());
+        return bonus != null
+                && bonus.reinforcedChest()
+                && entity.hasEffect(HbmPotion.estradiol())
+                && DamageCategory.of(source) == DamageCategory.PHYS;
     }
 
     private static String lowerCase(String messageId) {

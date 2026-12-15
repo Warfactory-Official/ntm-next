@@ -230,6 +230,7 @@ public final class DoorTypes {
                                                     ModSounds.DOOR_QE_SLIDING_OPENED)
                                             .withCloseEnd(ModSounds.DOOR_QE_SLIDING_SHUT))
                     .volume(2)
+                    .skins(5)
                     .look(
                             kind ->
                                     DoorRenderDefinition.builder()
@@ -239,8 +240,16 @@ public final class DoorTypes {
                                             .staticParts("Frame")
                                             .movingParts("Left", "Right")
                                             .skins(
-                                                    DoorTextures.fixed(
-                                                            ResourceManager.pheo_sliding_door_tex))
+                                                    DoorTextures.cycle(
+                                                            ResourceManager.pheo_sliding_door_tex,
+                                                            ResourceManager
+                                                                    .pheo_sliding_door_black_tex,
+                                                            ResourceManager
+                                                                    .pheo_sliding_door_grid_tex,
+                                                            ResourceManager
+                                                                    .pheo_sliding_door_plate_tex,
+                                                            ResourceManager
+                                                                    .pheo_sliding_door_white_tex))
                                             .offset(0.53125F, 0.001F, 0.5F)
                                             .build(kind))
                     .build();
@@ -587,6 +596,7 @@ public final class DoorTypes {
                                             null,
                                             ModSounds.DOOR_SLIDING_SEAL_STOP))
                     .volume(2)
+                    .skins(3)
                     .look(
                             kind ->
                                     DoorRenderDefinition.builder()
@@ -596,8 +606,12 @@ public final class DoorTypes {
                                             .staticParts("Frame")
                                             .movingParts("Door")
                                             .skins(
-                                                    DoorTextures.fixed(
-                                                            ResourceManager.pheo_seal_door_tex))
+                                                    DoorTextures.cycle(
+                                                            ResourceManager.pheo_seal_door_tex,
+                                                            ResourceManager
+                                                                    .pheo_seal_door_clean_tex,
+                                                            ResourceManager
+                                                                    .pheo_seal_door_trefoil_tex))
                                             .offset(0.5F, 0, 0)
                                             .build(kind))
                     .build();
@@ -694,7 +708,7 @@ public final class DoorTypes {
                                             .withCloseEnd(ModSounds.DOOR_SLIDING_DOOR_SHUT)
                                             .withSecondLoop(ModSounds.DOOR_SLIDING_DOOR_OPENING))
                     .volume(2)
-                    .skins(3)
+                    .skins(2)
                     .look(
                             kind ->
                                     DoorRenderDefinition.builder()
@@ -785,8 +799,10 @@ public final class DoorTypes {
                                                     "RightDoor",
                                                     "LeftLock")
                                             .skins(
-                                                    DoorTextures.fixed(
-                                                            ResourceManager.pheo_blast_door_tex))
+                                                    DoorTextures.cycle(
+                                                            ResourceManager.pheo_blast_door_tex,
+                                                            ResourceManager
+                                                                    .pheo_blast_door_industrial_tex))
                                             .build(kind))
                     .build();
 
@@ -807,6 +823,7 @@ public final class DoorTypes {
                                             ModSounds.DOOR_GARAGE_MOVE,
                                             ModSounds.DOOR_GARAGE_STOP))
                     .volume(2)
+                    .skins(4)
                     .look(
                             kind ->
                                     DoorRenderDefinition.builder()
@@ -816,8 +833,14 @@ public final class DoorTypes {
                                             .staticParts("Frame")
                                             .movingParts("Left", "Right")
                                             .skins(
-                                                    DoorTextures.fixed(
-                                                            ResourceManager.pheo_vehicle_door_tex))
+                                                    DoorTextures.cycle(
+                                                            ResourceManager.pheo_vehicle_door_tex,
+                                                            ResourceManager
+                                                                    .pheo_vehicle_door_black_tex,
+                                                            ResourceManager
+                                                                    .pheo_vehicle_door_blue_tex,
+                                                            ResourceManager
+                                                                    .pheo_vehicle_door_red_tex))
                                             .yaw(90)
                                             .build(kind))
                     .build();

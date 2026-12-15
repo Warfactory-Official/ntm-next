@@ -33,9 +33,7 @@
 
 package com.hbm.blockentity.machine.rbmk;
 
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
-import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.container.RBMKHeaterMenu;
@@ -48,7 +46,6 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -67,7 +64,6 @@ public class RBMKHeaterBlockEntity extends RBMKBaseBlockEntity
     private final FluidTankNTM[] receiving;
     private final FluidTankNTM[] sending;
     public final FluidTankNTM steam = new FluidTankNTM(NTMFluids.COOLANT_HOT, 16_000);
-    private final FluidFlushOutputs flush = new FluidFlushOutputs();
 
     public RBMKHeaterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RBMK_HEATER.get(), pos, state, 1);
@@ -121,13 +117,7 @@ public class RBMKHeaterBlockEntity extends RBMKBaseBlockEntity
             steam.setTankType(NTMFluids.NONE);
         }
 
-        flush.provide((ServerLevel) level, this);
         super.tickServer();
-    }
-
-    @Override
-    public void declareFlush(FlushLanes out) {
-        out.add(steam, COLUMN_OUTPUTS);
     }
 
     @Override

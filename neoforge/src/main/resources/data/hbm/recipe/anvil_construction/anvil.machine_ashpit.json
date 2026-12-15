@@ -14,7 +14,7 @@
       "ingredient": "#c:ingots/iron"
     }
   ],
-  "order": 16384,
+  "order": 16896,
   "output_items": [
     "hbm:machine_ashpit"
   ],

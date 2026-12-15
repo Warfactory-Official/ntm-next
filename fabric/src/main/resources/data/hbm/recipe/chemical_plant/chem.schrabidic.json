@@ -16,7 +16,7 @@
       "ingredient": "hbm:pellet_charged"
     }
   ],
-  "order": 15872,
+  "order": 16640,
   "output_fluids": [
     {
       "type": "hbm:schrabidic",

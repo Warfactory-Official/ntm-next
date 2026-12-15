@@ -36,9 +36,9 @@ import static java.lang.Double.doubleToRawLongBits;
 import static java.lang.Double.longBitsToDouble;
 
 public final class HbmPlayerSyncLayout {
-    public static final int VARIANT = 21;
-    public static final int VARIANT_BITS = 5;
-    public static final int MIN_BODY_BYTES = 46;
+    public static final int VARIANT = 22;
+    public static final int VARIANT_BITS = 6;
+    public static final int MIN_BODY_BYTES = 42;
     public static final int MAX_BODY_BYTES = 1048576;
 
     private HbmPlayerSyncLayout() {}
@@ -48,7 +48,6 @@ public final class HbmPlayerSyncLayout {
             double digamma,
             double radBuf,
             int asbestos,
-            int bombTimer,
             int contagion,
             int blacklung,
             int oil,
@@ -56,7 +55,7 @@ public final class HbmPlayerSyncLayout {
         int contaminationCount = contamination.size();
         if (contaminationCount > 2097151)
             throw new IllegalArgumentException("Invalid contamination count");
-        long bodyBits = 360L + 8L * (PacketValues.varIntSize(contaminationCount));
+        long bodyBits = 328L + 8L * (PacketValues.varIntSize(contaminationCount));
         bodyBits += (long) contaminationCount * 129L;
         if (bodyBits > 8388608L) throw new EncoderException("Packet exceeds frame limit");
         int bodyBytes = (int) ((bodyBits + 7L) >>> 3);
@@ -87,38 +86,34 @@ public final class HbmPlayerSyncLayout {
                 long digammaBits = doubleToRawLongBits(digamma);
                 long radBufBits = doubleToRawLongBits(radBuf);
                 long asbestosBits = asbestos;
-                long bombTimerBits = bombTimer;
                 long contagionBits = contagion;
                 long blacklungBits = blacklung;
                 long oilBits = oil;
-                U.putLong(storageBase, storageAddress, 21L | (radiationBits << 5));
+                U.putLong(storageBase, storageAddress, 22L | (radiationBits << 6));
                 U.putLong(
                         storageBase,
                         storageAddress + 8L,
-                        (radiationBits >>> 59) | (digammaBits << 5));
+                        (radiationBits >>> 58) | (digammaBits << 6));
                 U.putLong(
                         storageBase,
                         storageAddress + 16L,
-                        (digammaBits >>> 59) | (radBufBits << 5));
+                        (digammaBits >>> 58) | (radBufBits << 6));
                 U.putLong(
                         storageBase,
                         storageAddress + 24L,
-                        (radBufBits >>> 59)
-                                | ((asbestosBits & 0xFFFFFFFFL) << 5)
-                                | (bombTimerBits << 37));
+                        (radBufBits >>> 58)
+                                | ((asbestosBits & 0xFFFFFFFFL) << 6)
+                                | (contagionBits << 38));
                 U.putLong(
                         storageBase,
                         storageAddress + 32L,
-                        ((bombTimerBits >>> 27) & 31L)
-                                | ((contagionBits & 0xFFFFFFFFL) << 5)
-                                | (blacklungBits << 37));
-                U.putLong(
-                        storageBase,
-                        storageAddress + 37L,
-                        ((blacklungBits >>> 3) & 0x1FFFFFFFL) | ((oilBits & 0xFFFFFFFFL) << 29));
+                        ((contagionBits >>> 26) & 63L)
+                                | ((blacklungBits & 0xFFFFFFFFL) << 6)
+                                | (oilBits << 38));
+                U.putByte(storageBase, storageAddress + 40L, (byte) (((oilBits >>> 26) & 63L)));
             }
             long contaminationAddress =
-                    PacketValues.putVarInt(storageBase, storageAddress + 45L, contaminationCount);
+                    PacketValues.putVarInt(storageBase, storageAddress + 41L, contaminationCount);
             bitOffset = (contaminationAddress - storageAddress) * 8;
             for (int rowIndex = 0; rowIndex < contaminationCount; rowIndex++) {
                 {
@@ -168,28 +163,26 @@ public final class HbmPlayerSyncLayout {
         long radiationWord = U.getLong(storageBase, storageAddress);
         long radiationToDigammaWord = U.getLong(storageBase, storageAddress + 8L);
         long digammaToRadBufWord = U.getLong(storageBase, storageAddress + 16L);
-        long radBufToBombTimerWord = U.getLong(storageBase, storageAddress + 24L);
-        long bombTimerToBlacklungWord = U.getLong(storageBase, storageAddress + 32L);
-        long blacklungToOilWord = U.getLong(storageBase, storageAddress + 37L);
+        long radBufToContagionWord = U.getLong(storageBase, storageAddress + 24L);
+        long contagionToOilWord = U.getLong(storageBase, storageAddress + 32L);
+        long oilWord = (U.getByte(storageBase, storageAddress + 40L) & 255L);
         double radiation =
-                longBitsToDouble(((radiationWord >>> 5) | (radiationToDigammaWord << 59)));
+                longBitsToDouble(((radiationWord >>> 6) | (radiationToDigammaWord << 58)));
         double digamma =
-                longBitsToDouble(((radiationToDigammaWord >>> 5) | (digammaToRadBufWord << 59)));
+                longBitsToDouble(((radiationToDigammaWord >>> 6) | (digammaToRadBufWord << 58)));
         double radBuf =
-                longBitsToDouble(((digammaToRadBufWord >>> 5) | (radBufToBombTimerWord << 59)));
-        int asbestos = (int) (radBufToBombTimerWord >>> 5);
-        int bombTimer = (int) ((radBufToBombTimerWord >>> 37) | (bombTimerToBlacklungWord << 27));
-        int contagion = (int) (bombTimerToBlacklungWord >>> 5);
-        int blacklung =
-                (int) ((bombTimerToBlacklungWord >>> 37) | ((blacklungToOilWord >>> 24) << 27));
-        int oil = (int) (blacklungToOilWord >>> 29);
-        if ((blacklungToOilWord >>> 61) != 0) throw new DecoderException("Nonzero packet padding");
+                longBitsToDouble(((digammaToRadBufWord >>> 6) | (radBufToContagionWord << 58)));
+        int asbestos = (int) (radBufToContagionWord >>> 6);
+        int contagion = (int) ((radBufToContagionWord >>> 38) | (contagionToOilWord << 26));
+        int blacklung = (int) (contagionToOilWord >>> 6);
+        int oil = (int) ((contagionToOilWord >>> 38) | (oilWord << 26));
+        if ((oilWord >>> 6) != 0) throw new DecoderException("Nonzero packet padding");
         int contaminationCount =
-                PacketValues.getVarInt(storageBase, storageAddress + 45L, bodyLimit);
+                PacketValues.getVarInt(storageBase, storageAddress + 41L, bodyLimit);
         if ((contaminationCount & 0xFFFFFFFFL) > 2097151L)
             throw new DecoderException("Invalid collection count");
         long contaminationAddress =
-                storageAddress + 45L + PacketValues.varIntSize(contaminationCount);
+                storageAddress + 41L + PacketValues.varIntSize(contaminationCount);
         if (((long) contaminationCount * 129 + 7) >>> 3 != bodyLimit - contaminationAddress)
             throw new DecoderException("Invalid packet tail length");
         LivingHazards hazards = LivingHazards.getOrCreate(player);
@@ -222,6 +215,6 @@ public final class HbmPlayerSyncLayout {
                                 >>> (int) (bitOffset & 7))
                         != 0) throw new DecoderException("Nonzero packet padding");
         ClientPacketEvents.hbmPlayerSync(
-                player, radiation, digamma, radBuf, asbestos, bombTimer, contagion, blacklung, oil);
+                player, radiation, digamma, radBuf, asbestos, contagion, blacklung, oil);
     }
 }

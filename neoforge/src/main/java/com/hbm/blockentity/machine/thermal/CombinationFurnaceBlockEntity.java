@@ -33,9 +33,7 @@
 
 package com.hbm.blockentity.machine.thermal;
 
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
-import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.tile.HeatHandler;
 import com.hbm.api.tile.HeatIntake;
@@ -61,7 +59,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
@@ -93,7 +90,6 @@ public class CombinationFurnaceBlockEntity extends PollutingMachineBlockEntity
     private final ContractLink<HeatHandler> heatBelow =
             new ContractLink<>(NtmContracts.HEAT_SOURCE);
     private final BlockPos below;
-    private final FluidFlushOutputs flush = new FluidFlushOutputs();
     private final AABB exhaust;
     private ItemStack remembered = ItemStack.EMPTY;
     private RecipeSource.@Nullable Token generation;
@@ -160,15 +156,14 @@ public class CombinationFurnaceBlockEntity extends PollutingMachineBlockEntity
                     inventory.get(SLOT_INPUT).shrink(1);
                     changed = true;
                 }
-                vent();
+                emitExhaust();
             }
         } else hbm$syncSet$CombinationFurnaceBlockEntity$progress(0);
         if (changed || heat != previousHeat || progress != previousProgress) markChanged();
-        flush.provide((ServerLevel) level, this);
         networkPackNT(50);
     }
 
-    private void vent() {
+    private void emitExhaust() {
         for (var entity : level.getEntitiesOfClass(Entity.class, exhaust))
             entity.igniteForSeconds(5);
         if (TickPhase.every(this, 10)) {
@@ -225,9 +220,7 @@ public class CombinationFurnaceBlockEntity extends PollutingMachineBlockEntity
     }
 
     @Override
-    public void declareFlush(FlushLanes lanes) {
-        for (var output : sending) lanes.add(output, FlushFaces.own(), 20);
-    }
+    public void declareFlush(FlushLanes lanes) {}
 
     @Override
     public int tankCount() {

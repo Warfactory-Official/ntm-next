@@ -27,7 +27,6 @@ import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import com.hbm.handler.BossSpawnHandler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -57,14 +56,12 @@ public class RadiolysisBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.RADIOLYSIS)
+                .fluidPassthrough()
                 .powerOut()
                 .fluidIn()
                 .fluidOut()
                 .items()
                 .itemsAtCells()
-                .fe()
-                .fluidFaces(
-                        RadiolysisBlockEntity.class,
-                        (_, face) -> face.side() != Direction.DOWN);
+                .fe();
     }
 }

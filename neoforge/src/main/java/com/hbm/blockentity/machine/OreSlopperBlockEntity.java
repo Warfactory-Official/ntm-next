@@ -238,8 +238,6 @@ public class OreSlopperBlockEntity extends MachineBlockEntity
                 break;
             }
         }
-
-        flush.provide((ServerLevel) level, this);
     }
 
     private void shred() {

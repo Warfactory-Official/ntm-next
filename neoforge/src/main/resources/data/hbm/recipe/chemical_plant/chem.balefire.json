@@ -26,7 +26,7 @@
       "ingredient": "hbm:egg_balefire_shard"
     }
   ],
-  "order": 21504,
+  "order": 22272,
   "output_fluids": [
     {
       "type": "hbm:balefire_fuel",

@@ -99,7 +99,7 @@ public final class NTMFluidPropertyCodec {
                                                     .fieldOf("color")
                                                     .forGetter(NTMFluidProperty::color),
                                             HazardSymbol.CODEC
-                                                    .fieldOf("symbol")
+                                                    .optionalFieldOf("symbol", HazardSymbol.NONE)
                                                     .forGetter(NTMFluidProperty::symbol),
                                             Codec.INT
                                                     .fieldOf("temperature")

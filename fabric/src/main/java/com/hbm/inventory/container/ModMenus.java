@@ -46,15 +46,14 @@ import com.hbm.blockentity.machine.rbmk.RBMKKeyPadBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RBMKLeverBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RBMKNumitronBlockEntity;
 import com.hbm.blockentity.machine.rbmk.RBMKTerminalBlockEntity;
-import com.hbm.blockentity.machine.reactor.ReactorControlBlockEntity;
-import com.hbm.blockentity.machine.reactor.ResearchReactorBlockEntity;
 import com.hbm.blockentity.machine.storage.*;
 import com.hbm.blockentity.machine.thermal.BrickFurnaceBlockEntity;
 import com.hbm.blockentity.machine.thermal.CombinationFurnaceBlockEntity;
-import com.hbm.blockentity.machine.thermal.CompactTurbineBlockEntity;
 import com.hbm.blockentity.machine.thermal.CoolingHeatBlockEntity;
 import com.hbm.blockentity.machine.thermal.IronFurnaceBlockEntity;
 import com.hbm.blockentity.machine.thermal.SteelFurnaceBlockEntity;
+import com.hbm.blockentity.network.BlockEntityFlowControlPump;
+import com.hbm.blockentity.network.BlockEntityNetworkSeparator;
 import com.hbm.blockentity.network.CableDiodeBlockEntity;
 import com.hbm.blockentity.network.CraneBoxerBlockEntity;
 import com.hbm.blockentity.network.CraneExtractorBlockEntity;
@@ -127,6 +126,7 @@ public final class ModMenus {
     public static RegistryHandle<MenuType<HeldItemMenu>> FLUID_IDENTIFIER;
     public static RegistryHandle<MenuType<HeldItemMenu>> DESIGNATOR_MANUAL;
     public static RegistryHandle<MenuType<HeldItemMenu>> RTTY_PAGER;
+    public static RegistryHandle<MenuType<HeldItemMenu>> RTTY_DESIGNATOR;
     public static RegistryHandle<MenuType<HeldItemMenu>> SATELLITE_INTERFACE;
     public static RegistryHandle<MenuType<HeldItemMenu>> TOOL_PRESETS;
     public static RegistryHandle<MenuType<CentrifugeMenu>> MACHINE_CENTRIFUGE;
@@ -190,8 +190,6 @@ public final class ModMenus {
     public static BlockMenuType<RadarBlockEntity, RadarMenu> MACHINE_RADAR;
     public static BlockMenuType<RadarBlockEntity, RadarSlotsMenu> MACHINE_RADAR_SLOTS;
     public static RegistryHandle<MenuType<ReactorBreedingMenu>> MACHINE_REACTOR_BREEDING;
-    public static RegistryHandle<MenuType<ReactorResearchMenu>> REACTOR_RESEARCH;
-    public static RegistryHandle<MenuType<ReactorControlMenu>> REACTOR_CONTROL;
     public static RegistryHandle<MenuType<RotaryFurnaceMenu>> MACHINE_ROTARY_FURNACE;
     public static RegistryHandle<MenuType<FireboxMenu>> HEATER_FIREBOX;
     public static RegistryHandle<MenuType<OilWellMenu>> MACHINE_WELL;
@@ -217,7 +215,6 @@ public final class ModMenus {
     public static RegistryHandle<MenuType<WoodBurnerMenu>> MACHINE_WOOD_BURNER;
     public static RegistryHandle<MenuType<DieselMenu>> MACHINE_DIESEL;
     public static RegistryHandle<MenuType<RTGMenu>> MACHINE_RTG;
-    public static RegistryHandle<MenuType<TurbineMenu>> MACHINE_TURBINE;
     public static RegistryHandle<MenuType<LargeTurbineMenu>> MACHINE_LARGE_TURBINE;
     public static RegistryHandle<MenuType<CombustionEngineMenu>> MACHINE_COMBUSTION_ENGINE;
     public static RegistryHandle<MenuType<TurbineGasMenu>> MACHINE_TURBINEGAS;
@@ -248,8 +245,13 @@ public final class ModMenus {
     public static RegistryHandle<MenuType<SoyuzCapsuleMenu>> SOYUZ_CAPSULE;
     public static RegistryHandle<MenuType<SoyuzLauncherMenu>> SOYUZ_LAUNCHER;
     public static RegistryHandle<MenuType<LaunchpadSoyuzMenu>> LAUNCHPAD_SOYUZ;
+    public static RegistryHandle<MenuType<MenuLaunchpadLambda>> LAUNCHPAD_LAMBDA;
     public static RegistryHandle<MenuType<SatDockMenu>> SAT_DOCK;
     public static RegistryHandle<MenuType<RadioTorchCounterMenu>> RADIO_TORCH_COUNTER;
+    public static RegistryHandle<MenuType<ScreenMenu<BlockEntityFlowControlPump>>>
+            FLOW_CONTROL_PUMP;
+    public static RegistryHandle<MenuType<ScreenMenu<BlockEntityNetworkSeparator>>>
+            NETWORK_SEPARATOR;
     public static RegistryHandle<MenuType<ScreenMenu<CableDiodeBlockEntity>>> CABLE_DIODE;
     public static RegistryHandle<MenuType<ScreenMenu<FluidPumpBlockEntity>>> FLUID_PUMP;
     public static RegistryHandle<MenuType<ScreenMenu<RadioReceiverBlockEntity>>> RADIO_REC;
@@ -301,6 +303,7 @@ public final class ModMenus {
     public static RegistryHandle<MenuType<SatLinkerMenu>> MACHINE_SATLINKER;
     public static RegistryHandle<MenuType<SuperComputerMenu>> MACHINE_SUPERCOMPUTER;
     public static RegistryHandle<MenuType<TapeDriveMenu>> MACHINE_TAPE_DRIVE;
+    public static RegistryHandle<MenuType<TrackingRadarMenu>> MACHINE_TRACKING_RADAR;
     public static RegistryHandle<MenuType<KeyForgeMenu>> MACHINE_KEYFORGE;
     public static RegistryHandle<MenuType<AmmoPressMenu>> MACHINE_AMMO_PRESS;
 
@@ -448,12 +451,6 @@ public final class ModMenus {
         MACHINE_REACTOR_BREEDING =
                 Registrar.registerBlockEntityMenu(
                         "machine_reactor", ReactorBreedingBlockEntity.class);
-        REACTOR_RESEARCH =
-                Registrar.registerBlockEntityMenu(
-                        "machine_reactor_small", ResearchReactorBlockEntity.class);
-        REACTOR_CONTROL =
-                Registrar.registerBlockEntityMenu(
-                        "machine_controller", ReactorControlBlockEntity.class);
         MACHINE_ARC_FURNACE =
                 Registrar.registerBlockEntityMenu(
                         "machine_arc_furnace", ArcFurnaceBlockEntity.class);
@@ -505,9 +502,6 @@ public final class ModMenus {
                         "machine_diesel", DieselGeneratorBlockEntity.class);
         MACHINE_RTG =
                 Registrar.registerBlockEntityMenu("machine_rtg", IsotopeGeneratorBlockEntity.class);
-        MACHINE_TURBINE =
-                Registrar.registerBlockEntityMenu(
-                        "machine_turbine", CompactTurbineBlockEntity.class);
         MACHINE_LARGE_TURBINE =
                 Registrar.registerBlockEntityMenu(
                         "machine_large_turbine", LargeTurbineBlockEntity.class);
@@ -563,10 +557,19 @@ public final class ModMenus {
         LAUNCHPAD_SOYUZ =
                 Registrar.registerBlockEntityMenu(
                         "launchpad_soyuz", LaunchpadSoyuzBlockEntity.class);
+        LAUNCHPAD_LAMBDA =
+                Registrar.registerBlockEntityMenu(
+                        "launchpad_lambda", BlockEntityLaunchpadLambda.class);
         SAT_DOCK = Registrar.registerBlockEntityMenu("sat_dock", SatDockBlockEntity.class);
         RADIO_TORCH_COUNTER =
                 Registrar.registerBlockEntityMenu(
                         "radio_torch_counter", RadioCounterBlockEntity.class);
+        FLOW_CONTROL_PUMP =
+                Registrar.registerBlockEntityMenu(
+                        "flow_control_pump", BlockEntityFlowControlPump.class);
+        NETWORK_SEPARATOR =
+                Registrar.registerBlockEntityMenu(
+                        "network_separator", BlockEntityNetworkSeparator.class);
         CABLE_DIODE = Registrar.registerBlockEntityMenu("cable_diode", CableDiodeBlockEntity.class);
         FLUID_PUMP = Registrar.registerBlockEntityMenu("fluid_pump", FluidPumpBlockEntity.class);
         RADIO_REC = Registrar.registerBlockEntityMenu("radio_rec", RadioReceiverBlockEntity.class);
@@ -664,6 +667,9 @@ public final class ModMenus {
                         "machine_supercomputer", SuperComputerBlockEntity.class);
         MACHINE_TAPE_DRIVE =
                 Registrar.registerBlockEntityMenu("machine_tape_drive", TapeDriveBlockEntity.class);
+        MACHINE_TRACKING_RADAR =
+                Registrar.registerBlockEntityMenu(
+                        "machine_tracking_radar", TrackingRadarBlockEntity.class);
         MACHINE_KEYFORGE =
                 Registrar.registerBlockEntityMenu("machine_keyforge", KeyForgeBlockEntity.class);
         MACHINE_AMMO_PRESS =
@@ -712,6 +718,11 @@ public final class ModMenus {
                 Registrar.registerDataMenu(
                         "designator_manual",
                         (id, inv, hand) -> new HeldItemMenu(DESIGNATOR_MANUAL.get(), id, inv, hand),
+                        InteractionHand.STREAM_CODEC);
+        RTTY_DESIGNATOR =
+                Registrar.registerDataMenu(
+                        "rtty_designator",
+                        (id, inv, hand) -> new HeldItemMenu(RTTY_DESIGNATOR.get(), id, inv, hand),
                         InteractionHand.STREAM_CODEC);
         RTTY_PAGER =
                 Registrar.registerDataMenu(

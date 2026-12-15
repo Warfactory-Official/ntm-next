@@ -33,6 +33,7 @@
 
 package com.hbm.items.weapon.sedna.factory;
 
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.extprop.LivingHazards;
 import com.hbm.items.ModItems;
@@ -178,7 +179,9 @@ public class XFactory75Bolt {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(15F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_BOLTER_DAMAGE)
                                                                         .delay(2)
                                                                         .auto(true)
                                                                         .spread(0.005F)

@@ -160,14 +160,12 @@ public class RefineryBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.of(ModBlockEntities.REFINERY)
+                .fluidPassthrough()
                 .powerIn()
                 .fluidIn()
                 .fluidOut()
                 .items()
                 .itemsAtCells()
-                .fe()
-                .fluidFaces(
-                        RefineryBlockEntity.class,
-                        (_, face) -> face.side() != Direction.DOWN);
+                .fe();
     }
 }

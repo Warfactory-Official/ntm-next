@@ -26,7 +26,7 @@
     }
   ],
   "name_wrapper": "precass.recycle",
-  "order": 4608,
+  "order": 6144,
   "output_fluids": [
     {
       "type": "hbm:perfluoromethyl",

@@ -1,0 +1,8 @@
+{
+  "type": "hbm:single_piece",
+  "biomes": "#c:is_snowy",
+  "height_offset": -5,
+  "spawn_overrides": {},
+  "start_pool": "hbm:single/military_base",
+  "step": "strongholds"
+}

@@ -20,7 +20,6 @@
 package com.hbm.blockentity.machine;
 
 import com.hbm.api.environment.Environment;
-import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
@@ -98,7 +97,6 @@ public abstract class PumpBlockEntity extends BlockEntity
     public float rotor;
     public float lastRotor;
 
-    private final FluidFlushOutputs outputs = new FluidFlushOutputs();
     private final BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();
     private float noiseRotor;
     private boolean completedNoiseTurn;
@@ -125,6 +123,7 @@ public abstract class PumpBlockEntity extends BlockEntity
             blocks.add(ModBlocks.DIRT_OILY.get());
             blocks.add(ModBlocks.SAND_DIRTY.get());
             blocks.add(ModBlocks.SAND_DIRTY_RED.get());
+            blocks.add(ModBlocks.DIRT_SWAMP.get());
             for (var ground : ADDON_GROUNDS) blocks.add(ground.get());
             ADDON_GROUNDS.clear();
             return blocks;
@@ -134,7 +133,6 @@ public abstract class PumpBlockEntity extends BlockEntity
     public final void tickServer() {
         networkPackNT(150);
         var server = (ServerLevel) level;
-        outputs.provide(server, this);
         hbm$syncSet$PumpBlockEntity$onGround(sampleGround(server));
         hbm$syncSet$PumpBlockEntity$running(
                 onGround

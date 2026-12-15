@@ -1,0 +1,30 @@
+{
+  "type": "hbm:assembly_machine",
+  "duration": 1200,
+  "input_items": [
+    {
+      "count": 24,
+      "ingredient": "#hbm:shells/saturnite"
+    },
+    {
+      "count": 12,
+      "ingredient": "#hbm:billets/plutonium_rg"
+    },
+    {
+      "ingredient": "hbm:satellite_science_sensor"
+    },
+    {
+      "count": 16,
+      "ingredient": "hbm:part_generic_lde"
+    },
+    {
+      "count": 5,
+      "ingredient": "hbm:circuit_controller_advanced"
+    }
+  ],
+  "order": 112384,
+  "output_items": [
+    "hbm:satellite_asat"
+  ],
+  "power": 25000
+}

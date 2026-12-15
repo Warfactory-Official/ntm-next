@@ -21,8 +21,8 @@
     },
     {
       "chance": 0.667,
-      "count": 2,
-      "id": "hbm:powder_titanium"
+      "count": 4,
+      "id": "hbm:chunk_ore_ilmenite"
     },
     {
       "chance": 0.667,

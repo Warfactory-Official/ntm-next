@@ -23,6 +23,7 @@ import com.hbm.inventory.material.Material;
 import com.hbm.inventory.material.MaterialShape;
 import com.hbm.util.TooltipStyle;
 import java.util.function.Consumer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +39,24 @@ public class MaterialShapeItem extends Item {
         super(properties);
         this.material = material;
         this.shape = shape;
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        if ((material.isConfigured() || shape.isConfigured())
+                && !stack.hasNonDefault(DataComponents.ITEM_NAME)) {
+            String prefix =
+                    shape.isConfigured()
+                            ? shape.name()
+                            : switch (shape.itemPrefix()) {
+                                case "bolt" -> "boltntm";
+                                case "shell" -> "shellntm";
+                                case "pipe" -> "pipentm";
+                                default -> shape.itemPrefix();
+                            };
+            return Component.translatable("item." + prefix + ".name", material.displayName());
+        }
+        return super.getName(stack);
     }
 
     @Override

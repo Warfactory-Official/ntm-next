@@ -57,6 +57,7 @@ public record RadioTorchModel() implements BlockModel<HFRWavefrontObject> {
                     case COUNTER -> "rtty_counter";
                     case READER -> "rtty_reader";
                     case CONTROLLER -> "rtty_controller";
+                    case RELAY -> "rtty_relay";
                 };
         return RegistryUtil.id("block/" + texture + "_base");
     }

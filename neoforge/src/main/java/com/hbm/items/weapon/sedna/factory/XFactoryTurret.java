@@ -57,6 +57,8 @@ public class XFactoryTurret {
     public static BulletConfig shell_du;
     public static BulletConfig shell_w9;
 
+    public static BulletConfig bullet_config_swordbeam;
+
     public static void init() {
         dgk_normal = new BulletConfig().setItem(() -> ModItems.AMMO_DGK.get());
 
@@ -108,5 +110,7 @@ public class XFactoryTurret {
                         .setDamage(2.5F)
                         .setCasing(CASINNG240MM.copy().register("240n"))
                         .setOnImpact(XFactoryCatapult.LAMBDA_NUKE_STANDARD);
+
+        bullet_config_swordbeam = new BulletConfig().setVel(1.5F).setLife(60);
     }
 }

@@ -63,6 +63,7 @@ public final class SatelliteDeployment {
         satellite.carry(carriedOf(payload));
         home.put(frequency, satellite);
         satellite.aim(blockX, blockZ);
+        satellite.position(orbit.getRandom());
         satellite.enterOrbit(orbit, x, y, z);
         home.setDirty();
         return true;

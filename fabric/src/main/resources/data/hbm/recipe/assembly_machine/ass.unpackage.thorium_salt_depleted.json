@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 124928,
+  "order": 128000,
   "output_fluids": [
     {
       "type": "hbm:thorium_salt_depleted",

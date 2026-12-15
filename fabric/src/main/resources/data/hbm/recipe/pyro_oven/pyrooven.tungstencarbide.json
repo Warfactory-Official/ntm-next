@@ -12,7 +12,7 @@
       "ingredient": "#c:dusts/tungsten"
     }
   ],
-  "order": 14592,
+  "order": 14336,
   "output_fluids": [
     {
       "type": "hbm:spentsteam",

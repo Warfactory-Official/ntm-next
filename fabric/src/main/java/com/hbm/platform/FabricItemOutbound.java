@@ -37,6 +37,7 @@ import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
@@ -81,18 +82,19 @@ public final class FabricItemOutbound {
             Caps.registerForBlocks(
                     ItemStorage.SIDED,
                     (level, pos, state, be, side) -> {
-                        Face core = type == null ? null : core(type, be, side);
+                        Storage<ItemVariant> core = type == null ? null : core(type, be, side);
                         return core != null ? core : cell(level, pos, state, side);
                     },
                     blockSupplier.get());
         }
     }
 
-    private static @Nullable Face core(
+    private static @Nullable Storage<ItemVariant> core(
             BlockEntityType<?> type, @Nullable BlockEntity be, @Nullable Direction side) {
-        return be != null && be.getType() == type && be instanceof WorldlyContainer
-                ? Faces.of(be).face(be, null, side)
-                : null;
+        if (be == null || be.getType() != type || !(be instanceof WorldlyContainer)) return null;
+        return NtmCapabilities.itemsAvailable(be)
+                ? Faces.of(be).face(be, null, NtmCapabilities.itemAutomationSide(be, side))
+                : Storage.empty();
     }
 
     private static @Nullable Face cell(

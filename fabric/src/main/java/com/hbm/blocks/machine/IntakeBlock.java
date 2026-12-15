@@ -31,7 +31,6 @@ import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.util.NumberFormatter;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
@@ -47,6 +46,7 @@ public class IntakeBlock extends MultiblockCoreBlock
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
+
         return RenderShape.MODEL;
     }
 
@@ -77,17 +77,12 @@ public class IntakeBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.blockKeyed()
+                .fluidPassthrough()
                 .powerIn()
                 .fluidOut()
                 .fe()
-                .faces(
-                        IntakeBlockEntity.class,
-                        (be, side) -> side == null || side.getAxis() != Direction.Axis.Y)
                 .fluidFaces(
                         IntakeBlockEntity.class,
-                        (be, face) ->
-                                (face.fluid() == null || face.fluid() == NTMFluids.AIR)
-                                        && (face.side() == null
-                                                || face.side().getAxis() != Direction.Axis.Y));
+                        (be, face) -> face.fluid() == null || face.fluid() == NTMFluids.AIR);
     }
 }

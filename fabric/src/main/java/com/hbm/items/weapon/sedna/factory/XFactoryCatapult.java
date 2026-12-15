@@ -34,6 +34,7 @@
 package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.client.ClientPlayerAccess;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.logic.NukeExplosionMK5Entity;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.explosion.vanillant.ComposableExplosion;
@@ -205,6 +206,7 @@ public class XFactoryCatapult {
                         SoundSource.BLOCKS,
                         15.0F,
                         1.0F);
+
                 sendMuke(
                         bullet.level(),
                         hit,
@@ -469,7 +471,9 @@ public class XFactoryCatapult {
                                                         .hideCrosshair(false)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(100F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_FATMAN_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(10)
                                                                         .reload(57)

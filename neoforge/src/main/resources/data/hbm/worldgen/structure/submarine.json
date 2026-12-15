@@ -1,0 +1,12 @@
+{
+  "type": "hbm:single_piece",
+  "aquatic": true,
+  "biomes": [
+    "minecraft:ocean",
+    "minecraft:deep_ocean"
+  ],
+  "height_offset": -10,
+  "spawn_overrides": {},
+  "start_pool": "hbm:single/submarine",
+  "step": "strongholds"
+}

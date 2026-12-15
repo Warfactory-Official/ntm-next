@@ -1,0 +1,29 @@
+{
+  "content": {
+    "en_us": "Created by an [[oil derrick|Derrick]] as a byproduct when pumping oil. Commonly burned on-site, but can be processed in a few ways, for example for makking cordite, [[carbon dioxide|Carbon Dioxide]] or as an additional source of [[petroleum gas|Petroleum Gas]].<br><br>{{hbm:fluids/template_oil1}}"
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbm:gas",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -275
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Natural Gas",
+  "title": {
+    "en_us": "Natural Gas"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbm:gas"
+    }
+  }
+}

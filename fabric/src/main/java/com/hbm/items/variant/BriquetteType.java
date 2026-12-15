@@ -22,5 +22,6 @@ package com.hbm.items.variant;
 public enum BriquetteType {
     COAL,
     LIGNITE,
-    WOOD
+    WOOD,
+    PEAT
 }

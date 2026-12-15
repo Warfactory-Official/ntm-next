@@ -41,6 +41,6 @@ public final class AnnihilatorBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.blockKeyed().fluidIn().itemsAtCells();
+        return MachineCaps.blockKeyed().fluidPassthrough().fluidIn().itemsAtCells();
     }
 }

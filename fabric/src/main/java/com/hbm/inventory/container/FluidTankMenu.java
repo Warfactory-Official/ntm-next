@@ -79,7 +79,7 @@ public class FluidTankMenu extends BlockEntityMenu<FluidTankBlockEntity> {
                                     FluidTankBlockEntity.SLOT_IDENTIFIER,
                                     FluidTankBlockEntity.SLOT_IDENTIFIER + 1,
                                     false)) return true;
-                    return moveItemStackTo(stack, 0, machineEnd - 1, false);
+                    return moveItemStackTo(stack, 0, machineEnd, false);
                 });
     }
 }

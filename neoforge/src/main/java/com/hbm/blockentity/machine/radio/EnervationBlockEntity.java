@@ -36,6 +36,7 @@ package com.hbm.blockentity.machine.radio;
 import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.blocks.machine.RadioboxBlock;
 import com.hbm.entity.mob.FBIDroneEntity;
 import com.hbm.entity.mob.FBIEntity;
 import com.hbm.items.ModItems;
@@ -68,6 +69,8 @@ public final class EnervationBlockEntity extends MachineBlockEntity implements E
 
     @Override
     public void onGraphLoad(ServerLevel server) {
+        super.onGraphLoad(server);
+        RadioboxBlock.scheduleDiagnostics(server, worldPosition, getBlockState());
         pulseDamage = server.damageSources().source(ModDamageTypes.ENERVATION);
         bounds =
                 new AABB(

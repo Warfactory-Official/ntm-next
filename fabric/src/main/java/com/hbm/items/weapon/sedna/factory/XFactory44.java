@@ -33,11 +33,17 @@
 
 package com.hbm.items.weapon.sedna.factory;
 
+import com.hbm.api.entity.DamageResistanceProvider.Protection;
+import com.hbm.data.GunDamageData;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.projectile.BoxcarEntity;
 import com.hbm.entity.projectile.BulletBaseMK4Entity;
 import com.hbm.entity.projectile.TorpedoEntity;
+import com.hbm.inventory.material.MaterialShape;
+import com.hbm.inventory.material.Materials;
 import com.hbm.items.ModItems;
+import com.hbm.items.ProtectiveItem;
+import com.hbm.items.special.Autogen;
 import com.hbm.items.variant.CasingType;
 import com.hbm.items.weapon.sedna.*;
 import com.hbm.items.weapon.sedna.*;
@@ -46,9 +52,11 @@ import com.hbm.items.weapon.sedna.GunBaseNTItem.LambdaContext;
 import com.hbm.items.weapon.sedna.GunBaseNTItem.WeaponQuality;
 import com.hbm.items.weapon.sedna.factory.GunAnimationActions;
 import com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo;
+import com.hbm.items.weapon.sedna.impl.GunCounterItem;
 import com.hbm.items.weapon.sedna.mags.MagazineFullReload;
 import com.hbm.items.weapon.sedna.mags.MagazineSingleReload;
 import com.hbm.items.weapon.sedna.mods.XWeaponModManager;
+import com.hbm.lib.ModDamageTypes;
 import com.hbm.particle.casing.Casing;
 import com.hbm.particle.casing.CasingShape;
 import com.hbm.registration.Registrar;
@@ -81,6 +89,11 @@ public class XFactory44 {
     public static BulletConfig m44_express;
     public static BulletConfig m44_equestrian_pip;
     public static BulletConfig m44_equestrian_mn7;
+    public static BulletConfig rebar;
+
+    public static final ProtectiveItem COUNTER_PROTECTION_MODULE =
+            (stack, entity, source, amount, pierceThreshold, pierceResistance) ->
+                    new Protection(30F, 0F);
 
     public static BiConsumer<BulletBaseMK4Entity, HitResult> LAMBDA_BOXCAR =
             (bullet, mop) -> {
@@ -619,6 +632,15 @@ public class XFactory44 {
                                 casing44.copy()
                                         .tints(Casing.EQUESTRIAN)
                                         .register("m44equestrianMn7"));
+        rebar =
+                new BulletConfig()
+                        .setItem(() -> Autogen.require(MaterialShape.BOLT, Materials.STEEL))
+                        .setupDamageClass(ModDamageTypes.EXPLOSIVE)
+                        .setThresholdNegation(35F)
+                        .setArmorPiercing(0.5F)
+                        .setHeadshot(2.5F)
+                        .setCorrupted(true)
+                        .setCasing(casing44.copy().register("rebar"));
 
         ModItems.GUN_HENRY =
                 Registrar.registerItem(
@@ -636,7 +658,9 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(10F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_HENRY_DAMAGE)
                                                                         .delay(20)
                                                                         .reload(25, 11, 14, 8)
                                                                         .jam(45)
@@ -686,7 +710,9 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(20F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_LINCOLN_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(20)
                                                                         .reload(25, 11, 14, 8)
@@ -721,6 +747,49 @@ public class XFactory44 {
                                         .setDefaultAmmo(EnumAmmo.M44_JHP, 14),
                         Item.Properties::new);
 
+        ModItems.GUN_HENRY_COUNTER =
+                Registrar.registerItem(
+                        "gun_henry_counter",
+                        props ->
+                                new GunCounterItem(
+                                        WeaponQuality.CORRUPTED,
+                                        props,
+                                        GunConfig.builder()
+                                                .dura(30_000)
+                                                .draw(15)
+                                                .inspect(23)
+                                                .reloadSequential(true)
+                                                .crosshair(Crosshair.L_CIRCUMFLEX)
+                                                .smoke(Lego.LAMBDA_STANDARD_SMOKE)
+                                                .rec(
+                                                        Receiver.builder()
+                                                                .dmg(
+                                                                        GunDamageData
+                                                                                .GUN_COUNTER_DAMAGE)
+                                                                .spreadHipfire(0F)
+                                                                .delay(20)
+                                                                .reload(25, 11, 14, 8)
+                                                                .jam(45)
+                                                                .sound(
+                                                                        () ->
+                                                                                ModSounds
+                                                                                        .GUN_RIFLE_FIRE
+                                                                                        .get(),
+                                                                        1.0F,
+                                                                        0.75F)
+                                                                .mag(
+                                                                        new MagazineSingleReload(
+                                                                                        0, 14)
+                                                                                .addConfigs(rebar))
+                                                                .offset(0.75, -0.0625, -0.1875D)
+                                                                .setupStandardFire()
+                                                                .recoil(LAMBDA_RECOIL_HENRY))
+                                                .setupStandardConfiguration()
+                                                .resistance(COUNTER_PROTECTION_MODULE)
+                                                .anim(LAMBDA_HENRY_ANIMS)
+                                                .orchestra(GunAnimationActions.HENRY)),
+                        Item.Properties::new);
+
         ModItems.GUN_HEAVY_REVOLVER =
                 Registrar.registerItem(
                         "gun_heavy_revolver",
@@ -736,7 +805,9 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(15F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_HEAVY_REVOLVER_DAMAGE)
                                                                         .delay(14)
                                                                         .reload(46)
                                                                         .jam(23)
@@ -787,7 +858,9 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(30F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_LILMAC_DAMAGE)
                                                                         .delay(14)
                                                                         .reload(46)
                                                                         .jam(23)
@@ -837,7 +910,9 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(30F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_PROTEGE_DAMAGE)
                                                                         .delay(14)
                                                                         .reload(46)
                                                                         .jam(23)
@@ -888,7 +963,9 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 Receiver.builder()
-                                                                        .dmg(25F)
+                                                                        .dmg(
+                                                                                GunDamageData
+                                                                                        .GUN_HANGMAN_DAMAGE)
                                                                         .delay(10)
                                                                         .reload(46)
                                                                         .jam(23)

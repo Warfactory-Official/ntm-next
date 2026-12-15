@@ -172,7 +172,6 @@ public class ThresherBlockEntity extends BlockEntity
 
     public boolean acceptsFace(@Nullable Direction side) {
         return side == null
-                || side == Direction.DOWN
                 || side.getAxis().isHorizontal()
                         && side.getAxis()
                                 != getBlockState().getValue(ThresherBlock.FACING).getAxis();

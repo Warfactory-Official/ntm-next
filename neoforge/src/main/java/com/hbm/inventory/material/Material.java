@@ -21,6 +21,7 @@ package com.hbm.inventory.material;
 
 import com.hbm.NuclearTech;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -31,8 +32,6 @@ import net.minecraft.world.item.Item;
 import org.jspecify.annotations.Nullable;
 
 public final class Material {
-
-    private static final int SHAPES = MaterialShape.ALL.size();
 
     private final int id;
     private final String name;
@@ -48,11 +47,12 @@ public final class Material {
     private final Hazards hazards;
     private final String translationKey;
     private final Component displayName;
-    private final TagKey<Item>[] tags;
+    private TagKey<Item>[] tags;
+    private final boolean configured;
     private final SequencedSet<MaterialShape> autoShapes = new LinkedHashSet<>(4);
     private final SequencedSet<MaterialShape> memberShapes = new LinkedHashSet<>(4);
-    private final String[] namedIds = new String[SHAPES];
-    private long declared;
+    private String[] namedIds;
+    private boolean[] declared;
 
     @SuppressWarnings("unchecked")
     private Material(Declaration d) {
@@ -70,7 +70,10 @@ public final class Material {
         this.hazards = new Hazards(d.radiation, d.hot, d.blinding, d.asbestos, d.coal);
         this.translationKey = "hbmmat." + name;
         this.displayName = Component.translatable(translationKey);
-        this.tags = new TagKey[SHAPES];
+        this.configured = d.configured;
+        this.tags = new TagKey[MaterialShape.ALL.size()];
+        this.namedIds = new String[tags.length];
+        this.declared = new boolean[tags.length];
         for (MaterialShape shape : MaterialShape.ALL) {
             if (shape.hasTags()) tags[shape.ordinal()] = shape.tag(name);
         }
@@ -89,6 +92,18 @@ public final class Material {
             int darkColor,
             int moltenColor) {
         return new Declaration(id, frame, behaviour, lightColor, darkColor, moltenColor);
+    }
+
+    public boolean isConfigured() {
+        return configured;
+    }
+
+    void addShape(MaterialShape shape) {
+        int size = shape.ordinal() + 1;
+        tags = Arrays.copyOf(tags, size);
+        namedIds = Arrays.copyOf(namedIds, size);
+        declared = Arrays.copyOf(declared, size);
+        if (shape.hasTags()) tags[shape.ordinal()] = shape.tag(name);
     }
 
     public int id() {
@@ -168,7 +183,7 @@ public final class Material {
     }
 
     public boolean declares(MaterialShape shape) {
-        return (declared & 1L << shape.ordinal()) != 0;
+        return declared[shape.ordinal()];
     }
 
     public @Nullable String namedId(MaterialShape shape) {
@@ -178,7 +193,7 @@ public final class Material {
     public Material addAutoShapes(MaterialShape... shapes) {
         for (MaterialShape shape : shapes) {
             autoShapes.add(shape);
-            declared |= 1L << shape.ordinal();
+            declared[shape.ordinal()] = true;
         }
         return this;
     }
@@ -186,7 +201,7 @@ public final class Material {
     public Material addMemberShapes(MaterialShape... shapes) {
         for (MaterialShape shape : shapes) {
             memberShapes.add(shape);
-            declared |= 1L << shape.ordinal();
+            declared[shape.ordinal()] = true;
         }
         return this;
     }
@@ -218,6 +233,7 @@ public final class Material {
         private final int darkColor;
         private final int moltenColor;
         private String namespace = NuclearTech.MOD_ID;
+        private boolean configured;
         private @Nullable Material anchor;
         private @Nullable Material smeltsInto;
         private int conversionIn = 1;
@@ -244,6 +260,11 @@ public final class Material {
             this.lightColor = lightColor;
             this.darkColor = darkColor;
             this.moltenColor = moltenColor;
+        }
+
+        public Declaration configured() {
+            this.configured = true;
+            return this;
         }
 
         public Declaration owner(String namespace) {

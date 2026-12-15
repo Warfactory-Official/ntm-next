@@ -20,6 +20,7 @@
 package com.hbm.blockentity;
 
 import com.hbm.api.environment.Environment;
+import com.hbm.api.fluidmk2.FluidPassthrough;
 import com.hbm.client.ClientSyncRecovery;
 import com.hbm.inventory.ListSlotSource;
 import com.hbm.packet.BeSyncTable;
@@ -182,6 +183,7 @@ public abstract class MachineBlockEntity extends BlockEntity
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        FluidPassthrough.detach(this, state, null);
         spillInventory(pos);
     }
 

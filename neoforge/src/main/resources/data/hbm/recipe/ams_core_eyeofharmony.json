@@ -18,7 +18,7 @@
       },
       "items": "hbm:fluid_barrel"
     },
-    "S": "hbm:black_hole"
+    "S": "hbm:singularity_bhole"
   },
   "pattern": [
     "ALA",

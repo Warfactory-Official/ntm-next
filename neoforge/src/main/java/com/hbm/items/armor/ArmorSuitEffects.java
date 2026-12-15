@@ -127,6 +127,7 @@ public final class ArmorSuitEffects {
             else removeSprintSpeed(player, DNS_SPEED_ID);
             Jetpack jetpack = jetpackKind(player);
             if (jetpack != null) jetpackServerTick(player, jetpack);
+            modularJetpackServerTick(player, props);
             if (wingsKind(player) != null) wingsServerTick(player);
             euphemiumServerTick(player, props.fallCapped);
 
@@ -377,6 +378,10 @@ public final class ArmorSuitEffects {
         return wornPlateMod(player, JetpackItem.class);
     }
 
+    public static ItemStack wornModularPack(Player player) {
+        return wornPlateMod(player, JetpackModularItem.class);
+    }
+
     public static WingsItem.@Nullable Kind wingsKind(Player player) {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (chest.getItem() instanceof WingsItem wings) return wings.kind;
@@ -453,6 +458,8 @@ public final class ArmorSuitEffects {
         Jetpack kind = jetpackKind(player);
         if (kind == Jetpack.DNS || kind == Jetpack.BJ || kind == Jetpack.BRAKE) return true;
         if (kind != null && thrusting(player, kind)) return true;
+        if (!wornModularPack(player).isEmpty()
+                && modularJetpackFlies(player, PlayerState.getOrCreate(player))) return true;
         return wingsKind(player) != null && !player.onGround();
     }
 
@@ -524,6 +531,26 @@ public final class ArmorSuitEffects {
                 SoundSource.PLAYERS,
                 0.125F,
                 1.5F);
+    }
+
+    public static boolean modularJetpackFlies(Player player, PlayerState props) {
+        return !player.isPassenger()
+                && props.enableBackpack
+                && (!player.isFallFlying() || props.jetpackActive());
+    }
+
+    private static void modularJetpackServerTick(ServerPlayer player, PlayerState props) {
+        ItemStack pack = wornModularPack(player);
+        if (pack.isEmpty() || !modularJetpackFlies(player, props)) return;
+        int fuel = JetpackModularItem.getFuel(pack);
+        if (fuel > 0
+                && JetpackModularItem.loadout(pack)
+                        .mode()
+                        .burns(true, props.jetpackActive(), player.onGround())) {
+            JetpackModularItem.setFuel(pack, fuel - 1);
+            storeWornPack(player, pack);
+        }
+        if (player.getDeltaMovement().y > -0.2D) player.fallDistance = 0;
     }
 
     private static void wingsServerTick(ServerPlayer player) {

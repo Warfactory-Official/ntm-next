@@ -147,6 +147,7 @@ public final class OrdnanceVisuals {
                                         entity,
                                         partialTick,
                                         Models.HIMARS[entity.getRocket().ordinal()]))
+                .neverSkipVanillaRender()
                 .apply();
 
         SimpleEntityVisualizer.builder(ModEntities.CHOPPER_MINE.get())

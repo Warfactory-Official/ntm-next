@@ -67,6 +67,7 @@ public final class HbmPlacedFeatures {
     public static final ResourceKey<PlacedFeature> STRATUM_BAUXITE = key("stratum_bauxite");
     public static final ResourceKey<PlacedFeature> STRATUM_MALACHITE = key("stratum_malachite");
     public static final ResourceKey<PlacedFeature> ORE_LIMESTONE = key("ore_limestone");
+    public static final ResourceKey<PlacedFeature> DIRT_SWAMP = key("dirt_swamp");
 
     public static final ResourceKey<PlacedFeature> CLUSTER_IRON = key("cluster_iron");
     public static final ResourceKey<PlacedFeature> CLUSTER_TITANIUM = key("cluster_titanium");

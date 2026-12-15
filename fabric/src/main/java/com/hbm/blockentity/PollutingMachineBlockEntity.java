@@ -98,22 +98,11 @@ public abstract class PollutingMachineBlockEntity extends MachineBlockEntity {
         int overflow = requested - accepted;
         if (overflow > 0) {
             PollutionHandler.add(level, worldPosition, kind, overflow / 100F);
-            if (level.getRandom().nextInt(3) == 0) {
-                WorldSounds.machine(
-                        level,
-                        null,
-                        worldPosition.getX(),
-                        worldPosition.getY(),
-                        worldPosition.getZ(),
-                        SoundEvents.FIRE_EXTINGUISH,
-                        SoundSource.BLOCKS,
-                        0.1F,
-                        1.5F);
-            }
+            vent();
         }
     }
 
-    public void pollute(Fluid fluid, FluidReleaseType kind, float ignoredQuantity) {
+    public void pollute(Fluid fluid, FluidReleaseType kind, float amount) {
         if (kind == FluidReleaseType.DISCARD) {
             return;
         }
@@ -122,7 +111,22 @@ public abstract class PollutingMachineBlockEntity extends MachineBlockEntity {
             return;
         }
         for (var channel : emissions.of(kind).entrySet()) {
-            pollute(channel.getKey(), channel.getValue());
+            pollute(channel.getKey(), channel.getValue() * amount);
+        }
+    }
+
+    protected void vent() {
+        if (level.getRandom().nextInt(3) == 0) {
+            WorldSounds.machine(
+                    level,
+                    null,
+                    worldPosition.getX(),
+                    worldPosition.getY(),
+                    worldPosition.getZ(),
+                    SoundEvents.FIRE_EXTINGUISH,
+                    SoundSource.BLOCKS,
+                    0.1F,
+                    1.5F);
         }
     }
 

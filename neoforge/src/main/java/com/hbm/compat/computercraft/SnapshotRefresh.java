@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class SnapshotRefresh {
 
-    private SnapshotPeripheral<?>[] armed = new SnapshotPeripheral<?>[8];
+    private RefreshedPeripheral<?>[] armed = new RefreshedPeripheral<?>[8];
     private int size;
 
     static SnapshotRefresh of(BlockEntity be) {
@@ -33,13 +33,13 @@ public final class SnapshotRefresh {
                 .hbm$snapshotRefresh();
     }
 
-    void add(SnapshotPeripheral<?> peripheral) {
+    void add(RefreshedPeripheral<?> peripheral) {
         if (size == armed.length) armed = Arrays.copyOf(armed, size * 2);
         peripheral.refreshIndex = size;
         armed[size++] = peripheral;
     }
 
-    void remove(SnapshotPeripheral<?> peripheral) {
+    void remove(RefreshedPeripheral<?> peripheral) {
         var last = armed[--size];
         armed[peripheral.refreshIndex] = last;
         last.refreshIndex = peripheral.refreshIndex;

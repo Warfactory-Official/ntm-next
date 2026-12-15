@@ -22,7 +22,7 @@
       "ingredient": "hbm:circuit_vacuum_tube"
     }
   ],
-  "order": 15616,
+  "order": 16128,
   "output_items": [
     "hbm:pump_electric"
   ],

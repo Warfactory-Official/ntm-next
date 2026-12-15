@@ -68,18 +68,15 @@ public class IndustrialTurbineBlock extends MultiblockCoreBlock
     @Override
     public MachineCaps caps() {
         return MachineCaps.blockKeyed()
+                .fluidPassthrough()
                 .powerOut()
                 .fluidIn()
                 .fluidOut()
                 .fe()
-                .faces(
-                        IndustrialTurbineBlockEntity.class,
-                        IndustrialTurbineBlockEntity::acceptsFace)
                 .fluidFaces(
                         IndustrialTurbineBlockEntity.class,
-                        (machine, face) ->
-                                face.fluid() == null
-                                        || machine.acceptsFluid(face.fluid(), face.side()));
+                        (be, face) ->
+                                face.fluid() == null || be.acceptsFluid(face.fluid(), face.side()));
     }
 
     @Override

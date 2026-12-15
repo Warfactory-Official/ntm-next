@@ -72,12 +72,6 @@ public class SoyuzLauncherBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.SOYUZ_LAUNCHER)
-                .powerIn()
-                .fluidIn()
-                .fe()
-                .fluidFaces(
-                        SoyuzLauncherBlockEntity.class,
-                        (_, face) -> face.side().getAxis().isHorizontal());
+        return MachineCaps.of(ModBlockEntities.SOYUZ_LAUNCHER);
     }
 }

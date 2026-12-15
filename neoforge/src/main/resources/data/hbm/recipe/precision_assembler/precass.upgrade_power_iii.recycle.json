@@ -22,7 +22,7 @@
     }
   ],
   "name_wrapper": "precass.recycle",
-  "order": 8704,
+  "order": 10240,
   "output_fluids": [
     {
       "type": "hbm:solvent",
