@@ -38,7 +38,6 @@ import com.hbm.blocks.multiblock.AssembledMembers;
 import com.hbm.interfaces.TriggerHandler;
 import com.hbm.interfaces.TriggerResult;
 import com.hbm.world.bulk.BulkAction;
-import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -68,13 +67,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public class SealBlock extends Block implements TriggerHandler {
-    public static final MapCodec<SealBlock> CODEC = simpleCodec(SealBlock::new);
-
-    @Override
-    protected MapCodec<? extends SealBlock> codec() {
-        return CODEC;
-    }
-
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 

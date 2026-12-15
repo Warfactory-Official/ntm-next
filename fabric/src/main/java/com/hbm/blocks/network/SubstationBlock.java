@@ -21,7 +21,6 @@ package com.hbm.blocks.network;
 
 import com.hbm.blockentity.network.SubstationBlockEntity;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -37,13 +36,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public class SubstationBlock extends MultiblockCoreBlock implements EntityBlock {
-    public static final MapCodec<SubstationBlock> CODEC = simpleCodec(SubstationBlock::new);
-
-    @Override
-    protected MapCodec<? extends SubstationBlock> codec() {
-        return CODEC;
-    }
-
     public SubstationBlock(Properties props) {
         super(props);
     }

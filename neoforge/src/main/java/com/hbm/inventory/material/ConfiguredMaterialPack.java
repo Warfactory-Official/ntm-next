@@ -39,12 +39,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
@@ -60,7 +60,8 @@ import net.minecraft.util.InclusiveRange;
 import net.minecraft.world.flag.FeatureFlagSet;
 import org.jspecify.annotations.Nullable;
 
-public final class ConfiguredMaterialPack extends AbstractPackResources {
+public final class ConfiguredMaterialPack implements PackResources {
+    private final PackLocationInfo location;
     public static final String ID = "hbm:configured_materials";
     private static final Component TITLE = Component.literal(ID);
     private final PackRepository repository;
@@ -69,7 +70,7 @@ public final class ConfiguredMaterialPack extends AbstractPackResources {
     private final Map<Identifier, MaterialShapeItem> sprites = new LinkedHashMap<>();
 
     private ConfiguredMaterialPack(PackLocationInfo location, PackRepository repository) {
-        super(location);
+        this.location = location;
         this.repository = repository;
         Map<Identifier, JsonArray> tags = new LinkedHashMap<>();
         for (Material material : MaterialRegistry.ordered()) {
@@ -132,13 +133,14 @@ public final class ConfiguredMaterialPack extends AbstractPackResources {
         Pack.ResourcesSupplier supplier =
                 new Pack.ResourcesSupplier() {
                     @Override
-                    public PackResources openPrimary(PackLocationInfo info) {
+                    public PackResources openMetadata(PackLocationInfo info) {
                         return new ConfiguredMaterialPack(info, repository);
                     }
 
                     @Override
-                    public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
-                        return new ConfiguredMaterialPack(info, repository);
+                    public Stream<PackResources> openResources(
+                            PackLocationInfo info, Pack.Metadata metadata) {
+                        return Stream.of(new ConfiguredMaterialPack(info, repository));
                     }
                 };
         return new Pack(
@@ -147,6 +149,11 @@ public final class ConfiguredMaterialPack extends AbstractPackResources {
                 new Pack.Metadata(
                         TITLE, PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of()),
                 new PackSelectionConfig(true, Pack.Position.BOTTOM, true));
+    }
+
+    @Override
+    public PackLocationInfo location() {
+        return location;
     }
 
     @Override
@@ -175,11 +182,19 @@ public final class ConfiguredMaterialPack extends AbstractPackResources {
             for (int i = packs.size() - 1; i >= 0; i--) {
                 Pack pack = packs.get(i);
                 if (pack.getId().equals(ID)) continue;
-                try (PackResources resources = pack.open()) {
-                    byte[] result = sprite(resources, source, item);
-                    if (result == null) continue;
-                    client.put(id, result);
-                    return result;
+                List<PackResources> opened;
+                try (Stream<PackResources> stream = pack.open()) {
+                    opened = stream.toList();
+                }
+                try {
+                    for (int resource = opened.size() - 1; resource >= 0; resource--) {
+                        byte[] result = sprite(opened.get(resource), source, item);
+                        if (result == null) continue;
+                        client.put(id, result);
+                        return result;
+                    }
+                } finally {
+                    opened.forEach(PackResources::close);
                 }
             }
             throw new IOException("Missing configured shape art " + source);

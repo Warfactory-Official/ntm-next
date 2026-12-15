@@ -104,9 +104,9 @@ public class MassRenderer extends EntityRenderer<MassEntity, MassRenderer.State>
             int part = state.part[i];
             poseStack.pushPose();
             poseStack.translate(state.pose[at], state.pose[at + 1], state.pose[at + 2]);
-            poseStack.mulPose((Quaternionfc) Axis.ZP.rotationDegrees(state.pose[at + 3]));
-            poseStack.mulPose((Quaternionfc) Axis.YP.rotationDegrees(state.pose[at + 4]));
-            poseStack.mulPose((Quaternionfc) Axis.XP.rotationDegrees(state.pose[at + 5]));
+            poseStack.rotate((Quaternionfc) Axis.ZP.rotationDegrees(state.pose[at + 3]));
+            poseStack.rotate((Quaternionfc) Axis.YP.rotationDegrees(state.pose[at + 4]));
+            poseStack.rotate((Quaternionfc) Axis.XP.rotationDegrees(state.pose[at + 5]));
             poseStack.scale(FRAGMENT_SCALE, FRAGMENT_SCALE, FRAGMENT_SCALE);
             collector.submitCustomGeometry(
                     poseStack,

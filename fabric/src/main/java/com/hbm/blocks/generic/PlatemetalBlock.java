@@ -20,7 +20,6 @@
 package com.hbm.blocks.generic;
 
 import com.hbm.items.block.BlastInfoBlockItem;
-import com.mojang.serialization.MapCodec;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -37,13 +36,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 public final class PlatemetalBlock extends Block {
-    public static final MapCodec<PlatemetalBlock> CODEC = simpleCodec(PlatemetalBlock::new);
-
-    @Override
-    protected MapCodec<? extends PlatemetalBlock> codec() {
-        return CODEC;
-    }
-
     public static final EnumProperty<Variant> VARIANT =
             EnumProperty.create("variant", Variant.class);
 

@@ -19,7 +19,6 @@
 
 package com.hbm.blocks.generic;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
@@ -29,13 +28,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import org.jspecify.annotations.Nullable;
 
 public class BoxcarBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<BoxcarBlock> CODEC = simpleCodec(BoxcarBlock::new);
-
-    @Override
-    protected MapCodec<? extends BoxcarBlock> codec() {
-        return CODEC;
-    }
-
     public BoxcarBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));

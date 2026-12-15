@@ -253,9 +253,9 @@ dependencies {
     compileOnly(property("dependency_neoforge_wthit_api") as String)
     compileOnly(property("dependency_neoforge_the_one_probe") as String)
 
-    compileOnly("curse.maven:neocontinuity-1377279:8896544")
-    compileOnly("maven.modrinth:fusion-connected-textures:1.3.17-neoforge-mc26.2")
-    compileOnly("maven.modrinth:ctmlib:26.2.0.3")
+    compileOnly("maven.modrinth:continuity-neoforged:LpJWtGv4")
+    compileOnly("maven.modrinth:fusion-connected-textures:fcAKqulp")
+    compileOnly("maven.modrinth:ctmlib:26.3.0.2")
 }
 
 neoForge {

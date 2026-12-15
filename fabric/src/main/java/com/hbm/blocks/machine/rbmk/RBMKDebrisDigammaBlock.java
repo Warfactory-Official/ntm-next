@@ -20,7 +20,6 @@
 package com.hbm.blocks.machine.rbmk;
 
 import com.hbm.blocks.ModBlocks;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -31,14 +30,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class RBMKDebrisDigammaBlock extends Block {
-    public static final MapCodec<RBMKDebrisDigammaBlock> CODEC =
-            simpleCodec(RBMKDebrisDigammaBlock::new);
-
-    @Override
-    protected MapCodec<? extends RBMKDebrisDigammaBlock> codec() {
-        return CODEC;
-    }
-
     private static final int SPREAD_DELAY = 2;
 
     public RBMKDebrisDigammaBlock(BlockBehaviour.Properties props) {

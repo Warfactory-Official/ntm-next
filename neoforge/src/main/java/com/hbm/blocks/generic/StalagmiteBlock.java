@@ -19,16 +19,7 @@
 
 package com.hbm.blocks.generic;
 
-import com.mojang.serialization.MapCodec;
-
 public class StalagmiteBlock extends SpikeBlock {
-    public static final MapCodec<StalagmiteBlock> CODEC = simpleCodec(StalagmiteBlock::new);
-
-    @Override
-    protected MapCodec<? extends StalagmiteBlock> codec() {
-        return CODEC;
-    }
-
     public StalagmiteBlock(Properties props) {
         super(props, false);
     }

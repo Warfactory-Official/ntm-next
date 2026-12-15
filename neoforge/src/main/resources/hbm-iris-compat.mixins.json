@@ -4,13 +4,14 @@
   "package": "com.hbm.mixin.compat",
   "plugin": "com.hbm.mixin.compat.IrisCompatMixinPlugin",
   "client": [
-    "iris.ProgramFallbackResolverAccessor",
     "iris.MixinChunkVertexConsumer",
     "iris.MixinVertex",
     "iris.MixinRenderPipeline",
-    "iris.MixinGlDevice",
+    "iris.MixinExtendedShader",
     "iris.MixinIrisRenderingPipeline",
-    "iris.MixinShaderCreator"
+    "iris.MixinRenderSystem",
+    "iris.MixinWorldRenderPass",
+    "iris.MixinWorldRenderTargets"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -20,19 +20,11 @@
 package com.hbm.blocks.network;
 
 import com.hbm.blocks.ModBlocks;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ConveyorBlock extends ConveyorBendableBlock {
-    public static final MapCodec<ConveyorBlock> CODEC = simpleCodec(ConveyorBlock::new);
-
-    @Override
-    protected MapCodec<? extends ConveyorBlock> codec() {
-        return CODEC;
-    }
-
     public ConveyorBlock(Properties props) {
         super(props);
     }

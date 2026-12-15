@@ -63,7 +63,7 @@ public final class GUIElements {
 
     public static void headedTooltip(
             GuiGraphicsExtractor graphics, Font font, List<Component> lines, int x, int y) {
-        graphics.setComponentTooltipForNextFrame(font, lines, x, y);
+        graphics.setTooltipForNextFrame(font, lines, Optional.empty(), x, y, null, true);
     }
 
     public static void stackTooltip(

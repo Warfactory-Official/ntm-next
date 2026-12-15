@@ -19,7 +19,6 @@
 
 package com.hbm.blocks.generic;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -33,13 +32,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 public class BiomeStoneBlock extends Block {
-    public static final MapCodec<BiomeStoneBlock> CODEC = simpleCodec(BiomeStoneBlock::new);
-
-    @Override
-    protected MapCodec<? extends BiomeStoneBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty BURIED = BooleanProperty.create("buried");
 
     public BiomeStoneBlock(BlockBehaviour.Properties props) {

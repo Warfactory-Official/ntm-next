@@ -19,52 +19,55 @@
 
 package com.hbm.mixin.compat.iris;
 
-import com.google.common.collect.ImmutableSet;
 import com.hbm.client.render.TracerRibbon;
 import com.hbm.client.render.WeaponRenderTypes;
 import com.hbm.client.render.WorldRenderPipeline;
+import com.hbm.client.render.iris.NativeShaderSources;
+import com.hbm.client.render.iris.OwnedPrograms;
 import com.hbm.client.render.iris.RibbonCompiler;
-import com.hbm.client.render.iris.WorldFallbackShader;
 import com.hbm.client.render.iris.WorldShaderCompiler;
-import com.hbm.interfaces.injected.RibbonPipeline;
-import com.hbm.interfaces.injected.WorldPipeline;
-import com.mojang.blaze3d.opengl.GlProgram;
-import com.mojang.blaze3d.opengl.GlRenderPipeline;
-import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.engine_room.flywheel.iris.compile.ContractProgram;
-import dev.engine_room.flywheel.iris.compile.ContractProgramSet;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import java.util.function.Supplier;
 import net.irisshaders.iris.gl.blending.AlphaTest;
 import net.irisshaders.iris.gl.blending.AlphaTestFunction;
 import net.irisshaders.iris.gl.blending.AlphaTests;
 import net.irisshaders.iris.gl.state.FogMode;
+import net.irisshaders.iris.gl.state.ShaderAttributeInputs;
 import net.irisshaders.iris.pathways.HandRenderer;
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
 import net.irisshaders.iris.pipeline.WorldRenderingPhase;
+import net.irisshaders.iris.pipeline.programs.ExtendedShader;
 import net.irisshaders.iris.pipeline.programs.ShaderCreator;
 import net.irisshaders.iris.pipeline.programs.ShaderKey;
 import net.irisshaders.iris.pipeline.programs.ShaderSupplier;
 import net.irisshaders.iris.pipeline.transform.Patch;
+import net.irisshaders.iris.pipeline.transform.PatchShaderType;
+import net.irisshaders.iris.samplers.PackSamplers;
+import net.irisshaders.iris.samplers.SamplerHeapLayout;
 import net.irisshaders.iris.shaderpack.loading.ProgramId;
 import net.irisshaders.iris.shaderpack.programs.ProgramFallbackResolver;
+import net.irisshaders.iris.shaderpack.programs.ProgramSet;
 import net.irisshaders.iris.shaderpack.programs.ProgramSource;
-import net.irisshaders.iris.shadows.ShadowRenderTargets;
-import net.irisshaders.iris.targets.RenderTargets;
+import net.irisshaders.iris.targets.WorldRenderTargets;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = IrisRenderingPipeline.class, remap = false)
-public abstract class MixinIrisRenderingPipeline implements RibbonPipeline, WorldPipeline {
+public abstract class MixinIrisRenderingPipeline implements OwnedPrograms {
     @Unique
     private static final Set<WorldRenderingPhase> SKY_PHASES =
             EnumSet.of(
@@ -76,20 +79,61 @@ public abstract class MixinIrisRenderingPipeline implements RibbonPipeline, Worl
                     WorldRenderingPhase.STARS,
                     WorldRenderingPhase.VOID);
 
-    @Shadow @Final private ProgramFallbackResolver resolver;
-    @Shadow @Final private Set<GlProgram> loadedShaders;
-    @Shadow @Final private RenderTargets renderTargets;
-    @Shadow @Final private ImmutableSet<Integer> flippedAfterPrepare;
-    @Shadow @Final private ImmutableSet<Integer> flippedAfterTranslucent;
-    @Shadow @Final private Supplier<ShadowRenderTargets> shadowTargetsSupplier;
-    @Unique private CompiledRenderPipeline hbm$litRibbon;
-    @Unique private CompiledRenderPipeline hbm$emissiveRibbon;
-    @Unique private CompiledRenderPipeline hbm$emissiveNoFogRibbon;
-    @Unique private CompiledRenderPipeline[] hbm$programs = new CompiledRenderPipeline[0];
+    @Unique private static final String NATIVE = "hbm_native";
+    @Unique private static final String NATIVE_SHADOW = "hbm_native_shadow";
 
     @Unique
-    private CompiledRenderPipeline hbm$compile(RenderPipeline pipeline, GlProgram program) {
-        return new GlRenderPipeline(pipeline, program);
+    private static final List<ContractProgram> CONTRACTS =
+            List.of(
+                    ContractProgram.GBUFFERS_NATIVE_ADDITIVE,
+                    ContractProgram.GBUFFERS_NATIVE_ADDITIVE_COLOR);
+
+    @Shadow @Final private ProgramFallbackResolver resolver;
+    @Shadow @Final private Set<ExtendedShader> loadedShaders;
+    @Shadow @Final private PackSamplers packSamplers;
+    @Shadow @Final private WorldRenderTargets worldTargets;
+    @Unique private ProgramSet hbm$programSet;
+    @Unique private ExtendedShader hbm$litRibbon;
+    @Unique private ExtendedShader hbm$emissiveRibbon;
+    @Unique private ExtendedShader hbm$emissiveNoFogRibbon;
+    @Unique private ExtendedShader[] hbm$programs = new ExtendedShader[0];
+
+    @Inject(
+            method = "<init>",
+            at =
+                    @At(
+                            value = "FIELD",
+                            opcode = Opcodes.PUTFIELD,
+                            shift = At.Shift.AFTER,
+                            target =
+                                    "Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;worldTargets:Lnet/irisshaders/iris/targets/WorldRenderTargets;"))
+    private void hbm$discover(ProgramSet programSet, CallbackInfo ci) {
+        hbm$programSet = programSet;
+        worldTargets.register(
+                NATIVE,
+                new int[] {0},
+                List.of(WorldRenderTargets.Phase.OPAQUE, WorldRenderTargets.Phase.TRANSLUCENT));
+        worldTargets.register(
+                NATIVE_SHADOW, new int[] {0}, List.of(WorldRenderTargets.Phase.SHADOW));
+        for (ContractProgram contract : CONTRACTS) {
+            ProgramSource source =
+                    ((dev.engine_room.flywheel.iris.compile.ContractProgramSet) (programSet))
+                            .flywheel$contractSource(contract);
+            if (source != null)
+                worldTargets.register(
+                        hbm$contractName(contract),
+                        source.getDirectives().getDrawBuffers(),
+                        List.of(
+                                WorldRenderTargets.Phase.OPAQUE,
+                                WorldRenderTargets.Phase.TRANSLUCENT));
+        }
+        for (int unit = 0; unit < 3; unit++)
+            packSamplers.register(SamplerHeapLayout.Type.SAMPLER2D, "world/texture/" + unit, true);
+    }
+
+    @Unique
+    private static String hbm$contractName(ContractProgram contract) {
+        return "hbm_" + contract.sourceName;
     }
 
     @Shadow
@@ -125,188 +169,182 @@ public abstract class MixinIrisRenderingPipeline implements RibbonPipeline, Worl
             throws IOException;
 
     @Override
-    public CompiledRenderPipeline hbm$ribbon(RenderPipeline pipeline) {
+    public ExtendedShader hbm$ribbon(RenderPipeline pipeline) {
         boolean fullbright = pipeline != WeaponRenderTypes.TRACER_PIPELINE;
         boolean fog = pipeline != WeaponRenderTypes.TRACER_FULLBRIGHT_NO_FOG_PIPELINE;
-        CompiledRenderPipeline cached =
+        ExtendedShader cached =
                 !fog ? hbm$emissiveNoFogRibbon : fullbright ? hbm$emissiveRibbon : hbm$litRibbon;
         if (cached != null) return cached;
         ShaderKey key = fullbright ? ShaderKey.ENTITIES_EYES_TRANS : ShaderKey.ENTITIES_TRANSLUCENT;
-        String name =
-                (fullbright ? "hbm_ribbon_emissive" : "hbm_ribbon_lit") + (fog ? "" : "_nofog");
+        String name = key.getName();
         FogMode fogMode = fog ? FogMode.PER_VERTEX : FogMode.OFF;
         RibbonCompiler.begin(fullbright);
         try {
             ProgramSource source = resolver.resolveNullable(key.getProgram());
-            ShaderSupplier compiled;
-            if (source != null) {
-                compiled =
-                        createShader(
-                                name,
-                                key,
-                                source,
-                                key.getProgram(),
-                                AlphaTests.OFF,
-                                TracerRibbon.FORMAT,
-                                fogMode,
-                                false,
-                                fullbright,
-                                false,
-                                false,
-                                false,
-                                Patch.VANILLA);
-            } else {
-                compiled =
-                        ShaderCreator.createFallback(
-                                name,
-                                key,
-                                renderTargets.createGbufferFramebuffer(
-                                        flippedAfterPrepare, new int[] {0}),
-                                renderTargets.createGbufferFramebuffer(
-                                        flippedAfterTranslucent, new int[] {0}),
-                                AlphaTests.OFF,
-                                TracerRibbon.FORMAT,
-                                RibbonCompiler.BLEND,
-                                (IrisRenderingPipeline) (Object) this,
-                                fogMode,
-                                false,
-                                false,
-                                false,
-                                false,
-                                fullbright);
-            }
-            GlProgram program = compiled.shader().get();
-            loadedShaders.add(program);
-            cached = hbm$compile(pipeline, program);
-            if (!fog) hbm$emissiveNoFogRibbon = cached;
-            else if (fullbright) hbm$emissiveRibbon = cached;
-            else hbm$litRibbon = cached;
-            return cached;
+            ShaderSupplier compiled =
+                    source != null
+                            ? createShader(
+                                    name,
+                                    key,
+                                    source,
+                                    key.getProgram(),
+                                    AlphaTests.OFF,
+                                    TracerRibbon.FORMAT,
+                                    fogMode,
+                                    false,
+                                    fullbright,
+                                    false,
+                                    false,
+                                    false,
+                                    Patch.VANILLA)
+                            : ShaderCreator.createFallback(
+                                    name,
+                                    key,
+                                    AlphaTests.OFF,
+                                    TracerRibbon.FORMAT,
+                                    RibbonCompiler.BLEND,
+                                    (IrisRenderingPipeline) (Object) this,
+                                    fogMode,
+                                    false,
+                                    false,
+                                    false,
+                                    false,
+                                    fullbright);
+            cached = compiled.shader().get();
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         } finally {
             RibbonCompiler.end();
         }
+        loadedShaders.add(cached);
+        if (!fog) hbm$emissiveNoFogRibbon = cached;
+        else if (fullbright) hbm$emissiveRibbon = cached;
+        else hbm$litRibbon = cached;
+        return cached;
     }
 
     @Override
-    public CompiledRenderPipeline hbm$program(WorldRenderPipeline pipeline) {
+    public ExtendedShader hbm$program(WorldRenderPipeline pipeline) {
         var world = (IrisRenderingPipeline) (Object) this;
-        int phase = WorldShaderCompiler.phase(world, HandRenderer.INSTANCE);
+        int phase = WorldShaderCompiler.phase(world, HandRenderer.getInstance());
         boolean nativeSky = pipeline.family == WorldRenderPipeline.Family.NATIVE_SKY;
         if (nativeSky
                 && (phase != 0
                         || !world.isBeforeTranslucent
-                        || !SKY_PHASES.contains(world.getPhase())
-                        || RenderSystem.outputColorTextureOverride != null
-                        || RenderSystem.outputDepthTextureOverride != null)) {
+                        || !SKY_PHASES.contains(world.getPhase()))) {
             throw new UnsupportedOperationException(
                     "native sky requires the main Iris sky before translucents: phase="
                             + phase
                             + ", worldPhase="
                             + world.getPhase()
                             + ", before="
-                            + world.isBeforeTranslucent
-                            + ", colorOverride="
-                            + (RenderSystem.outputColorTextureOverride != null)
-                            + ", depthOverride="
-                            + (RenderSystem.outputDepthTextureOverride != null));
+                            + world.isBeforeTranslucent);
         }
         int index = pipeline.index * 5 + phase;
         if (index >= hbm$programs.length) hbm$programs = Arrays.copyOf(hbm$programs, index + 160);
-        CompiledRenderPipeline cached = hbm$programs[index];
+        ExtendedShader cached = hbm$programs[index];
         if (cached != null) return cached;
-        if (nativeSky) {
-            var target = renderTargets.createGbufferFramebuffer(flippedAfterPrepare, new int[] {0});
-            String name = "hbm_native_sky_" + pipeline.getLocation().getPath().replace('/', '_');
-            GlProgram program = new WorldFallbackShader(name, pipeline, world, target, target);
-            loadedShaders.add(program);
-            return hbm$programs[index] = hbm$compile(pipeline, program);
-        }
-        WorldShaderCompiler.assignShadow(pipeline);
+        cached = nativeSky ? hbm$native(pipeline, ShaderKey.SKY_BASIC) : hbm$pack(pipeline, phase);
+        loadedShaders.add(cached);
+        return hbm$programs[index] = cached;
+    }
+
+    @Unique
+    private ExtendedShader hbm$pack(WorldRenderPipeline pipeline, int phase) {
         ShaderKey key = WorldShaderCompiler.key(pipeline, phase);
         ProgramSource source = resolver.resolveNullable(key.getProgram());
+        String name = key.getName();
         if (phase != 4
                 && pipeline.emission
                 && pipeline.alphaAdditive
                 && (pipeline.family == WorldRenderPipeline.Family.ENTITY
                         || pipeline.family == WorldRenderPipeline.Family.PARTICLE
                         || pipeline.family == WorldRenderPipeline.Family.LIGHTNING)) {
-            var contracts =
-                    (ContractProgramSet)
-                            ((java.lang.Object)
-                                    (((ProgramFallbackResolverAccessor) resolver).hbm$programs()));
+            ContractProgram contract =
+                    pipeline.family == WorldRenderPipeline.Family.LIGHTNING
+                            ? ContractProgram.GBUFFERS_NATIVE_ADDITIVE_COLOR
+                            : ContractProgram.GBUFFERS_NATIVE_ADDITIVE;
             ProgramSource emission =
-                    contracts.flywheel$contractSource(
-                            pipeline.family == WorldRenderPipeline.Family.LIGHTNING
-                                    ? ContractProgram.GBUFFERS_NATIVE_ADDITIVE_COLOR
-                                    : ContractProgram.GBUFFERS_NATIVE_ADDITIVE);
-            if (emission != null) source = emission;
-        }
-        String name =
-                "hbm_"
-                        + pipeline.getLocation().getPath().replace('/', '_')
-                        + (phase == 4 ? "_shadow" : "_" + phase);
-        GlProgram program;
-        if (source == null) {
-            var before =
-                    phase == 4
-                            ? shadowTargetsSupplier
-                                    .get()
-                                    .createShadowFramebuffer(ImmutableSet.of(), new int[] {0})
-                            : renderTargets.createGbufferFramebuffer(
-                                    flippedAfterPrepare, new int[] {0});
-            var after =
-                    phase == 4
-                            ? before
-                            : renderTargets.createGbufferFramebuffer(
-                                    flippedAfterTranslucent, new int[] {0});
-            program = new WorldFallbackShader(name, pipeline, world, before, after);
-        } else {
-            AlphaTest alpha =
-                    pipeline.alphaCutout != 0
-                            ? new AlphaTest(AlphaTestFunction.GEQUAL, pipeline.alphaCutout)
-                            : pipeline.getShaderDefines().flags().contains("DISCARD_ZERO_ALPHA")
-                                    ? new AlphaTest(AlphaTestFunction.GREATER, 0)
-                                    : AlphaTests.OFF;
-            WorldShaderCompiler.begin(pipeline, source, phase == 4);
-            try {
-                ShaderSupplier compiled =
-                        phase == 4
-                                ? createShadowShader(
-                                        name,
-                                        key,
-                                        source,
-                                        key.getProgram(),
-                                        alpha,
-                                        pipeline.getVertexFormatBinding(0),
-                                        key.isIntensity(),
-                                        pipeline.fullbright,
-                                        key.isText(),
-                                        false,
-                                        Patch.VANILLA)
-                                : createShader(
-                                        name,
-                                        key,
-                                        source,
-                                        key.getProgram(),
-                                        alpha,
-                                        pipeline.getVertexFormatBinding(0),
-                                        pipeline.fog ? FogMode.PER_VERTEX : FogMode.OFF,
-                                        key.isIntensity(),
-                                        pipeline.fullbright,
-                                        false,
-                                        key.isText(),
-                                        false,
-                                        Patch.VANILLA);
-                program = compiled.shader().get();
-            } catch (IOException exception) {
-                throw new UncheckedIOException(exception);
-            } finally {
-                WorldShaderCompiler.end();
+                    ((dev.engine_room.flywheel.iris.compile.ContractProgramSet) (hbm$programSet))
+                            .flywheel$contractSource(contract);
+            if (emission != null) {
+                source = emission;
+                name = hbm$contractName(contract);
             }
         }
-        loadedShaders.add(program);
-        return hbm$programs[index] = hbm$compile(pipeline, program);
+        if (source == null)
+            return hbm$native(
+                    pipeline,
+                    switch (phase) {
+                        case 2 -> ShaderKey.HAND_CUTOUT;
+                        case 3 -> ShaderKey.HAND_TRANSLUCENT;
+                        case 4 -> ShaderKey.SHADOW_BASIC_COLOR;
+                        default -> ShaderKey.BASIC_COLOR;
+                    });
+        AlphaTest alpha =
+                pipeline.alphaCutout != 0
+                        ? new AlphaTest(AlphaTestFunction.GEQUAL, pipeline.alphaCutout)
+                        : pipeline.getShaderDefines().flags().contains("DISCARD_ZERO_ALPHA")
+                                ? new AlphaTest(AlphaTestFunction.GREATER, 0)
+                                : AlphaTests.OFF;
+        WorldShaderCompiler.begin(pipeline, source, phase == 4);
+        try {
+            ShaderSupplier compiled =
+                    phase == 4
+                            ? createShadowShader(
+                                    name,
+                                    key,
+                                    source,
+                                    key.getProgram(),
+                                    alpha,
+                                    pipeline.getVertexFormatBinding(0),
+                                    key.isIntensity(),
+                                    pipeline.fullbright,
+                                    key.isText(),
+                                    false,
+                                    Patch.VANILLA)
+                            : createShader(
+                                    name,
+                                    key,
+                                    source,
+                                    key.getProgram(),
+                                    alpha,
+                                    pipeline.getVertexFormatBinding(0),
+                                    pipeline.fog ? FogMode.PER_VERTEX : FogMode.OFF,
+                                    key.isIntensity(),
+                                    pipeline.fullbright,
+                                    false,
+                                    key.isText(),
+                                    false,
+                                    Patch.VANILLA);
+            return compiled.shader().get();
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        } finally {
+            WorldShaderCompiler.end();
+        }
+    }
+
+    @Unique
+    private ExtendedShader hbm$native(WorldRenderPipeline pipeline, ShaderKey key) {
+        var sources =
+                NativeShaderSources.of(
+                        pipeline.getLocation().getPath().replace('/', '_'), pipeline);
+        VertexFormat format = pipeline.getVertexFormatBinding(0);
+        return new ExtendedShader(
+                (IrisRenderingPipeline) (Object) this,
+                key.isShadow() ? NATIVE_SHADOW : NATIVE,
+                Map.of(
+                        PatchShaderType.VERTEX,
+                        sources.vertex(),
+                        PatchShaderType.FRAGMENT,
+                        sources.fragment()),
+                null,
+                new int[] {0},
+                null,
+                AlphaTests.OFF,
+                new ShaderAttributeInputs(format, pipeline.fullbright, false, false, false, false),
+                format,
+                key);
     }
 }

@@ -20,7 +20,6 @@
 package com.hbm.blocks.generic;
 
 import com.hbm.potion.HbmPotion;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -31,13 +30,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class JungleMysticBlock extends Block {
-    public static final MapCodec<JungleMysticBlock> CODEC = simpleCodec(JungleMysticBlock::new);
-
-    @Override
-    protected MapCodec<? extends JungleMysticBlock> codec() {
-        return CODEC;
-    }
-
     public JungleMysticBlock(BlockBehaviour.Properties props) {
         super(props);
     }

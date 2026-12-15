@@ -25,17 +25,17 @@ import dan200.computercraft.api.turtle.ITurtleAccess;
 import dan200.computercraft.api.turtle.ITurtleUpgrade;
 import dan200.computercraft.api.turtle.TurtleSide;
 import dan200.computercraft.api.turtle.TurtleUpgradeType;
+import dan200.computercraft.api.upgrades.MutableUpgradeHandle;
 import dan200.computercraft.api.upgrades.UpgradeType;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.Ingredient;
 import org.jspecify.annotations.Nullable;
 
-public final class RttyTurtleUpgrade extends AbstractTurtleUpgrade implements RttyCardUpgrade {
-    public RttyTurtleUpgrade(ItemStackTemplate stack) {
-        super(TurtleUpgradeType.PERIPHERAL, "item.hbm.rtty_card", stack);
+public final class RttyTurtleUpgrade extends AbstractTurtleUpgrade {
+    public RttyTurtleUpgrade(Ingredient card) {
+        super(TurtleUpgradeType.PERIPHERAL, "item.hbm.rtty_card", card);
     }
 
     @Override
@@ -46,10 +46,8 @@ public final class RttyTurtleUpgrade extends AbstractTurtleUpgrade implements Rt
     @Override
     public @Nullable IPeripheral createPeripheral(ITurtleAccess turtle, TurtleSide side) {
         if (!(turtle.getLevel() instanceof ServerLevel)) return null;
-        DataComponentPatch old = turtle.getUpgradeData(side);
-        DataComponentPatch data = RttyUpgradeData.ensure(old);
-        if (data != old) turtle.setUpgradeData(side, data);
-        UUID address = RttyUpgradeData.state(data).address();
+        MutableUpgradeHandle<ITurtleUpgrade> handle = turtle.getUpgrade(side);
+        UUID address = RttyUpgradeData.state(handle).address();
         return new RttyCardPeripheral(
                 new RttyHost() {
                     @Override
@@ -61,17 +59,12 @@ public final class RttyTurtleUpgrade extends AbstractTurtleUpgrade implements Rt
 
                     @Override
                     public List<String> bindings() {
-                        return RttyUpgradeData.state(turtle.getUpgradeData(side)).bindings();
+                        return RttyUpgradeData.state(handle).bindings();
                     }
 
                     @Override
                     public void bindings(List<String> channels) {
-                        DataComponentPatch current = turtle.getUpgradeData(side);
-                        turtle.setUpgradeData(
-                                side,
-                                RttyUpgradeData.withState(
-                                        current,
-                                        RttyUpgradeData.state(current).withBindings(channels)));
+                        RttyUpgradeData.bindings(handle, channels);
                     }
                 },
                 turtle,
@@ -80,7 +73,8 @@ public final class RttyTurtleUpgrade extends AbstractTurtleUpgrade implements Rt
     }
 
     @Override
-    public void update(ITurtleAccess turtle, TurtleSide side) {
+    public void update(
+            ITurtleAccess turtle, TurtleSide side, MutableUpgradeHandle<ITurtleUpgrade> handle) {
         if (turtle.getPeripheral(side) instanceof RttyCardPeripheral peripheral)
             peripheral.rttyAccess().tick();
     }

@@ -45,6 +45,7 @@ import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -78,7 +79,7 @@ public final class CorruptedWeapons {
     }
 
     public static void grant(ServerPlayer player) {
-        player.getInventory().placeItemBackInInventory(grantedGun());
+        player.getInventory().placeItemBackInInventory(grantedGun(), Prediction.SERVER_ONLY);
     }
 
     public static boolean absorbGlob(ItemEntity item, Player player) {

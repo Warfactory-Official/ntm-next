@@ -37,11 +37,11 @@ public final class RttyUpgrades {
                 Registrar.register(
                         ITurtleUpgrade.typeRegistry(),
                         "rtty_card",
-                        () -> UpgradeType.simpleWithCustomItem(RttyTurtleUpgrade::new));
+                        () -> UpgradeType.simpleWithCustomIngredient(RttyTurtleUpgrade::new));
         POCKET =
                 Registrar.register(
                         IPocketUpgrade.typeRegistry(),
                         "rtty_card",
-                        () -> UpgradeType.simpleWithCustomItem(RttyPocketUpgrade::new));
+                        () -> UpgradeType.simpleWithCustomIngredient(RttyPocketUpgrade::new));
     }
 }

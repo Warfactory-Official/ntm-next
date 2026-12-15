@@ -37,15 +37,15 @@ import com.hbm.client.render.ParticleRenderTypes;
 import com.hbm.client.render.RenderTextures;
 import com.hbm.client.render.WorldRenderPipeline;
 import com.hbm.render.util.Vertices;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.BlendFactor;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -130,8 +130,8 @@ public final class SatelliteDebrisEffect extends SkyEffect {
 
         pose.pushPose();
         pose.translate(x(interp), y(interp), z(interp));
-        pose.mulPose((Quaternionfc) Axis.YP.rotationDegrees(yaw));
-        pose.mulPose((Quaternionfc) Axis.ZP.rotationDegrees(pitch + 45));
+        pose.rotate((Quaternionfc) Axis.YP.rotationDegrees(yaw));
+        pose.rotate((Quaternionfc) Axis.ZP.rotationDegrees(pitch + 45));
         collector.submitCustomGeometry(
                 pose,
                 TYPE,

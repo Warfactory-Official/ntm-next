@@ -58,7 +58,7 @@ public final class SwordBeam {
     }
 
     public static void fire(ServerPlayer player) {
-        if (((LivingEntity) player).swinging || player.isBlocking() || !armed(player)) return;
+        if (((LivingEntity) player).isSwinging() || player.isBlocking() || !armed(player)) return;
         var beam =
                 new BulletBaseMK4Entity(
                         player,

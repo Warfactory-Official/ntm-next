@@ -436,7 +436,7 @@ public class ChemicalEntity extends ProjectileEntity {
         if (level.hasChunkAt(pos)) {
             while (pos.getY() > level.getMinY()) {
                 BlockPos below = pos.below();
-                if (level.getBlockState(below).blocksMotion()) {
+                if (level.getBlockState(below).is(BlockTags.BLOCKS_MOTION)) {
                     e.teleportTo(x, y, z);
                     if (level.noCollision(e) && !level.containsAnyLiquid(e.getBoundingBox()))
                         return true;

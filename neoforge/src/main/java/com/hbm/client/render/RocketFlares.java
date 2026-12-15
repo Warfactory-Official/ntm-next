@@ -56,7 +56,7 @@ public final class RocketFlares {
             pose.pushPose();
             pose.translate(NOZZLES[i][0], 0D, NOZZLES[i][1]);
             pose.scale(scale, scale, scale);
-            pose.mulPose((Quaternionfc) camera.orientation);
+            pose.rotate((Quaternionfc) camera.orientation);
             LegoClient.renderFlare(
                     pose,
                     collector,

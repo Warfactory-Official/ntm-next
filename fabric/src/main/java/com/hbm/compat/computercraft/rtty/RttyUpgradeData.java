@@ -21,10 +21,12 @@ package com.hbm.compat.computercraft.rtty;
 
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.machine.RttyCardState;
+import dan200.computercraft.api.upgrades.MutableUpgradeHandle;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.world.item.ItemStackTemplate;
 
 final class RttyUpgradeData {
 
@@ -48,5 +50,23 @@ final class RttyUpgradeData {
         DataComponentPatch.Builder builder = DataComponentPatch.builder().set(old.added());
         old.removed().forEach(builder::remove);
         return builder.set(ModDataComponents.RTTY_CARD_STATE.get(), state).build();
+    }
+
+    static RttyCardState state(MutableUpgradeHandle<?> handle) {
+        ItemStackTemplate card = handle.getItem();
+        DataComponentPatch data = ensure(card.components());
+        if (data != card.components())
+            handle.setItem(new ItemStackTemplate(card.item(), card.count(), data));
+        return state(data);
+    }
+
+    static void bindings(MutableUpgradeHandle<?> handle, List<String> channels) {
+        RttyCardState state = state(handle);
+        ItemStackTemplate card = handle.getItem();
+        handle.setItem(
+                new ItemStackTemplate(
+                        card.item(),
+                        card.count(),
+                        withState(card.components(), state.withBindings(channels))));
     }
 }

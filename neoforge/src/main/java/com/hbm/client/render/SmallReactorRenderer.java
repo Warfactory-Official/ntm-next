@@ -106,7 +106,7 @@ public class SmallReactorRenderer
 
         ps.pushPose();
         ps.translate(0.5, 0.0, 0.5);
-        ps.mulPose((Quaternionfc) Axis.YP.rotationDegrees(BODY_YAW));
+        ps.rotate((Quaternionfc) Axis.YP.rotationDegrees(BODY_YAW));
 
         ps.pushPose();
         ps.translate(0.0, s.rodPosition, 0.0);

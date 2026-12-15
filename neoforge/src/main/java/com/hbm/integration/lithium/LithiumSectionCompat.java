@@ -31,16 +31,11 @@ public final class LithiumSectionCompat {
     public static void copy(LevelChunkSection source, LevelChunkSection destination) {
         if (!(source instanceof LithiumSectionData data)) return;
         var sourceData = data.lithium$getSectionData();
-        short[] counts = sourceData.getCountsByFlag();
         byte[] randomTicks = sourceData.getRandomTickableBlocksByY();
-        if (counts == null && randomTicks == null) return;
-        var destinationData =
-                ((net.caffeinemc.mods.lithium.common.world.section.LithiumSectionData)
-                                (destination))
-                        .lithium$getSectionData();
-        destinationData.setChangeListener(null);
-        if (counts != null) destinationData.setCountsByFlag(counts.clone());
-        if (randomTicks != null) destinationData.setRandomTickableBlocksByY(randomTicks.clone());
+        if (randomTicks != null)
+            ((net.caffeinemc.mods.lithium.common.world.section.LithiumSectionData) (destination))
+                    .lithium$getSectionData()
+                    .setRandomTickableBlocksByY(randomTicks.clone());
     }
 
     public static void replaced(ServerLevel level, long sectionPos, LevelChunkSection replacement) {

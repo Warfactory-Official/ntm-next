@@ -23,16 +23,16 @@ import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.pocket.AbstractPocketUpgrade;
 import dan200.computercraft.api.pocket.IPocketAccess;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
+import dan200.computercraft.api.upgrades.MutableUpgradeHandle;
 import dan200.computercraft.api.upgrades.UpgradeType;
 import java.util.List;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.Ingredient;
 import org.jspecify.annotations.Nullable;
 
-public final class RttyPocketUpgrade extends AbstractPocketUpgrade implements RttyCardUpgrade {
-    public RttyPocketUpgrade(ItemStackTemplate stack) {
-        super("item.hbm.rtty_card", stack);
+public final class RttyPocketUpgrade extends AbstractPocketUpgrade {
+    public RttyPocketUpgrade(Ingredient card) {
+        super("item.hbm.rtty_card", card);
     }
 
     @Override
@@ -42,7 +42,6 @@ public final class RttyPocketUpgrade extends AbstractPocketUpgrade implements Rt
 
     @Override
     public IPeripheral createPeripheral(IPocketAccess access) {
-        ensureData(access);
         return new RttyCardPeripheral(
                 new RttyHost() {
                     @Override
@@ -52,33 +51,22 @@ public final class RttyPocketUpgrade extends AbstractPocketUpgrade implements Rt
 
                     @Override
                     public List<String> bindings() {
-                        return RttyUpgradeData.state(access.getUpgradeData()).bindings();
+                        return RttyUpgradeData.state(access.getUpgrade()).bindings();
                     }
 
                     @Override
                     public void bindings(List<String> channels) {
-                        DataComponentPatch current = access.getUpgradeData();
-                        access.setUpgradeData(
-                                RttyUpgradeData.withState(
-                                        current,
-                                        RttyUpgradeData.state(current).withBindings(channels)));
+                        RttyUpgradeData.bindings(access.getUpgrade(), channels);
                     }
                 },
                 access);
     }
 
     @Override
-    public void update(IPocketAccess access, @Nullable IPeripheral peripheral) {
-        if (peripheral instanceof RttyCardPeripheral card) {
-            ensureData(access);
-            card.rttyAccess().tick();
-        }
-    }
-
-    private static void ensureData(IPocketAccess access) {
-        if (!access.isActive()) return;
-        DataComponentPatch old = access.getUpgradeData();
-        DataComponentPatch data = RttyUpgradeData.ensure(old);
-        if (data != old) access.setUpgradeData(data);
+    public void update(
+            IPocketAccess access,
+            MutableUpgradeHandle<IPocketUpgrade> handle,
+            @Nullable IPeripheral peripheral) {
+        if (peripheral instanceof RttyCardPeripheral card) card.rttyAccess().tick();
     }
 }

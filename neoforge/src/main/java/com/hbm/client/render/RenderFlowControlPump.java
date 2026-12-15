@@ -96,9 +96,9 @@ public final class RenderFlowControlPump
             State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
         pose.translate(0.5D, 0D, 0.5D);
-        pose.mulPose((Quaternionfc) Axis.YP.rotationDegrees(state.yaw));
+        pose.rotate((Quaternionfc) Axis.YP.rotationDegrees(state.yaw));
         pose.translate(0D, 0.5D, 0D);
-        pose.mulPose((Quaternionfc) Axis.ZN.rotationDegrees(state.rotor));
+        pose.rotate((Quaternionfc) Axis.ZN.rotationDegrees(state.rotor));
         pose.translate(0D, -0.5D, 0D);
         collector.submitCustomGeometry(
                 pose,

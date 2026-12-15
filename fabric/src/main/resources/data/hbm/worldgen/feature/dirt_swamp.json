@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 16,
+  "targets": [
+    {
+      "state": "hbm:dirt_swamp",
+      "target": {
+        "block": "minecraft:dirt",
+        "predicate_type": "minecraft:block_match"
+      }
+    },
+    {
+      "state": "hbm:dirt_swamp",
+      "target": {
+        "block": "minecraft:coarse_dirt",
+        "predicate_type": "minecraft:block_match"
+      }
+    },
+    {
+      "state": "hbm:dirt_swamp",
+      "target": {
+        "block": "minecraft:podzol",
+        "predicate_type": "minecraft:block_match"
+      }
+    }
+  ]
+}

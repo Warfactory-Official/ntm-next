@@ -96,7 +96,6 @@ public abstract class MixinBlockItem {
                                             + "Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;"
                                             + "Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/block/state/BlockState;"))
     private BlockState hbm$keepResolvedCore(
-            BlockItem item,
             BlockPos pos,
             Level level,
             ItemStack stack,
@@ -104,6 +103,6 @@ public abstract class MixinBlockItem {
             Operation<BlockState> original,
             @Share("target") LocalRef<PlacementTarget> destination) {
         if (destination.get() != null) return state;
-        return original.call(item, pos, level, stack, state);
+        return original.call(pos, level, stack, state);
     }
 }

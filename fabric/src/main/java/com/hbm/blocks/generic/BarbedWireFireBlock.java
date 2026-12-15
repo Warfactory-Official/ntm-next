@@ -19,18 +19,10 @@
 
 package com.hbm.blocks.generic;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 public class BarbedWireFireBlock extends BarbedWireBlock {
-    public static final MapCodec<BarbedWireFireBlock> CODEC = simpleCodec(BarbedWireFireBlock::new);
-
-    @Override
-    protected MapCodec<? extends BarbedWireFireBlock> codec() {
-        return CODEC;
-    }
-
     private static final int BURN_SECONDS = 1;
 
     public BarbedWireFireBlock(Properties props) {

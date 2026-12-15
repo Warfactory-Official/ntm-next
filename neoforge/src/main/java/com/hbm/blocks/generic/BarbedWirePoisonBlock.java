@@ -19,7 +19,6 @@
 
 package com.hbm.blocks.generic;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -27,14 +26,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 public class BarbedWirePoisonBlock extends BarbedWireBlock {
-    public static final MapCodec<BarbedWirePoisonBlock> CODEC =
-            simpleCodec(BarbedWirePoisonBlock::new);
-
-    @Override
-    protected MapCodec<? extends BarbedWirePoisonBlock> codec() {
-        return CODEC;
-    }
-
     public BarbedWirePoisonBlock(Properties props) {
         super(props);
     }

@@ -37,6 +37,7 @@ import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.items.ModItems;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -87,7 +88,9 @@ public class JetpackPartItem extends Item {
 
     private static void eject(Player player, Type part) {
         if (player.getAbilities().instabuild) return;
-        player.getInventory().placeItemBackInInventory(ModItems.JETPACK_PART.stack(part));
+        player.getInventory()
+                .placeItemBackInInventory(
+                        ModItems.JETPACK_PART.stack(part), Prediction.SERVER_ONLY);
     }
 
     public enum Type {

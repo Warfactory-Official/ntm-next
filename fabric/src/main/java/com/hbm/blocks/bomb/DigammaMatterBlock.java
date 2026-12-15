@@ -34,7 +34,6 @@
 package com.hbm.blocks.bomb;
 
 import com.hbm.blocks.SectionGeometryProvider;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -51,13 +50,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class DigammaMatterBlock extends Block implements SectionGeometryProvider {
-    public static final MapCodec<DigammaMatterBlock> CODEC = simpleCodec(DigammaMatterBlock::new);
-
-    @Override
-    protected MapCodec<? extends DigammaMatterBlock> codec() {
-        return CODEC;
-    }
-
     @Override
     public boolean ownsBoundaryFaceAdmission() {
         return true;

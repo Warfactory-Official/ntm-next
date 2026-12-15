@@ -98,8 +98,7 @@
     "storage.MixinFilingCabinetBlockEntity",
     "storage.MixinFilingCabinetContainer",
     "storage.MixinUpgradeData",
-    "MixinConfiguredMaterialPacks",
-    "computercraft.MixinUpgradeAccess"
+    "MixinConfiguredMaterialPacks"
   ],
   "client": [
     "compat.replay.MixinFullReplaySender",

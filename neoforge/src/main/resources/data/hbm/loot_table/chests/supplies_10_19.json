@@ -11,8 +11,8 @@
       ],
       "rolls": {
         "type": "minecraft:uniform",
-        "max": 19.0,
-        "min": 10.0
+        "max": 19,
+        "min": 10
       }
     }
   ],

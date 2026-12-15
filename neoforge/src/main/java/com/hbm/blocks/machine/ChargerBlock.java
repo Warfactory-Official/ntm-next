@@ -24,7 +24,6 @@ import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.TickingEntityBlock;
 import com.hbm.capability.CapabilityBlock;
 import com.hbm.capability.MachineCaps;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -41,13 +40,6 @@ import org.jspecify.annotations.Nullable;
 
 public class ChargerBlock extends HorizontalDirectionalBlock
         implements TickingEntityBlock, CapabilityBlock {
-    public static final MapCodec<ChargerBlock> CODEC = simpleCodec(ChargerBlock::new);
-
-    @Override
-    protected MapCodec<? extends ChargerBlock> codec() {
-        return CODEC;
-    }
-
     private final VoxelShape[] shapesByFacing = new VoxelShape[4];
 
     public ChargerBlock(Properties props) {

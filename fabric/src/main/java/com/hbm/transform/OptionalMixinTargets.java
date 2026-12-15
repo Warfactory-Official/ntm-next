@@ -69,9 +69,6 @@ final class OptionalMixinTargets {
                     out,
                     "com.witchica.compactstorage.block.entity.base.BaseCompactStorageBlockEntity",
                     "com.witchica.compactstorage.block.entity.base.BaseItemDrumBlockEntity");
-        if (!installed.test("computercraft"))
-            Collections.addAll(
-                    out, "dan200.computercraft.shared.pocket.core.PocketBrain$UpgradeAccess");
         if (!installed.test("create"))
             Collections.addAll(
                     out,
@@ -100,10 +97,11 @@ final class OptionalMixinTargets {
             Collections.addAll(
                     out,
                     "net.irisshaders.iris.pipeline.IrisRenderingPipeline",
+                    "net.irisshaders.iris.pipeline.WorldRenderPass",
                     "net.irisshaders.iris.pipeline.fallback.ShaderSynthesizer",
                     "net.irisshaders.iris.pipeline.programs.ExtendedShader",
                     "net.irisshaders.iris.pipeline.programs.ShaderCreator",
-                    "net.irisshaders.iris.shaderpack.programs.ProgramFallbackResolver",
+                    "net.irisshaders.iris.targets.WorldRenderTargets",
                     "net.irisshaders.iris.vertices.sodium.terrain.XHFPTerrainVertex");
         if (!installed.test("litematica"))
             Collections.addAll(

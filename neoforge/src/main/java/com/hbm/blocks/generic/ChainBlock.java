@@ -19,7 +19,6 @@
 
 package com.hbm.blocks.generic;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -47,13 +46,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class ChainBlock extends Block implements SimpleWaterloggedBlock {
-    public static final MapCodec<ChainBlock> CODEC = simpleCodec(ChainBlock::new);
-
-    @Override
-    protected MapCodec<? extends ChainBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public static final BooleanProperty END = BooleanProperty.create("end");

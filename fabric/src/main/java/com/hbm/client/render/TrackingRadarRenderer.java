@@ -93,14 +93,14 @@ public final class TrackingRadarRenderer
             State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
-        pose.mulPose((Quaternionfc) Axis.YP.rotationDegrees(90));
-        pose.mulPose((Quaternionfc) Axis.YP.rotationDegrees(state.rotation));
+        pose.rotate((Quaternionfc) Axis.YP.rotationDegrees(90));
+        pose.rotate((Quaternionfc) Axis.YP.rotationDegrees(state.rotation));
         collector.submitCustomGeometry(
                 pose,
                 TYPE,
                 (p, buffer) -> MODEL.renderPart(p, buffer, state.lightCoords, -1, MOUNT));
         pose.translate(0, 9.375, 0);
-        pose.mulPose((Quaternionfc) Axis.XP.rotationDegrees(state.lift + 90));
+        pose.rotate((Quaternionfc) Axis.XP.rotationDegrees(state.lift + 90));
         pose.translate(0, -9.375, 0);
         collector.submitCustomGeometry(
                 pose,

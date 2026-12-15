@@ -37,7 +37,6 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.handler.threading.TargetPoint;
 import com.hbm.packet.PacketWire;
 import com.hbm.packet.layout.RbmkFlameLayout;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -50,14 +49,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class RBMKDebrisBurningBlock extends Block {
-    public static final MapCodec<RBMKDebrisBurningBlock> CODEC =
-            simpleCodec(RBMKDebrisBurningBlock::new);
-
-    @Override
-    protected MapCodec<? extends RBMKDebrisBurningBlock> codec() {
-        return CODEC;
-    }
-
     protected static final int FLAME_CHANCE = 5;
     protected static final int FLAME_MAX_AGE = 300;
     protected static final int FLAME_RANGE = 75;

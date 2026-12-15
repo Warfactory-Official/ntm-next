@@ -21,7 +21,6 @@ package com.hbm.blocks.generic;
 
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.sound.ModSounds;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -49,13 +48,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class SpikesBlock extends Block implements SimpleWaterloggedBlock {
-    public static final MapCodec<SpikesBlock> CODEC = simpleCodec(SpikesBlock::new);
-
-    @Override
-    protected MapCodec<? extends SpikesBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public SpikesBlock(Properties props) {

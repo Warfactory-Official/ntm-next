@@ -18,26 +18,3 @@
  */
 
 package com.hbm.compat.computercraft.rtty;
-
-import dan200.computercraft.api.upgrades.UpgradeBase;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
-
-public interface RttyCardUpgrade extends UpgradeBase {
-
-    @Override
-    default DataComponentPatch getUpgradeData(ItemStackTemplate stack) {
-        return RttyUpgradeData.ensure(stack.components());
-    }
-
-    @Override
-    default ItemStackTemplate getUpgradeItem(DataComponentPatch data) {
-        return new ItemStackTemplate(getCraftingItem().item(), 1, data);
-    }
-
-    @Override
-    default boolean isItemSuitable(ItemStack stack) {
-        return stack.is(getCraftingItem().item());
-    }
-}

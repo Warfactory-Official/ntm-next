@@ -19,16 +19,9 @@
 
 package com.hbm.blocks.machine;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.Block;
 
 public class HadronCoilBlock extends Block {
-    public static final MapCodec<HadronCoilBlock> CODEC = simpleCodec(HadronCoilBlock::new);
-
-    @Override
-    protected MapCodec<? extends HadronCoilBlock> codec() {
-        return CODEC;
-    }
 
     public HadronCoilBlock(Properties props) {
         super(props);
