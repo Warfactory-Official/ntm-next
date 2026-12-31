@@ -53,9 +53,11 @@ public final class TorexGpuSimulation implements NukeTorexEntity.ClientSimulatio
     static final int STATE_STRIDE = 144;
     static final int TERRAIN_RADIUS = 228;
     static final int TERRAIN_WIDTH = 2 * TERRAIN_RADIUS + 1;
-    static final int TERRAIN_OFFSET = 65_536 * Integer.BYTES;
+    static final int SIN_TABLE_SIZE = 65_536;
+    private static final double SIN_SCALE = SIN_TABLE_SIZE / (Math.PI * 2.0D);
+    static final int TERRAIN_OFFSET = SIN_TABLE_SIZE * Integer.BYTES;
     static final int IMPORT_OFFSET =
-            (65_536 + TERRAIN_WIDTH * TERRAIN_WIDTH + CAPACITY) * Integer.BYTES;
+            (SIN_TABLE_SIZE + TERRAIN_WIDTH * TERRAIN_WIDTH + CAPACITY) * Integer.BYTES;
     private static final int MAX_TICKS_PER_FRAME = 128;
     private static final Recipe BASE_RECIPE =
             new Recipe(
@@ -266,14 +268,7 @@ public final class TorexGpuSimulation implements NukeTorexEntity.ClientSimulatio
                             1);
             flash.initialize(initialTick);
         }
-        cloud.auxiliary(
-                0,
-                TERRAIN_OFFSET,
-                address -> {
-                    for (int i = 0; i < Mth.SIN.length; i++) {
-                        MemoryUtil.memPutFloat(address + (long) i * Float.BYTES, Mth.SIN[i]);
-                    }
-                });
+        cloud.auxiliary(0, TERRAIN_OFFSET, TorexGpuSimulation::writeSinTable);
         if (initialCount != 0) {
             cloud.auxiliary(
                     IMPORT_OFFSET,
@@ -287,6 +282,20 @@ public final class TorexGpuSimulation implements NukeTorexEntity.ClientSimulatio
         }
         cloud.onInvalidate(this::restore);
         updateTerrain();
+    }
+
+    static void writeSinTable(long address) {
+        float[] sin = Mth.SIN;
+        if (sin != null && sin.length == SIN_TABLE_SIZE) {
+            for (int i = 0; i < SIN_TABLE_SIZE; i++) {
+                MemoryUtil.memPutFloat(address + (long) i * Float.BYTES, sin[i]);
+            }
+            return;
+        }
+        for (int i = 0; i < SIN_TABLE_SIZE; i++) {
+            MemoryUtil.memPutFloat(
+                    address + (long) i * Float.BYTES, Mth.sin((i + 0.5D) / SIN_SCALE));
+        }
     }
 
     private static List<String> defines(Recipe recipe) {
